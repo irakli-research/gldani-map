@@ -1,0 +1,55 @@
+// Loads the packed board data. Sections are typed arrays behind a JSON header, gzip-compressed.
+const T = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array, i4: Int32Array, u4: Uint32Array, f4: Float32Array };
+
+async function gunzip(res) {
+  const buf = await res.arrayBuffer(), b = new Uint8Array(buf);
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return buf; // some hosts decompress on the fly
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+export function unpack(buf) {
+  const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), out = {};
+  for (const [name, type, off, len] of head) out[name] = new T[type](buf.slice(4 + n + off, 4 + n + off + len * T[type].BYTES_PER_ELEMENT));
+  return out;
+}
+const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
+/** Row-delta coded Int16 -> Float32 */
+export function undelta(d, nx, k) {
+  const out = new Float32Array(d.length);
+  for (let i = 0; i < d.length; i += nx) for (let j = 0, v = 0; j < nx; j++) { v = (v + d[i + j]) & 0xffff; out[i + j] = v * k; }
+  return out;
+}
+
+export async function loadBoard(base = './data/') {
+  const [bin, s] = await Promise.all([get(base + 'gldani.bin.gz').then(gunzip).then(unpack), get(base + 'gldani.json').then((r) => r.json())]);
+  const { nx, ny, x0, y0, z0 } = s.meta, z = undelta(bin.z, nx, 0.01), D = 10;
+  /** ground height in metres above the board datum */
+  const ground = (x, y) => {
+    const u = Math.min(Math.max((x - x0) / D, 0), nx - 1.001), v = Math.min(Math.max((y - y0) / D, 0), ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * nx + i;
+    return (z[k] * (1 - a) + z[k + 1] * a) * (1 - b) + (z[k + nx] * (1 - a) + z[k + nx + 1] * a) * b;
+  };
+  const F = s.frame, inside = (x, y) => pip(F, x, y);
+  return { ...s, bin, z, D, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
+}
+const sample = (a, k) => a.filter((_, i) => i % k === 0);
+export async function loadHydro(base = './data/') {
+  const [bin, m] = await Promise.all([get(base + 'hydro.bin.gz').then(gunzip).then(unpack), get(base + 'hydro.json').then((r) => r.json())]);
+  return { ...m, bed: undelta(bin.z, m.nx, 0.01), cls: bin.cls, aux: bin.aux };
+}
+
+export function pip(r, x, y) {
+  let c = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = r[i], [p, q] = r[j]; if (b > y !== q > y && x < ((p - a) * (y - b)) / (q - b) + a) c = !c; }
+  return c;
+}
+
+// Board <-> geographic coordinates (UTM 38N, rotated), accurate to centimetres over the board.
+const D2R = Math.PI / 180, A = 6378137, E2 = 0.00669437999014, K0 = 0.9996, LON0 = 45 * D2R, EP2 = E2 / (1 - E2);
+export function makeGeo({ origin: [E0, N0], bearing }) {
+  const c = Math.cos(bearing * D2R), s = Math.sin(bearing * D2R);
+  const fwd = (lon, lat) => {
+    const p = lat * D2R, l = lon * D2R - LON0, sp = Math.sin(p), cp = Math.cos(p), t = Math.tan(p) ** 2, C = EP2 * cp * cp, a = l * cp, n = A / Math.sqrt(1 - E2 * sp * sp);
+    const M = A * ((1 - E2 / 4 - (3 * E2 ** 2) / 64 - (5 * E2 ** 3) / 256) * p - ((3 * E2) / 8 + (3 * E2 ** 2) / 32 + (45 * E2 ** 3) / 1024) * Math.sin(2 * p) + ((15 * E2 ** 2) / 256 + (45 * E2 ** 3) / 1024) * Math.sin(4 * p) - ((35 * E2 ** 3) / 3072) * Math.sin(6 * p));
+    return [500000 + K0 * n * (a + ((1 - t + C) * a ** 3) / 6 + ((5 - 18 * t + t * t + 72 * C - 58 * EP2) * a ** 5) / 120), K0 * (M + n * Math.tan(p) * ((a * a) / 2 + ((5 - t + 9 * C + 4 * C * C) * a ** 4) / 24 + ((61 - 58 * t + t * t + 600 * C - 330 * EP2) * a ** 6) / 720))];
+  };
+  return { toBoard(lon, lat) { const [e, n] = fwd(lon, lat), dx = e - E0, dy = n - N0; return [dx * c - dy * s, dx * s + dy * c]; }, bearing };
+}

@@ -1,0 +1,6 @@
+name = "gldani-buses"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+[vars]
+ALLOW_ORIGIN = "*"
+# The key is a secret, never a variable here:  npx wrangler secret put TTC_KEY

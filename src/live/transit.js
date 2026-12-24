@@ -1,0 +1,39 @@
+// Live buses and minibuses. Reads a small relay (see /proxy) that asks TTC once for all visitors.
+// Vehicles are only ever shown as live when the feed says so; the preview is a separate, labelled mode.
+const POLL = 9000;
+
+/** Position along a route line and the way it points there */
+class Path {
+  constructor(line) { this.p = line; this.s = [0]; for (let i = 1; i < line.length; i++) this.s.push(this.s[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])); this.len = this.s.at(-1); }
+  at(s) { s = Math.min(Math.max(s, 0), this.len); let a = 0, b = this.s.length - 1; while (b - a > 1) { const m = (a + b) >> 1; this.s[m] <= s ? (a = m) : (b = m); } const f = (s - this.s[a]) / (this.s[b] - this.s[a] || 1), p = this.p[a], q = this.p[b]; return { x: p[0] + (q[0] - p[0]) * f, y: p[1] + (q[1] - p[1]) * f, a: Math.atan2(q[1] - p[1], q[0] - p[0]) }; }
+  nearest(x, y, near = null) { let best = { d: 1e9, s: 0 }; for (let i = 1; i < this.p.length; i++) { const a = this.p[i - 1], b = this.p[i], ux = b[0] - a[0], uy = b[1] - a[1], l = ux * ux + uy * uy || 1, t = Math.min(Math.max(((x - a[0]) * ux + (y - a[1]) * uy) / l, 0), 1), d = Math.hypot(x - a[0] - ux * t, y - a[1] - uy * t), s = this.s[i - 1] + Math.sqrt(l) * t, c = d + (near != null && s < near - 15 ? 40 : 0); if (c < best.d) best = { d: c, s }; } return best; }
+}
+
+export class Transit {
+  constructor(data, geo, url) {
+    this.data = data; this.geo = geo; this.url = (url || '').replace(/\/$/, ''); this.state = this.url ? 'connecting' : 'off'; this.v = new Map(); this.updated = 0; this.cb = () => {};
+    this.routes = new Map(); for (const r of data.routes) { const q = this.routes.get(r.ref) || { ref: r.ref, mini: !!r.mini, dirs: [] }; q.dirs.push({ ...r, paths: r.line.map((l) => new Path(l)) }); this.routes.set(r.ref, q); }
+  }
+  get list() { return [...this.routes.values()].sort((a, b) => a.mini - b.mini || a.ref - b.ref); }
+  start() { if (!this.url) return; const go = async () => { if (!document.hidden) await this.poll(); this.timer = setTimeout(go, POLL); }; go(); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.poll(); }); }
+  async poll() {
+    try {
+      const r = await fetch(`${this.url}/vehicles`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error(r.status); const j = await r.json(), now = performance.now(), seen = new Set();
+      for (const q of j.vehicles || []) { const [x, y] = this.geo.toBoard(q.lon, q.lat), route = this.routes.get(String(q.route)); if (!route || !this.data.inside(x, y)) continue; const id = q.id ?? this.match(route.ref, q.dir, x, y, seen, now); seen.add(id); this.fix(id, route, x, y, q, now); }
+      for (const id of this.v.keys()) if (!seen.has(id)) this.v.delete(id); this.updated = j.t || Date.now(); this.state = this.v.size ? 'live' : 'quiet';
+    } catch { this.state = this.updated && Date.now() - this.updated < 60000 ? 'live' : 'error'; if (this.state === 'error') this.v.clear(); } this.cb();
+  }
+  /** The feed may not name vehicles; then the nearest one last seen on the same route and direction is taken to be the same */
+  match(ref, dir, x, y, seen, now) { let best = null, d = 650; for (const v of this.v.values()) { if (v.ref !== ref || v.way !== dir || seen.has(v.id)) continue; const p = v.path ? v.path.at(v.s1) : { x: v.x1, y: v.y1 }, r = Math.hypot(p.x - x, p.y - y); if (r < d) { d = r; best = v.id; } } void now; return best ?? `${ref}#${(this.serial = (this.serial || 0) + 1)}`; }
+  fix(id, route, x, y, q, now) {
+    const o = this.v.get(id), cur = o ? this.place(o, now) : null; let best = null; for (const d of route.dirs) for (const p of d.paths) { const n = p.nearest(x, y, o?.path === p ? o.s1 : null); if (!best || n.d < best.d - 2) best = { ...n, path: p, dir: d }; }
+    const on = best && best.d < 45, v = { id, ref: route.ref, mini: route.mini, dir: on ? best.dir : route.dirs[0], next: q.next, way: q.dir, t0: now, t1: now + POLL * 1.05, live: true }; const h = q.heading != null ? ((90 - q.heading + this.geo.bearing) * Math.PI) / 180 : (cur?.a ?? 0);
+    if (on) { const same = o?.path === best.path && best.s - o.s1 > -60 && best.s - o.s1 < 900; v.path = best.path; v.s0 = same && cur ? cur.s : best.s; v.s1 = same ? Math.max(best.s, v.s0) : best.s; } else Object.assign(v, { x0: cur?.x ?? x, y0: cur?.y ?? y, x1: x, y1: y, h }); this.v.set(id, v);
+  }
+  place(v, now) { const f = Math.min(Math.max((now - v.t0) / (v.t1 - v.t0), 0), 1); if (v.path) { const s = v.s0 + (v.s1 - v.s0) * f; return { ...v.path.at(s), s }; } return { x: v.x0 + (v.x1 - v.x0) * f, y: v.y0 + (v.y1 - v.y0) * f, a: v.h }; }
+  /** Vehicles to draw now, with ground height */
+  now(t, ground) { const out = []; if (this.sim) for (const v of this.sim) { const s = (v.s + ((t - v.t) / 1000) * v.speed) % v.path.len, p = v.path.at(s); out.push({ ...p, z: ground(p.x, p.y), id: v.id, ref: v.ref, mini: v.mini, dir: v.dir, sim: true }); } else for (const v of this.v.values()) { const p = this.place(v, t); out.push({ ...p, z: ground(p.x, p.y), id: v.id, ref: v.ref, mini: v.mini, dir: v.dir }); } return out; }
+  /** Preview: vehicles placed evenly along the real routes. Illustrative, never presented as live. */
+  preview(on) { if (!on) { this.sim = null; return; } const t = performance.now(); this.sim = []; let k = 0; for (const r of this.routes.values()) for (const d of r.dirs) for (const path of d.paths) { const n = Math.floor(path.len / (r.mini ? 1500 : 1300) + 0.6); for (let i = 0; i < n; i++) this.sim.push({ id: `p${k++}`, ref: r.ref, mini: r.mini, dir: d, path, s: ((i + 0.37 + (k % 7) / 9) / n) * path.len, t, speed: r.mini ? 7.2 : 6.2 }); } }
+  async arrivals(stop) { if (!this.url || !stop) return null; const r = await fetch(`${this.url}/stops/${encodeURIComponent(stop)}`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error(r.status); return r.json(); }
+}
