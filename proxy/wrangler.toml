@@ -1,6 +1,8 @@
 name = "gldani-buses"
 main = "worker.js"
 compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
 [vars]
-ALLOW_ORIGIN = "*"
+ALLOW_ORIGIN = "https://irakli-research.github.io"
 # The key is a secret, never a variable here:  npx wrangler secret put TTC_KEY
