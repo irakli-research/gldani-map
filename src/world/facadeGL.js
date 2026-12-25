@@ -73,8 +73,8 @@ void main(){
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
   alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
   if (vNw > 0.) c = mix(c, vec3(1.25,.62,.10)*(dot(c,vec3(.33))*1.25+.03), vNw*.62);
-  float hi = float(id) == uSel ? .34 : float(id) == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = clamp(length(uSH[0])*.7,.02,1.); c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
-  if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*length(uCam-vP)*1.6,.16); c = mix(c, vec3(1.,.09,.04)*(length(uSH[0])*.5+.3), 1.-smoothstep(w*.6,w*1.2,l)); }
+  float hi = float(id) == uSel ? .34 : float(id) == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
+  if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*length(uCam-vP)*1.6,.16); c = mix(c, vec3(1.,.09,.04)*flat_()*1.25, 1.-smoothstep(w*.6,w*1.2,l)); }
   o = vec4(fog(c,vP),1.); }`;
 
 export const DEPTH_VS = GROW + /* glsl */ `in vec3 position; in vec4 aN, aC; void main(){ float s = sink(int(aC.w+.5)); gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(position-vec3(0.,0.,s),1.); }`;

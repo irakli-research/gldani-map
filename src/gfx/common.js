@@ -10,7 +10,7 @@ export const U = {
   uSunDir: v3(0, 0, 1), uSunCol: v3(1, 1, 1), uSkyTex: v(null), uSH: v(Array.from({ length: 9 }, () => new THREE.Vector3())), uGroundCol: v3(0.2, 0.2, 0.18), uFog: v4(),
   uNight: v(0), uLit: v(0.4), uSnow: v(0), uWet: v(0), uSummer: v(0), uWind: v2(),
   uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v([new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]), uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
-  uNoise: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uHov: v(-1), uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0),
+  uNoise: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uHov: v(-1), uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0), uExpo: v(1),
 };
 
 export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: HEAD + vs, fragmentShader: HEAD + LIGHT + fs, uniforms: { ...U, ...uniforms }, ...o });
@@ -26,9 +26,11 @@ vec3 srgb(vec3 c){ return c*c*(c*.305306011+.682171111)+c*.012522878; }
 `;
 
 export const LIGHT = /* glsl */ `
-uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO, uHgt; uniform vec3 uLampC; uniform float uPast; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
+uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO, uHgt; uniform vec3 uLampC; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
 vec2 skyUV(vec3 d){ float t = asin(clamp(d.z,-1.,1.))/(PI*.5); return vec2(atan(d.y,d.x)/(2.*PI)+.5, .5+.5*sign(t)*sqrt(abs(t))); }
 vec3 skyAt(vec3 d, float lod){ return textureLod(uSkyTex, skyUV(d), lod).rgb; }
+/** Light under which a drawn-on colour (lines, layers, marks) looks equally strong by day and by night */
+float flat_(){ return .66/uExpo; }
 vec3 irradiance(vec3 n){ return max(uSH[0]*.282095+uSH[1]*.488603*n.y+uSH[2]*.488603*n.z+uSH[3]*.488603*n.x+uSH[4]*1.092548*n.x*n.y+uSH[5]*1.092548*n.y*n.z+uSH[6]*.315392*(3.*n.z*n.z-1.)+uSH[7]*1.092548*n.x*n.z+uSH[8]*.546274*(n.x*n.x-n.y*n.y), 0.); }
 float tap(sampler2DShadow m, vec3 s){ return texture(m, s); }
 float pcf(sampler2DShadow m, vec3 s, float r){ vec2 d = 1./vec2(textureSize(m,0)); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; vec2 u = vec2(cos(a), sin(a))*r*d, w = vec2(-u.y, u.x);
