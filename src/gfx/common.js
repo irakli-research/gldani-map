@@ -60,6 +60,9 @@ vec3 fog(vec3 c, vec3 p){ vec3 d = p-uCam; float L = length(d); vec3 r = d/max(L
 vec3 snowy(vec3 alb, float up, vec2 p, inout float rough){ float s = smoothstep(.35,.75, up+(noise(p*.09).r-.5)*.5)*uSnow; rough = mix(rough,.75,s); return mix(alb, vec3(.86,.89,.93), s); }
 `;
 
+/** The street mirrored in glass: ground, a soft line of town, sky */
+export const MIRROR = /* glsl */ `vec3 mirror(vec3 r, vec3 p){ float a = atan(r.y,r.x)*9.+p.x*.02, h = .05+.07*noise(vec2(a*.021,.37)).r+.05*step(.5,noise(vec2(floor(a*2.)*.013,.71)).g); vec3 t = irradiance(vec3(r.xy,.1))*vec3(.13,.13,.12); return mix(mix(uGroundCol*.6, t, smoothstep(-.03,.01,r.z)), skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(h-.012,h+.012,r.z)); }`;
+
 export const QUAD = /* glsl */ `precision highp float; in vec2 position; out vec2 vUv; void main(){ vUv = position*.5+.5; gl_Position = vec4(position,0.,1.); }`;
 const tri = new THREE.BufferGeometry(); tri.boundingSphere = new THREE.Sphere(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2));
 const quad = new THREE.Mesh(tri); quad.frustumCulled = false; const qscene = new THREE.Scene(); qscene.add(quad); const qcam = new THREE.Camera();

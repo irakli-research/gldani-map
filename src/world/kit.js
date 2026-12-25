@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { material, plain, HEAD, geometry } from '../gfx/common.js';
 
 /** Material codes (alpha of the vertex colour) */
-export const M = { matte: 0, paint: 1, glass: 2, lamp: 3, metal: 5, rubber: 6, red: 11, amber: 12, green: 13, ad: 14, pole: 16, board: 17, rope: 19, spark: 20, wire: 21 };
+export const M = { matte: 0, paint: 1, glass: 2, lamp: 3, metal: 5, rubber: 6, red: 11, amber: 12, green: 13, ad: 14, pole: 16, rope: 19, spark: 20, wire: 21 };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 export class Kit {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; this.v = 0; this.o = [0, 0, 0, 0]; }
@@ -38,10 +38,9 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == 3) { em = uLampC*on*5.; alb = vec3(.6); }
   else if (m == 11 || m == 12 || m == 13) { float ph = mod(uTime+vB.w*7.,60.), s = m == 11 ? step(28.,ph)*step(ph,58.) : m == 13 ? step(ph,25.) : step(25.,ph)*step(ph,28.); em = (m == 11 ? vec3(1.,.05,.02) : m == 12 ? vec3(1.,.55,.02) : vec3(.05,1.,.42))*s*(1.2+uSunCol.g*.5); alb *= .3; }
   else if (m == 14) { float h = hash1(floor(vB.w*97.)); vec2 q = vUv; vec3 a = mix(vec3(.05,.22,.42),vec3(.55,.08,.10),step(.4,h)); a = mix(a, vec3(.75,.62,.12), step(.75,h)); alb = mix(a, vec3(.85), step(.72,q.y)*step(q.y,.8)*step(.12,q.x)*step(q.x,.7+.2*h)); alb = mix(alb, vec3(.85), step(length((q-vec2(.5,.42))*vec2(1.,1.5)),.22)); em = alb*on*.9; rough = .25; }
-  else if (m == 17) { vec2 q = vUv*vec2(16.,5.); float r = floor(q.y), t = step(hash2(vec2(floor(q.x*2.),r+vB.w)),.62)*step(.25,fract(q.y))*step(fract(q.y),.8); alb = vec3(.01); em = vec3(1.,.55,.08)*t*(.5+uSunCol.g*.3)*step(q.x,15.)*step(.6,q.x); }
   if (m >= 19) { // Christmas lights: warm rope light, cold white lamps, the wires they sit on
     vec3 q = vC.rgb; if (m == 19) { float b = .62+.38*cos(vUv.y*6.2832); em = vec3(1.,.60,.24)*on*3.4*q*mix(b,.8,smoothstep(.3,.9,fwidth(vUv.y))); alb = vec3(.62,.58,.48); } else if (m == 20) { em = vec3(.50,.70,1.)*on*9.*q*(.72+.28*sin(uTime*(.7+hash1(vUv.x)*1.6)+vUv.x*2.4+vB.w*9.)); alb = vec3(.75,.78,.82); } else em = vec3(.26,.42,1.)*on*.035; rough = .5; o = vec4(fog(shade(alb,n,vP,rough,0.,1.,sun)+em,vP),1.); return; }
-  if (m == 14 || m == 17) { o = vec4(fog(shade(alb,n,vP,.2,0.,ao,sun)+em,vP),1.); return; }
+  if (m == 14) { o = vec4(fog(shade(alb,n,vP,.2,0.,ao,sun)+em,vP),1.); return; }
   alb = snowy(alb,n.z,vP.xy,rough); vec3 c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (coat > 0.) { vec3 r = reflect(v,n); float f = (.045+.955*pow(1.-max(-dot(v,n),0.),5.))*coat*(1.-uSnow*max(n.z,0.)); vec3 e = mix(uGroundCol*1.1, skyAt(vec3(r.xy,abs(r.z)+.02),1.5), smoothstep(-.08,.12,r.z)); vec3 h = normalize(uSunDir-v); c = c*(1.-f)+e*f*ao+uSunCol*sun*pow(max(dot(n,h),0.),420.)*2.2*coat; }
   if (vE.w < .5) c *= 1.18; o = vec4(fog(c,vP),1.); }`;
 let mat, dep; export const kitMaterial = () => (mat ??= material(KIT_VS, KIT_FS, {}, { side: THREE.DoubleSide })), kitDepth = (e) => (dep ??= plain(HEAD + KIT_VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', e.depthUniforms(), { side: THREE.DoubleSide }));

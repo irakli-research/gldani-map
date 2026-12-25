@@ -84,6 +84,12 @@ To refresh the data: `pip install -r pipeline/requirements.txt`, then in `pipeli
 
 From 15 December to 31 January Christmas lights are up (`src/world/festive.js`): an angel with a trumpet on every second tall pole of the main streets, shaped after the real decoration, and strings of lamps on about one balcony in sixteen. Which poles and which balconies is by rule, not surveyed.
 
+Shop fronts (`src/shops/`) stand only where the map has a shop, pharmacy, café, bank or similar, on the nearest outer wall of its building. A sign carries the place's own name from OpenStreetMap in one plain lettering, or only the trade where no name is mapped; no trade marks are drawn. Look, goods and colours follow the trade, not the real shop. Lights and shutters follow the opening hours where they are known and the usual hours of the trade otherwise.
+
+Bus stops (`src/stops/`) have a shelter and an arrivals board only where one is recorded; the rest are a pole with a sign. The board shows minutes only from the live feed and only for the present time; without them it lists the routes that call there.
+
+Close to the ground in the shade the picture opens up and loses the blue tint of the sky, as eyes do (`src/world/eye.js`).
+
 Four dogs live on the lawn beside block 49. `node pipeline/dogs.mjs` shapes them from the measurements in `src/dogs/form.js` and writes `public/data/dogs.bin.gz` (36,000 to 60,000 triangles each); run it after any change there. How they move is worked out live: planted feet and leg joints in `body.js`, what they feel like doing in `mind.js`. Their barks are recordings by Joseph Sardin (BigSoundBank, CC0).
 
 Two figures spend their day at the wooden house at the end of the lane. They follow the clock and the weather of the map: coffee on the deck, reading, chopping wood, planing a board, watering, dinner in the yard, television in the evening, bed at 23:00; in rain, frost or darkness they stay in. They are drawn figures and show nobody in particular. `pipeline/people.py` builds their meshes from MakeHuman community parts (CC0) and grows the curls; `src/people/life.js` holds the timetable, `moves.js` what each doing looks like, `walk.js` the footsteps on lawn, steps and stair.

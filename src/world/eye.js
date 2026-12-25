@@ -1,0 +1,25 @@
+// The eye's adaptation: close to the ground in the shadow of a block, the picture opens up and loses the blue of the sky, as eyes and cameras do.
+import { U } from '../gfx/common.js';
+const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+/** Exposure for a mean luminance: bright days are held back, nights lifted, dusk in between */
+export const expose = (lum) => 0.36 / (lum ** 0.8 * 0.62 + 0.022);
+const luma = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+/** How far to open in full shade (1 = not at all), and the gains that take the sky's tint out. up: light of the sky, open: exposure in the open */
+export function inShade(up, open) { const l = luma(up); return { gain: Math.min(Math.max((expose(0.32 * 0.85 * l * 0.62) * 0.92) / open, 1), 2.7), tint: l > 1e-6 ? up.map((v) => Math.min(Math.max(1 + (l / Math.max(v, 1e-6) - 1) * 0.42, 0.7), 1.4)) : [1, 1, 1] }; }
+
+const PTS = [[0.5, 0.5], [0.25, 0.55], [0.75, 0.55], [0.5, 0.7], [0.2, 0.78], [0.8, 0.78], [0.38, 0.38], [0.62, 0.38], [0.12, 0.42], [0.88, 0.42], [0.5, 0.88]];
+export class Eye {
+  constructor(w) { this.w = w; this.k = null; this.goal = 0; this.at = -1e9; this.key = ''; }
+  /** Share of the picture that no sun reaches, 0 to 1; the sky counts as light */
+  shade() {
+    const { w } = this, { e } = w, s = U.uSunDir.value; if (s.z < 0.02 || U.uSunCol.value.y < 1e-3) return 1; let n = 0;
+    for (const [u, v] of PTS) { const h = w.pick(u * e.W, v * e.H); if (!h) continue; const o = w.eye, L = Math.hypot(o[0] - h.x, o[1] - h.y, o[2] - h.z) || 1, q = [0, 1, 2].map((i) => [h.x, h.y, h.z][i] + ((o[i] - [h.x, h.y, h.z][i]) / L) * 0.6); if (!w.sees(q[0], q[1], q[2], 1.6, [q[0] + s.x * 400, q[1] + s.y * 400, q[2] + s.z * 400])) n++; } return n / PTS.length;
+  }
+  /** now: without the slow adjustment. Returns true while the eye is still adjusting */
+  update(t, now) {
+    const { w } = this, { sky, post } = w.e, v = w.view, near = 1 - smooth(110, 420, v.dist), s = U.uSunDir.value;
+    if (now || t - this.at > 240) { const key = near ? [v.x, v.y, v.z, v.dist, v.az, v.el, s.x * 50, s.y * 50, s.z * 50].map((q) => q.toFixed(1)).join() : ''; if (key !== this.key) { this.key = key; this.goal = near ? near * smooth(0.3, 0.95, this.shade()) : 0; } this.dt = 0; this.at = t; }
+    const d = Math.min(Math.max(t - (this.t ?? t), 0), 100); this.t = t; this.k = this.k == null || now ? this.goal : this.k + (this.goal - this.k) * (1 - Math.exp(-d / 420)); if (Math.abs(this.goal - this.k) < 0.004) this.k = this.goal;
+    const { gain, tint } = sky.shade, k = this.k; sky.exposure = U.uExpo.value = sky.open * (1 + (gain - 1) * k); post.f.uTint.value.set(...tint.map((q) => 1 + (q - 1) * k)); return this.k !== this.goal;
+  }
+}
