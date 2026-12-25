@@ -1,0 +1,50 @@
+// Frame graph of the 3D view: shadows, scene, post. Holds the camera and everything drawable.
+import * as THREE from 'three';
+import { U, makeNoise } from './common.js';
+import { Shadows } from './shadows.js';
+import { Sky } from './sky.js';
+import { Post } from './post.js';
+import { clamp } from '../util.js';
+
+/** What each quality step costs: pixels, shadow size, multisampling, ground map size, draw distances */
+export const QUALITY = [
+  { name: 'low', px: 1.0e6, dpr: 1, shadow: 1024, msaa: 0, map: 1024, ao: false, near: 0.55, trees: 0.45 },
+  { name: 'medium', px: 1.9e6, dpr: 1.35, shadow: 2048, msaa: 2, map: 1536, ao: true, near: 0.8, trees: 0.75 },
+  { name: 'high', px: 3.6e6, dpr: 2, shadow: 2048, msaa: 4, map: 2048, ao: true, near: 1, trees: 1 },
+  { name: 'ultra', px: 7.5e6, dpr: 2, shadow: 4096, msaa: 4, map: 2048, ao: true, near: 1.5, trees: 1 },
+];
+export function guessQuality(gl) {
+  const d = gl.getExtension('WEBGL_debug_renderer_info'), name = d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : '', phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+  if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return 0; if (phone) return /apple gpu|adreno \(tm\) [78]|mali-g7[1-9]|mali-g[89]/i.test(name) ? 1 : 0; if (/apple m\d|rtx|radeon rx|geforce gtx 1[06]|arc/i.test(name)) return 2; return /apple/i.test(name) ? 2 : 1;
+}
+
+export class Engine {
+  constructor(canvas, { quality } = {}) {
+    const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false })); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.sortObjects = true;
+    this.level = quality ?? guessQuality(r.getContext()); this.q = { ...QUALITY[this.level] }; this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(38, 1, 1, 30000); this.cam.up.set(0, 0, 1); this.sh = new Shadows(this.q.shadow); this.sky = new Sky(r); this.post = new Post(r); U.uNoise.value = makeNoise(); this.scene.add(this.sky.dome); this.sh.scene.matrixWorldAutoUpdate = false;
+    this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.wx = null;
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setTimeout(() => location.reload(), 900); });
+  }
+  /** Adds a drawable; `depth` is its material for the shadow maps, `maps` which of the three it is drawn in */
+  add(geo, mat, { depth, maps = [true, true, true], order = 0, cull = true } = {}) {
+    const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; this.sh.scene.add(s); m.userData.shadow = s; } return m;
+  }
+  show(m, on) { m.visible = on; if (m.userData.shadow) m.userData.shadow.userData.on = on; }
+  /** Uniforms for a depth material: the shadow map's matrix in place of the camera's */
+  depthUniforms(extra) { return { ...U, ...extra, uVP: this.sh.vp, uR: this.sh.right, uU: this.sh.upv, uMap: this.sh.index }; }
+  resize() {
+    const c = this.r.domElement, W = c.clientWidth || innerWidth, H = c.clientHeight || innerHeight; let dpr = Math.min(devicePixelRatio || 1, this.q.dpr) * this.scale; if (W * H * dpr * dpr > this.q.px) dpr = Math.sqrt(this.q.px / (W * H)) * Math.min(this.scale * 1.0, 1);
+    if (this.W === W && this.H === H && Math.abs((this.dpr || 0) - dpr) < 0.01) return; Object.assign(this, { W, H, dpr }); this.r.setPixelRatio(dpr); this.r.setSize(W, H, false); const w = Math.floor(W * dpr), h = Math.floor(H * dpr); this.post.size(w, h, this.q.msaa); this.cam.aspect = W / H; this.dirty = true;
+  }
+  /** eye and target in board coordinates */
+  look(eye, target, near) { const c = this.cam; c.position.set(...eye); c.lookAt(target[0], target[1], target[2]); c.near = near; c.far = 42000; c.updateProjectionMatrix(); c.updateMatrixWorld(true); this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); this.inv.copy(this.vp).invert(); U.uVP.value.copy(this.vp); U.uCam.value.copy(c.position); U.uPx.value = (2 * Math.tan((c.fov * Math.PI) / 360)) / (this.H * this.dpr); this.sky.du.uInv.value.copy(this.inv); }
+  light(L, w, bearing) { this.sky.update(L, w, bearing); this.L = L; this.wx = w; this.dirty = true; }
+  render(t) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); this.sh.update(r, this.focus, this.fr, this.moving, this.whole); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); this.post.run(this.cam, this.sky.exposure, this.q.ao); this.dirty = false; }
+
+  /** Direction from the eye through a screen position */
+  ray(px, py) { const v = new THREE.Vector3((px / this.W) * 2 - 1, 1 - (py / this.H) * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(); return [v.x, v.y, v.z]; }
+  /** Screen position and distance of a point; null behind the eye */
+  project(x, y, z) { const e = this.vp.elements, w = e[3] * x + e[7] * y + e[11] * z + e[15]; if (w < 0.1) return null; return [((e[0] * x + e[4] * y + e[8] * z + e[12]) / w * 0.5 + 0.5) * this.W, (0.5 - ((e[1] * x + e[5] * y + e[9] * z + e[13]) / w) * 0.5) * this.H, w]; }
+  /** Keeps the frame rate: lowers resolution first, then the quality step; raises it again when there is room */
+  adapt(dt) { if (dt > 400) return false; this.ema = (this.ema ?? 16) * 0.94 + dt * 0.06; this.k = (this.k || 0) + 1; if (this.k < 50) return false; const s = this.scale; if (this.ema > 30 && s > 0.5) this.scale = clamp(s * 0.85, 0.5, 1); else if (this.ema < 14 && s < 1 && !(this.raised > 2)) { this.scale = clamp(s * 1.12, 0.5, 1); this.raised = (this.raised || 0) + 1; } else return false; this.k = 0; this.ema = 20; this.resize(); return true; }
+}

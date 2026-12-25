@@ -1,0 +1,53 @@
+// Plans every facade: which bay holds a window, a balcony, a stair or a shop. Patterns follow the block types seen in Gldani
+// (white slabs, "castles" with joint grid and battlements, slabs with patterned concrete screens on the stairs, 16-storey towers).
+// Where a door, a stair count or a series is known it is used; the rest is typical for the type.
+import { hash } from '../util.js';
+
+export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5, infill: 6, lattice: 7, stair: 8, door: 9, shop: 10, curtain: 11, garage: 12, wide: 13, frame: 14, siding: 15 };
+export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mono: 5, modern: 6, house: 7, shop: 8, works: 9, school: 10, garage: 11, church: 12, site: 13, plaza: 14, mall: 15, kiosk: 16, unfinished: 17 };
+const C = CELL, S = STYLE;
+
+/** Style of a building from its researched series, its type and age */
+export function styleOf(b, info, kind) {
+  const s = info?.series, h = hash(b.id * 7 + 3), nm = b.name?.[1] || '';
+  if (/Gldani Plaza/i.test(nm)) return S.plaza; if (/City Mall/i.test(nm)) return S.mall;
+  if (kind === 1) { if (s === 'P9-slab') return hash(Math.round(b.cx / 260) * 31 + Math.round(b.cy / 260)) < 0.55 ? S.white : S.lattice; if (s === 'P9-stepped') return h < 0.72 ? S.castle : S.lattice; if (s === 'P9-angled') return h < 0.5 ? S.lattice : S.white; if (s === 'P9-point') return h < 0.6 ? S.castle : S.white; if (/^T16/.test(s || '')) return S.tower; if (s === 'Monolit-1') return S.mono; return b.floors >= 10 || info?.era === 'post-Soviet' || (info?.y0 || 0) > 1995 ? S.modern : h < 0.5 ? S.white : S.lattice; }
+  return { 0: b.area > 260 ? S.plaster : S.kiosk, 2: h < 0.1 ? S.unfinished : S.house, 3: S.garage, 4: S.school, 5: S.school, 6: S.church, 7: S.shop, 8: S.works, 9: S.school, 10: S.school, 11: S.kiosk, 12: S.site, 13: S.works }[kind] ?? S.plaster;
+}
+const BAY = [3.4, 2.6, 3.1, 2.75, 3.2, 3.1, 3.3, 3.1, 4, 4.4, 3.4, 3, 9, 3.4, 4.2, 5, 2.6, 3.2];
+
+/**
+ * One wall. Returns { nb, cells: Uint8Array(nb * F * 4), balc: [[bay, floor, variant]], props }.
+ * w: { L, i (edge index), long (share of the longest edge), doors: [distance along the wall], street: faces a main street }
+ */
+export function planWall(b, st, w, F) {
+  const L = w.L, id = b.id, r = (k) => hash(id * 131 + w.i * 977 + k), tiny = L < 2.2, nb = Math.max(1, Math.round(L / BAY[st])), n = Math.max(F, 1), cells = new Uint8Array(nb * n * 4), balc = [], col = new Uint8Array(nb), bw = L / nb;
+  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || w.long < 0.45; if (tiny) return { nb: 1, cells: cells.slice(0, n * 4), balc };
+  if (slab) {
+    const doors = w.doors.map((d) => Math.min(nb - 1, Math.floor(d / bw))), sect = Math.max(4, Math.round(15.6 / bw)), stairs = new Set(doors); let front = doors.length > 0;
+    if (!front && !end && st === S.lattice) { const m = Math.max(1, Math.round(L / 15.6)); for (let k = 0; k < m; k++) stairs.add(Math.floor(((k + 0.5) / m) * nb)); }
+    for (let k = 0; k < nb; k++) col[k] = r(k * 3) < 0.68 ? C.win : C.small;
+    if (end) { for (let k = 0; k < nb; k++) col[k] = nb < 3 ? (k === 0 && r(5) < 0.5 ? C.small : C.blank) : k === 0 || k === nb - 1 ? (r(9) < 0.45 ? C.balc : C.win) : r(k) < 0.45 ? C.small : C.blank; }
+    else { for (let k = 0; k < nb; k++) { const q = ((k + Math.floor(r(1) * sect)) % sect + sect) % sect; if (st === S.castle ? q % 3 === 1 : q === 1 || (q === 4 && !front && st === S.lattice)) col[k] = C.balc; } if (nb > 5 && st !== S.white) { col[0] = C.balc; } for (const k of stairs) { col[k] = st === S.lattice ? C.lattice : C.stair; if (col[k - 1] === C.balc) col[k - 1] = C.win; if (k + 2 < nb && col[k + 1] !== C.lattice) col[k + 2] = col[k + 2] === C.lattice ? C.lattice : C.balc; } }
+    w.stairBays = doors;
+  } else if (st === S.tower) { for (let k = 0; k < nb; k++) col[k] = end ? (k % 3 === 1 ? C.small : C.blank) : k === 0 || k === nb - 1 ? C.balc : (k % 3 === 1 ? C.loggia : r(k) < 0.7 ? C.win : C.small); if (w.i % 4 === 1 && nb > 4) col[nb >> 1] = C.lattice; }
+  else if (st === S.mono) for (let k = 0; k < nb; k++) col[k] = !big ? C.blank : k % 4 === 1 || k % 4 === 2 ? C.loggia : C.win;
+  else if (st === S.modern) { const p = Math.floor(r(2) * 3); for (let k = 0; k < nb; k++) col[k] = !big && nb < 3 ? (r(k) < 0.4 ? C.win : C.blank) : (k + p) % 4 === 1 ? C.balc : (k + p) % 4 === 2 && r(3) < 0.5 ? C.balc : (k + p) % 7 === 6 ? C.wide : C.win; }
+  else if (st === S.house || st === S.unfinished) for (let k = 0; k < nb; k++) col[k] = r(k) < (big ? 0.62 : 0.5) ? (r(k + 40) < 0.6 ? C.win : C.small) : C.blank;
+  else if (st === S.school || st === S.plaster) for (let k = 0; k < nb; k++) col[k] = big ? (r(k) < 0.92 ? C.wide : C.blank) : r(k) < 0.45 ? C.win : C.blank;
+  else if (st === S.shop) for (let k = 0; k < nb; k++) col[k] = big ? (r(1) < 0.45 ? C.curtain : C.wide) : r(k) < 0.4 ? C.wide : C.blank;
+  else if (st === S.works) for (let k = 0; k < nb; k++) col[k] = r(k) < 0.28 && big ? C.wide : C.siding;
+  else if (st === S.garage) for (let k = 0; k < nb; k++) col[k] = w.long > 0.9 && w.first ? C.garage : C.blank;
+  else if (st === S.site) for (let k = 0; k < nb; k++) col[k] = C.frame;
+  else if (st === S.kiosk) for (let k = 0; k < nb; k++) col[k] = w.first ? C.shop : r(k) < 0.3 ? C.small : C.blank;
+  else if (st === S.plaza) for (let k = 0; k < nb; k++) col[k] = big && k % 6 > 3 ? C.curtain : C.blank;
+  const shops = w.street && big && (st === S.shop || st === S.plaza || st === S.modern || (slab && r(71) < 0.55) || (st === S.tower && r(72) < 0.4));
+  for (let f = 0; f < n; f++) for (let k = 0; k < nb; k++) {
+    let t = col[k]; const q = (f * nb + k) * 4, a = hash(id * 61 + w.i * 13007 + f * 389 + k * 7919), c = hash(id * 17 + w.i * 401 + f * 1213 + k * 3331), e = hash(id * 29 + w.i * 211 + f * 5581 + k * 1871);
+    if (t === C.balc) { if (f === 0 && b.kind === 1) t = shops ? C.shop : C.win; else if (st === S.house || L < 5) t = C.win; else balc.push([k, f, a, c]); }
+    if (f === 0) { if (w.stairBays?.includes(k)) t = C.door; else if (shops && t !== C.lattice) t = C.shop; else if (st === S.lattice && t === C.lattice) t = C.blank; else if ((st === S.house || st === S.school || st === S.unfinished) && w.first && k === nb >> 1) t = C.door; else if (st === S.shop && w.first) t = C.shop; else if (st === S.mall && w.first && k % 5 === 2) t = C.shop; }
+    if (t === C.loggia && a < 0.62) t = a < 0.12 ? C.infill : C.glazed; if (slab && (t === C.win || t === C.small) && a > 0.985) t = C.infill;
+    cells[q] = t; cells[q + 1] = a * 255; cells[q + 2] = c * 255; cells[q + 3] = e * 255;
+  }
+  return { nb, cells, balc, shops };
+}

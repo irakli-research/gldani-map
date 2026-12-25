@@ -31,6 +31,18 @@ export async function loadBoard(base = './data/') {
   return { ...s, bin, z, D, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
 }
 const sample = (a, k) => a.filter((_, i) => i % k === 0);
+/** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py) */
+export async function loadStreets(d, base = './data/') {
+  const [b, s] = await Promise.all([get(base + 'streets.bin.gz').then(gunzip).then(unpack), get(base + 'streets.json').then((r) => r.json())]), { x0, y0 } = d.meta;
+  const xy = (a) => { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 2) { o[i] = a[i] / 16 + x0; o[i + 1] = a[i + 1] / 16 + y0; } return o; }, ang = (a) => Float32Array.from(a, (v) => (v / 65535) * Math.PI * 2);
+  return { ...s, bin: b, s_xy: xy(b.s_xy), l_xy: xy(b.l_xy), c_xy: xy(b.c_xy), c_a: ang(b.c_a), w_xy: xy(b.w_xy), v_xy: xy(b.v_xy), f_xy: xy(b.f_xy), f_a: ang(b.f_a) };
+}
+/** Hills, neighbouring buildings and power lines outside the board (pipeline/context.py) */
+export async function loadContext(base = './data/') {
+  const [b, s] = await Promise.all([get(base + 'context.bin.gz').then(gunzip).then(unpack), get(base + 'context.json').then((r) => r.json())]);
+  return { ...s, bin: b, zn: undeltaS(b.near, s.near.nx, 0.1), zf: undeltaS(b.far, s.far.nx, 0.1) };
+}
+function undeltaS(d, nx, k) { const o = new Float32Array(d.length); for (let i = 0; i < d.length; i += nx) for (let j = 0, v = 0; j < nx; j++) { v += d[i + j]; o[i + j] = v * k; } return o; }
 export async function loadHydro(base = './data/') {
   const [bin, m] = await Promise.all([get(base + 'hydro.bin.gz').then(gunzip).then(unpack), get(base + 'hydro.json').then((r) => r.json())]);
   return { ...m, bed: undelta(bin.z, m.nx, 0.01), cls: bin.cls, aux: bin.aux };

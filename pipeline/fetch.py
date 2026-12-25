@@ -12,7 +12,7 @@ def osm():
              rel=f'[out:json][timeout:100][bbox:{BB}];(' + ''.join(f'relation["{k}"];' for k in ('building', 'landuse', 'natural', 'leisure', 'amenity', 'highway')) + 'relation["place"~"city_block|neighbourhood|quarter|village|suburb"];relation["type"="building"];);out geom;',
              routes='[out:json][timeout:180];relation["type"="route"]["route"~"bus|minibus|share_taxi|trolleybus|subway|tram"](41.7880,44.8060,41.8330,44.8480);out body geom;')
     for n, q in Q.items():
-        b = get('https://overpass-api.de/api/interpreter', urllib.parse.urlencode({'data': q}).encode()); json.loads(b); open(f'{RAW}/{n}.json', 'wb').write(b); print('osm', n, len(b))
+        b = get('https://overpass.kumi.systems/api/interpreter', urllib.parse.urlencode({'data': q}).encode()); json.loads(b); open(f'{RAW}/{n}.json', 'wb').write(b); print('osm', n, len(b))
 
 def terrain():
     import numpy as np, rasterio
