@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>გლდანი: ცოცხალი არქიტექტურული ნახაზი</title>
-<meta name="description" content="Gldani, Tbilisi as a living architectural drawing: real building heights, buses, weather, sunlight and rainwater flow." />
-<meta property="og:title" content="გლდანი / Gldani" /><meta property="og:description" content="A living architectural drawing of Gldani, Tbilisi" /><meta property="og:image" content="https://irakli-research.github.io/gldani-map/cover.jpg" /><meta property="og:type" content="website" />
-<meta name="theme-color" content="#eff3f4" />
+<title>გლდანი: ცოცხალი 3D რუკა</title>
+<meta name="description" content="გლდანი სამ განზომილებაში: ყველა კორპუსი, ქუჩა, გაჩერება და ხე, ავტობუსები, 1100-ზე მეტი ადგილი, ამინდი, მზე და წვიმის წყალი. Gldani, Tbilisi in 3D." />
+<meta property="og:title" content="გლდანი / Gldani" /><meta property="og:description" content="Every block, street, stop and tree of Gldani, Tbilisi in a living 3D map" /><meta property="og:image" content="https://irakli-research.github.io/gldani-map/cover.jpg" /><meta property="og:type" content="website" />
+<meta name="theme-color" content="#f3f5f4" />
 <link rel="icon" href="./icon.svg" type="image/svg+xml" />
 <link rel="preload" href="./fonts/georgian.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-<canvas id="gl" tabindex="0" role="application"></canvas><canvas id="text" aria-hidden="true"></canvas>
-<div id="veil"><div class="t">ᲒᲚᲓᲐᲜᲘ</div><div class="l"></div><div class="m"></div></div>
+<canvas id="gl" tabindex="0" role="application" aria-label="გლდანის 3D რუკა"></canvas><canvas id="text" aria-hidden="true"></canvas>
+<div id="ui"></div>
+<div id="veil"><div class="vp"><b>გლდანი</b><span>იტვირთება</span></div></div>
 <noscript>This map needs JavaScript. / რუკას სჭირდება JavaScript.</noscript>
 <script type="module" src="/src/main.js"></script>
 </body>

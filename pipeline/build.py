@@ -82,7 +82,7 @@ R = list(zip(*rows)); sect['b_rings'], sect['b_base'], sect['b_top'] = np.array(
 for n, j in (('b_floors', 3), ('b_kind', 4), ('b_md', 5), ('b_src', 6), ('b_roof', 7)): sect[n] = np.array(R[j], 'u1')
 sect['b_osm'], sect['b_num'], sect['b_st'] = np.array(R[8], 'u4'), np.array(R[9], 'u2'), np.array(R[10], 'u2'); sect['b_rel'] = np.array(['members' in b[0] for b in B], 'u1')
 sect['b_rn'], sect['b_xy'] = np.array(rings, 'u2'), num(np.concatenate(verts), 10, 'i2'); strings['num'], strings['st'] = list(snum), list(sst)
-strings['bname'] = {i: [t.get('name:ka') or t['name'], t.get('name:en', '')] for i, (e, t, *_) in enumerate(B) if 'name' in t}
+strings['bname'] = {i: [t.get('name:ka') or KA.get(t['name'], t['name']), t.get('name:en', '')] for i, (e, t, *_) in enumerate(B) if 'name' in t}
 print('buildings', len(B), 'height source', dict(src_n), hstat, 'kinds', collections.Counter(b[4] for b in B), 'pitched', sum(r[7] in (1, 2) for r in rows))
 
 # ---- ground areas (painted in this order)
@@ -114,7 +114,7 @@ for e in osm:
     for s in ([g] if g.geom_type == 'LineString' else getattr(g, 'geoms', [])):
         if s.geom_type != 'LineString' or s.length < 3: continue
         s = s.simplify(.4); c = np.array(s.coords); rcl.append(rc[t['highway']] | (16 if t.get('bridge') == 'yes' else 0) | (32 if t.get('lit') == 'yes' else 0)); rw.append(round(road_width(t) * 10)); rn.append(len(c)); rv.append(c)
-        if 'name' in t and rc[t['highway']] < 6: names[(t.get('name:ka') or t['name'], t.get('name:en', ''), min(rc[t['highway']], 3))].append(s)
+        if 'name' in t and rc[t['highway']] < 6: names[(t.get('name:ka') or KA.get(t['name'], t['name']), t.get('name:en', ''), min(rc[t['highway']], 3))].append(s)
 sect['r_class'], sect['r_w'], sect['r_n'], sect['r_xy'] = np.array(rcl, 'u1'), np.array(rw, 'u1'), np.array(rn, 'u2'), num(np.concatenate(rv), 10, 'i2')
 lab = []
 for (ka, en, c), ls in names.items():
@@ -184,10 +184,11 @@ np.savez_compressed(f'{WORK}/canopy2.npz', can=can); print('trees', len(tx), 'ma
 ix, iy = (gx >= X0) & (gx <= X1), (gy >= Y0) & (gy <= Y1); z = num(Z[np.ix_(iy, ix)] - ZB, 100, 'i4'); dz = np.diff(z, axis=1, prepend=0).astype('i2'); sect['z'] = dz
 
 # ---- transit
+KA = {'Niko Ketskhoveli Street': 'ნიკო კეცხოველის ქუჩა'}  # stops that the map names only in English
 ST = {n['id']: n for n in nodes if n['tags'].get('highway') == 'bus_stop' or n['tags'].get('public_transport') == 'platform'}; stops, sidx = [], {}
 for i, n in ST.items():
     p = to_board(n['lon'], n['lat'])
-    if bp.contains(Point(p)) and n['tags'].get('name'): t = n['tags']; sidx[i] = len(stops); stops.append([t.get('gtfs:stop_id', ''), t.get('name:ka') or t['name'], t.get('name:en', ''), round(float(p[0]), 1), round(float(p[1]), 1), [], int(t.get('shelter') == 'yes')])
+    if bp.contains(Point(p)) and n['tags'].get('name'): t = n['tags']; sidx[i] = len(stops); stops.append([t.get('gtfs:stop_id', ''), t.get('name:ka') or KA.get(t['name'], t['name']), t.get('name:en', ''), round(float(p[0]), 1), round(float(p[1]), 1), [], int(t.get('shelter') == 'yes')])
 def clip(pts, area):
     """Parts of a path inside `area`, in travel order. A plain intersection would also cut the path wherever it crosses itself."""
     out = []

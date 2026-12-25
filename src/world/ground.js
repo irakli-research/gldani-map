@@ -54,7 +54,7 @@ export class Ground {
   refresh() { for (const l of this.lv) l.x = 1e9; this.e.dirty = true; }
 
   build(ctx) {
-    const { d, e } = this, { nx, ny, x0, y0 } = d.meta, D = d.D, z = d.z, at = (i, j) => z[clamp(j, 0, ny - 1) * nx + clamp(i, 0, nx - 1)], T = 26, tex = (this.gu = { uL0: { value: this.lv[0].rt.texture }, uL1: { value: this.lv[1].rt.texture }, uL2: { value: this.lv[2].rt.texture }, uL3: { value: this.lv[3].rt.texture }, uR: { value: this.lv.map((l) => l.rect) }, uContour: { value: 0 }, uHeat: { value: null }, uHeatK: { value: 0 }, uWater: { value: null }, uWaterK: { value: 0 }, uWaterR: { value: new THREE.Vector4() }, uCut: { value: new THREE.Vector4(0, 0, 0, 0) } });
+    const { d, e } = this, { nx, ny, x0, y0 } = d.meta, D = d.D, z = d.z, at = (i, j) => z[clamp(j, 0, ny - 1) * nx + clamp(i, 0, nx - 1)], T = 26, tex = (this.gu = { uL0: { value: this.lv[0].rt.texture }, uL1: { value: this.lv[1].rt.texture }, uL2: { value: this.lv[2].rt.texture }, uL3: { value: this.lv[3].rt.texture }, uR: { value: this.lv.map((l) => l.rect) }, uContour: { value: 0 }, uHeat: { value: null }, uHeatK: { value: 0 }, uHeatP: { value: 0 }, uWaterM: { value: 0 }, uWater: { value: null }, uWaterK: { value: 0 }, uWaterR: { value: new THREE.Vector4() }, uCut: { value: new THREE.Vector4(0, 0, 0, 0) } });
     const mat = material(`in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`, GROUND_FS, tex), dep = plain(`${HEAD} in vec3 position; void main(){ gl_Position = uVP*vec4(position-vec3(0.,0.,.25),1.); }`, `precision mediump float; out vec4 o; void main(){ o = vec4(1.); }`, e.depthUniforms(), { side: THREE.DoubleSide });
     for (let tj = 0; tj < ny - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) { // tiles, so that only what is in view is drawn
       const w = Math.min(T, nx - 1 - ti) + 1, h = Math.min(T, ny - 1 - tj) + 1, p = new Float32Array(w * h * 3), n = new Float32Array(w * h * 3), ix = []; let lo = 1e9, hi = -1e9;
@@ -71,9 +71,12 @@ export class Ground {
   }
 }
 
-const GROUND_FS = /* glsl */ `in vec3 vP, vN; out vec4 o; uniform sampler2D uL0, uL1, uL2, uL3, uHeat, uWater; uniform vec4 uR[4], uWaterR, uCut; uniform float uContour, uHeatK, uWaterK;
+const GROUND_FS = /* glsl */ `in vec3 vP, vN; out vec4 o; uniform sampler2D uL0, uL1, uL2, uL3, uHeat, uWater; uniform vec4 uR[4], uWaterR, uCut; uniform float uContour, uHeatK, uHeatP, uWaterK, uWaterM;
 vec4 layer(vec2 p){ vec2 q = (p-uR[3].xy)/uR[3].zw; vec4 c = texture(uL3,q); vec2 a = (p-uR[2].xy)/uR[2].zw, b = (p-uR[1].xy)/uR[1].zw, d = (p-uR[0].xy)/uR[0].zw; vec4 c2 = texture(uL2,a), c1 = texture(uL1,b), c0 = texture(uL0,d); vec2 e = abs(a-.5); c = mix(c2,c,smoothstep(.44,.495,max(e.x,e.y))); e = abs(b-.5); c = mix(c1,c,smoothstep(.44,.495,max(e.x,e.y))); e = abs(d-.5); return mix(c0,c,smoothstep(.42,.495,max(e.x,e.y))); }
 bool inside(vec2 p){ return p.x>-1000.&&p.x<1290.&&p.y>-1760.&&p.y<2130.&&!(p.x>110.&&p.y<-1480.+(p.x-110.)*.724576); }
+vec4 wat(vec2 q){ vec2 i = floor(q-.5), f = q-.5-i; ivec2 p = ivec2(i), m = textureSize(uWater,0)-1; return mix(mix(texelFetch(uWater,clamp(p,ivec2(0),m),0),texelFetch(uWater,clamp(p+ivec2(1,0),ivec2(0),m),0),f.x), mix(texelFetch(uWater,clamp(p+ivec2(0,1),ivec2(0),m),0),texelFetch(uWater,clamp(p+ivec2(1,1),ivec2(0),m),0),f.x), f.y); }
+vec3 leaf(float t){ t = clamp(t,0.,1.); vec3 a = vec3(.62,.52,.42), b = vec3(.86,.80,.52), c = vec3(.35,.62,.28), d = vec3(.03,.28,.12); return t < .33 ? mix(a,b,t*3.) : t < .66 ? mix(b,c,(t-.33)*3.) : mix(c,d,(t-.66)*2.95); }
+vec3 deep_(float d){ vec3 a = vec3(.52,.76,.86), b = vec3(.19,.55,.76), c = vec3(.06,.30,.58), e = vec3(.015,.10,.30); return d < .15 ? mix(a,b,d/.15) : d < .5 ? mix(b,c,(d-.15)/.35) : mix(c,e,clamp((d-.5)/.8,0.,1.)); }
 vec3 heat(float t){ t = clamp(t,0.,1.); vec3 a = vec3(.10,.09,.22), b = vec3(.45,.16,.42), c = vec3(.90,.42,.28), d = vec3(1.,.86,.47); return t < .33 ? mix(a,b,t*3.) : t < .66 ? mix(b,c,(t-.33)*3.) : mix(c,d,(t-.66)*2.95); }
 void main(){ if (!inside(vP.xy)) discard; vec4 m = layer(vP.xy); vec3 alb = srgb(m.rgb); float k = m.a, dist = length(uCam-vP), nearK = 1.-smoothstep(25.,160.,dist), rough = .93; vec3 n = normalize(vN);
   float grass = smoothstep(.72,.95,k), slab = smoothstep(.15,.27,k)*(1.-smoothstep(.36,.45,k)), asph = 1.-smoothstep(.06,.2,k), soil = clamp(1.-grass-slab-asph,0.,1.);
@@ -83,6 +86,9 @@ void main(){ if (!inside(vP.xy)) discard; vec4 m = layer(vP.xy); vec3 alb = srgb
     t *= mix(1., .55+.62*a.g+.35*(f.b-.5), grass); t *= mix(1., .74+.52*a.g, soil); alb *= mix(vec3(1.), t, nearK); n = normalize(n+vec3(g*(1.1*grass+.55*asph+.7*soil+.3*slab)*nearK, 0.)); }
   rough = mix(rough,.97,grass); float pud = smoothstep(.56,.72,noise(vP.xy*.021+.6).r)*uWet*(1.-grass); alb *= 1.-.42*uWet*(1.-.6*grass); rough = mix(rough, .42, uWet*(1.-grass)); rough = mix(rough,.06,pud); n = normalize(mix(n, vec3(0.,0.,1.), pud*.8)); alb = snowy(alb, n.z*(1.-.45*asph), vP.xy, rough);
   float ao = groundAO(vP.xy), sun = sunShadow(vP,normalize(vN)); vec3 c = shade(alb,n,vP,rough,0.,ao,sun);
-  if (uHeatK > 0.) { float h = texture(uHeat,(vP.xy-uBoard.xy)/uBoard.zw).r; c = mix(c, heat(h)*(.25+.75*ao)*(length(uSH[0])*.4+.25), uHeatK); }
+  if (uHeatK > 0.) { float h = texture(uHeat,(vP.xy-uBoard.xy)/uBoard.zw).r; float lum = (.25+.75*ao)*(length(uSH[0])*.4+.25); c = mix(c, (uHeatP > .5 ? leaf(h) : heat(h))*lum*(.8+.4*sun), uHeatK); }
   if (uContour > 0.) { float h = (vP.z+440.)/5., l = 1.-smoothstep(.5,1.6,abs(fract(h+.5)-.5)/fwidth(h)); c = mix(c, c*.35, l*uContour*.6); }
+  if (uWaterK > 0.) { vec4 w = wat((vP.xy-uWaterR.xy)/uWaterR.zw); float d = uWaterM < .5 ? w.x : w.y, a = uWaterM > 1.5 ? smoothstep(.03,.08,d) : .5*smoothstep(.004,.022,d)+.5*smoothstep(.022,.09,d); if (a > 0.) { float lum = .16+length(uSH[0])*.42; vec3 q; if (uWaterM > 1.5) { float hv = max(w.w, d < .3 ? 0. : d*.3); q = hv < .3 && d < .3 ? vec3(.90,.74,.30) : hv < .6 && d < .5 ? vec3(.88,.45,.12) : hv < 1. && d < 1.2 ? vec3(.74,.20,.08) : vec3(.42,.03,.05); q *= lum; }
+    else { vec2 f = vP.xy*.13+vec2(uTime*.05,-uTime*.03); vec3 wn = normalize(vec3((noise(f).rg-noise(f+.013).rg)*2.2, 1.)), v = normalize(vP-uCam), r = reflect(v,wn); r.z = abs(r.z); float fr = .02+.6*pow(1.-max(-dot(v,wn),0.),5.); q = mix(deep_(d)*lum, skyAt(r,1.5), fr)+uSunCol*sun*pow(max(dot(r,uSunDir),0.),260.)*1.5; } float rim = 1.-smoothstep(0.,1.3,abs(d-.06)/max(fwidth(d),1e-5)); c = mix(c, q, a*.93*uWaterK); c = mix(c, vec3(.02,.09,.2)*lum*2., rim*.5*uWaterK); } }
+  if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*dist*1.6,.16); c = mix(c, vec3(1.,.09,.04)*(length(uSH[0])*.5+.3), 1.-smoothstep(w*.6,w*1.2,l)); }
   o = vec4(fog(c,vP),1.); }`;

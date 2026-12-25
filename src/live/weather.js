@@ -10,7 +10,7 @@ export class Weather {
     try {
       const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!force && c && Date.now() - c.t < 9e5) { Object.assign(this, c); return this; }
     } catch { /* private mode */ }
-    const get = async (u) => { const r = await fetch(u, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); return (await r.json()).hourly; };
+    const get = async (u) => { const r = await fetch(u, { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(r.status); return (await r.json()).hourly; };
     const [w, a] = await Promise.allSettled([get(W), get(A)]); this.error = w.status !== 'fulfilled';
     if (!this.error) { this.h = w.value; this.a = a.status === 'fulfilled' ? a.value : null; this.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify({ h: this.h, a: this.a, t: this.t })); } catch { /* full */ } }
     return this;

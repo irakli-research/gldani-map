@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { pass, plain, QUAD } from './common.js';
 const N = { depthTest: false, depthWrite: false }, half = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-const DEPTH = `uniform highp sampler2D uDepth; uniform vec4 uP; uniform vec2 uNF; float lin(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); } vec3 pos(vec2 u){ float z = lin(texture(uDepth,u).r); return vec3((u*2.-1.)*uP.xy*z, z); }`;
+const DEPTH = `uniform highp sampler2D uDepth; uniform vec4 uP; uniform vec2 uNF; float lin(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); } vec3 pos(vec2 u){ float z = lin(texture(uDepth,u).r); return vec3((u*2.-1.-uP.zw)*uP.xy*z, z); }`;
 
 export class Post {
   constructor(renderer) {
@@ -24,7 +24,7 @@ export class Post {
     this.u.uSize.value.set(hw, hh); this.u.uDepth.value = this.col.depthTexture; this.f.uCol.value = this.col.texture; this.f.uAOt.value = this.ao.texture; this.f.uBloom.value = this.chain[0].texture; this.f.uTexel.value.set(1 / w, 1 / h);
   }
   run(cam, exposure, ao, target = null) {
-    const r = this.r; this.u.uP.value.set(1 / cam.projectionMatrix.elements[0], 1 / cam.projectionMatrix.elements[5], 0, 0); this.u.uNF.value.set(cam.near, cam.far); this.u.uAOk.value = ao ? 0.92 : 0;
+    const r = this.r; this.u.uP.value.set(1 / cam.projectionMatrix.elements[0], 1 / cam.projectionMatrix.elements[5], -cam.projectionMatrix.elements[8], -cam.projectionMatrix.elements[9]); this.u.uNF.value.set(cam.near, cam.far); this.u.uAOk.value = ao ? 0.92 : 0;
     if (ao) { pass(r, this.mAO, this.ao); this.b.uTex.value = this.ao.texture; this.b.uDir.value.set(1 / this.ao.width, 0); pass(r, this.mBlur, this.ao2); this.b.uTex.value = this.ao2.texture; this.b.uDir.value.set(0, 1 / this.ao.height); pass(r, this.mBlur, this.ao); }
     this.d.uTex.value = this.col.texture; this.d.uT.value = 1.15; this.d.uE.value = exposure; for (const t of this.chain) { pass(r, this.mDown, t); this.d.uTex.value = t.texture; this.d.uT.value = 0; this.d.uE.value = 1; } r.autoClear = false; for (let i = this.chain.length - 1; i > 0; i--) { this.up.uTex.value = this.chain[i].texture; pass(r, this.mUp, this.chain[i - 1]); }
     this.f.uE.value = exposure; this.f.uT.value = (performance.now() * 0.06) % 64 | 0; pass(r, this.mFinal, target);

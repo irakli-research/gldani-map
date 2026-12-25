@@ -8,5 +8,5 @@ export const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r +=
 export function el(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) if (v != null && v !== false) k === 'class' ? (e.className = v) : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k === 'html' ? (e.innerHTML = v) : k in e && typeof v !== 'string' ? (e[k] = v) : e.setAttribute(k, v === true ? '' : v);
-  e.append(...kids.flat(3).filter((k) => k != null && k !== false && k !== true)); return e;
+  e.append(...kids.flat(Infinity).filter((k) => k != null && k !== false && k !== true)); return e;
 }

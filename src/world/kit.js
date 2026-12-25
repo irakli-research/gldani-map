@@ -41,7 +41,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == 17) { vec2 q = vUv*vec2(16.,5.); float r = floor(q.y), t = step(hash2(vec2(floor(q.x*2.),r+vB.w)),.62)*step(.25,fract(q.y))*step(fract(q.y),.8); alb = vec3(.01); em = vec3(1.,.55,.08)*t*(.5+uSunCol.g*.3)*step(q.x,15.)*step(.6,q.x); } else if (m == 18) alb = mix(vec3(.72), vec3(.05), step(.25,fract(vUv.x*7.))*step(.28,vUv.y)*step(vUv.y,.75)*step(.12,vUv.x));
   if (m == 14 || m == 17) { o = vec4(fog(shade(alb,n,vP,.2,0.,ao,sun)+em,vP),1.); return; }
   alb = snowy(alb,n.z,vP.xy,rough); vec3 c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (coat > 0.) { vec3 r = reflect(v,n); float f = (.045+.955*pow(1.-max(-dot(v,n),0.),5.))*coat*(1.-uSnow*max(n.z,0.)); vec3 e = mix(uGroundCol*1.1, skyAt(vec3(r.xy,abs(r.z)+.02),1.5), smoothstep(-.08,.12,r.z)); vec3 h = normalize(uSunDir-v); c = c*(1.-f)+e*f*ao+uSunCol*sun*pow(max(dot(n,h),0.),420.)*2.2*coat; }
-  if (vE.w < .5) c = mix(c, uSelCol*(dot(c,vec3(.33))+.25), .35); o = vec4(fog(c,vP),1.); }`;
+  if (vE.w < .5) c = mix(c, uSelCol*(dot(c,vec3(.33))+.25), .07); o = vec4(fog(c,vP),1.); }`;
 export const kitUniforms = { uSigns: { value: null } };
 let mat, dep; export const kitMaterial = () => (mat ??= material(KIT_VS, KIT_FS, kitUniforms, { side: THREE.DoubleSide })), kitDepth = (e) => (dep ??= plain(HEAD + KIT_VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', e.depthUniforms(), { side: THREE.DoubleSide }));
 

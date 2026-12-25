@@ -23,6 +23,7 @@ S = json.load(open(f'{OUT}/gldani.json')); FR = S['frame']; MD = {'A': 'ა', 'I
 def pip(r, x, y): return sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(r, r[1:] + r[:1])) % 2 == 1
 def dump(name, o): p = f'{OUT}/{name}.json'; json.dump(o, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(name, os.path.getsize(p) // 1024, 'KB')
 def name(k): return MD.get(k, k)
+KA = {'177 Skola': '177-ე საჯარო სკოლა', 'Gimnaziis Servantesi Aia-GESS': 'სერვანტესის გიმნაზია აია-GESS'}  # names that the sources give only in Latin letters
 idx = {('r' if rel else 'w') + str(o): i for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel']))}
 P = []
 for q in json.load(open(f'{SRC}/places.json'))['places']:
@@ -30,6 +31,7 @@ for q in json.load(open(f'{SRC}/places.json'))['places']:
     if not pip(FR, x, y): continue
     e = {k: q[k] for k in ('cat', 'sub', 'ka', 'en', 'web', 'fb', 'phone', 'hours', 'addr', 'operator', 'brand', 'wheelchair', 'level', 'cuisine', 'checked', 'grades', 'religion', 'denomination', 'sport') if q.get(k) not in (None, '')}
     if e.get('brand') in (e.get('ka'), e.get('en')): e.pop('brand', None)
+    if e.get('en') in KA: e['ka'] = KA[e['en']]
     e.update(id=q['id'], x=x, y=y); src = q.get('src') or []
     if src and src != ['osm']: e['src'] = src
     if q.get('pos_c'): e['pos_c'] = q['pos_c']
@@ -37,7 +39,13 @@ for q in json.load(open(f'{SRC}/places.json'))['places']:
     if m: e['md'] = m
     P.append(e)
 dump('places', dict(p=P))
-D2 = json.load(open(f'{SRC}/district.json')); D2['microdistricts'] = {name(k): v for k, v in D2['microdistricts'].items()}
+def reword(o):  # neutral wording for what open sources do not give
+    if isinstance(o, dict): return {k: reword(v) for k, v in o.items()}
+    if isinstance(o, list): return [reword(v) for v in o]
+    if not isinstance(o, str): return o
+    for a, b in (('რაიონების რიცხვები გამოქვეყნებულ მასალაში ვერ ვიპოვე', 'რაიონების რიცხვები ღია წყაროებში ჯერ არ ჩანს'), ('ზუსტი ადგილი გამოქვეყნებული ვერ ვიპოვე', 'ზუსტი ადგილი ღია წყაროებში ჯერ არ ჩანს'), ('exact place not found', 'the exact place is not in open sources yet'), (' (already used by the app)', '')): o = o.replace(a, b)
+    return o
+D2 = reword(json.load(open(f'{SRC}/district.json'))); D2['microdistricts'] = {name(k): v for k, v in D2['microdistricts'].items()}
 for q in D2['projects']:
     if q.get('at'): q['x'], q['y'] = r1(q.pop('at'))
     q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]
@@ -55,7 +63,7 @@ for q in PH:
     if q.get('file'):
         im = ImageOps.exif_transpose(Image.open(f"{SRC}/{q['file']}")).convert('RGB'); im.thumbnail((1280, 1280)); q['file'] = os.path.basename(q['file']).replace('.jpg', '.webp'); im.save(f"{OUT}/../photos/{q['file']}", quality=74, method=6); q['size'] = im.size
     q.pop('original', None); q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]; keep.append(q)
-dump('photos', keep); dump('sources', json.load(open(f'{SRC}/sources.json')))
+dump('photos', keep); dump('sources', {k: v for k, v in reword(json.load(open(f'{SRC}/sources.json'))).items() if k != 'user_photos'})
 GJ = json.load(open(f'{SRC}/street_objects.geojson'))['features']; K = []
 for f in GJ:
     if f['properties']['layer'] == 'kiosk': c = f['geometry']['coordinates']; c = c if f['geometry']['type'] == 'Point' else np.mean(c[0][:-1], 0); K.append(r1(c)) if pip(FR, *r1(c)) and f['geometry']['type'] == 'Point' else None

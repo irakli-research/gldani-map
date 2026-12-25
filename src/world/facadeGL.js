@@ -22,7 +22,6 @@ float bx(float x, float a, float b, float w){ return clamp((min(x+w,b)-max(x-w,a
 float rect(vec2 p, vec4 r, vec2 w){ return bx(p.x,r.x,r.z,w.x)*bx(p.y,r.y,r.w,w.y); }
 float line(float x, float c, float h, float w){ return bx(x,c-h,c+h,w); }
 void main(){
-  if (uCut.w > .5 && dot(vP.xy,uCut.xy) > uCut.z) discard;
   int id = int(vC.w+.5), face = int(vC.z+.5); vec4 I0 = inf(id,0), I1 = inf(id,1), I2 = inf(id,2), I3 = inf(id,3); int style = int(I1.w+.5), kind = int(I2.w+.5); float seed = I3.x, dist = length(uCam-vP), near = 1.-smoothstep(40.,190.,dist); vec3 n = normalize(vN), v = normalize(vP-uCam), alb, emit = vec3(0.); float rough = .88, metal = 0., aoK = 1.; vec3 gl = vec3(0.); float gk = 0.;
   float ao = mix(groundAO(vP.xy+n.xy*1.6), 1., smoothstep(0.,16.,vP.z-I0.x)*.85), sun = sunShadow(vP,n); vec4 tn = noise(vP.xy*.05+vP.z*.03);
   if (face == 0) {
@@ -70,7 +69,8 @@ void main(){
   else { alb = vec3(.30,.26,.20)*(.8+.4*tn.r); rough = .35; metal = .5; }
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
   alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
-  float hi = float(id) == uSel ? .42 : float(id) == uHov ? .2 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); c = mix(c, uSelCol*(dot(c,vec3(.33))*1.4+.12), hi)+uSelCol*e*hi*.25; }
+  float hi = float(id) == uSel ? .34 : float(id) == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04), hi)+uSelCol*e*hi*.25; }
+  if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*length(uCam-vP)*1.6,.16); c = mix(c, vec3(1.,.09,.04)*(length(uSH[0])*.5+.3), 1.-smoothstep(w*.6,w*1.2,l)); }
   o = vec4(fog(c,vP),1.); }`;
 
 export const DEPTH_VS = /* glsl */ `in vec3 position; in vec4 aN; void main(){ gl_Position = uVP*vec4(position,1.); }`;
@@ -83,7 +83,7 @@ export const BALC_VS = PLACE + /* glsl */ `void main(){ vec3 p = position*vec3(i
 export const BALC_FS = /* glsl */ `in vec3 vP, vN, vL; flat in vec4 vB; flat in vec3 vD; flat in float vK; out vec4 o; uniform vec4 uCut; ${GLASS}
 /** 0 solid parapet, 1 bars, 2 white frames, 3 brown frames, 4 clad in sheet */
 int kind_(float v, float st){ if (st > 5.5) return v < .55 ? 1 : v < .8 ? 0 : 2; if (st > 1.5 && st < 2.5) return v < .62 ? 0 : v < .84 ? 2 : v < .92 ? 3 : 4; return v < .40 ? 0 : v < .50 ? 1 : v < .78 ? 2 : v < .90 ? 3 : 4; }
-void main(){ if (uCut.w > .5 && dot(vP.xy,uCut.xy) > uCut.z) discard; int k = kind_(vB.w,vD.y); vec3 n = normalize(vN), v = normalize(vP-uCam); bool front = dot(v,n) < 0.; if (!front) n = -n; float st = vD.y, h = vL.z, H = vB.z-.15, ao = mix(groundAO(vP.xy), 1., .7), sun = sunShadow(vP,n); vec3 alb, base = st < 1.5 ? vec3(.62,.60,.56) : st < 2.5 ? vec3(.47,.42,.35) : st < 3.5 ? vec3(.40,.33,.25) : st < 4.5 ? vec3(.45,.41,.35) : vec3(.58,.54,.47); float t = vD.x, rough = .85; vec4 nz = noise(vP.xz*.21+vP.y*.17);
+void main(){ int k = kind_(vB.w,vD.y); vec3 n = normalize(vN), v = normalize(vP-uCam); bool front = dot(v,n) < 0.; if (!front) n = -n; float st = vD.y, h = vL.z, H = vB.z-.15, ao = mix(groundAO(vP.xy), 1., .7), sun = sunShadow(vP,n); vec3 alb, base = st < 1.5 ? vec3(.62,.60,.56) : st < 2.5 ? vec3(.47,.42,.35) : st < 3.5 ? vec3(.40,.33,.25) : st < 4.5 ? vec3(.45,.41,.35) : vec3(.58,.54,.47); float t = vD.x, rough = .85; vec4 nz = noise(vP.xz*.21+vP.y*.17);
   if (vK < .5 || vK > 1.5) { alb = vec3(.36,.35,.33)*(.8+.4*nz.g); vec3 c = shade(alb,n,vP,.9,0.,n.z < -.5 ? .42*ao : ao*.8,sun); o = vec4(fog(c,vP),1.); return; }
   float x = abs(vN.y) > .99 || true ? (abs(normalize(vN).x*normalize(vN).x+0.) >= 0. ? 0. : 0.) : 0.; bool side = abs(abs(vL.x)-vB.x*.5) < .002; float X = side ? vL.y : vL.x, W = side ? vB.y : vB.x, px = max(fwidth(X),.003), py = max(fwidth(h),.003); float pr = k == 4 ? 1.35 : 1.02;
   if (h < pr) {

@@ -1,0 +1,40 @@
+// Things laid over the real scene: route lines and borders on the ground, the ring under a chosen spot, falling rain and snow.
+import * as THREE from 'three';
+import { material, geometry, U } from '../gfx/common.js';
+import { hash, hex, clamp } from '../util.js';
+
+const lin = (c) => hex(c).map((v) => v * v * (v * (v * 0.305306011 + 0.682171111) + 0.012522878));
+
+/** Lines that lie on the terrain and keep a readable width at any distance. lines: [[[x,y],…],…] */
+export class Ribbon {
+  constructor(e, ground) { this.e = e; this.g = ground; this.u = { uC: { value: new THREE.Vector3(1, 1, 1) }, uW: { value: new THREE.Vector2(2, 3) }, uFlow: { value: 0 }, uA: { value: 1 } }; this.mat = material(RIB_VS, RIB_FS, this.u, { transparent: true, depthWrite: false, side: THREE.DoubleSide }); this.m = null; }
+  /** width: metres on the ground; px: least width on screen; flow: 0 plain, 1 chevrons running along, 2 dashes */
+  set(lines, { color = '#0f6b4f', width = 3, px = 3, flow = 0, alpha = 0.9, step = 9 } = {}) {
+    if (this.m) { this.e.scene.remove(this.m); this.m.geometry.dispose(); this.m = null; } this.e.dirty = true; if (!lines?.length) return; const P = [], N = [], S = [], ix = []; for (const l of lines) {
+      const q = []; for (let i = 0; i < l.length - 1; i++) { const [a, b] = [l[i], l[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / step)); for (let k = 0; k < n; k++) q.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); } q.push(l.at(-1)); let s = 0; const o = P.length / 3;
+      q.forEach((p, i) => { const a = q[Math.max(i - 1, 0)], b = q[Math.min(i + 1, q.length - 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; if (i) s += Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]); const z = this.g(p[0], p[1]) + 0.3; for (const k of [-1, 1]) { P.push(p[0], p[1], z); N.push(nx, ny); S.push(s, k); } if (i) { const c = o + i * 2; ix.push(c - 2, c - 1, c, c - 1, c + 1, c); } });
+    }
+    this.u.uC.value.set(...lin(color)); this.u.uW.value.set(width / 2, px / 2); this.u.uFlow.value = flow; this.u.uA.value = alpha; this.m = this.e.add(geometry({ position: [new Float32Array(P), 3], aN: [new Float32Array(N), 2], aS: [new Float32Array(S), 2] }, new Uint32Array(ix)), this.mat, { order: 20, cull: false }); this.moving = flow === 1;
+  }
+}
+const RIB_VS = `in vec3 position; in vec2 aN, aS; out vec3 vP; out vec2 vS; out float vW; uniform vec2 uW; void main(){ float d = length(uCam-position), w = max(uW.x, uW.y*uPx*d); vec3 p = position+vec3(aN*aS.y*w, d*.0011); vP = p; vS = aS; vW = w; gl_Position = uVP*vec4(p,1.); }`;
+const RIB_FS = `in vec3 vP; in vec2 vS; in float vW; out vec4 o; uniform vec3 uC; uniform float uFlow, uA; void main(){ float e = abs(vS.y), aa = fwidth(vS.y)*1.2, a = 1.-smoothstep(1.-aa,1.,e); vec3 c = uC*(length(uSH[0])*.34+.34); if (uFlow > .5 && uFlow < 1.5) { float L = vW*7., q = fract((vS.x-abs(vS.y)*vW*.9)/L-uTime*.28), ch = smoothstep(.0,.06,q)*(1.-smoothstep(.16,.22,q))*(1.-smoothstep(.55,.72,e)); float far = smoothstep(uPx*length(uCam-vP)*1.2, uPx*length(uCam-vP)*2.6, vW*.5); c = mix(c, vec3(1.)*(length(uSH[0])*.6+.4), max(ch*.85*far, smoothstep(.62,.72,e)*(1.-far)*.9)); } else if (uFlow > 1.5) { float q = abs(fract(vS.x/(vW*9.))-.5); a *= smoothstep(.17,.19,q); } o = vec4(fog(c,vP), a*uA); }`;
+
+/** A ring on the ground around a chosen spot */
+export class Ring {
+  constructor(e, ground) { this.e = e; this.g = ground; this.u = { uAt: { value: new THREE.Vector4(0, 0, 0, 1) }, uC: { value: new THREE.Vector3(1, 0.5, 0.1) } }; this.m = e.add(geometry({ position: [new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3] }, new Uint16Array([0, 1, 2, 0, 2, 3])), material(`in vec3 position; out vec2 vQ; out vec3 vP; flat out float vT; uniform vec4 uAt; void main(){ vQ = position.xy; float d = length(uCam-uAt.xyz), R = max(uAt.w,uPx*d*26.); vT = min(.05, max(.45,uPx*d*2.2)/R); vP = uAt.xyz+vec3(position.xy*R, .25+d*.0012); gl_Position = uVP*vec4(vP,1.); }`, `in vec2 vQ; in vec3 vP; flat in float vT; out vec4 o; uniform vec3 uC; void main(){ float r = length(vQ), f = fwidth(r)*1.3, p = fract(uTime*.45), a = smoothstep(f,0.,abs(r-.52)-vT)+.10*step(.049,vT)*(1.-smoothstep(.5,.52,r)), b = (1.-p)*smoothstep(f*1.5,0.,abs(r-.52-p*.46)-vT*.3); o = vec4(uC*(length(uSH[0])*.4+.4), clamp(a+b*.7,0.,1.)); }`, this.u, { transparent: true, depthWrite: false }), { order: 21, cull: false }); this.set(null); }
+  set(p, color = '#ffb22e', r = 6) { this.e.show(this.m, !!p); this.on = !!p; if (p) { this.u.uAt.value.set(p[0], p[1], p[2] ?? this.g(p[0], p[1]), r); this.u.uC.value.set(...lin(color)); } this.e.dirty = true; }
+}
+
+/** Rain streaks and snowflakes in a box that travels with the camera */
+export class Fall {
+  constructor(e, n) {
+    this.e = e; const s = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) s[i] = hash(i * 7 + 3); this.n = n; this.u = { uK: { value: new THREE.Vector4(0, 0, 0, 0) }, uDrift: { value: new THREE.Vector2() }, uBox: { value: 40 } }; this.g = geometry({ position: [new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3], iS: [s, 4, false, true] }, new Uint16Array([0, 1, 2, 0, 2, 3]), null, n);
+    this.m = e.add(this.g, material(FALL_VS, FALL_FS, this.u, { transparent: true, depthWrite: false, side: THREE.DoubleSide }), { order: 30, cull: false }); e.show(this.m, false); this.off = [0, 0, 0]; this.last = 0;
+  }
+  set(wx) { const rain = clamp((wx?.rain || 0) / 6), snow = clamp((wx?.fall || 0) / 1.4), k = Math.max(rain ? 0.25 + 0.75 * rain ** 0.6 : 0, snow ? 0.3 + 0.7 * snow ** 0.6 : 0), s = wx?.wind || 0, a = wx?.windAng || 0; this.k = k; this.snow = snow > rain * 0.4 ? 1 : 0; this.vz = this.snow ? 1.25 : 9.5; this.u.uDrift.value.set(Math.cos(a) * s * (this.snow ? 0.7 : 0.45), Math.sin(a) * s * (this.snow ? 0.7 : 0.45)); this.u.uK.value.set(k, this.snow, this.vz, 0); this.g.instanceCount = Math.floor(this.n * k); this.e.show(this.m, k > 0); }
+  update(w, t) { if (!this.k) return; const h = w.eye[2] - w.gz(w.eye[0], w.eye[1]); this.u.uBox.value = clamp(18 + h * 0.55 + w.view.dist * 0.12, 22, 420); }
+}
+const FALL_VS = `in vec3 position; in vec4 iS; out float vA; out vec2 vQ; uniform vec4 uK; uniform vec2 uDrift; uniform float uBox; void main(){ float B = uBox, sc = B/40.; vec3 vel = vec3(uDrift,-uK.z)*mix(1.,.55+.9*iS.w,uK.y)*mix(1.,sqrt(sc),.6); vec3 p = iS.xyz*B+vel*uTime; if (uK.y > .5) p.xy += vec2(sin(uTime*.9+iS.w*40.),cos(uTime*.7+iS.w*31.))*.35*sc; vec3 c = uCam; p = mod(p-c+B*.5, B)-B*.5+c; vec3 v = p-uCam; float d = length(v), th = uK.y > .5 ? max(.018*sc+.012,uPx*d*.9) : max(.0045*sc,uPx*d*.55); vec3 al = uK.y > .5 ? normalize(cross(v,vec3(.2,.1,1.)))*0.+vec3(0.,0.,1.) : normalize(vel), sd = normalize(cross(v,al)); float L = uK.y > .5 ? th*2. : .55*sc; vec3 q = p+sd*position.x*th+al*(position.y-.5)*L; vA = smoothstep(.6,2.5,d)*smoothstep(B*.5,B*.28,d)*(uK.y > .5 ? .9 : .30); vQ = vec2(position.x,position.y*2.-1.); gl_Position = uVP*vec4(q,1.); }`;
+const FALL_FS = `in float vA; in vec2 vQ; out vec4 o; uniform vec4 uK; void main(){ float a = uK.y > .5 ? 1.-smoothstep(.35,1.,length(vQ)) : (1.-abs(vQ.x))*(1.-vQ.y*vQ.y*.8); vec3 c = irradiance(vec3(0.,0.,1.))*(uK.y > .5 ? .55 : .42)+uLampC*uNight*.05; o = vec4(c, a*vA); }`;
+void U;

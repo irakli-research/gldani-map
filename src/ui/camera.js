@@ -1,0 +1,86 @@
+// The camera rig: drag the ground, zoom to the cursor, orbit and tilt, glide to places, ride with a vehicle, or walk the streets.
+import { clamp, lerp, smooth } from '../util.js';
+
+export const LIMIT = { near: 9, far: 5400, low: 3, top: 89 }, FOV = { map: 38, walk: 64 };
+const D = Math.PI / 180, EYE = 1.68, KEYS = ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd', 'q', 'e', '+', '=', '-', 'shift'], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2), wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
+
+export class Rig {
+  constructor(el, world, cb = {}) {
+    Object.assign(this, { el, w: world, cb }); this.p = new Map(); this.v = null; this.keys = new Set(); this.walk = null; this.follow = null; this.moved = 0; const at = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    el.addEventListener('pointerdown', (e) => this.down(e, at(e))); el.addEventListener('pointermove', (e) => this.move(e, at(e))); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, (e) => this.up(e, n === 'pointercancel')); el.addEventListener('pointerleave', () => cb.hover?.(null));
+    el.addEventListener('wheel', (e) => { e.preventDefault(); const d = clamp(e.deltaMode ? e.deltaY * 18 : e.deltaY, -240, 240); if (this.walk) return this.step(-d * 0.02, 0); this.stop(); this.wheel = { k: (this.wheel?.k || 0) + d * (e.ctrlKey ? 0.0085 : 0.0019), at: at(e) }; }, { passive: false });
+    el.addEventListener('contextmenu', (e) => e.preventDefault()); el.addEventListener('dblclick', (e) => { if (this.walk) return; const h = this.w.pick(...at(e)); if (h) this.to({ x: h.x, y: h.y, dist: Math.max(this.view.dist * 0.42, 40) }, 650); });
+    el.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (KEYS.includes(k) && !e.metaKey && !e.ctrlKey && !e.altKey) { this.keys.add(k); if (k !== 'shift') { this.fly = null; e.preventDefault(); } } }); el.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase())); el.addEventListener('blur', () => this.keys.clear());
+  }
+  get view() { return this.w.view; }
+  get busy() { return !!(this.fly || this.v || this.p.size || this.wheel || this.keys.size || this.follow || this.vw); }
+  stop() { this.fly = null; this.v = null; this.vw = null; }
+  /** Sets the view, kept inside the board and above the ground */
+  set(v, snap) {
+    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); q.x = clamp(q.x, m.x0 - 350, m.x1 + 350); q.y = clamp(q.y, m.y0 - 350, m.y1 + 350); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? 2); if (v.z == null) q.z = snap ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
+  }
+  /** Where the pointer ray meets the level plane at height z; far or missing hits are pulled in */
+  plane(px, py, z) { const d = this.w.e.ray(px, py), o = this.w.eye, t = d[2] < -0.004 ? (z - o[2]) / d[2] : 1e9, L = this.view.dist * 4 + 200, k = t > 0 && t < L ? t : L; return [o[0] + d[0] * k, o[1] + d[1] * k, t > 0 && t < L]; }
+  grab(px, py) { const h = this.w.pick(px, py), v = this.view; return h ? { x: h.x, y: h.y, z: h.z } : { x: v.x, y: v.y, z: v.z, far: true }; }
+  zoom(k, px, py) {
+    const v = this.view, h = px == null ? null : this.w.pick(px, py), d = clamp(v.dist * k, LIMIT.near, LIMIT.far), r = d / v.dist; const t = h && !this.follow ? { x: h.x + (v.x - h.x) * r, y: h.y + (v.y - h.y) * r } : {}; this.set({ ...t, dist: d }); this.w.place();
+  }
+  pan(dx, dy) { const v = this.view, a = v.az * D, k = (2 * Math.tan((this.w.e.cam.fov * D) / 2) * v.dist) / this.w.e.H, s = Math.max(Math.sin(v.el * D), 0.32), rx = -Math.cos(a), ry = Math.sin(a), fx = -Math.sin(a), fy = -Math.cos(a); this.set({ x: v.x - rx * dx * k + (fx * dy * k) / s, y: v.y - ry * dx * k + (fy * dy * k) / s }); }
+  turn(da, de) { this.set({ az: this.view.az + da, el: this.view.el + de }); }
+
+  down(e, [x, y]) {
+    this.el.setPointerCapture?.(e.pointerId); this.el.focus({ preventScroll: true }); this.stop(); this.wheel = null; const b = e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey || e.altKey ? 2 : 0; this.p.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), b, touch: e.pointerType === 'touch' }); this.w.place();
+    if (this.p.size === 1 && !this.walk) { this.g = this.grab(x, y); } else if (this.p.size === 2) { this.pr = this.pair(); this.g = null; this.mode = null; } this.cb.grab?.(true, b);
+  }
+  pair() { const [a, b] = [...this.p.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; }
+  move(e, [x, y]) {
+    const q = this.p.get(e.pointerId); if (!q) { if (e.pointerType === 'mouse') this.cb.hover?.([x, y]); return; } const dx = x - q.x, dy = y - q.y; q.x = x; q.y = y; if (!q.m && Math.hypot(x - q.x0, y - q.y0) < (q.touch ? 7 : 4)) return; q.m = true;
+    if (this.walk) { if (this.p.size === 1) this.look(-dx * 0.17, dy * 0.15); else { const g = this.pair(), o = this.pr; this.pr = g; this.step((g.d - o.d) * 0.03 - (g.y - o.y) * 0.02, 0); } return; }
+    if (this.p.size === 2) {
+      const g = this.pair(), o = this.pr; this.pr = g; let da = ((g.a - o.a) * 180) / Math.PI; da = wrap(da); this.acc ??= { t: 0, z: 0 }; const [a, b] = [...this.p.values()], up = Math.abs(a.y - a.y0) > 14 && Math.abs(b.y - b.y0) > 14 && Math.sign(a.y - a.y0) === Math.sign(b.y - b.y0) && Math.abs(a.x - a.x0) < Math.abs(a.y - a.y0) * 0.7; this.mode ??= up && Math.abs(Math.hypot(a.x0 - b.x0, a.y0 - b.y0) - g.d) < 22 ? 'tilt' : Math.abs(Math.hypot(a.x0 - b.x0, a.y0 - b.y0) - g.d) > 18 || Math.abs(da) > 1.2 ? 'pinch' : null;
+      if (this.mode === 'tilt') this.turn(0, (g.y - o.y) * 0.28); else if (this.mode === 'pinch') { this.zoom(o.d / Math.max(g.d, 1), g.x, g.y); this.follow || this.pan(g.x - o.x, g.y - o.y); this.turn(da, 0); } return;
+    }
+    if (q.b === 2) { this.turn(dx * 0.3, dy * 0.24); this.v = null; q.o = true; q.vx = dx; q.vy = dy; q.t1 = performance.now(); return; }
+    if (this.follow) this.cb.unfollow?.(); const v = this.view, G = this.g, now = performance.now(), px = v.x, py = v.y; if (G && !G.far) { const n = this.plane(x, y, G.z); if (n[2]) this.set({ x: v.x + G.x - n[0], y: v.y + G.y - n[1] }); else this.pan(dx, dy); this.w.place(); } else this.pan(dx, dy);
+    const dt = Math.max(now - (q.t1 || q.t), 1); q.wx = lerp(q.wx || 0, (v.x - px) / dt, 0.5); q.wy = lerp(q.wy || 0, (v.y - py) / dt, 0.5); q.t1 = now;
+  }
+  up(e, lost) {
+    const q = this.p.get(e.pointerId); this.p.delete(e.pointerId); if (!q) return; if (this.p.size === 1) { const r = [...this.p.values()][0]; r.m = true; this.g = this.walk ? null : this.grab(r.x, r.y); return; } if (this.p.size) return; this.cb.grab?.(false); const now = performance.now();
+    if (!q.m && !lost && now - q.t < 500 && q.b === 0) this.cb.tap?.([q.x0, q.y0]); else if (q.m && !calm() && now - (q.t1 || 0) < 60 && !this.walk) { if (q.o) this.v = null; else if (Math.hypot(q.wx || 0, q.wy || 0) * 16 > this.view.dist * 0.0008) this.v = { x: q.wx, y: q.wy }; }
+  }
+  /** Glide to a view. Angles take the short way; long hops rise first, so the way there can be seen */
+  to(v, ms = 1100) {
+    if (this.walk) this.leave(false); this.stop(); const a = { ...this.view }, b = { ...a, ...v }; b.z = v.z ?? this.w.gz(b.x, b.y) + 2; if (!ms || calm()) { this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2; return this.set(b); } this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2;
+    const far = Math.hypot(b.x - a.x, b.y - a.y), hop = Math.max(0, far * 0.75 - Math.max(a.dist, b.dist)); this.fly = { a, b, da: wrap(b.az - a.az), t0: performance.now(), ms: ms * clamp(0.75 + far / 1400, 0.8, 1.9), hop };
+  }
+  // ---- walking
+  /** Drops to street level at a spot, or as near to it as a person can stand */
+  enter(x, y, yaw) {
+    const p = this.stand(x, y); if (!p) return false; const v = { ...this.view }; if (this.follow) this.cb.unfollow?.(); this.stop(); this.back = v; const w = this.w; this.walk = { x: p[0], y: p[1], yaw: yaw ?? v.az + 180, pitch: 2, bob: 0, k: calm() ? 1 : 0, from: { eye: [...w.eye], fov: w.e.cam.fov } }; this.cb.walk?.(true); return true;
+  }
+  leave(glide = true) { const k = this.walk; if (!k) return; this.walk = null; this.w.e.cam.fov = FOV.map; const b = this.back || this.view; Object.assign(this.view, { x: k.x, y: k.y, az: (k.yaw + 180) % 360, el: 12, dist: 30, z: this.w.gz(k.x, k.y) + 2 }); this.cb.walk?.(false); if (glide) this.to({ x: k.x, y: k.y, dist: clamp(b.dist, 120, 420), el: clamp(b.el, 28, 50) }, 1100); }
+  blocked(x, y) { const m = this.w.d.meta; if (x < m.x0 + 6 || x > m.x1 - 6 || y < m.y0 + 6 || y > m.y1 - 6 || !this.w.d.inside(x, y)) return true; for (const [i, j] of [[0, 0], [0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]]) { const b = this.w.model.grid.at(x + i, y + j); if (b && b.kind !== 11) return true; } return this.w.d.lakes.some((l) => inside(l.ring, x, y)); }
+  stand(x, y) { for (let r = 0; r < 70; r += 1.5) for (let i = 0, n = r ? Math.ceil(r * 1.6) + 5 : 1; i < n; i++) { const a = (i / n) * 6.2832, p = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (!this.blocked(...p)) return p; } return null; }
+  look(dy, dp) { const k = this.walk; k.yaw += dy; k.pitch = clamp(k.pitch + dp, -55, 70); this.moved = performance.now(); this.cb.move?.(); }
+  step(f, s) { const k = this.walk, a = k.yaw * D, dx = Math.sin(a) * f + Math.cos(a) * s, dy = Math.cos(a) * f - Math.sin(a) * s; let go = false; if (!this.blocked(k.x + dx, k.y + dy)) { k.x += dx; k.y += dy; go = true; } else if (!this.blocked(k.x + dx, k.y)) { k.x += dx; go = true; } else if (!this.blocked(k.x, k.y + dy)) { k.y += dy; go = true; } if (go) k.bob += Math.hypot(f, s); this.moved = performance.now(); this.cb.move?.(); return go; }
+  goto(x, y) { this.vw = { x, y, t: performance.now() }; }
+
+  tick(t) {
+    const dt = clamp((t - (this.t ?? t)) / 1000, 0, 0.1); this.t = t; const K = this.keys, on = (...k) => k.some((q) => K.has(q)), v = this.view;
+    if (this.walk) {
+      const k = this.walk, run = on('shift') ? 9 : 3.1; let f = (on('w', 'arrowup') - on('s', 'arrowdown')) * run, s = (on('d') - on('a')) * run * 0.8, r = (on('arrowright', 'e') - on('arrowleft', 'q')) * 85; if (this.stick) { f += this.stick[1] * 6.5; r += this.stick[0] * 80; }
+      if (r) this.look(r * dt, 0); if (f || s) { this.vw = null; this.step(f * dt, s * dt); } else if (this.vw) { const g = this.vw, dx = g.x - k.x, dy = g.y - k.y, L = Math.hypot(dx, dy); if (L < 0.8 || t - g.t > 30000) this.vw = null; else { const want = Math.atan2(dx, dy) / D, da = wrap(want - k.yaw); k.yaw += da * Math.min(dt * 2.2, 1); const u = Math.min(clamp(L * 0.9, 2.5, 14) * dt, L), x = k.x + (dx / L) * u, y = k.y + (dy / L) * u; if (this.blocked(x, y)) { if (!this.step(0, u) && !this.step(0, -u)) this.vw = null; } else { k.x = x; k.y = y; k.bob += u; } this.moved = t; this.cb.move?.(); } }
+      k.k = Math.min(1, k.k + dt / 1.2); const q = ease(k.k), a = k.yaw * D, p = k.pitch * D, L = 14, e = [k.x, k.y, this.w.gz(k.x, k.y) + EYE + (calm() ? 0 : Math.sin(k.bob * 4.2) * 0.018)], o = k.from.eye, eye = q < 1 ? [lerp(o[0], e[0], q), lerp(o[1], e[1], q), lerp(o[2], e[2], q ** 0.8)] : e, c = Math.cos(p); this.w.e.cam.fov = lerp(k.from.fov, FOV.walk, q);
+      if (q < 1) { const s0 = (1 - q) * 0.9; void s0; this.moved = t; } Object.assign(v, { x: eye[0] + Math.sin(a) * c * L, y: eye[1] + Math.cos(a) * c * L, z: eye[2] + Math.sin(p) * L, dist: L, az: ((k.yaw + 180) % 360 + 360) % 360, el: -k.pitch }); return;
+    }
+    if (this.fly) { const { a, b, da, t0, ms, hop } = this.fly, k = clamp((t - t0) / ms), q = ease(k), up = Math.sin(Math.PI * q) * hop; Object.assign(v, { z: lerp(a.z, b.z, q) }); this.set({ x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q), z: v.z, dist: Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), q)) + up, az: a.az + da * q, el: lerp(a.el, b.el, q) }); if (k >= 1) this.fly = null; }
+    if (this.wheel) { const k = this.wheel.k * Math.min(dt * 13, 1); this.wheel.k -= k; this.zoom(Math.exp(k), ...this.wheel.at); if (Math.abs(this.wheel.k) < 0.002) this.wheel = null; }
+    if (this.v && !this.p.size) { const f = Math.exp(-dt * 4.2); this.v.x *= f; this.v.y *= f; this.set({ x: v.x + this.v.x * dt * 1000, y: v.y + this.v.y * dt * 1000 }); if (Math.hypot(this.v.x, this.v.y) * 1000 < v.dist * 0.01) this.v = null; }
+    if (this.follow) { const f = this.follow(); if (f) { const k = Math.min(dt * 5, 1); this.set({ x: lerp(v.x, f.x, k), y: lerp(v.y, f.y, k), z: lerp(v.z, f.z + 1.6, k), az: f.a == null || this.p.size ? v.az : v.az + wrap(90 - f.a / D + 180 + 24 - v.az) * Math.min(dt * 0.8, 1) }); } else this.cb.unfollow?.(); }
+    if (K.size) { const n = 620 * dt; const dx = on('arrowleft', 'a') - on('arrowright', 'd'), dy = on('arrowup', 'w') - on('arrowdown', 's'); if (dx || dy) this.pan(dx * n, dy * n); if (on('q', 'e')) this.turn((on('q') - on('e')) * 70 * dt, 0); if (on('+', '=')) this.zoom(Math.exp(-1.4 * dt)); if (on('-')) this.zoom(Math.exp(1.4 * dt)); }
+    const g = this.w.gz(v.x, v.y) + (this.lift ?? 2); if (!this.fly && !this.follow && Math.abs(g - v.z) > 0.02) v.z = lerp(v.z, g, Math.min(dt * 6, 1));
+  }
+}
+const inside = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+void smooth;

@@ -30,8 +30,18 @@ export class World {
     U.uWet.value = clamp((wx?.rain || 0) > 0.05 ? 1 : (wx?.wet || 0)); U.uSnow.value = clamp(wx?.snow || 0); this.water?.set(wx); this.e.light({ sun, moon }, wx || { cloud: 20 }, this.d.meta.bearing); if (Math.abs(g - (this.g ?? g)) > 0.03 || this.g == null) { this.g = g; this.ground?.refresh(); }
   }
   place() {
-    const v = this.view, a = (v.az * Math.PI) / 180, el = (v.el * Math.PI) / 180, c = Math.cos(el) * v.dist, eye = [v.x + Math.sin(a) * c, v.y + Math.cos(a) * c, v.z + Math.sin(el) * v.dist]; const g = this.gz(eye[0], eye[1]) + 1.6; if (eye[2] < g) eye[2] = g; this.eye = eye; const near = clamp(Math.min(v.dist * 0.04, (eye[2] - g + 1.7) * 0.4), 0.15, 60); this.e.look(eye, [v.x, v.y, v.z], near); return this;
+    const v = this.view, a = (v.az * Math.PI) / 180, el = (v.el * Math.PI) / 180, c = Math.cos(el) * v.dist, eye = [v.x + Math.sin(a) * c, v.y + Math.cos(a) * c, v.z + Math.sin(el) * v.dist]; const gr = this.gz(eye[0], eye[1]), g = gr + 1.6; if (this.model && v.el > 0 && eye[2] < gr + 75) { const b = this.model.grid.at(eye[0], eye[1]); this.up = Math.max(b && b.kind !== 11 && eye[2] < b.top + 2 ? b.top + 2 - eye[2] : 0, (this.up || 0) * 0.86); if (this.up > 0.05) eye[2] += this.up; } if (eye[2] < g) eye[2] = g; this.eye = eye; const near = clamp(Math.min(v.dist * 0.04, (eye[2] - g + 1.7) * 0.4), 0.15, 60); this.e.look(eye, [v.x, v.y, v.z], near); return this;
   }
+  /** What a screen position shows: the first building or ground its ray meets */
+  pick(px, py) {
+    const d = this.e.ray(px, py), o = this.eye, m = this.d.meta, high = this.high ?? (this.high = this.model.list.reduce((a, b) => Math.max(a, b.top), 0) + 2); let t = 0; if (o[2] > high) { if (d[2] > -1e-4) return null; t = (high - o[2]) / d[2]; }
+    const hit = (t) => { const x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, on = x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1, b = on ? this.model.grid.at(x, y) : null, g = this.gz(x, y); return z <= g ? { x, y, z: g, b: null } : b && z < (b.zr ?? b.zt) + 0.3 && b.kind !== 11 ? { x, y, z, b } : null; };
+    for (let a = t; t < 9000; a = t, t += clamp(t * 0.004, 0.7, 5)) { if (o[2] + d[2] * t > high + 1 && d[2] > 0) return null; const h = hit(t); if (!h) continue; let lo = a, hi = t; for (let i = 0; i < 9; i++) { const q = (lo + hi) / 2; hit(q) ? (hi = q) : (lo = q); } return { ...(hit(hi) || h), t: hi }; } return null;
+  }
+  /** Can the eye see a point? Marches over the height map, so it knows terrain and buildings, not trees */
+  /** The camera direction nearest to the present one from which a spot is not hidden behind a building */
+  open(x, y, z, dist, el, az, skip = 3) { const at = (a, h) => { const r = (a * Math.PI) / 180, q = (h * Math.PI) / 180, c = Math.cos(q) * dist; return [x + Math.sin(r) * c, y + Math.cos(r) * c, this.gz(x, y) + Math.sin(q) * dist]; }; for (let h = el; h <= 66; h += 10) for (const a of [0, 22, -22, 45, -45, 70, -70, 95, -95, 120, -120, 150, -150, 180]) { const e = at(az + a, h), b = this.model.grid.at(e[0], e[1]); if ((!b || b.kind === 11 || e[2] > b.top + 3) && this.sees(x, y, z, skip, e)) return { az: az + a, el: h }; } return { az, el }; }
+  sees(x, y, z, skip = 4, e = this.eye) { const dx = e[0] - x, dy = e[1] - y, L = Math.hypot(dx, dy), s = (e[2] - z) / (L || 1), f = this.fields; for (let r = skip, st = 3; r < Math.min(L - 3, 420); r += st, st *= 1.05) { const t = f.top(x + (dx / L) * r, y + (dy / L) * r); if (t != null && t > z + s * r + 0.6) return false; } return true; }
   fleetFor(routes) { this.fleet = new Fleet(this.e, this.d, routes, this.transport); return this.fleet; }
   gz(x, y) { const m = this.d.meta; return x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1 ? this.d.ground(x, y) : this.ctx.ground ? this.ctx.ground(x, y) : 40; }
   frame(t, force) {
