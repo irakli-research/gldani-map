@@ -22,7 +22,7 @@ function ribbon(lines, round = true) {
       if (round && (i === 0 || i === n - 1 || u[0] * v[0] + u[1] * v[1] < 0.96)) { const o = p.length / 2; p.push(b[0], b[1]); d.push(0, 0); q.push(w / 2, s); for (let t = 0; t < 12; t++) { p.push(b[0], b[1]); d.push(Math.cos((t / 12) * 6.2832), Math.sin((t / 12) * 6.2832)); q.push(w / 2, s); ix.push(o, o + 1 + t, o + 1 + ((t + 1) % 12)); } }
     }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', F32(p, 2)); g.setAttribute('aDir', F32(d, 2)); g.setAttribute('aInfo', F32(q, 2)); g.setIndex(ix); return g;
+  const g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(); /* flat, never culled */ g.setAttribute('position', F32(p, 2)); g.setAttribute('aDir', F32(d, 2)); g.setAttribute('aInfo', F32(q, 2)); g.setIndex(ix); return g;
 }
 const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 

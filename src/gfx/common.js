@@ -59,7 +59,7 @@ vec3 snowy(vec3 alb, float up, vec2 p, inout float rough){ float s = smoothstep(
 `;
 
 export const QUAD = /* glsl */ `precision highp float; in vec2 position; out vec2 vUv; void main(){ vUv = position*.5+.5; gl_Position = vec4(position,0.,1.); }`;
-const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2));
+const tri = new THREE.BufferGeometry(); tri.boundingSphere = new THREE.Sphere(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2));
 const quad = new THREE.Mesh(tri); quad.frustumCulled = false; const qscene = new THREE.Scene(); qscene.add(quad); const qcam = new THREE.Camera();
 /** Runs a full-screen pass into `target` */
 export function pass(renderer, mat, target) { quad.material = mat; renderer.setRenderTarget(target); renderer.render(qscene, qcam); }
