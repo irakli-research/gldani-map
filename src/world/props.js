@@ -1,8 +1,9 @@
 // Street furniture, parked cars, kerbs, plot walls and playgrounds, placed from the street data.
 import * as THREE from 'three';
 import { U, material, plain, HEAD, geometry } from '../gfx/common.js';
-import { Scatter, kitUniforms } from './kit.js';
-import { FURNITURE, farLamp, car, van } from './models.js';
+import { Scatter } from './kit.js';
+import { FURNITURE, farLamp } from './models.js';
+import { BODY, BUS } from '../cars/form.js'; import { drawCar, drawVan } from '../cars/sheet.js'; import { Model, Parked } from '../cars/cars.js';
 import { hang, festive } from './festive.js';
 import { placeStops } from '../model/stops.js';
 import { hash } from '../util.js';
@@ -25,8 +26,8 @@ export class Props {
     this.cars(st, g); this.walls(st, g); this.kerbs(st, g);
   }
   cars(st, g) {
-    const xy = st.c_xy, by = { sedan: [], hatch: [], suv: [], van: [] }; for (let i = 0; i < st.c_a.length; i++) { const h = hash(i * 11), k = h < 0.42 ? 'sedan' : h < 0.72 ? 'hatch' : h < 0.93 ? 'suv' : 'van', x = xy[i * 2], y = xy[i * 2 + 1]; by[k].push([x, y, g(x, y), st.c_a[i] + (hash(i * 3) < 0.5 ? Math.PI : 0), ...paint(k === 'van' ? hash(i * 17) * 0.42 : hash(i * 17)), 0]); }
-    const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Scatter(this.e, [[car(k), 130], [car(k, false), 700]], by[k], { size: 160 })); this.sets.push(new Scatter(this.e, [[van({ L: 5.6, W: 1.98, H: 2.35, wb: 3.3, front: 0.95 }), 420]], by.van, { size: 260 })); this.parked = this.sets.slice(-4);
+    const xy = st.c_xy, by = { sedan: [], hatch: [], suv: [], van: [] }; for (let i = 0; i < st.c_a.length; i++) { const h = hash(i * 11), k = h < 0.42 ? 'sedan' : h < 0.72 ? 'hatch' : h < 0.93 ? 'suv' : 'van', x = xy[i * 2], y = xy[i * 2 + 1]; by[k].push([x, y, g(x, y), st.c_a[i] + (hash(i * 3) < 0.5 ? Math.PI : 0), ...paint(k === 'van' ? hash(i * 17) * 0.42 : hash(i * 17)), hash(i * 23)]); }
+    const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Parked(this.e, new Model(this.e, BODY[k], drawCar), by[k])); this.sets.push(new Parked(this.e, new Model(this.e, BUS.van, drawVan, { cover: 9, see: 0.5 }), by.van, { cap: 16 })); this.parked = this.sets.slice(-4);
   }
   /** Plot walls and fences: block, concrete, sheet and railings in one mesh */
   walls(st, g) {
@@ -51,8 +52,3 @@ const WALL = /* glsl */ `in vec3 vP, vN; in vec4 vX; out vec4 o; void main(){ in
   if (y > 5.) alb = vec3(.42,.41,.39)*(.8+.4*a.g); else alb *= .7+.3*smoothstep(0.,.5,y); alb = snowy(alb,n.z,vP.xy,rough); o = vec4(fog(shade(alb,n,vP,rough,0.,groundAO(vP.xy+n.xy)*.95,sunShadow(vP,n)),vP),1.); }`;
 
 /** Destination signs: one row per route, amber dots on black */
-export function signs(routes, rows = 64) {
-  const c = document.createElement('canvas'), W = 1024, h = 32; c.width = W; c.height = h * rows; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.textBaseline = 'middle'; const at = new Map(); routes.slice(0, rows).forEach((r, i) => { at.set(r.ref, i); g.fillStyle = '#fff'; g.font = '700 29px "Noto Sans Georgian", "FiraGO", system-ui, sans-serif'; g.fillText(r.ref, 14, i * h + 17); g.font = '600 21px "Noto Sans Georgian", "FiraGO", system-ui, sans-serif'; g.save(); g.beginPath(); g.rect(120, i * h, W - 130, h); g.clip(); g.fillText(r.to || '', 124, i * h + 17); g.restore(); });
-  const d = g.getImageData(0, 0, c.width, c.height), u = new Uint8Array(W * h * rows); for (let i = 0; i < u.length; i++) u[i] = d.data[i * 4]; const t = new THREE.DataTexture(u, W, h * rows, THREE.RedFormat); t.unpackAlignment = 1; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; kitUniforms.uSigns.value = t; return at;
-}
-void U;
