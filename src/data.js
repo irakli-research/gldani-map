@@ -41,6 +41,8 @@ function shore(z, R, w, { nx, ny, x0, y0, D }) {
 }
 /** Meshes of the dogs (pipeline/dogs.mjs) */
 export async function loadDogs(breeds, base = './data/') { const b = unpack(await gunzip(await get(base + 'dogs.bin.gz'))); return Object.fromEntries(breeds.map(({ id }) => [id, Object.fromEntries(['pos', 'nor', 'col', 'bi', 'bw', 'comb', 'kind', 'idx', 'solid'].map((k) => [k, k === 'solid' ? b[`${id}_solid`][0] : b[`${id}_${k}`]]))])); }
+/** The two people at the wooden house: meshes, bones and curls (pipeline/people.py) */
+export async function loadPeople(base = './data/') { const b = unpack(await gunzip(await get(base + 'people.bin.gz'))), o = { w: {}, m: {} }; for (const k in b) o[k[0]][k.slice(2)] = b[k]; return o; }
 const sample = (a, k) => a.filter((_, i) => i % k === 0);
 /** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py) */
 export async function loadStreets(d, base = './data/') {
