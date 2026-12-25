@@ -31,7 +31,7 @@ export class Kit {
 }
 
 export const KIT_VS = /* glsl */ `in vec3 position; in vec4 aN, iA, iB, iE; in vec4 aCol; in vec2 aUv; out vec3 vP, vN, vL; out vec2 vUv; flat out vec4 vC, vB, vE; void main(){ float c = cos(iA.w), s = sin(iA.w), k = iE.x; vec3 p = position, n = aN.xyz; p = vec3(p.x-p.z*k, p.y, p.z+p.x*k); n = normalize(vec3(n.x-n.z*k, n.y, n.z+n.x*k)); vL = position; vP = iA.xyz+vec3(p.x*c-p.y*s, p.x*s+p.y*c, p.z); vN = vec3(n.x*c-n.y*s, n.x*s+n.y*c, n.z); vUv = aUv; vC = vec4(aCol.rgb/255., aCol.a); vB = iB; vE = iE; gl_Position = uVP*vec4(vP,1.); }`;
-const KIT_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform vec3 uSelCol;
+const KIT_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o;
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), em = vec3(0.); if (dot(n,v) > 0. && m != 2) n = -n; float rough = .75, metal = 0., coat = 0., ao = mix(groundAO(vP.xy),1.,.35), sun = sunShadow(vP,n), on = smoothstep(.25,.6,uNight); ao *= mix(.55,1.,smoothstep(-.1,.55,vL.z+n.z*.4));
   if (m == 1) { coat = .8; rough = .5; } else if (m == 5) { metal = .7; rough = .38; } else if (m == 6) rough = .95; else if (m == 16) { rough = .5; metal = .2; }
   else if (m == 2) { vec3 r = reflect(v,n); float f = .06+.94*pow(1.-max(-dot(v,n),0.),5.); vec3 e = mix(uGroundCol*.55+irradiance(vec3(r.xy,0.))*.05, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.12,r.z)); vec3 c = irradiance(vec3(0,0,1))*vec3(.012,.013,.013)*(1.+.7*sin(vUv.x*5.+vP.x*.1)); c += e*(f+.04)*(.4+.6*ao); vec3 h = normalize(uSunDir-v); c += uSunCol*sun*pow(max(dot(n,h),0.),600.)*5.; o = vec4(fog(c,vP),1.); return; }
@@ -43,7 +43,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
     vec3 q = vC.rgb; if (m == 19) { float b = .62+.38*cos(vUv.y*6.2832); em = vec3(1.,.60,.24)*on*3.4*q*mix(b,.8,smoothstep(.3,.9,fwidth(vUv.y))); alb = vec3(.62,.58,.48); } else if (m == 20) { em = vec3(.50,.70,1.)*on*9.*q*(.72+.28*sin(uTime*(.7+hash1(vUv.x)*1.6)+vUv.x*2.4+vB.w*9.)); alb = vec3(.75,.78,.82); } else em = vec3(.26,.42,1.)*on*.035; rough = .5; o = vec4(fog(shade(alb,n,vP,rough,0.,1.,sun)+em,vP),1.); return; }
   if (m == 14 || m == 17) { o = vec4(fog(shade(alb,n,vP,.2,0.,ao,sun)+em,vP),1.); return; }
   alb = snowy(alb,n.z,vP.xy,rough); vec3 c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (coat > 0.) { vec3 r = reflect(v,n); float f = (.045+.955*pow(1.-max(-dot(v,n),0.),5.))*coat*(1.-uSnow*max(n.z,0.)); vec3 e = mix(uGroundCol*1.1, skyAt(vec3(r.xy,abs(r.z)+.02),1.5), smoothstep(-.08,.12,r.z)); vec3 h = normalize(uSunDir-v); c = c*(1.-f)+e*f*ao+uSunCol*sun*pow(max(dot(n,h),0.),420.)*2.2*coat; }
-  if (vE.w < .5) c = mix(c, uSelCol*(dot(c,vec3(.33))+.25), .07); o = vec4(fog(c,vP),1.); }`;
+  if (vE.w < .5) c *= 1.18; o = vec4(fog(c,vP),1.); }`;
 let mat, dep; export const kitMaterial = () => (mat ??= material(KIT_VS, KIT_FS, {}, { side: THREE.DoubleSide })), kitDepth = (e) => (dep ??= plain(HEAD + KIT_VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', e.depthUniforms(), { side: THREE.DoubleSide }));
 
 /** Many copies of kit models, split into squares and shown by distance. lods: [[kit, far]...] nearest first */

@@ -4,7 +4,7 @@ import { kitMaterial, kitDepth } from './kit.js';
 import { bellows } from './models.js';
 import { BUS } from '../cars/form.js'; import { drawBus, drawVan } from '../cars/sheet.js'; import { Model } from '../cars/cars.js';
 
-const CAP = 96, SHEET = { drawBus, drawVan };
+const CAP = 96, GIVE = 16, SHEET = { drawBus, drawVan };
 /** Destination signs, one row for each route: on the left as it runs one way, on the right as it runs back */
 export const ROWS = 48;
 function signs(routes, small) {
@@ -28,17 +28,25 @@ export class Fleet {
   model(ref, mini) { return mini ? 'transit' : this.info?.routes?.[ref]?.model || 'bmc12'; }
   length(m) { return this.info?.models?.[m]?.length || 12; }
   put(n, x, y, z, a, pitch, row, lights, brake, sel) { const D = Math.hypot(x - this.eye[0], y - this.eye[1], z - this.eye[2]), m = this.mesh(n, n === 'bellows' || D < this.close ? 0 : D < this.far ? 1 : 2); if (!m || m.n >= CAP) return; const i = m.n++ * 4; m.A.set([x, y, z, a], i); m.B.set([1, 1, 1, row], i); m.E.set([pitch, lights, brake, sel], i); }
+  /** Positions are good to some ten metres, so vehicles in a queue can be reported inside each other. Then the one behind is drawn further back, by at most GIVE metres */
+  spread(list) {
+    const P = list.map((v) => { const L = this.length(this.model(v.ref, v.mini)), q = v.path && v.s != null ? v.path.at(v.s - L / 2) : { x: v.x - (Math.cos(v.a) * L) / 2, y: v.y - (Math.sin(v.a) * L) / 2, a: v.a }; return { ...q, L, id: v.id, back: 0 }; }), near = [];
+    for (let i = 0; i < P.length; i++) for (let j = 0; j < i; j++) { const p = P[i], q = P[j], dx = p.x - q.x, dy = p.y - q.y; if (Math.abs(dx) > 40 || Math.abs(dy) > 40 || Math.cos(p.a - q.a) < 0.8) continue; const c = Math.cos(q.a), s = Math.sin(q.a), u = dx * c + dy * s; if (Math.abs(dy * c - dx * s) < 2.4) near.push((Math.abs(u) > 0.5 ? u > 0 : p.id < q.id) ? [p, q, Math.abs(u)] : [q, p, Math.abs(u)]); }
+    for (let k = 0; k < 4; k++) for (const [a, b, u] of near) { const need = (a.L + b.L) / 2 + 1.2 - (u - a.back + b.back); if (need > 0) b.back = Math.min(b.back + need, GIVE); } return P;
+  }
+  /** Moves without jumps: what a new report changes at once is made up for within a few seconds */
+  ease(s, p, t) { const dt = (t - (s.et ?? t)) / 1000, k = Math.exp(-dt * 1.3), w = (a) => Math.atan2(Math.sin(a), Math.cos(a)); s.et = t; s.o ??= [0, 0, 0]; if (s.p && dt < 2) { const dx = s.p.x - p.x, dy = s.p.y - p.y, d = Math.hypot(dx, dy), da = w(s.p.a - p.a); if (d > 1 + dt * 18 && d < 60) { s.o[0] += dx; s.o[1] += dy; } if (Math.abs(da) > 0.2 + dt) s.o[2] = w(s.o[2] + da); } s.p = p; for (let i = 0; i < 3; i++) s.o[i] *= k; return s.o; }
   /** list: Transit.now(); sel: id of the chosen vehicle */
   update(list, t, sel, eye = [0, 0, 1e4]) {
-    this.eye = eye; for (const n in this.m) this.m[n].n = 0; const g = this.d.ground, seen = new Set(); this.drawn = [];
-    for (const v of list) {
-      const kind = this.model(v.ref, v.mini), L = this.length(kind), at = this.row.get(v.ref), row = at === undefined ? -1 : at + (this.ways.get(v.ref).indexOf(v.dir) > 0 ? 0.5 : 0); seen.add(v.id); const pose = (back) => { if (v.path && v.s != null) return v.path.at(Math.max(v.s - back, 0)); return { x: v.x - Math.cos(v.a) * back, y: v.y - Math.sin(v.a) * back, a: v.a }; };
+    this.eye = eye; for (const n in this.m) this.m[n].n = 0; const g = this.d.ground, seen = new Set(), room = this.spread(list); this.drawn = [];
+    list.forEach((v, i) => {
+      const kind = this.model(v.ref, v.mini), L = this.length(kind), at = this.row.get(v.ref), row = at === undefined ? -1 : at + (this.ways.get(v.ref).indexOf(v.dir) > 0 ? 0.5 : 0); seen.add(v.id); const pose = (b) => { const back = b + room[i].back, on = v.path && v.s != null, q = on ? v.path.at(v.s - back) : v, r = on ? Math.max(back - v.s, 0) : back; return { x: q.x - Math.cos(q.a) * r, y: q.y - Math.sin(q.a) * r, a: q.a }; };
       // the body lies between two points on the route, so it swings through corners instead of snapping round
-      const chord = (f, r) => { const p = pose(f), q = pose(r); return Math.hypot(p.x - q.x, p.y - q.y) > 0.5 ? { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, a: Math.atan2(p.y - q.y, p.x - q.x) } : { ...p }; }, slope = (p, w) => Math.atan2(g(p.x + Math.cos(p.a) * w, p.y + Math.sin(p.a) * w) - g(p.x - Math.cos(p.a) * w, p.y - Math.sin(p.a) * w), 2 * w), side = -1.6, s = this.sm.get(v.id) || { s: v.s, t, sp: 0 }, dt = (t - s.t) / 1000; if (dt > 0.2) { const sp = v.s != null && s.s != null ? Math.abs(v.s - s.s) / dt : 3; s.br = sp < s.sp - 0.8 || sp < 0.4 ? 1 : 0; s.sp = sp; s.s = v.s; s.t = t; } this.sm.set(v.id, s);
-      const lane = (p) => ({ ...p, x: p.x - Math.sin(p.a) * side, y: p.y + Math.cos(p.a) * side }), chosen = sel === v.id ? 0 : 1, main = (p, n, w) => { const q = lane(p), z = g(q.x, q.y); this.put(n, q.x, q.y, z + 0.02, q.a, slope(q, w), row, 1, s.br || 0, chosen); return { ...q, z }; };
+      const chord = (f, r) => { const p = pose(f), q = pose(r); return Math.hypot(p.x - q.x, p.y - q.y) > 0.5 ? { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, a: Math.atan2(p.y - q.y, p.x - q.x) } : { ...p }; }, slope = (p, w) => Math.atan2(g(p.x + Math.cos(p.a) * w, p.y + Math.sin(p.a) * w) - g(p.x - Math.cos(p.a) * w, p.y - Math.sin(p.a) * w), 2 * w), side = -1.6, s = this.sm.get(v.id) || { s: v.s, t, sp: 0 }, dt = (t - s.t) / 1000; if (dt > 0.2) { const sp = v.s != null && s.s != null ? Math.abs(v.s - s.s) / dt : 3; s.br = sp < s.sp - 0.8 || sp < 0.4 ? 1 : 0; s.sp = sp; s.s = v.s; s.t = t; } this.sm.set(v.id, s); const [ox, oy, oa] = this.ease(s, pose(L / 2), t), mid = pose(L / 2), tc = Math.cos(oa), ts = Math.sin(oa);
+      const lane = (q) => { const dx = q.x - mid.x, dy = q.y - mid.y, p = { x: mid.x + ox + dx * tc - dy * ts, y: mid.y + oy + dx * ts + dy * tc, a: q.a + oa }; return { ...p, x: p.x - Math.sin(p.a) * side, y: p.y + Math.cos(p.a) * side }; }, chosen = sel === v.id ? 0 : 1, main = (p, n, w) => { const q = lane(p), z = g(q.x, q.y); this.put(n, q.x, q.y, z + 0.02, q.a, slope(q, w), row, 1, s.br || 0, chosen); return { ...q, z }; };
       let c; if (kind === 'man18c') { const f = main(chord(2.8, 8), 'man18a', 3), r = main(chord(11.6, 16.6), 'man18b', 2.5), jx = f.x - Math.cos(f.a) * 5.2, jy = f.y - Math.sin(f.a) * 5.2, kx = r.x + Math.cos(r.a) * 4.0, ky = r.y + Math.sin(r.a) * 4.0; let da = r.a - f.a; da = Math.atan2(Math.sin(da), Math.cos(da)); this.put('bellows', (jx + kx) / 2, (jy + ky) / 2, g(jx, jy) + 0.02, f.a + da / 2, slope(f, 3), row, 0, 0, chosen); c = { ...f, x: (f.x + r.x) / 2, y: (f.y + r.y) / 2 }; } else c = main(chord(L * 0.22, L * 0.75), kind, L * 0.3);
       this.drawn.push({ v, id: v.id, x: c.x, y: c.y, z: c.z, a: c.a, L, kind });
-    }
+    });
     for (const id of this.sm.keys()) if (!seen.has(id)) this.sm.delete(id); for (const n in this.m) { const m = this.m[n]; m.g.instanceCount = m.n; for (const a of ['iA', 'iB', 'iE']) m.g.attributes[a].needsUpdate = true; this.e.show(m.mesh, m.n > 0); } return this.drawn;
   }
 }

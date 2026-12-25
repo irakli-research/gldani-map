@@ -16,3 +16,11 @@ test('vehicles: the size of the real ones', () => {
 });
 test('vehicles: the drawing fits a texture that phones can hold', () => { for (const [n, B] of all) { const { W, H } = layout(B, B.W || 1024); assert.ok(W <= 2048 && H <= 2048, `${n} ${W}x${H}`); } });
 test('destination signs have room for every route', async () => { const src = readFileSync(new URL('../src/world/fleet.js', import.meta.url), 'utf8'), fs = readFileSync(new URL('../src/cars/cars.js', import.meta.url), 'utf8'), rows = +src.match(/ROWS = (\d+)/)[1], data = JSON.parse(readFileSync(new URL('../public/data/transport.json', import.meta.url))); assert.ok(Object.keys(data.routes).length <= rows); assert.equal([...fs.matchAll(/\)\/48\./g)].length, 2); assert.equal(rows, 48); });
+
+test('vehicles reported inside each other are drawn one behind the other, close to where they are', async () => {
+  const { Fleet } = await import('../src/world/fleet.js'), F = { length: () => 7, model: () => 'transit' }, at = (id, x, y = 0, a = 0) => ({ id, ref: '1', mini: true, x, y, a }), back = (l) => Fleet.prototype.spread.call(F, l).map((p) => +p.back.toFixed(2));
+  assert.deepEqual(back([at('a', 100), at('b', 80)]), [0, 0]); assert.deepEqual(back([at('a', 100), at('b', 97)]), [0, 5.2]); assert.deepEqual(back([at('a', 97), at('b', 100)]), [5.2, 0]);
+  assert.deepEqual(back([at('a', 100), at('b', 100)]), [0, 8.2]); assert.deepEqual(back([at('a', 100), at('b', 100, 0, Math.PI)]), [0, 0], 'the other way'); assert.deepEqual(back([at('a', 100), at('b', 100, 6)]), [0, 0], 'beside it');
+  const many = back(Array.from({ length: 6 }, (_, i) => at(`v${i}`, 100))); assert.ok(Math.max(...many) <= 16);
+  const s = {}, step = (x, t) => { const o = Fleet.prototype.ease(s, { x, y: 0, a: 0 }, t); return x + o[0]; }; let x = step(0, 0), t = 0; for (let i = 1; i <= 100; i++) { const n = step(i * 0.5 + (i > 50 ? 12 : 0), (t += 50)); assert.ok(n - x < 1.4 && n > x, `no jump: ${n - x}`); x = n; } assert.ok(Math.abs(x - 62) < 1);
+});
