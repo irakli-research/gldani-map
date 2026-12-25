@@ -16,3 +16,47 @@ series = {k: {q: v.get(q) for q in ('name', 'ka', 'floors', 'flats', 'architect'
 json.dump(dict(series=series, b=out), open(f'{OUT}/blocks.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('blocks', len(out), os.path.getsize(f'{OUT}/blocks.json') // 1024, 'KB')
 T = json.load(open(f'{SRC}/transport.json')); keep = ('from', 'to', 'model', 'models', 'model_c', 'fare', 'schedule', 'kind')
 json.dump(dict(models=T['models'], routes={k: {q: v[q] for q in keep if q in v} for k, v in T['routes'].items()}, stops={k: {q: v[q] for q in ('shelter', 'board', 'bench') if q in v} for k, v in T['stops'].items() if v.get('in') and any(q in v for q in ('shelter', 'board', 'bench'))}, fares=T.get('fares'), metro=T.get('metro'), hours=T.get('hours')), open(f'{OUT}/transport.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('transport', os.path.getsize(f'{OUT}/transport.json') // 1024, 'KB')
+
+# Places, district facts, photos and sources. Everything outside the frame (Mukhiani and the other neighbours) is left out.
+from PIL import Image, ImageOps
+S = json.load(open(f'{OUT}/gldani.json')); FR = S['frame']; MD = {'A': 'ა', 'IIIa': 'IIIა'}; MDS = [m['ka'] for m in S['md']]
+def pip(r, x, y): return sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(r, r[1:] + r[:1])) % 2 == 1
+def dump(name, o): p = f'{OUT}/{name}.json'; json.dump(o, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(name, os.path.getsize(p) // 1024, 'KB')
+def name(k): return MD.get(k, k)
+idx = {('r' if rel else 'w') + str(o): i for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel']))}
+P = []
+for q in json.load(open(f'{SRC}/places.json'))['places']:
+    x, y = r1(q['at'])
+    if not pip(FR, x, y): continue
+    e = {k: q[k] for k in ('cat', 'sub', 'ka', 'en', 'web', 'fb', 'phone', 'hours', 'addr', 'operator', 'brand', 'wheelchair', 'level', 'cuisine', 'checked', 'grades', 'religion', 'denomination', 'sport') if q.get(k) not in (None, '')}
+    if e.get('brand') in (e.get('ka'), e.get('en')): e.pop('brand', None)
+    e.update(id=q['id'], x=x, y=y); src = q.get('src') or []
+    if src and src != ['osm']: e['src'] = src
+    if q.get('pos_c'): e['pos_c'] = q['pos_c']
+    m = name(q.get('md')) if q.get('md') else next((m['ka'] for m in S['md'] if pip(m['ring'], x, y)), None)
+    if m: e['md'] = m
+    P.append(e)
+dump('places', dict(p=P))
+D2 = json.load(open(f'{SRC}/district.json')); D2['microdistricts'] = {name(k): v for k, v in D2['microdistricts'].items()}
+for q in D2['projects']:
+    if q.get('at'): q['x'], q['y'] = r1(q.pop('at'))
+    q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]
+D2['projects'] = [q for q in D2['projects'] if 'x' not in q or pip(FR, q['x'], q['y'])]
+for v in D2['microdistricts'].values(): v.pop('at', None)
+for t in D2['timeline']:
+    if t.get('md'): t['md'] = [name(k) for k in t['md']]
+dump('district', D2)
+PH = json.load(open(next(p for p in (f'{SRC}/photos.json', f'{SRC}/photos/photos.json') if os.path.exists(p))))['photos']; keep = []; os.makedirs(f'{OUT}/../photos', exist_ok=True)
+for q in PH:
+    if any(w in (q.get('ka') or '') for w in ('მუხიან', 'ზღვისუბ', 'გლდანულა')): continue
+    if q.get('at'):
+        q['x'], q['y'] = r1(q.pop('at'))
+        if not pip(FR, q['x'], q['y']): q.pop('x'); q.pop('y')
+    if q.get('file'):
+        im = ImageOps.exif_transpose(Image.open(f"{SRC}/{q['file']}")).convert('RGB'); im.thumbnail((1280, 1280)); q['file'] = os.path.basename(q['file']).replace('.jpg', '.webp'); im.save(f"{OUT}/../photos/{q['file']}", quality=74, method=6); q['size'] = im.size
+    q.pop('original', None); q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]; keep.append(q)
+dump('photos', keep); dump('sources', json.load(open(f'{SRC}/sources.json')))
+GJ = json.load(open(f'{SRC}/street_objects.geojson'))['features']; K = []
+for f in GJ:
+    if f['properties']['layer'] == 'kiosk': c = f['geometry']['coordinates']; c = c if f['geometry']['type'] == 'Point' else np.mean(c[0][:-1], 0); K.append(r1(c)) if pip(FR, *r1(c)) and f['geometry']['type'] == 'Point' else None
+dump('objects', dict(kiosk=K))
