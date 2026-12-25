@@ -10,6 +10,14 @@ BUILT = {1247791909: 12, 1343570509: 11}
 BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 64959540: 9, 292573628: 9, 292573640: 9, 292677722: 9, 293014461: 9, 293014465: 9, 377885349: 9, 377885350: 9, 377885361: 9, 377885362: 9,
           476042082: 9, 476042083: 16, 476042086: 16, 482731960: 5, 482731961: 5, 482731962: 5, 482731963: 5, 836413560: 9, 836413561: 9, 836413564: 9, 836413569: 9, 836413571: 9, 836413572: 9, 836413575: 9, 1061630094: 9, 1213808183: 9}
 KNOWN = {292695074, 292695076}
+# Facts on buildings at the south-eastern edge of the frame (edge.py), where the map says less than photographs do
+SITE = lambda floors: dict(kind=12, floors=floors, src=7, info=dict(y0=2025, y1=2028, y_c='stated', project='gldani_inn', status='building'))  # what stood in the last photograph; more to come
+EDGE = {587717099: dict(kind=7, floors=2, h=16.0, src=7), 1071336223: dict(kind=7, floors=1, h=6.6, src=7), 1073373811: dict(kind=7, floors=2, h=10.6, src=7), 1073373812: dict(kind=7, floors=3, h=10.2, src=7),
+        79880116: dict(kind=7, floors=2, h=9.6, src=7), 878894508: dict(kind=7, floors=6, h=20.5, src=7), 1064558561: dict(kind=7, floors=9, h=33.0, src=7), 1064558560: dict(kind=7, floors=1, h=4.8, src=7),
+        1064553116: dict(kind=11, floors=1, h=6.6, src=7), 1346027563: dict(kind=11, floors=1, h=7.6, src=7), 1531870236: SITE(23), 1531870237: SITE(28), 1531870238: SITE(22),
+        # halls and shops of the market on Nozadze street
+        1062295684: dict(kind=7), 1062295685: dict(kind=7), 1062295686: dict(kind=7, floors=2, h=8.5), 1062295687: dict(kind=7, floors=2, h=9.5), 1062295688: dict(kind=7, floors=2, h=9.5), 1062295689: dict(kind=7, floors=2, h=8.5),
+        1062295690: dict(kind=7), 1351917867: dict(kind=7, floors=4)}
 SPAN = dict(x=-6.0, y=-384.2, a=0.0, z=59.8)                                    # the building that crosses both avenues: three parts, one set of axes (src/bridge/form.js)
 OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors=2, year=2026),
        187776667: dict(SPAN, form='dkd', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']), 187776659: dict(SPAN, form='dkdwest', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']),

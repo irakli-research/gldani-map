@@ -7,9 +7,13 @@ test('map projection agrees with PROJ to a decimetre', () => { for (const [lo, l
 test('all ten microdistricts, both lakes and Bertubani are present; excluded areas are not', () => { assert.equal(d.md.length, 10); assert.equal(d.lakes.length, 2); assert.ok(d.bertubani.buildings > 200); assert.ok(d.md.every((m) => m.buildings > 30 && m.far > 0.8 && m.far < 2)); });
 test('every building is a sane solid', () => {
   const ids = new Set(model.list.map((b) => b.id)); assert.equal(model.count, d.bin.b_kind.length); assert.equal(ids.size, model.list.length); assert.ok(model.list.length > model.count * 0.99);
-  assert.ok(model.list.every((b) => b.h > 1 && b.h < 80 && b.area > 5 && Number.isFinite(b.cx + b.cy + b.zg))); assert.ok(!model.P.some(Number.isNaN)); assert.ok(model.IX.every((i) => i * 3 < model.P.length)); assert.equal(model.AH & (model.AH - 1), 0);
+  assert.ok(model.list.every((b) => b.h > 1 && b.h < 100 && b.area > 5 && Number.isFinite(b.cx + b.cy + b.zg))); assert.ok(!model.P.some(Number.isNaN)); assert.ok(model.IX.every((i) => i * 3 < model.P.length)); assert.equal(model.AH & (model.AH - 1), 0);
   for (const k in model.inst) for (const q of model.inst[k]) assert.ok(q.every(Number.isFinite) && ids.has(q.at(-1)), k);
   const s = cut({ ...d, inside: (x, y) => x > -1000 && x < 1290 && y > -1700 && y < 2130 }, model.grid, 'along', 330); assert.ok(s.run.length > 15 && s.top.floors >= 9);
+});
+test('the mall by the metro and its neighbours stand on the map at their measured height', () => {
+  const by = (w) => model.list.find((b) => d.bin.b_osm[b.id] === w), all = [[587717099, 16, 'City Mall Gldani'], [1064558561, 33], [878894508, 20.5], [79880116, 9.6]]; for (const [w, h] of all) { const b = by(w); assert.ok(b, `${w}`); near(b.h, h, 3.5, `${w}`); assert.equal(b.kind, 7); assert.equal(b.src, 7); }
+  for (const [w, f] of [[1531870236, 23], [1531870237, 28], [1531870238, 22]]) { const b = by(w); assert.equal(b.floors, f); assert.equal(b.info.project, 'gldani_inn'); assert.equal(b.info.status, 'building'); }
 });
 test('a numbered block of the microdistricts never stands as a shed', () => {
   const by = (w) => model.list.find((b) => d.bin.b_osm[b.id] === w); for (const w of [292695074, 292695076]) { const b = by(w); assert.equal(b.floors, 9); assert.equal(b.kind, 1); assert.equal(b.src, 6); near(b.h, 28, 2.5, b.num); assert.equal(b.info.doors.length, 6); }

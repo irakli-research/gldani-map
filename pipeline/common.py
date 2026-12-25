@@ -81,3 +81,27 @@ def shapes(G):
     from shapely.geometry import LineString
     xy, first, R = G['b_xy'].reshape(-1, 2) * .1, np.r_[0, np.cumsum(G['b_rings'].astype(int))], G['r_xy'].reshape(-1, 2) * .1; at, on = np.r_[0, np.cumsum(G['b_rn'].astype(int))], np.r_[0, np.cumsum(G['r_n'].astype(int))]
     return [xy[at[k]:at[k + 1]] for k in first[:-1]], [LineString(R[a:b]) for a, b in zip(on, on[1:])]
+
+def kind(t, p, inmd):
+    """What a building is, by its tags and size. inmd: inside a microdistrict"""
+    b = t['building']; a = t.get('amenity', ''); s = t.get('shop', '')
+    if b == 'construction' or 'construction' in t: return 12
+    if b in ('church', 'chapel', 'cathedral') or a == 'place_of_worship': return 6
+    if b == 'school' or a == 'school': return 4
+    if b == 'kindergarten' or a == 'kindergarten': return 5
+    if b in ('hospital', 'clinic') or a in ('hospital', 'clinic'): return 9
+    if b in ('garage', 'garages', 'shed', 'hut'): return 3
+    if b in ('storage_tank', 'service', 'transformer_tower') or t.get('power') or t.get('man_made') == 'storage_tank': return 13
+    if b in ('roof', 'grandstand', 'carport'): return 11
+    if b == 'apartments' or (b == 'residential' and p.area > 250): return 1
+    if b in ('industrial', 'warehouse', 'manufacture', 'greenhouse'): return 8
+    if b in ('commercial', 'retail', 'office', 'kiosk', 'supermarket', 'hotel') or s: return 7
+    if b in ('public', 'sports_hall', 'sports_centre', 'civic') or a in ('theatre', 'police', 'community_centre') or t.get('leisure') or t.get('sport'): return 10
+    if b in ('house', 'detached', 'semidetached_house', 'terrace', 'bungalow') or (b in ('yes', 'residential') and not inmd and 34 < p.area < 360): return 2
+    return 3 if p.area < 34 else 0
+
+def quad(p):
+    """The four corners of a plain house, or None"""
+    r = p.simplify(.9); c = np.array(r.exterior.coords)[:-1]
+    if len(c) != 4 or p.interiors or p.area / p.minimum_rotated_rectangle.area < .87: return None
+    return c

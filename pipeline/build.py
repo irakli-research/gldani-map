@@ -25,37 +25,17 @@ md = [max((poly(e) for e in places if e['tags']['place'] == 'city_block' and k i
 mdp = [prep(p) for p in md]; blocks = unary_union(md); bertu = max((poly(e) for e in places if e['tags'].get('name:en') == 'Bertubani'), key=lambda p: p.area)
 
 # ---- buildings
-def kind(t, p, inmd):
-    b = t['building']; a = t.get('amenity', ''); s = t.get('shop', '')
-    if b == 'construction' or 'construction' in t: return 12
-    if b in ('church', 'chapel', 'cathedral') or a == 'place_of_worship': return 6
-    if b == 'school' or a == 'school': return 4
-    if b == 'kindergarten' or a == 'kindergarten': return 5
-    if b in ('hospital', 'clinic') or a in ('hospital', 'clinic'): return 9
-    if b in ('garage', 'garages', 'shed', 'hut'): return 3
-    if b in ('storage_tank', 'service', 'transformer_tower') or t.get('power') or t.get('man_made') == 'storage_tank': return 13
-    if b in ('roof', 'grandstand', 'carport'): return 11
-    if b == 'apartments' or (b == 'residential' and p.area > 250): return 1
-    if b in ('industrial', 'warehouse', 'manufacture', 'greenhouse'): return 8
-    if b in ('commercial', 'retail', 'office', 'kiosk', 'supermarket', 'hotel') or s: return 7
-    if b in ('public', 'sports_hall', 'sports_centre', 'civic') or a in ('theatre', 'police', 'community_centre') or t.get('leisure') or t.get('sport'): return 10
-    if b in ('house', 'detached', 'semidetached_house', 'terrace', 'bungalow') or (b in ('yes', 'residential') and not inmd and 34 < p.area < 360): return 2
-    return 3 if p.area < 34 else 0
 B = []
 for e in osm:
     if 'building' not in e['tags'] or e['tags']['building'] in ('no', 'ruins'): continue
     for p in [Polygon(footprint(OWN[e['id']]))] if e['id'] in OWN and OWN[e['id']]['form'] in SHAPE else parts(poly(e)):
         c = p.centroid
-        if not bp.contains(c) or ex.contains(c): continue
+        if not bp.contains(c): continue  # also what lies in a neighbouring quarter but inside the frame, such as the mall by the metro
         if not bp.contains(p): p = max(parts(p.intersection(BOARD)) or [Polygon()], key=lambda q: q.area)
         if p.area < 7: continue
         p = p.simplify(.35 if p.area < 400 else .5); d = next((i + 1 for i, m in enumerate(mdp) if m.contains(p.representative_point())), 0); B.append((e, e['tags'], p, d, 2 if OWN.get(e['id'], {}).get('form') == 'aframe' else kind(e['tags'], p, d > 0)))
 lv, est, F, hstat = H.estimate([b[1] for b in B], [b[2] for b in B]); B = [(e, t, p, d, 1 if e['id'] in BLOCKS or k == 0 and p.area > 180 and (lv[i] if lv[i] == lv[i] else est[i]) >= 5 else k) for i, (e, t, p, d, k) in enumerate(B)]; rows, rings, verts, nums, sts = [], [], [], [], []
 snum, sst = {'': 0}, {'': 0}; key = lambda dct, s: dct.setdefault(s, len(dct)); src_n = collections.Counter()
-def quad(p):
-    r = p.simplify(.9); c = np.array(r.exterior.coords)[:-1]
-    if len(c) != 4 or p.interiors or p.area / p.minimum_rotated_rectangle.area < .87: return None
-    return c
 for i, (e, t, p, d, k) in enumerate(B):
     L, src = (lv[i], 1) if not np.isnan(lv[i]) else (est[i], 2)
     if src == 2:
@@ -71,6 +51,7 @@ for i, (e, t, p, d, k) in enumerate(B):
     h = tag or height(k, L); own = OWN.get(e['id'])
     if tag: src = 1
     if own: h, L, src = own['h'], own['floors'], own.get('src', 4)
+    if e['id'] in EDGE: m = EDGE[e['id']]; k, L, src = m.get('kind', k), m.get('floors', L), m.get('src', src); h = m.get('h') or height(k, L)
     if e['id'] in BUILT: k, L, src = 1, BUILT[e['id']], 5; h = L * 3 + 1.5
     r = [np.array(q.coords)[:-1] for q in [p.exterior, *p.interiors]]; z = elev(r[0]); q = None if own else quad(p) if k == 2 or (k == 0 and p.area < 260 and d == 0) else None; roof = 0
     if q is not None:
