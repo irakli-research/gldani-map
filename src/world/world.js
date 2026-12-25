@@ -6,6 +6,7 @@ import { Ground } from './ground.js';
 import { buildContext } from './context.js';
 import { buildBuildings } from './buildings.js';
 import { City } from './city.js';
+import { Own } from './own.js';
 import { Trees } from './trees.js';
 import { Fields } from './fields.js';
 import { Props } from './props.js';
@@ -19,10 +20,10 @@ const texture = async (url) => { const img = await createImageBitmap(await (awai
 export const greenness = (d) => { const m = d.getUTCMonth() + (d.getUTCDate() - 1) / 30.5; return m < 6 ? smooth(2.6, 4.3, m) : 1 - smooth(9.4, 11.1, m); };
 
 export class World {
-  constructor(canvas, { d, st, ctx, blocks, transport }, opt = {}) { this.e = new Engine(canvas, opt); Object.assign(this, { d, st, ctx, blocks, transport }); this.view = { x: 145, y: 60, z: 40, dist: 2600, az: 200, el: 38 }; this.date = new Date(); this.wx = null; this.eye = [0, 0, 0]; }
+  constructor(canvas, { d, st, ctx, blocks, transport, objects }, opt = {}) { this.e = new Engine(canvas, opt); Object.assign(this, { d, st, ctx, blocks, transport, objects }); this.view = { x: 145, y: 60, z: 40, dist: 2600, az: 200, el: 38 }; this.date = new Date(); this.wx = null; this.eye = [0, 0, 0]; }
   async build(step = () => {}) {
     const { d, st, ctx, e } = this, pause = () => new Promise((r) => setTimeout(r)); step(0.05); const [near, far, nearW, farW] = await Promise.all(['near-summer', 'far-summer', 'near-winter', 'far-winter'].map((n) => texture(`./data/ctx-${n}.webp`))); step(0.25); this.around = buildContext(e, d, ctx, { near, far, nearW, farW }); await pause(); step(0.35);
-    this.ground = new Ground(e, d, st, ctx, { near }); await pause(); step(0.55); const D = d.streetDist || (() => 99); this.model = buildBuildings(d, this.blocks, D); await pause(); step(0.75); this.city = new City(e, this.model); await pause(); step(0.82); this.trees = new Trees(e, d, st); await pause(); step(0.88); this.fields = new Fields(e, d, this.model.list, st); this.props = new Props(e, d, st, this.model, this.transport); await pause(); step(0.94); this.water = new Water(e, d); this.parts = [this.trees, this.props, this.water]; await pause(); return this;
+    this.ground = new Ground(e, d, st, ctx, { near }); await pause(); step(0.55); const D = d.streetDist || (() => 99); this.model = buildBuildings(d, this.blocks, D); await pause(); step(0.75); this.city = new City(e, this.model); this.own = new Own(e, this.city, this.model.list); await pause(); step(0.82); this.trees = new Trees(e, d, st); await pause(); step(0.88); this.fields = new Fields(e, d, this.model.list, st); this.props = new Props(e, d, st, this.model, this.transport, this.objects); await pause(); step(0.94); this.water = new Water(e, d); this.parts = [this.trees, this.props, this.water]; await pause(); return this;
   }
   /** Everything that follows from the moment and the weather */
   setTime(date, wx) {
@@ -35,7 +36,7 @@ export class World {
   /** What a screen position shows: the first building or ground its ray meets */
   pick(px, py) {
     const d = this.e.ray(px, py), o = this.eye, m = this.d.meta, high = this.high ?? (this.high = this.model.list.reduce((a, b) => Math.max(a, b.top), 0) + 2); let t = 0; if (o[2] > high) { if (d[2] > -1e-4) return null; t = (high - o[2]) / d[2]; }
-    const hit = (t) => { const x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, on = x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1, b = on ? this.model.grid.at(x, y) : null, g = this.gz(x, y); return z <= g ? { x, y, z: g, b: null } : b && z < (b.zr ?? b.zt) + 0.3 && b.kind !== 11 ? { x, y, z, b } : null; };
+    const hit = (t) => { const x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, on = x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1, b = on ? this.model.grid.at(x, y) : null, g = this.gz(x, y); return z <= g ? { x, y, z: g, b: null } : b && z < (b.over ? b.over(x, y) : (b.zr ?? b.zt) + 0.3) && b.kind !== 11 ? { x, y, z, b } : null; };
     for (let a = t; t < 9000; a = t, t += clamp(t * 0.004, 0.7, 5)) { if (o[2] + d[2] * t > high + 1 && d[2] > 0) return null; const h = hit(t); if (!h) continue; let lo = a, hi = t; for (let i = 0; i < 9; i++) { const q = (lo + hi) / 2; hit(q) ? (hi = q) : (lo = q); } return { ...(hit(hi) || h), t: hi }; } return null;
   }
   /** Can the eye see a point? Marches over the height map, so it knows terrain and buildings, not trees */
@@ -45,6 +46,6 @@ export class World {
   fleetFor(routes) { this.fleet = new Fleet(this.e, this.d, routes, this.transport); return this.fleet; }
   gz(x, y) { const m = this.d.meta; return x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1 ? this.d.ground(x, y) : this.ctx.ground ? this.ctx.ground(x, y) : 40; }
   frame(t, force) {
-    const { e, view: v } = this; e.resize(); this.place(); const dx = v.x - this.eye[0], dy = v.y - this.eye[1], L = Math.hypot(dx, dy) || 1, high = this.eye[2] - v.z; this.ground.update(this.eye, [dx / L, dy / L], L, high, force); this.city.update(this.eye, e.q.near); const f = Math.min(L, 40 + high * 1.6); e.focus = [this.eye[0] + (dx / L) * f, this.eye[1] + (dy / L) * f, v.z]; e.fr = clamp(high * 0.75 + 45, 60, 1100); for (const p of this.parts || []) p.update?.(this, t); e.render(t);
+    const { e, view: v } = this; e.resize(); this.place(); const dx = v.x - this.eye[0], dy = v.y - this.eye[1], L = Math.hypot(dx, dy) || 1, high = this.eye[2] - v.z; this.ground.update(this.eye, [dx / L, dy / L], L, high, force); this.city.update(this.eye, e.q.near); this.own.update(); const f = Math.min(L, 40 + high * 1.6); e.focus = [this.eye[0] + (dx / L) * f, this.eye[1] + (dy / L) * f, v.z]; e.fr = clamp(high * 0.75 + 45, 60, 1100); for (const p of this.parts || []) p.update?.(this, t); e.render(t);
   }
 }

@@ -12,6 +12,7 @@ from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, P
 from shapely.ops import linemerge, substring, unary_union
 from shapely.prepared import prep
 from common import *
+from models import OWN, clear
 
 OUT = os.path.join(HERE, '..', 'public', 'data'); rng = np.random.default_rng(11)
 
@@ -44,7 +45,7 @@ def cut(g, d=80.):
 
 # ---- roads
 RC = ['trunk primary motorway', 'secondary', 'tertiary primary_link secondary_link trunk_link tertiary_link', 'residential unclassified living_street', 'service', 'pedestrian', 'track', 'footway cycleway', 'steps', 'path']; rc = {q: i for i, s in enumerate(RC) for q in s.split()}
-roads = []
+LOOSE = ('unpaved', 'ground', 'gravel', 'dirt', 'grass', 'fine_gravel', 'pebblestone', 'compacted', 'sand', 'rock', 'dirt/sand'); roads = []
 for e in osm:
     t = e['tags']; h = t.get('highway')
     if h not in rc or t.get('area') == 'yes' or t.get('tunnel') in ('yes', 'building_passage') or t.get('indoor') == 'yes': continue
@@ -52,9 +53,10 @@ for e in osm:
     if not bp.intersects(g) or g.length < 1: continue
     w = road_width(t); lanes = int(re.match(r'\d+', t.get('lanes', '0') or '0')[0]) if t.get('lanes') else 0
     if c < 3 and lanes: w = lanes * 3.3 + .6
-    if c == 3: w = max(w, 6.2)
+    lane = c == 3 and lanes == 1 and (h == 'living_street' or t.get('surface') in LOOSE)      # one car wide, no paint
+    if c == 3: w = 3.8 if lane else max(w, 6.2)
     if c == 4: w = 3.4 if t.get('service') == 'driveway' else 4.6 if urbanp.intersects(g) else 3.8
-    roads.append(dict(g=g, c=c, w=w, t=t, lanes=lanes, one=t.get('oneway') == 'yes', bus=t.get('busway:left') == 'opposite_lane', cyc=t.get('cycleway:right') in ('lane', 'yes', 'track'), paved=t.get('surface') not in ('unpaved', 'ground', 'gravel', 'dirt', 'grass', 'fine_gravel', 'pebblestone', 'compacted', 'sand', 'rock', 'dirt/sand'), bridge=t.get('bridge') == 'yes'))
+    roads.append(dict(g=g, c=c, w=w, t=t, lanes=lanes, one=t.get('oneway') == 'yes', bus=t.get('busway:left') == 'opposite_lane', cyc=t.get('cycleway:right') in ('lane', 'yes', 'track'), paved=t.get('surface') not in LOOSE, bridge=t.get('bridge') == 'yes'))
 buf = lambda g, w: g.buffer(w / 2, quad_segs=6, join_style='round', cap_style='round')
 fillet = lambda g, r: g.buffer(r, quad_segs=5).buffer(-r, quad_segs=5)
 car = [q for q in roads if q['c'] < 4]; main = fillet(unary_union([buf(q['g'], q['w']) for q in car if q['c'] < 3 or q['paved']]), 5.).difference(builtp).buffer(0)
@@ -87,7 +89,7 @@ for ci, (name, g) in enumerate(SURF):
 
 # ---- lines: kerbs and paint
 L = []; add = lambda kind, g: [L.append((kind, np.array(s.simplify(.06).coords))) for s in ([g] if g.geom_type == 'LineString' else getattr(g, 'geoms', [])) if s.geom_type == 'LineString' and s.length > .6]
-KERB, SOLID, DASH, YDASH, STOP, EDGE, GUARD = range(7)
+KERB, SOLID, DASH, YELLOW, STOP = range(5)
 inner = BOARD.buffer(-.5); mouth = serv.buffer(.25)                      # kerbs drop where a driveway joins
 kg = main.boundary.intersection(inner).intersection(side.buffer(.3)).difference(mouth); add(KERB, linemerge(kg) if kg.geom_type == 'MultiLineString' else kg)
 cnt = collections.Counter()
@@ -98,8 +100,8 @@ junc = [p for p, n in cnt.items() if n >= 3]; big = unary_union([Point(p).buffer
 for q in car:
     if q['bridge'] and q['c'] > 2: continue
     g, w, n = q['g'], q['w'], q['lanes']; put = lambda kind, off: add(kind, g.offset_curve(off).intersection(inner).difference(keep)) if abs(off) > .01 else add(kind, g.intersection(inner).difference(keep))
-    if q['bus']:
-        put(SOLID, w / 2 - 3.65); put(DASH, (-(w / 2) + (w / 2 - 3.65)) / 2 - .4)
+    if q['bus']:                                                       # a double yellow line keeps the bus lane against the traffic apart
+        put(YELLOW, w / 2 - 3.65 - .13); put(YELLOW, w / 2 - 3.65 + .13); put(DASH, (-(w / 2) + (w / 2 - 3.65)) / 2 - .4)
         if q['cyc']: put(SOLID, -(w / 2 - 1.8))
     elif q['c'] < 3 and n >= 2:
         lw = (w - .6) / n; two = not q['one']
@@ -107,7 +109,7 @@ for q in car:
             off = -(w - .6) / 2 + i * lw
             if two and n % 2 == 0 and i == n // 2: put(SOLID, off - .0)
             else: put(DASH, off)
-    elif q['c'] == 3 and w >= 6.2 and not q['one'] and urbanp.intersects(g): put(DASH, 0)
+    elif q['c'] == 3 and w >= 6.2 and q['paved'] and not q['one'] and urbanp.intersects(g): put(DASH, 0)
 for x, y, a, w in S['signals']:
     for s in (1, -1): px, py = x - math.cos(a) * 3.6 * s, y - math.sin(a) * 3.6 * s; nx, ny = -math.sin(a) * s, math.cos(a) * s; L.append((STOP, np.array([[px - nx * (w / 2 - .4), py - ny * (w / 2 - .4)], [px - nx * .3, py - ny * .3]])))
 ln, lk, lv = [], [], []
@@ -121,6 +123,16 @@ for q in car:                                                          # bollard
     s = q['g'].offset_curve(q['w'] / 2 - 3.65).difference(keep)
     for u in getattr(s, 'geoms', [s]):
         for d in np.arange(1, u.length, 2.1): p = u.interpolate(d); P['bollard'].append((p.x, p.y, 0))
+# pedestrian railings at the kerb of the two main streets, along the shops
+MAIN = ('Ilia Vekua Street', 'Omar Khizanishvili Street'); shopz = unary_union([p.buffer(16) for p, k in zip(B, KIND) if k == 7]); halts = unary_union([Point(x[3], x[4]).buffer(13) for x in S['stops']]); rails = 0
+for q in car:
+    if (q['t'].get('name:en') or '') not in MAIN or q['bridge']: continue
+    for sg in (1, -1):
+        g = q['g'].offset_curve(sg * (q['w'] / 2 + .45)).intersection(inner).intersection(shopz).difference(keep).difference(serv.buffer(1.6)).difference(halts).difference(main).difference(builtp)
+        for u in getattr(g, 'geoms', [g]):
+            if u.geom_type != 'LineString' or u.length < 6: continue
+            for d in np.arange(0, u.length - 2, 2.): a, b = u.interpolate(d), u.interpolate(d + 2); P['rail'].append((a.x, a.y, math.atan2(b.y - a.y, b.x - a.x))); rails += 1
+print('rails', rails)
 lamp_pts = []
 def lampline(g, off, gap, h, both=False):
     d, sgn = gap * .4, 1
@@ -229,6 +241,7 @@ for i, j in zip(*hit):
     f = (d + .45) / max(d, .05); nxy = xy[i] + (np.array([q.x, q.y]) - xy[i]) * f
     if len(bl.query(Point(nxy), predicate='intersects')): keepi[i] = False; dropped += 1
     else: xy[i] = nxy; moved += 1
+for m in OWN.values(): keepi &= ~shapely.contains(Polygon(clear(m)), shapely.points(xy))
 wg, sg_ = at(ndw, xy[:, 0], xy[:, 1]), at(ndvi, xy[:, 0], xy[:, 1]); u = rng.random(len(xy)); inmd = shapely.contains(md, shapely.points(xy)); kind = np.zeros(len(xy), 'u1')
 ever = (wg > .47) & (u < .8) | (wg > .38) & (u < .32) | (u < .07); v = rng.random(len(xy)); tall = h > 8.5
 kind[:] = np.where(ever, np.where(v < .62, 2, 3), np.where(tall & (v < .22) & inmd, 1, np.where((h < 5.5) & ~inmd, 4, 0))); kind[nt:] = np.where(ever[nt:], 6, 5); kind[(kind == 3) & (h > 15)] = 2
@@ -242,4 +255,4 @@ sect = dict(s_c=np.array(pc, 'u1'), s_r=np.array(pr, 'u2'), s_rn=np.array(prn, '
             w_k=np.array([w[0] for w in walls], 'u1'), w_n=np.array([len(w[1]) for w in walls], 'u2'), w_xy=q16(np.concatenate([w[1] for w in walls])), v_xy=q16(xy[tk]), v_h=np.round(h[tk] * 10).astype('u1'), v_r=np.round(rad[tk] * 10).astype('u1'), v_k=kind[tk])
 fk = sorted(P); fi = [(i, *p[:3], p[3] if len(p) > 3 else 0) for i, n in enumerate(fk) for p in P[n]]; sect['f_k'] = np.array([f[0] for f in fi], 'u1'); sect['f_xy'] = q16([f[1:3] for f in fi]); sect['f_a'] = ang([f[3] for f in fi]); sect['f_h'] = np.round(np.array([f[4] for f in fi]) * 10).astype('u1')
 print({n: len(P[n]) for n in fk}); print('streets.bin', pack(f'{OUT}/streets.bin.gz', sect))
-json.dump(dict(surf=[s[0] for s in SURF], lines=['kerb', 'solid', 'dash', 'ydash', 'stop', 'edge', 'guard'], furn=fk, entr={str(i): v for i, v in ent.items()}, rule=dict(lamps='by rule', cars='by rule', walls=nrule, bollards='bus lanes mapped in OpenStreetMap'), osm=load('all')['osm3s']['timestamp_osm_base']), open(f'{OUT}/streets.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+json.dump(dict(surf=[s[0] for s in SURF], lines=['kerb', 'solid', 'dash', 'yellow', 'stop'], furn=fk, entr={str(i): v for i, v in ent.items()}, rule=dict(lamps='by rule', cars='by rule', walls=nrule, bollards='bus lanes mapped in OpenStreetMap', rails='by rule, along the shops of Vekua and Khizanishvili streets'), osm=load('all')['osm3s']['timestamp_osm_base']), open(f'{OUT}/streets.json', 'w'), separators=(',', ':'), ensure_ascii=False)

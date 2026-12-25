@@ -7,6 +7,8 @@ from shapely.prepared import prep
 from scipy.ndimage import gaussian_filter as gf, maximum_filter, map_coordinates
 from common import *
 import heights as H, terrain as T
+from match import CARS, follow, graph
+from models import OWN, footprint
 
 t0 = time.time(); OUT = os.path.join(HERE, '..', 'public', 'data')
 allj, relj = load('all'), load('rel'); STAMP = allj['osm3s']['timestamp_osm_base']
@@ -42,12 +44,12 @@ def kind(t, p, inmd):
 B = []
 for e in osm:
     if 'building' not in e['tags'] or e['tags']['building'] in ('no', 'ruins'): continue
-    for p in parts(poly(e)):
+    for p in [Polygon(footprint(OWN[e['id']]))] if e['id'] in OWN else parts(poly(e)):
         c = p.centroid
         if not bp.contains(c) or ex.contains(c): continue
         if not bp.contains(p): p = max(parts(p.intersection(BOARD)) or [Polygon()], key=lambda q: q.area)
         if p.area < 7: continue
-        p = p.simplify(.35 if p.area < 400 else .5); d = next((i + 1 for i, m in enumerate(mdp) if m.contains(p.representative_point())), 0); B.append((e, e['tags'], p, d, kind(e['tags'], p, d > 0)))
+        p = p.simplify(.35 if p.area < 400 else .5); d = next((i + 1 for i, m in enumerate(mdp) if m.contains(p.representative_point())), 0); B.append((e, e['tags'], p, d, 2 if e['id'] in OWN else kind(e['tags'], p, d > 0)))
 lv, est, F, hstat = H.estimate([b[1] for b in B], [b[2] for b in B]); B = [(e, t, p, d, 1 if k == 0 and p.area > 180 and (lv[i] if lv[i] == lv[i] else est[i]) >= 5 else k) for i, (e, t, p, d, k) in enumerate(B)]; rows, rings, verts, nums, sts = [], [], [], [], []
 snum, sst = {'': 0}, {'': 0}; key = lambda dct, s: dct.setdefault(s, len(dct)); src_n = collections.Counter()
 def quad(p):
@@ -66,12 +68,14 @@ for i, (e, t, p, d, k) in enumerate(B):
     try: tag = float(re.match(r'[\d.]+', t.get('height', ''))[0])
     except TypeError: tag = None
     per, add = {1: (2.8 if L in (5, 8, 9, 14, 16, 17) else 3.0, 1.5), 2: (2.8, .3), 3: (2.4, .2), 4: (3.4, .8), 5: (3.3, .6), 6: (4.2, 0), 7: (3.6, .6), 8: (4.6, .5), 9: (3.4, .8), 10: (4.0, .6), 11: (4.0, .3), 12: (3.0, .5), 13: (2.8, .2)}.get(k, (3.1, .5))
-    h = tag or L * per + add
+    h = tag or L * per + add; own = OWN.get(e['id'])
     if tag: src = 1
-    r = [np.array(q.coords)[:-1] for q in [p.exterior, *p.interiors]]; z = elev(r[0]); q = quad(p) if k == 2 or (k == 0 and p.area < 260 and d == 0) else None; roof = 0
+    if own: h, L, src = own['h'], own['floors'], 4
+    r = [np.array(q.coords)[:-1] for q in [p.exterior, *p.interiors]]; z = elev(r[0]); q = None if own else quad(p) if k == 2 or (k == 0 and p.area < 260 and d == 0) else None; roof = 0
     if q is not None:
         r = [q]; s = np.hypot(*np.diff(np.r_[q, q[:1]], axis=0).T); a, b = (s[0] + s[2]) / 2, (s[1] + s[3]) / 2; roof = 2 if max(a, b) / min(a, b) < 1.45 else 1
     if k == 6 and p.area > 60: roof = 3
+    if own: roof = 4
     for j, q in enumerate(r):
         q = np.asarray(q); area2 = np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])
         if (area2 > 0) != (j == 0): q = q[::-1]
@@ -83,6 +87,7 @@ for n, j in (('b_floors', 3), ('b_kind', 4), ('b_md', 5), ('b_src', 6), ('b_roof
 sect['b_osm'], sect['b_num'], sect['b_st'] = np.array(R[8], 'u4'), np.array(R[9], 'u2'), np.array(R[10], 'u2'); sect['b_rel'] = np.array(['members' in b[0] for b in B], 'u1')
 sect['b_rn'], sect['b_xy'] = np.array(rings, 'u2'), num(np.concatenate(verts), 10, 'i2'); strings['num'], strings['st'] = list(snum), list(sst)
 strings['bname'] = {i: [t.get('name:ka') or KA.get(t['name'], t['name']), t.get('name:en', '')] for i, (e, t, *_) in enumerate(B) if 'name' in t}
+strings['models'] = {i: {k: OWN[b[0]['id']][k] for k in ('form', 'x', 'y', 'a', 'year')} for i, b in enumerate(B) if b[0]['id'] in OWN}; strings['bname'].update({i: OWN[B[i][0]['id']]['name'] for i in strings['models']})
 print('buildings', len(B), 'height source', dict(src_n), hstat, 'kinds', collections.Counter(b[4] for b in B), 'pitched', sum(r[7] in (1, 2) for r in rows))
 
 # ---- ground areas (painted in this order)
@@ -120,7 +125,7 @@ lab = []
 for (ka, en, c), ls in names.items():
     m = linemerge(ls) if len(ls) > 1 else ls[0]
     for s in sorted([m] if m.geom_type == 'LineString' else m.geoms, key=lambda s: -s.length)[:2 if c < 3 else 1]:
-        if s.length < 70: continue
+        if s.length < (30 if c == 3 else 70): continue               # dead ends are short but have names people use
         for f in ((.5,) if s.length < 900 else (.25, .75)):
             a, b = s.interpolate(max(0, f * s.length - 35)), s.interpolate(min(s.length, f * s.length + 35)); q = s.interpolate(f * s.length); lab.append([ka, en, c, round(q.x, 1), round(q.y, 1), round(math.degrees(math.atan2(b.y - a.y, b.x - a.x)), 1), round(s.length)])
 strings['streets'] = lab
@@ -217,10 +222,10 @@ for e in load('routes')['elements']:
         if t['ref'] not in stops[k][5]: stops[k][5].append(t['ref'])
     routes.append(dict(ref=t['ref'], mini=int(mini), a=t.get('from', ''), b=t.get('to', ''), stops=ss, line=[[[round(float(x), 1), round(float(y), 1)] for x, y in s] for s in segs]))
 # Routes OpenStreetMap does not have yet, taken from TTC on 25 December 2026; skipped once OSM has them.
-known, byid = {r['ref'] for r in routes}, {s[0]: k for k, s in enumerate(stops) if s[0]}
+G = graph([(line(e['geometry']), e['tags']) for e in osm if e['tags'].get('highway') in CARS and 'geometry' in e]); known, byid = {r['ref'] for r in routes}, {s[0]: k for k, s in enumerate(stops) if s[0]}
 for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ttc_routes.json'))):
     if r['ref'] in known: continue
-    segs = [np.array(LineString(q).simplify(.8).coords) for q in clip([tuple(to_board(*p)) for p in r['line']], inner) if LineString(q).length > 40]
+    segs = [np.array(LineString(follow(q, G) or q).simplify(.4).coords) for q in clip([tuple(to_board(*p)) for p in r['line']], inner) if LineString(q).length > 40]
     ss = [byid[s[0]] for s in r['stops'] if s[0] in byid]
     for k in ss:
         if r['ref'] not in stops[k][5]: stops[k][5].append(r['ref'])
