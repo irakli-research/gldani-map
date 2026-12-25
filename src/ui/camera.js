@@ -36,7 +36,7 @@ export class Rig {
   pair() { const [a, b] = [...this.p.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; }
   move(e, [x, y]) {
     const q = this.p.get(e.pointerId); if (!q) { if (e.pointerType === 'mouse') this.cb.hover?.([x, y]); return; } const dx = x - q.x, dy = y - q.y; q.x = x; q.y = y; if (!q.m && Math.hypot(x - q.x0, y - q.y0) < (q.touch ? 7 : 4)) return; q.m = true;
-    if (this.walk) { if (this.p.size === 1) this.look(-dx * 0.17, dy * 0.15); else { const g = this.pair(), o = this.pr; this.pr = g; this.step((g.d - o.d) * 0.03 - (g.y - o.y) * 0.02, 0); } return; }
+    if (this.walk) { if (this.p.size === 1) this.look(dx * 0.17, -dy * 0.15); else { const g = this.pair(), o = this.pr; this.pr = g; this.step((g.d - o.d) * 0.03 - (g.y - o.y) * 0.02, 0); } return; }
     if (this.p.size === 2) {
       const g = this.pair(), o = this.pr; this.pr = g; let da = ((g.a - o.a) * 180) / Math.PI; da = wrap(da); this.acc ??= { t: 0, z: 0 }; const [a, b] = [...this.p.values()], up = Math.abs(a.y - a.y0) > 14 && Math.abs(b.y - b.y0) > 14 && Math.sign(a.y - a.y0) === Math.sign(b.y - b.y0) && Math.abs(a.x - a.x0) < Math.abs(a.y - a.y0) * 0.7; this.mode ??= up && Math.abs(Math.hypot(a.x0 - b.x0, a.y0 - b.y0) - g.d) < 22 ? 'tilt' : Math.abs(Math.hypot(a.x0 - b.x0, a.y0 - b.y0) - g.d) > 18 || Math.abs(da) > 1.2 ? 'pinch' : null;
       if (this.mode === 'tilt') this.turn(0, (g.y - o.y) * 0.28); else if (this.mode === 'pinch') { this.zoom(o.d / Math.max(g.d, 1), g.x, g.y); this.follow || this.pan(g.x - o.x, g.y - o.y); this.turn(da, 0); } return;
