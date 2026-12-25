@@ -1,8 +1,14 @@
 name = "gldani-buses"
-main = "worker.js"
+main = "pipe.js"
 compatibility_date = "2026-06-01"
 workers_dev = true
 preview_urls = false
 [vars]
 ALLOW_ORIGIN = "https://irakli-research.github.io"
-# The key is a secret, never a variable here:  npx wrangler secret put TTC_KEY
+[[durable_objects.bindings]]
+name = "PIPE"
+class_name = "Pipe"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Pipe"]
+# The key shared with home.mjs is a secret, never a variable here:  npx wrangler secret put HOME_KEY

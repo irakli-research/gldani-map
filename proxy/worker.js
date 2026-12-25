@@ -1,7 +1,8 @@
 // Gldani bus relay. One small service asks TTC for vehicle positions and shares the answer with every visitor, so the map
 // never multiplies the load on TTC and the access key never reaches a browser. It asks for a few routes at a time, two
 // requests at once and about 90 a minute at most, gives its own name, and stops at the first refusal.
-// Runs unchanged on Cloudflare Workers, Deno Deploy or `deno serve proxy/worker.js`.
+// It runs on a computer in Tbilisi (home.mjs), because TTC refuses requests from Cloudflare; pipe.js there passes its
+// answers on. Where TTC does answer, it also runs by itself on Cloudflare Workers, Deno Deploy or `deno serve`.
 //
 // Settings: TTC_KEY (required, issued by TTC), ALLOW_ORIGIN (your site, default *), TTC_BASE (optional).
 // Endpoints follow the open-source client github.com/sunneydev/ttc-api; TTC publishes no specification.
@@ -10,16 +11,16 @@ const BOX = [44.79, 41.775, 44.86, 41.83]; // only vehicles near Gldani are pass
 const SUFFIXES = '0:01,0:02,0:03,1:01,1:02,1:03'; // direction and variant; TTC answers only for those a route has
 const NAME = 'gldani-buses-relay/2.0'; // who is asking, said plainly: TTC can recognise this relay, let it in or turn it away
 const STEP = 8000, BATCH = 12, FRESH = 25000, EMPTY = 120000, KEEP = 60000; // ms between steps; routes in one; ms until a route is asked again, with and without vehicles; ms after which a position is too old to show
-const REST = 15 * 60000, PAUSE = 20000, memory = {}, seen = new Map(); // seen: route -> { t, list }
-let refused = null, stepped = 0, job = null; // after a refusal (403, 429) TTC is left alone for 15 minutes, or for as long as it says
+const REST = 15 * 60000, REST_MAX = 6 * 36e5, PAUSE = 20000, memory = {}, seen = new Map(); // seen: route -> { t, list }
+let refused = null, refusals = 0, stepped = 0, job = null; // after a refusal (403, 429) TTC is left alone for 15 minutes, or for as long as it says, and twice as long after each further one, up to 6 hours
 
 const setting = (env, k) => env?.[k] ?? globalThis.Deno?.env?.get?.(k);
 async function ttc(env, path) {
   const base = setting(env, 'TTC_BASE') || 'https://transit.ttc.com.ge/pis-gateway/api', key = setting(env, 'TTC_KEY'); if (!key) throw Object.assign(new Error('TTC_KEY is not set'), { status: 503 });
   if (refused && Date.now() < refused.until) throw refused.error;
-  const r = await fetch(base + path, { headers: { 'X-api-key': key, accept: 'application/json', 'user-agent': NAME }, signal: AbortSignal.timeout(7000) }); if (r.ok) { refused = null; return r.json(); }
+  const r = await fetch(base + path, { headers: { 'X-api-key': key, accept: 'application/json', 'user-agent': NAME }, signal: AbortSignal.timeout(7000) }); if (r.ok) { refused = null; refusals = 0; return r.json(); }
   const error = Object.assign(new Error(`TTC answered ${r.status}${reason(await r.text().catch(() => ''))}`), { status: 502 });
-  if (r.status === 403 || r.status === 429) refused = { error, until: Date.now() + Math.max((+r.headers.get('retry-after') || 0) * 1000, REST) }; throw error;
+  if (r.status === 403 || r.status === 429) refused = { error, until: Date.now() + Math.max((+r.headers.get('retry-after') || 0) * 1000, Math.min(REST * 2 ** refusals++, REST_MAX)) }; throw error;
 }
 /** What a refusal says about itself, in a few words and without addresses: its firewall numbers the rule that was hit */
 function reason(body) {

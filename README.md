@@ -32,11 +32,14 @@ Plain WebGL 2 through three.js with its own shaders: nested ground maps painted 
 
 ## Live buses
 
-The map reads vehicles from a small relay in `proxy/`, which asks TTC on behalf of all visitors together and keeps the access key out of the browser. It asks for 12 routes at a time, two requests at once and at most about 90 a minute, so each route comes round about every 30 seconds. It gives its own name (`gldani-buses-relay`), leaves TTC alone for 15 minutes after a refusal, and says in its answer which firewall rule refused it. While it gives no answer, or when another time is chosen, the map shows no vehicles and says why. It never draws made-up ones.
+The map reads vehicles from a small relay in `proxy/`, which asks TTC on behalf of all visitors together and keeps the access key out of the browser. It asks for 12 routes at a time, two requests at once and at most about 90 a minute, so each route comes round about every 30 seconds. It gives its own name (`gldani-buses-relay`), leaves TTC alone for 15 minutes after a refusal and twice as long after each further one, and says in its answer which firewall rule refused it. While it gives no answer, or when another time is chosen, the map shows no vehicles and says why. It never draws made-up ones.
+
+The relay has two parts, because TTC refuses requests from Cloudflare (since 25 December 2026) and answers them from Tbilisi. `home.mjs` runs on a computer in Tbilisi and asks TTC with `worker.js`. `pipe.js` runs on Cloudflare, holds one connection from that computer, and hands its answers to the visitors. Nothing is asked while nobody has the map open, and there are no positions while the computer is off.
 
 1. Get access to the vehicle feed from TTC. TTC publishes no developer terms, so ask them before a public launch.
-2. Deploy the relay, for example on Cloudflare Workers (free plan): `cd proxy && npx wrangler secret put TTC_KEY && npx wrangler deploy`
-3. Put its address in `public/config.json`: `{ "transit": "https://gldani-buses.<you>.workers.dev" }`
+2. Deploy the public part on Cloudflare Workers (free plan): `cd proxy && npx wrangler deploy && npx wrangler secret put HOME_KEY`, with a long random key
+3. On the computer in Tbilisi (Node 22 or newer) copy `home.mjs`, `worker.js` and a `package.json` with `{ "type": "module" }` into one folder, add `settings.json` with `PIPE_URL` (`wss://gldani-buses.<you>.workers.dev/home`), `HOME_KEY` and `TTC_KEY`, readable only by you, and keep `node home.mjs` running, on a Mac with a LaunchAgent
+4. Put the public address in `public/config.json`: `{ "transit": "https://gldani-buses.<you>.workers.dev" }`
 
 TTC sends no cross-site headers, so a browser cannot read the feed directly and the relay is required. Checked against the real feed on 25 December 2026 in the morning service (08:02 to 08:08): 157 vehicles on 40 of the 41 routes in the relay's area (all but 518), about 85 of them on the map. Vehicle ids are stable, each vehicle reports every 9 to 27 seconds, and in the app every vehicle sat on its route line, none faced against its reported heading and none moved faster than 60 km/h. A little under half report no heading; nearly all of those were standing still. Between reports a vehicle's place is an estimate: it glides to its last reported point and, if the next report is late, rolls on more and more slowly, never past its next stop. `tests/mock-ttc.mjs` is a stand-in for testing without TTC.
 
