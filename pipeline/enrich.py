@@ -95,6 +95,10 @@ for q in CO['detections']:
     if pip(FR, x, y): SE.append(clean(dict(id=q['id'], x=x, y=y, area_m2=q['area_m2'], year=q['seen'], tall='tall' in q['kind'], zone=q.get('zone'), blocks=q.get('blocks_allowed'), hazard_share=q.get('hazard_share'), src=q.get('src'))))
 Z = layers.zones(); dump('construction', dict(updated=CO['meta']['updated'], projects=CP, areas=AR, seen=SE, zones=Z, limits_ka=CO['meta']['limits_ka'], limits_en=CO['meta']['limits_en'])); print(len(CP), 'projects', len(AR), 'areas', len(SE), 'seen')
 # The plan zone of every building, one letter each
+import math
+from shapely import affinity
+from shapely.geometry import Point, box
+from shapely.ops import nearest_points, unary_union
 from shapely.strtree import STRtree
 ZF = json.load(open(f'{SRC}/zoning.geojson'))['features']; ZP = [layers.board(layers.shape(f['geometry'])) for f in ZF]; ZT = STRtree(ZP); K = list(Z); zc = []; XY = G['b_xy'].reshape(-1, 2) / 10; RN, BR = G['b_rn'].astype(int), G['b_rings'].astype(int); r = k = 0
 for i in range(len(G['b_osm'])):
@@ -103,4 +107,23 @@ BL = json.load(open(f'{OUT}/blocks.json')); BL['zones'], BL['z'] = K, ''.join(zc
 GJ = json.load(open(f'{SRC}/street_objects.geojson'))['features']; K = []
 for f in GJ:
     if f['properties']['layer'] == 'kiosk': c = f['geometry']['coordinates']; c = c if f['geometry']['type'] == 'Point' else np.mean(c[0][:-1], 0); K.append(r1(c)) if pip(FR, *r1(c)) and f['geometry']['type'] == 'Point' else None
+# A kiosk stands on the pavement: nearest place clear of asphalt, buildings and trees, with its window towards the road
+sb = gzip.open(f'{OUT}/streets.bin.gz').read(); sn = int.from_bytes(sb[:4], 'little'); SB = {k: np.frombuffer(sb, '<' + t, ln, 4 + sn + off) for k, t, off, ln in json.loads(sb[4:4 + sn])}; SN = json.load(open(f'{OUT}/streets.json'))['surf']; sxy = lambda k: SB[k].reshape(-1, 2) / 16 + (X0, Y0)
+def kiosk(p):
+    near = box(p[0] - 30, p[1] - 30, p[0] + 30, p[1] + 30); hard = []; r = v = 0; xy = sxy('s_xy')
+    for c, n in zip(SB['s_c'], SB['s_r'].astype(int)):
+        rn = SB['s_rn'][r:r + n].astype(int); q = [xy[v + a:v + a + m] for a, m in zip(np.r_[0, np.cumsum(rn)[:-1]], rn)]; r += n; v += rn.sum()
+        if SN[c] in ('road', 'buslane', 'parking', 'service', 'cycle') and (q[0].min(0) < np.array(p) + 30).all() and (q[0].max(0) > np.array(p) - 30).all(): hard.append(Polygon(q[0], q[1:]).buffer(0).intersection(near))
+    hard = unary_union(hard); k = i = 0; built = []
+    for b in range(len(G['b_rings'])):
+        m = RN[k]; o = XY[i:i + m]; i += RN[k:k + BR[b]].sum(); k += BR[b]
+        if abs(o.mean(0) - p).max() < 60: built.append(Polygon(o).buffer(.5))
+    built = unary_union(built); tree = sxy('v_xy'); tree = [Point(t).buffer(.35) for t in tree[np.abs(tree - p).max(1) < 14]]; stop = unary_union([built, *tree]); best = None
+    for dx, dy in sorted(((a / 2, b / 2) for a in range(-20, 21) for b in range(-20, 21)), key=lambda d: d[0] ** 2 + d[1] ** 2):
+        c = Point(p[0] + dx, p[1] + dy)
+        if hard.contains(c): continue
+        e = nearest_points(hard, c)[0]; a = math.atan2(e.y - c.y, e.x - c.x); f = affinity.translate(affinity.rotate(box(-1.6, -2, 2.4, 2), a, (0, 0), use_radians=True), c.x, c.y)
+        if not f.intersects(hard) and not f.intersects(stop): best = [round(c.x, 1), round(c.y, 1), round(a, 2)]; break
+    return best
+K = [q for q in map(kiosk, K) if q]; print(len(K), 'kiosks', K)
 dump('objects', dict(kiosk=K))
