@@ -1,5 +1,6 @@
 // Live buses and minibuses. Reads a small relay (see /proxy) that asks TTC once for all visitors.
 // Vehicles are only ever shown as live when the feed says so; the preview is a separate, labelled mode.
+const NEAR = 30; // m; a standing vehicle this close to a stop of its route is at that stop. In the live feed standing ones are 10 m away in the median
 const POLL = 9000, TOP = 16.7, ROLL = 12000; // ms between requests; m/s, 60 km/h; ms over which a vehicle whose report is late slows down
 
 /** Position along a route line and the way it points there */
@@ -38,7 +39,8 @@ export class Transit {
     const o = this.v.get(id), head = q.heading ?? null; if (o && o.rx === x && o.ry === y && o.head === head) return; // TTC repeats a position until the vehicle reports again
     const cur = o ? this.place(o, now) : null, h = head != null ? ((90 - head + this.geo.bearing) * Math.PI) / 180 : null; let best = null;
     for (const d of route.dirs) for (const p of d.paths) { const n = p.nearest(x, y, o?.path === p ? o.s1 : null, h); n.c += o?.path && o.path !== p ? 12 : 0; if (!best || n.c < best.c - 2) best = { ...n, path: p, dir: d }; }
-    const on = best && best.d < 45 && !best.against, v = { id, ref: route.ref, mini: route.mini, dir: on ? best.dir : (o?.dir ?? route.dirs[0]), next: q.next, way: q.dir, rx: x, ry: y, head, seen: now, t0: now, live: true }; let far;
+    const on = best && best.d < 45 && !best.against, v = { id, ref: route.ref, mini: route.mini, dir: on ? best.dir : (o?.dir ?? route.dirs[0]), next: q.next, way: q.dir, rx: x, ry: y, head, seen: now, t0: now, live: true, still: head == null, stop: null }; let far; // TTC gives no heading for a vehicle that stands
+    if (v.still) { let m = NEAR; this.data.stops.forEach((s, i) => { const r = s[5].includes(route.ref) ? Math.hypot(s[3] - x, s[4] - y) : 1e9; if (r < m) { m = r; v.stop = i; } }); }
     let stop = 0; const wait = Math.max(POLL * 1.05, Math.min(o ? now - o.seen : 0, 20000)); // this vehicle's own time between reports
     if (on) {
       v.path = best.path; v.s1 = v.s0 = v.rep = best.s; const st = this.at.get(q.next), n = st && best.path.nearest(st[3], st[4], best.s); stop = n && n.d < 45 && n.s >= best.s - 15 ? n.s : best.path.len;
@@ -52,12 +54,14 @@ export class Transit {
       far = v.s1 - v.s0;
     } else { Object.assign(v, { x0: cur?.x ?? x, y0: cur?.y ?? y, x1: x, y1: y, h: h ?? cur?.a ?? 0 }); far = Math.hypot(v.x1 - v.x0, v.y1 - v.y0); }
     // Glide for as long as this vehicle takes between reports, and never faster than traffic; bridge a late report by rolling on, at most to the next stop
-    v.t1 = now + Math.max(wait, (far / TOP) * 1000); if (on) v.roll = Math.min((far / (v.t1 - now)) * ROLL, Math.max(stop - v.s1, 0));
+    v.t1 = now + Math.max(wait, (far / TOP) * 1000); if (on) v.roll = v.still ? 0 : Math.min((far / (v.t1 - now)) * ROLL, Math.max(stop - v.s1, 0));
     this.v.set(id, v);
   }
   place(v, now) { const f = Math.min(Math.max((now - v.t0) / (v.t1 - v.t0), 0), 1); if (v.path) { const w = (v.s1 - v.s0) / (v.t1 - v.t0), s = v.s0 + (v.s1 - v.s0) * f + (now > v.t1 && v.roll > 0 ? v.roll * (1 - Math.exp((-w * (now - v.t1)) / v.roll)) : 0); return { ...v.path.at(s), s }; } return { x: v.x0 + (v.x1 - v.x0) * f, y: v.y0 + (v.y1 - v.y0) * f, a: v.h }; }
   /** Vehicles to draw now, with ground height */
-  now(t, ground) { const out = []; if (this.sim) for (const v of this.sim) { const s = (v.s + ((t - v.t) / 1000) * v.speed) % v.path.len, p = v.path.at(s); out.push({ ...p, z: ground(p.x, p.y), id: v.id, ref: v.ref, mini: v.mini, dir: v.dir, sim: true }); } else for (const v of this.v.values()) { const p = this.place(v, t); out.push({ ...p, z: ground(p.x, p.y), id: v.id, ref: v.ref, mini: v.mini, dir: v.dir }); } return out; }
+  now(t, ground) { const out = []; if (this.sim) for (const v of this.sim) { const s = (v.s + ((t - v.t) / 1000) * v.speed) % v.path.len, p = v.path.at(s); out.push({ ...p, z: ground(p.x, p.y), id: v.id, ref: v.ref, mini: v.mini, dir: v.dir, sim: true }); } else for (const v of this.v.values()) { const p = this.place(v, t); out.push({ ...p, z: ground(p.x, p.y), id: v.id, ref: v.ref, mini: v.mini, dir: v.dir, stop: this.standing(v, t) ? v.stop : null }); } return out; }
+  /** Reported as standing, and drawn as arrived */
+  standing(v, t) { return v.still && (t >= v.t1 || (v.path ? v.s1 - v.s0 : Math.hypot(v.x1 - v.x0, v.y1 - v.y0)) < 5); }
   /** Preview: vehicles placed evenly along the real routes. Illustrative, never presented as live. */
   preview(on) { if (!on) { this.sim = null; return; } const t = performance.now(); this.sim = []; let k = 0; for (const r of this.routes.values()) for (const d of r.dirs) for (const path of d.paths) { const n = Math.floor(path.len / (r.mini ? 1500 : 1300) + 0.6); for (let i = 0; i < n; i++) this.sim.push({ id: `p${k++}`, ref: r.ref, mini: r.mini, dir: d, path, s: ((i + 0.37 + (k % 7) / 9) / n) * path.len, t, speed: r.mini ? 7.2 : 6.2 }); } }
   async arrivals(stop) { if (!this.url || !stop) return null; const r = await fetch(`${this.url}/stops/${encodeURIComponent(stop)}`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error(r.status); return r.json(); }

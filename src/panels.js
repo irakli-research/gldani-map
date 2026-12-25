@@ -1,7 +1,7 @@
 // The six sheets. Each function returns the content of the left column for one sheet; `app` is the application (main.js).
 import { el, clamp } from './util.js';
 import { PALETTE, HEIGHT_RAMP, SUN_RAMP } from './engine.js';
-import { PLACE } from './labels.js';
+import { PLACE, stopSign } from './labels.js';
 import { DEPTHS, HAZARD } from './sim/runoff.js';
 import { depth } from './sim/storm.js';
 import { sunTimes } from './sky.js';
@@ -23,10 +23,17 @@ export function selection(app) {
   const { t, s, data: d } = app, k = s.lang === 'ka', q = s.sel; if (!q) return null; const back = el('button', { class: 'note', type: 'button', onclick: () => app.select(null) }, t.close);
   if (q.type === 'b') { const b = app.model.buildings.list[q.id], nm = b.name ? (k ? b.name[0] : b.name[1] || b.name[0]) : b.num ? (b.kind === 1 ? t.block(b.num) : t.house(b.num)) : t.kind[b.kind], addr = k ? b.st : b.stEn || b.st;
     return el('section', { 'aria-live': 'polite' }, el('p', { class: 'lead' }, nm), el('p', { class: 'note' }, [b.name || b.num ? t.kind[b.kind] : null, addr || null, b.md && !(addr || '').includes('მიკრო') && !/micro/i.test(addr || '') ? t.md(d.md[b.md - 1].ka) : null].filter(Boolean).join(', ')), dl([[t.floors, n0(b.floors)], [t.height, `${b.src === 1 ? '' : '≈ '}${n0(b.h)} ${t.m}`], [t.foot, `${n0(b.area)} ${t.m}²`]]), el('p', { class: 'note' }, t.src[b.src]), el('div', { class: 'row' }, back, el('a', { class: 'note', style: 'margin-left:auto;color:inherit', target: '_blank', rel: 'noopener', href: `https://www.openstreetmap.org/${b.rel ? 'relation' : 'way'}/${b.osm}` }, t.osm))); }
-  if (q.type === 'stop') { const p = d.stops[q.id], box = el('div', { class: 'arrivals', 'aria-live': 'polite' }); app.ref.arr = box; return el('section', {}, el('p', { class: 'lead' }, k ? p[1] : p[2] || p[1]), el('p', { class: 'note' }, `${t.stopNo} ${p[0].replace('1:', '')}`), box, routeChips(app, p[5]), back); }
+  if (q.type === 'stop') { const p = d.stops[q.id], box = el('div', { class: 'arrivals', 'aria-live': 'polite' }); app.ref.arr = box; return el('section', {}, el('p', { class: 'lead' }, k ? p[1] : p[2] || p[1]), el('p', { class: 'note' }, `${t.stopNo} ${p[0].replace('1:', '')}`), where(app), box, routeChips(app, p[5]), back); }
   if (q.type === 'poi') { const p = d.poi[q.id]; return el('section', {}, el('p', { class: 'lead' }, (k ? p[3] : p[4] || p[3]) || t.cat[p[0]]), el('p', { class: 'note' }, t.cat[p[0]]), p[6] ? el('p', { class: 'num' }, p[6].replace(/;\s*/g, ', ')) : null, back); }
-  if (q.type === 'veh') { const r = app.transit.routes.get(q.ref), dir = q.dir || r.dirs[0]; return el('section', {}, el('p', { class: 'lead' }, `${r.mini ? t.mini : t.bus} ${r.ref}`), dir.a ? el('p', {}, `${dir.a} → ${dir.b}`) : null, back); }
+  if (q.type === 'veh') { const r = app.transit.routes.get(q.ref), dir = q.dir || r.dirs[0]; return el('section', {}, el('p', { class: 'lead' }, `${r.mini ? t.mini : t.bus} ${r.ref}`), dir.a ? el('p', {}, `${dir.a} → ${dir.b}`) : null, where(app), back); }
   return null;
+}
+const where = (app) => (app.ref.where = el('p', { class: 'where', 'aria-live': 'polite' }, whereText(app)));
+/** Is the chosen vehicle at a stop, or which vehicles stand at the chosen stop. Follows TTC's latest report, never the preview. */
+export function whereText(app) {
+  const { t, s, data: d, transit: x } = app, q = s.sel, name = (p) => (s.lang === 'ka' ? p[1] : p[2] || p[1]), now = performance.now(); if (x.sim || !q) return '';
+  if (q.type === 'stop') { const r = [...x.v.values()].filter((v) => v.stop === q.id && x.standing(v, now)).map((v) => v.ref); return r.length ? t.standHere([...new Set(r)].join(', ')) : ''; }
+  const v = q.type === 'veh' && x.v.get(q.id); if (!v) return ''; if (x.standing(v, now)) return v.stop != null ? t.atStop(name(d.stops[v.stop])) : t.offStop; const n = x.at.get(v.next); return n ? t.moving(name(n)) : t.movingOn;
 }
 const routeChips = (app, refs) => el('div', { class: 'routes' }, refs.map((r) => { const q = app.transit.routes.get(r); return q && el('button', { type: 'button', style: `--c:var(--${q.mini ? 'mini' : 'bus'})`, 'aria-pressed': String(app.s.route === r), onclick: () => app.setRoute(app.s.route === r ? null : r) }, r); }));
 
@@ -46,10 +53,12 @@ export function district(app) {
 }
 
 // ---- 2 Transport
+const sign = (back, ink) => { const c = el('canvas', { width: '36', height: '36', 'aria-hidden': 'true' }); stopSign(c.getContext('2d'), 18, 18, 16, back, ink, 'transparent'); return c; };
 export function transport(app) {
   const { t, s, transit } = app, st = (app.ref.live = el('p', { class: 'status', role: 'status' })), L = transit.list; app.liveText();
   return [st, transit.state === 'off' && el('p', { class: 'note' }, t.offWhy), transit.state !== 'live' && el('section', {}, el('button', { type: 'button', class: 'btn ghost', 'aria-pressed': String(!!transit.sim), onclick: () => app.preview(!transit.sim) }, transit.sim ? t.pause : t.preview), transit.sim && el('p', { class: 'note' }, t.previewNote)), selection(app),
     ...[[t.bus, false, 'bus'], [t.mini, true, 'mini']].map(([h, mini, c]) => el('section', {}, el('h2', {}, h), el('div', { class: 'routes' }, L.filter((r) => r.mini === mini).map((r) => el('button', { type: 'button', style: `--c:var(--${c})`, title: `${r.dirs[0].a} → ${r.dirs[0].b}`, 'aria-pressed': String(s.route === r.ref), onclick: () => app.setRoute(s.route === r.ref ? null : r.ref) }, r.ref))))),
+    el('ul', { class: 'signs' }, el('li', {}, sign('#1d2a38', '#fff'), t.signStop), el('li', {}, sign('#f0a81c', '#1d2a38'), t.signBusy)),
     s.route && el('p', { class: 'note' }, [...new Set(transit.routes.get(s.route).dirs.map((q) => `${q.a} → ${q.b}`))].join('; '))];
 }
 

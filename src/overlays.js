@@ -62,6 +62,24 @@ export class Vehicles extends Layer {
   update(list) { const n = Math.min(list.length, this.max); for (let i = 0; i < n; i++) { const v = list[i]; this.a.setXYZW(i, v.x, v.y, v.z, v.a); this.b.setXYZW(i, v.mini ? 1 : 0, 0, v.sel ? 1 : 0, 0); } this.a.needsUpdate = this.b.needsUpdate = true; this.g.instanceCount = n; }
 }
 
+/** Bus stops: a kerb, a pole with its sign and, where one is mapped, a glass shelter. Enlarged at small scales like the vehicles. */
+const POLE = 3.2;
+export class Stops extends Layer {
+  constructor(engine, places, ground) {
+    super(engine); this.list = places.map((q) => ({ ...q, z: ground(q.x, q.y) })); const p = [], n = [], m = [], ix = [];
+    const box = (x0, x1, y0, y1, z0, z1, kind) => { for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1]]) { const lo = [x0, y0, z0], hi = [x1, y1, z1], u = (ax + 1) % 3, v = (ax + 2) % 3, i = p.length / 3; for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const c = []; c[ax] = s > 0 ? hi[ax] : lo[ax]; c[u] = a ? hi[u] : lo[u]; c[v] = b ? hi[v] : lo[v]; p.push(...c); const q = [0, 0, 0]; q[ax] = s; n.push(...q); m.push(kind); } ix.push(i, i + 1, i + 2, i, i + 2, i + 3); } }; // x along the kerb, y away from the road
+    box(-4.2, 4.2, -0.5, 2.3, 0, 0.18, 0); box(3.1, 3.3, 0, 0.2, 0, POLE, 1); // kerb, pole
+    box(-2.4, 2.4, 0.3, 2.1, 2.35, 2.55, 2); box(-2.3, 2.3, 1.85, 1.95, 0.3, 2.35, 3); box(-2.35, -2.25, 0.6, 1.95, 0.3, 2.35, 3); box(2.25, 2.35, 0.6, 1.95, 0.3, 2.35, 3); box(-1.7, 1.7, 1.2, 1.7, 0.5, 0.62, 2); // shelter: roof, glass, bench
+    const g = new THREE.InstancedBufferGeometry(), N = this.list.length; g.setAttribute('position', F(p, 3)); g.setAttribute('aN', F(n, 3)); g.setAttribute('aK', F(m, 1)); g.setIndex(ix); this.a = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); this.b = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('aP', this.a); g.setAttribute('aQ', this.b); g.instanceCount = 0; this.g = g;
+    this.add(g, material(engine, `in vec3 position, aN; in float aK; in vec4 aP, aQ; out vec3 vN; flat out float vK, vS; void main(){ float k = max(1., 1.6*uPx); vec2 d = vec2(cos(aP.w), sin(aP.w)), o = vec2(-d.y, d.x)*aQ.x; vec3 l = position*k; if (aK > 1.5 && aQ.y < .5) l = vec3(0.); vN = vec3(d*aN.x+o*aN.y, aN.z); vK = aK; vS = aQ.z; gl_Position = uVP*vec4(aP.xyz+vec3(d*l.x+o*l.y, l.z+.2), 1.); }`, `in vec3 vN; flat in float vK, vS; out vec4 o; void main(){ vec3 mark = vS > 1.5 ? vec3(.83,.13,.16) : vec3(.95,.66,.10), c = vK < .5 ? vec3(.80,.82,.83) : vK < 2.5 ? vec3(.13,.19,.26) : vec3(.55,.74,.82); if (vS > .5 && vK < 2.5) c = mark; c *= mix(.66+.34*max(dot(vN, normalize(uSunDir+vec3(0.,0.,.5))),0.), .72, uNight*.7); float a = vK > 2.5 ? .55 : 1.; o = vec4(c, behind(6.) > 0. ? a*.3 : a); }`, {}, { depthTest: true, depthWrite: true }));
+  }
+  get k() { return Math.max(1, 1.6 * this.e.u.uPx.value); }
+  /** Top of the pole, where the sign hangs */
+  top(i) { const q = this.list[i], k = this.k, u = 3.2 * k, v = 0.1 * k * q.side; return [q.x + Math.cos(q.a) * u - Math.sin(q.a) * v, q.y + Math.sin(q.a) * u + Math.cos(q.a) * v, q.z + POLE * k]; }
+  /** ids: stops to draw; busy: Map of stops where a vehicle stands now; sel: the selected one */
+  update(ids, busy, sel) { const key = `${ids.length}:${ids[0]}:${ids.at(-1)}:${[...busy.keys()]}:${sel}`; if (key === this.key) return; this.key = key; ids.forEach((i, j) => { const q = this.list[i]; this.a.setXYZW(j, q.x, q.y, q.z, q.a); this.b.setXYZW(j, q.side, q.sh ? 1 : 0, sel === i ? 2 : busy.has(i) ? 1 : 0, 0); }); this.a.needsUpdate = this.b.needsUpdate = true; this.g.instanceCount = ids.length; }
+}
+
 /** Highlight for the building under the cursor or selected */
 export class Pick extends Layer {
   constructor(engine, b) { super(engine); this.b = b; this.set(null); this.u = { uA: { value: 0.5 } }; const g = new THREE.BufferGeometry(); for (const k of ['position', 'aN']) g.setAttribute(k, b.mesh.attributes[k]); this.g = g; this.m = this.add(g, material(engine, `in vec3 position, aN; out vec3 vN; void main(){ vN = aN; gl_Position = uVP*vec4(position, 1.); }`, `in vec3 vN; uniform float uA; out vec4 o; void main(){ if (behind(1.2) > 0.) discard; vec3 c = mix(vec3(.93,.22,.17), vec3(1.,.55,.35), uNight); o = vec4(c*(.8+.2*vN.z), uA); }`, this.u)); this.m.visible = false; }

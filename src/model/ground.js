@@ -60,11 +60,10 @@ export function buildTrees({ bin: b, ground, meta }, shrubs = true) {
   const g = new InstancedBufferGeometry(); g.setAttribute('position', F32([-1, -1, 1, -1, 1, 1, -1, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aT', new InstancedBufferAttribute(a, 4)); g.instanceCount = N; return g;
 }
 
-/** Street lamps, signals, bus shelters and trunk lines: the thin furniture of a drawing. Lamps follow main streets by rule. */
-export function buildStreetLife({ ground, stops, signals, inside }, roads) {
+/** Street lamps, signals and trunk lines: the thin furniture of a drawing. Lamps follow main streets by rule. */
+export function buildStreetLife({ ground, signals, inside }, roads) {
   const p = [], w = [], lamps = [], ln = (a, b, q) => { p.push(...a, ...b); w.push(q, q); };
   roads.slice(0, 4).forEach((rs, c) => { for (const { pts, w: rw, lit } of rs) { let next = 14, s = 0, side = 1; const gap = c < 2 ? 34 : lit ? 32 : 46; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], u = unit(a, b), L = Math.hypot(b[0] - a[0], b[1] - a[1]); while (next < s + L) { const t = next - s, o = rw / 2 + 1, x = a[0] + u[0] * t - u[1] * o * side, y = a[1] + u[1] * t + u[0] * o * side; next += gap; if (!inside(x, y)) continue; const z = ground(x, y), h = c < 2 ? 9 : 7.2, ex = x + u[1] * side * 2, ey = y - u[0] * side * 2; ln([x, y, z], [x, y, z + h], 1); ln([x, y, z + h], [ex, ey, z + h + 0.6], 0.8); ln([ex, ey, z + h + 0.6], [ex + u[1] * side * 0.7, ey - u[0] * side * 0.7, z + h + 0.6], 1); lamps.push(ex, ey, z + h + 0.4, c < 2 ? 1 : 0.7); side = -side; } s += L; } } });
   for (const [x, y, a, rw] of signals) for (const s of [1, -1]) { const c = Math.cos(a), n = Math.sin(a), qx = x - n * (rw / 2 + 0.7) * s + c * 2 * s, qy = y + c * (rw / 2 + 0.7) * s + n * 2 * s; if (!inside(qx, qy)) continue; const z = ground(qx, qy); ln([qx, qy, z], [qx, qy, z + 5.4], 1); ln([qx, qy, z + 5.4], [qx + n * s * 3, qy - c * s * 3, z + 5.4], 0.8); for (const e of [-0.18, 0.18]) ln([qx + e, qy, z + 2.6], [qx + e, qy, z + 3.6], 1); }
-  for (const [, , , x, y, , sh] of stops) { const z = ground(x, y); if (sh) { const a = hash(x) * 0.01 + 0.57, c = Math.cos(a), s = Math.sin(a), r = [[-2, -0.8], [2, -0.8], [2, 0.8], [-2, 0.8]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]); r.forEach((q, i) => { const e = r[(i + 1) % 4]; ln([q[0], q[1], z + 2.5], [e[0], e[1], z + 2.5], 1); ln([q[0], q[1], z], [q[0], q[1], z + 2.5], 0.8); }); } else ln([x, y, z], [x, y, z + 3], 1); }
   const g = new BufferGeometry(); g.setAttribute('position', F32(p, 3)); g.setAttribute('aW', F32(w, 1)); return { lines: g, lamps: new Float32Array(lamps) };
 }
