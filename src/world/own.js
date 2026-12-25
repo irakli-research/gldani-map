@@ -107,7 +107,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   c += alb*vec3(1.,.74,.45)*on*uHome.x*.5*smoothstep(-3.4,-.4,vL.y)*step(vL.y,.1)*smoothstep(1.2,.4,vL.z)*max(n.z,.15)*smoothstep(6.4,4.,abs(vL.x)); // what the glass front spills on the deck
   if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-uTint.a)); float hi = uMe == uSel ? .34 : uMe == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
   o = vec4(fog(c,vP),soft_); }`;
-const GLASS_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; void main(){ vec3 n = normalize(vN), v = normalize(vP-uCam); if (dot(n,v) > 0.) n = -n; float on = smoothstep(.1,.4,uNight), f = .05+.95*pow(1.-max(-dot(v,n),0.),5.); vec3 r = reflect(v,n), e = mix(uGroundCol*.55+irradiance(vec3(r.xy,0.))*.05, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.14,r.z)), h = normalize(uSunDir-v); vec3 c = e*f+uSunCol*sunShadow(vP,n)*pow(max(dot(n,h),0.),700.)*4.; float a = clamp(f+.10*(1.-on),0.,1.); o = vec4(c,a); }`;
+const GLASS_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; void main(){ vec3 n = normalize(vN), v = normalize(vP-uCam); if (dot(n,v) > 0.) n = -n; float on = smoothstep(.1,.4,uNight), f = .05+.95*pow(1.-max(-dot(v,n),0.),5.); vec3 r = reflect(v,n), e = mix(uGroundCol*.55+irradiance(vec3(r.xy,0.))*.05, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.14,r.z)); vec3 c = e*f+glint(r,sunShadow(vP,n)); float a = clamp(f+.10*(1.-on),0.,1.); o = vec4(c,a); }`;
 
 /** Places the models and keeps them in step with selection, paint and the year */
 export class Own {

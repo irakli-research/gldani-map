@@ -16,7 +16,7 @@ vec3 glass(vec3 p, vec3 n, vec3 v, vec2 q, vec2 s, vec3 T, vec3 id, float lit, f
   vec3 d = vec3(dot(v,T), max(-dot(v,n),.05), v.z); float cur = step(.38, id.x)*(1.-shop), cw = mix(.32,1.05,id.y)*s.x*.5; float fold = .82+.18*sin(q.x*38.+id.z*20.); vec3 in_ = room(q,s,d,id,lit,shop); vec2 cq = q+d.xz/d.y*.12; float cover = cur*max(step(s.x*.5-cw*.55,abs(cq.x)), step(.75,id.z)*.92);
   vec3 cc = mix(vec3(.80,.78,.72), mix(vec3(.62,.42,.36),vec3(.45,.52,.6),id.z), step(.8,id.y))*fold; in_ = mix(in_, cc*(irradiance(n)*.30*ao+uSunCol*sun*max(dot(n,uSunDir),0.)*.35+mix(vec3(1.,.66,.36),vec3(.86,.88,.90),step(.72,id.z))*lit*(.16+.62*fract(id.x*7.13+id.y*3.7))), cover);
   vec3 m = normalize(n+vec3((id.x-.5)*.03+(noise(p.xz*.6+p.y).r-.5)*.035, (id.y-.5)*.03, (id.z-.5)*.045)); vec3 r = reflect(v,m); float f = .05+.95*pow(1.-max(-dot(v,m),0.),5.); vec3 e = mix(uGroundCol*1.3+irradiance(vec3(r.xy,0.))*.09, skyAt(vec3(r.xy,abs(r.z)+.02),1.2), smoothstep(-.06,.12,r.z)); float hill = smoothstep(.0,.16,r.z+.04*noise(r.xy*.3).r); e = mix(e*.55, e, hill);
-  float g = pow(max(dot(r,uSunDir),0.),900.)*sun; return in_*(1.-f)*.82+e*(f+.10)*(.35+.65*ao)+uSunCol*g*9.; }`;
+  return in_*(1.-f)*.82+e*(f+.10)*(.35+.65*ao)+glint(reflect(v,normalize(n+T*((id.x-.5)*abs(id.x-.5)*1.1+q.x/s.x*.07)+vec3(0.,0.,(id.z-.5)*.03+q.y/s.y*.05))),sun); }`;
 
 export const WALL_FS = /* glsl */ `in float vNw; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uCells, uPaint; uniform float uSel, uHov, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
 ${GLASS}

@@ -27,7 +27,7 @@ void main(){
     if (I.w > .5 && open < .5) { // roller shutter, down while the shop is shut
       float s = vL.z/.082, w = fwidth(s), r = sin(s*6.2832)*(1.-smoothstep(.3,.8,w)); alb = mix(vec3(.40,.41,.41), alb*.35, step(.75,fract(A.w*13.)))*(.86+.2*noise(vL.xz*.4+A.w*9.).r)*(1.-.12*r); n = normalize(n+vec3(0.,0.,-.35*r)); c = shade(alb,n,vP,.45,.35,ao,sun); }
     else {
-      vec2 T = vec2(-n.y,n.x); vec3 d = vec3(dot(v.xy,T), max(-dot(v,n),.04), v.z); float lod = clamp(log2(max(px*uTexel,.6))-.2,0.,5.), f = .07+.93*pow(1.-max(-dot(v,n),0.),5.); c = inside(vL.xz,d,A,open,on,lod,sun)*(1.-f)*.93+mirror(reflect(v,n),vP)*f*ao; vec3 h = normalize(uSunDir-v); c += uSunCol*sun*pow(max(dot(n,h),0.),800.)*4.;
+      vec2 T = vec2(-n.y,n.x); vec3 d = vec3(dot(v.xy,T), max(-dot(v,n),.04), v.z); float lod = clamp(log2(max(px*uTexel,.6))-.2,0.,5.), f = .07+.93*pow(1.-max(-dot(v,n),0.),5.); c = inside(vL.xz,d,A,open,on,lod,sun)*(1.-f)*.93+mirror(reflect(v,n),vP)*f*ao; c += glint(reflect(v,n),sun);
       vec2 p = vL.xz-vec2(C.x+C.y*.5-.24,1.52), q = abs(p); if (q.x < .1 && q.y < .14 && px < .05) { float l = step(.35,fract(p.y/.04))*step(q.x,.075)*step(p.y,.07)+step(.09,p.y)*step(q.x,.06); c = shade(mix(vec3(.72),vec3(.18,.2,.24),l*.7*(1.-smoothstep(.006,.02,px))),n,vP,.6,0.,ao,sun)+vec3(.05)*open*on; }
       c += (vec3(.6)*irradiance(n)*.05+uSunCol*sun*max(dot(n,uSunDir),0.)*.012)*noise(vL.xz*.7+A.w*5.).g*smoothstep(1.4,.1,vL.z); }
   } else {

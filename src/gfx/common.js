@@ -42,6 +42,8 @@ vec3 skyAt(vec3 d, float lod){ return textureLod(uSkyTex, skyUV(d), lod).rgb; }
 float flat_(){ return .66/uExpo; }
 vec3 irradiance(vec3 n){ return max(uSH[0]*.282095+uSH[1]*.488603*n.y+uSH[2]*.488603*n.z+uSH[3]*.488603*n.x+uSH[4]*1.092548*n.x*n.y+uSH[5]*1.092548*n.y*n.z+uSH[6]*.315392*(3.*n.z*n.z-1.)+uSH[7]*1.092548*n.x*n.z+uSH[8]*.546274*(n.x*n.x-n.y*n.y), 0.); }
 vec4 noise(vec2 p){ return texture(uNoise, p); }
+/** The sun in window glass. r: the mirrored ray. Seen from the street it stands where a mirror would show it. To an eye above the houses upright glass hardly ever shows it, so there the ray is folded up at the horizon, its height counts less and the light is weaker: panes flash one after the other as the view turns */
+vec3 glint(vec3 r, float sun){ if (sun < .01 || uSunCol.g < 1e-4) return vec3(0.); float up = 1.-smoothstep(-.10,.02,r.z), dz = abs(r.z)-uSunDir.z; vec2 a = r.xy-uSunDir.xy*(length(r.xy)/max(length(uSunDir.xy),.05)); float t = dot(a,a)+dz*dz*mix(1.,.03,up); return uSunCol*sun*(exp(-t*380.)*7.+exp(-t*70.)*.55+exp(-t*12.)*.07)*mix(1.,.7,up); }
 float tap(sampler2DShadow m, vec3 s){ return texture(m, s); }
 float pcf(sampler2DShadow m, vec3 s, float r){ vec2 d = 1./vec2(textureSize(m,0)); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; vec2 u = vec2(cos(a), sin(a))*r*d, w = vec2(-u.y, u.x);
   return (tap(m, s+vec3(u,0.))+tap(m, s-vec3(u,0.))+tap(m, s+vec3(w,0.))+tap(m, s-vec3(w,0.))+tap(m, s+vec3((u+w)*.35,0.)))*.2; }
