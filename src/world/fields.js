@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U, geometry, pass, plain, QUAD } from '../gfx/common.js';
 import { sunAt, sunTimes } from '../sky.js';
+import { isPlum } from './trees.js';
 import { hash } from '../util.js';
 
 export class Fields {
@@ -12,8 +13,11 @@ export class Fields {
     for (let k = 0; k < W * H; k++) { px[k * 2] = hf(g[k]); px[k * 2 + 1] = hf(t[k]); }
     const T = (this.height = new THREE.DataTexture(px, W, H, THREE.RGFormat, THREE.HalfFloatType)); T.minFilter = T.magFilter = THREE.LinearFilter; T.needsUpdate = true; U.uHgt.value = T;
     this.rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.lamps(st, porches, shops, list);
-    const mat = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uH; uniform float uS; void main(){ vec2 px = 1./vec2(textureSize(uH,0)); vec2 c = texture(uH,vUv).rg; float vis = 0.; for (int i = 0; i < 16; i++) { float a = float(i)*.392699+.13; vec2 d = vec2(cos(a),sin(a)); float m = 0.; for (int k = 0; k < 9; k++) { float r = 1.6*pow(1.55,float(k)); m = max(m, (textureLod(uH, vUv+d*r*px/uS*1.5, 0.).g-c.r)/(r*1.5)); } vis += 1./(1.+m*m); } o = vec4(clamp(vis/16.*.92+.08,0.,1.), 0., c.r, 1.); } // sky, ground height`, { uH: { value: T }, uS: { value: S } }, { depthTest: false, depthWrite: false }); pass(e.r, mat, this.rt); e.r.setRenderTarget(null); U.uAO.value = this.rt.texture; mat.dispose();
+    const tree = this.crowns(st); const mat = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uH, uT; uniform float uS; void main(){ vec2 px = 1./vec2(textureSize(uH,0)); vec2 c = texture(uH,vUv).rg; float vis = 0.; for (int i = 0; i < 16; i++) { float a = float(i)*.392699+.13; vec2 d = vec2(cos(a),sin(a)); float m = 0.; for (int k = 0; k < 9; k++) { float r = 1.6*pow(1.55,float(k)); m = max(m, (textureLod(uH, vUv+d*r*px/uS*1.5, 0.).g-c.r)/(r*1.5)); } vis += 1./(1.+m*m); } o = vec4(clamp(vis/16.*.92+.08,0.,1.), texture(uT,vUv).r, c.r, texture(uT,vUv).g); } // sky, crowns of trees that drop their leaves, ground height, crowns that flower`, { uH: { value: T }, uT: { value: tree }, uS: { value: S } }, { depthTest: false, depthWrite: false }); pass(e.r, mat, this.rt); e.r.setRenderTarget(null); U.uAO.value = this.rt.texture; mat.dispose(); tree.dispose();
   }
+  /** Ground under crowns: r trees that drop their leaves, g trees that flower */
+  crowns(st) { const { W, H, S } = this, { x0, y0 } = this.d.meta, u = new Uint8Array(W * H * 2), B = st.bin; for (let i = 0; i < B.v_k.length; i++) { const k = B.v_k[i], h = B.v_h[i] / 10; if (!h || k === 2 || k === 3 || k > 5) continue; const r = (B.v_r[i] / 10) * 1.15 / S, x = (st.v_xy[i * 2] - x0) / S, y = (st.v_xy[i * 2 + 1] - y0) / S, f = k === 4 || isPlum(i, k, h * 1.5); for (let q = Math.max(0, Math.floor(y - r)); q <= Math.min(H - 1, y + r); q++) for (let p = Math.max(0, Math.floor(x - r)); p <= Math.min(W - 1, x + r); p++) { const d = Math.hypot(p + 0.5 - x, q + 0.5 - y) / (r + 0.5); if (d < 1) { const o = (q * W + p) * 2, v = 255 * Math.min(1, 1.5 * (1 - d) + 0.3); u[o] = Math.max(u[o], v); if (f) u[o + 1] = Math.max(u[o + 1], v); } } }
+    const t = new THREE.DataTexture(u, W, H, THREE.RGFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
   /** Light of the street lamps, the lamps over the entrances and the shop windows, as it falls on every place: its sum, where it comes from, its warmth. Buildings throw shadows in it. */
   lamps(st, porches, shops, list) {
     const { W, H, e } = this, B = st.bin, L = st.furn.indexOf('lamp'), P = [], K = []; const put = (x, y, z, R, k, warm, nx = 0, ny = 0) => { P.push(x, y, z, R); K.push(k, warm, nx, ny); };

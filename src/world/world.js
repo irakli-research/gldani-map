@@ -19,11 +19,12 @@ import { Dogs } from '../dogs/dogs.js';
 import { People } from '../people/people.js';
 import { sunAt, moonAt } from '../sky.js';
 import { Bounce } from '../gfx/bounce.js';
+import { season } from './season.js';
 import { clamp, smooth } from '../util.js';
 
 const texture = async (url) => { const img = await createImageBitmap(await (await fetch(url)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(img); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
 /** Day of the year to "how green is it": 0 bare winter, 1 full summer (Tbilisi) */
-export const greenness = (d) => { const m = d.getUTCMonth() + (d.getUTCDate() - 1) / 30.5; return m < 6 ? smooth(2.6, 4.3, m) : 1 - smooth(9.4, 11.1, m); };
+export const greenness = (d) => season(d).leaf;
 
 export class World {
   constructor(canvas, { d, st, ctx, blocks, transport, objects, places }, opt = {}) { this.e = new Engine(canvas, opt); Object.assign(this, { d, st, ctx, blocks, transport, objects, places: places?.p }); this.view = { x: 145, y: 60, z: 40, dist: 2600, az: 200, el: 38 }; this.date = new Date(); this.wx = null; this.eye = [0, 0, 0]; }
@@ -33,8 +34,8 @@ export class World {
   }
   /** Everything that follows from the moment and the weather */
   setTime(date, wx) {
-    this.date = date; this.wx = wx; const sun = sunAt(date), moon = moonAt(date), g = greenness(date); U.uSummer.value = g; if (window.__ctxU) window.__ctxU.uMix.value = g; const h = (date.getTime() / 36e5 + 4) % 24, ev = h < 5 ? 0.06 : h < 7 ? 0.06 + (h - 5) * 0.14 : h < 9 ? 0.34 : h < 16 ? 0.15 : h < 22.5 ? 0.3 + 0.32 * smooth(16, 19.5, h) : 0.62 - 0.54 * smooth(22.5, 25, h); U.uLit.value = ev;
-    U.uWet.value = clamp((wx?.rain || 0) > 0.05 ? 1 : (wx?.wet || 0)); U.uSnow.value = clamp(wx?.snow || 0); this.water?.set(wx); this.props?.setDate(date); this.city?.setDate(date); this.shops?.setTime(date); this.people?.setTime(date, wx, sun.alt < -4); this.e.light({ sun, moon, ms: +date }, wx || { cloud: 20 }, this.d.meta.bearing); if (Math.abs(g - (this.g ?? g)) > 0.03 || this.g == null) { this.g = g; this.ground?.refresh(); }
+    this.date = date; this.wx = wx; const sun = sunAt(date), moon = moonAt(date), y = season(date), g = y.leaf; U.uSummer.value = g; U.uSeason.value.set(y.bloom, y.young, y.turn, y.petals > 0 ? -y.petals : y.down); if (window.__ctxU) window.__ctxU.uMix.value = g; const h = (date.getTime() / 36e5 + 4) % 24, ev = h < 5 ? 0.06 : h < 7 ? 0.06 + (h - 5) * 0.14 : h < 9 ? 0.34 : h < 16 ? 0.15 : h < 22.5 ? 0.3 + 0.32 * smooth(16, 19.5, h) : 0.62 - 0.54 * smooth(22.5, 25, h); U.uLit.value = ev;
+    U.uWet.value = clamp((wx?.rain || 0) > 0.05 ? 1 : (wx?.wet || 0)); U.uSnow.value = clamp(wx?.snow || 0); this.water?.set(wx); this.props?.setDate(date); this.city?.setDate(date); this.shops?.setTime(date); this.people?.setTime(date, wx, sun.alt < -4); this.e.light({ sun, moon, ms: +date }, wx || { cloud: 20 }, this.d.meta.bearing); const mark = g + y.young * 0.7; if (Math.abs(mark - (this.g ?? mark)) > 0.03 || this.g == null) { this.g = mark; this.ground?.refresh(); }
   }
   place() {
     const v = this.view, a = (v.az * Math.PI) / 180, el = (v.el * Math.PI) / 180, c = Math.cos(el) * v.dist, eye = [v.x + Math.sin(a) * c, v.y + Math.cos(a) * c, v.z + Math.sin(el) * v.dist]; const gr = this.gz(eye[0], eye[1]), g = gr + clamp(v.dist * 0.17, 0.5, 1.6); if (this.model && v.el > 0 && eye[2] < gr + 75) { const b = this.model.grid.at(eye[0], eye[1]); this.up = Math.max(b && b.kind !== 11 && eye[2] < b.top + 2 ? b.top + 2 - eye[2] : 0, (this.up || 0) * 0.86); if (this.up > 0.05) eye[2] += this.up; } if (eye[2] < g) eye[2] = g; this.eye = eye; const near = clamp(Math.min(v.dist * 0.04, (eye[2] - g + 1.7) * 0.4), 0.15, 60); this.e.look(eye, [v.x, v.y, v.z], near); return this;

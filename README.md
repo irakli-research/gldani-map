@@ -82,6 +82,8 @@ The app lists every source with its licence under *District, Sources*. The main 
 
 To refresh the data: `pip install -r pipeline/requirements.txt`, then in `pipeline/` run `fetch.py`, `terrain.py`, `greenness.py`, `build.py`, `streets.py`, `context.py`, `winter.py`, `hydro.py` and `enrich.py` (which also writes the ground layers through `layers.py`). `solver.py` runs the water tests.
 
+Seasons (`src/world/season.js`): trees, grass and the ground follow the date on the map. Plum, peach and cherry flower from the second half of March, leaves come out through April, colours peak in early November and branches are bare by December. The season buttons go to a typical day of that season. The dates are typical ones for Tbilisi, not a forecast, and which trees flower is by rule, not surveyed.
+
 Light between the buildings (`src/gfx/bounce.js`): once per change of sun or weather, on a 4 m grid, the app works out how much sky each place sees and from which side, and what the sunlit ground and walls throw back; a frame only reads the result. At night every street lamp, entrance lamp and shop window lights its own surroundings, with the shadows of the buildings. Which entrances and houses have a lamp is by rule, not surveyed. Under broken clouds the shadows of clouds drift over the district; where exactly they lie is not measured.
 
 From 15 December to 31 January Christmas lights are up (`src/world/festive.js`): an angel with a trumpet on every second tall pole of the main streets, shaped after the real decoration, and strings of lamps on about one balcony in sixteen. Which poles and which balconies is by rule, not surveyed.

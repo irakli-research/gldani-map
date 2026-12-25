@@ -20,6 +20,7 @@ import { Ghosts } from './world/overlay.js';
 import { Interface } from './ui/interface.js';
 import { HOME } from './dogs/place.js';
 import { Paint } from './ui/paint.js';
+import { dayIn } from './world/season.js';
 import { clamp, lerp, el } from './util.js';
 import * as THREE from 'three';
 
@@ -59,6 +60,8 @@ export class App {
 
   // ---- time and weather
   setTime(ms, live = false) { this.s.time = ms; this.s.live = live; this.applyTime(); this.ui.time(); }
+  /** Goes to a typical day of a season at this hour, or in the afternoon if it is dark then */
+  pickSeason(k) { let ms = dayIn(k, this.s.time); if (sunAt(new Date(ms)).alt < 8) ms = Math.floor((ms + 4 * HOUR) / (24 * HOUR)) * 24 * HOUR + 10 * HOUR; this.s.playing = false; this.setTime(ms, false); this.ui.timeDone(); }
   sky(ms = this.s.time) {
     const real = this.wx.at(ms), s = this.s, sim = s.mode === 'rain' && this.sim && s.storm.on; let o = real ? { ...real } : null; const kind = sim ? 'storm' : s.wx; if (kind !== 'real') { const k = { clear: { cloud: 8, rain: 0, snow: 0, snowDepth: 0, fog: 0, vis: 26000, direct: null, diffuse: null }, rain: { cloud: 96, rain: 5, snow: 0, snowDepth: 0, vis: 12000, direct: null, diffuse: null }, snow: { cloud: 92, rain: 0, snow: 1.1, snowDepth: 0.12, vis: 5200, temp: -3, direct: null, diffuse: null }, fog: { cloud: 100, rain: 0, snow: 0, snowDepth: 0, fog: 0.9, vis: 620, direct: null, diffuse: null }, storm: { cloud: 100, rain: s.storm.falling ? 9 : 0.3, wet: 1, snow: 0, snowDepth: 0, vis: 17000, direct: null, diffuse: null } }[kind]; o = { wind: 3, windDir: 320, temp: 12, ...o, ...k, made: true }; }
     if (!o) return { cloud: 18, wind: 2, windDir: 320, unknown: true }; const a = ((o.windDir + 180 - this.d.meta.bearing) * Math.PI) / 180, before = !o.made && !(o.rain > 0.05) ? Math.max(...[1, 2, 3].map((h) => (this.wx.at(ms - h * HOUR)?.rain || 0) / h)) : 0; return { ...o, fall: o.snow, snow: clamp((o.snowDepth || 0) / 0.035 + (o.snow > 0.2 ? 0.25 : 0)), wet: o.wet ?? clamp(before * 1.4), windAng: Math.atan2(Math.cos(a), Math.sin(a)) };
