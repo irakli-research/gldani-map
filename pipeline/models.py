@@ -5,11 +5,20 @@ import math
 # osm way -> form, middle of the front (board metres), turn of the front, height, floors, year
 # Finished blocks that the height data is too old for: floors as their developer gives them
 BUILT = {1247791909: 12, 1343570509: 11}
+# Apartment blocks that OpenStreetMap draws only as "building", so that the estimate from their neighbours took them for sheds. Floors after a resident
+# (KNOWN) or from the satellite height, the roof with its stair houses and how far it leans off the footprint on satellite pictures.
+BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 64959540: 9, 292573628: 9, 292573640: 9, 292677722: 9, 293014461: 9, 293014465: 9, 377885349: 9, 377885350: 9, 377885361: 9, 377885362: 9,
+          476042082: 9, 476042083: 16, 476042086: 16, 482731960: 5, 482731961: 5, 482731962: 5, 482731963: 5, 836413560: 9, 836413561: 9, 836413564: 9, 836413569: 9, 836413571: 9, 836413572: 9, 836413575: 9, 1061630094: 9, 1213808183: 9}
+KNOWN = {292695074, 292695076}
 SPAN = dict(x=-6.0, y=-384.2, a=0.0, z=59.8)                                    # the building that crosses both avenues: three parts, one set of axes (src/bridge/form.js)
 OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors=2, year=2026),
        187776667: dict(SPAN, form='dkd', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']), 187776659: dict(SPAN, form='dkdwest', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']),
        1343570518: dict(form='shell', x=650.0, y=1015.95, a=.0091, z=98.7, h=7.0, floors=2, src=6),  # two bare storeys, unfinished, lived in: described by a resident
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
+# Height of a building: metres per floor and what the roof adds, by kind (1 apartment block, 2 house, ...)
+def height(kind, floors):
+    per, add = {1: (2.8 if floors in (5, 8, 9, 14, 16, 17) else 3.0, 1.5), 2: (2.8, .3), 3: (2.4, .2), 4: (3.4, .8), 5: (3.3, .6), 6: (4.2, 0), 7: (3.6, .6), 8: (4.6, .5), 9: (3.4, .8), 10: (4.0, .6), 11: (4.0, .3), 12: (3.0, .5), 13: (2.8, .2)}.get(kind, (3.1, .5))
+    return floors * per + add
 # What people who know a building say, over what was estimated for it; None takes a value away
 TOLD = {1343570518: dict(floors_c='told', people=None)}
 SHAPE = {'aframe': [(-6.1, 0), (6.1, 0), (6.1, 1), (8.7, 1), (8.7, 7), (6.1, 7), (6.1, 9), (-6.1, 9)]}
@@ -22,3 +31,15 @@ def clear(m): return place(m, CLEAR[m['form']]) if m['form'] in CLEAR else None
 OPENINGS = [(-17.0, -391.0, 6.4, -357.0), (-130.3, -386.0, -100.3, -357.0)]
 def told(way, e): return {k: v for k, v in {**e, **TOLD.get(way, {})}.items() if v is not None}
 def entry(m): return {k: m[k] for k in ('form', 'x', 'y', 'a', 'z', 'year') if k in m}
+def block(way, ring, roads):
+    """What the card and the facade know of a block of BLOCKS: series by its plan, one stair per 15.5 m (two in the short five-storey ones) with the doors towards the nearest road, flats and people as in blocks of the same height."""
+    import numpy as np
+    from shapely.geometry import Point, Polygon
+    F, p = BLOCKS[way], Polygon(ring); c = np.array(p.minimum_rotated_rectangle.exterior.coords); s = np.hypot(*np.diff(c, axis=0).T); L, W = max(s[:2]), min(s[:2]); fill = p.area / L / W
+    flats = round(p.area * F / (88 if F > 12 else 104)); e = dict(wall='concrete panel', flats=flats, flats_c='estimated', floors_c='told' if way in KNOWN else 'estimated', people=round(flats * (2.95 if F > 12 else 3.57) / 10) * 10)
+    if F == 9: e.update(series='P9-stepped' if fill < .9 else 'P9-point' if L < 29 else 'P9-slab', series_c='probable')
+    n = 1 if F == 9 and fill >= .9 and L < 29 else max(round(L / (31 if F == 5 else 15.5)), 1); e.update(stairs=n, stairs_c='estimated')
+    if fill > .9:
+        k = 0 if s[0] >= s[1] else 1; sides = [(c[k], c[k + 1]), (c[k + 2], c[(k + 3) % 4])]; far = lambda q: min(r.distance(Point((q[0] + q[1]) / 2)) for r in roads)
+        a, b = min(sides, key=far); e.update(doors=[[round(float(v), 1) for v in a + (b - a) * (i + .5) / n] for i in range(n)], doors_c='estimated')
+    return e

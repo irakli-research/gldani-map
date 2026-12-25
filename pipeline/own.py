@@ -2,8 +2,8 @@
 import gzip, json, sys
 from pathlib import Path
 import numpy as np
-from common import pack
-from models import OWN, SHAPE, TOLD, entry, told
+from common import pack, shapes
+from models import BLOCKS, KNOWN, OWN, SHAPE, TOLD, block, entry, height, told
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'public/data')
 
@@ -15,7 +15,15 @@ for way, m in OWN.items():
     S['models'][str(i)] = entry(m)
     if 'name' in m: S['bname'][str(i)] = m['name']
     print(way, i, m['form'])
-B = json.loads((OUT / 'blocks.json').read_text())
+B = json.loads((OUT / 'blocks.json').read_text()); ring, roads = shapes(G)
+for way, F in BLOCKS.items():
+    i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_top'][i] = round(int(G['b_top'][i]) + (height(1, F) - height(int(G['b_kind'][i]), int(G['b_floors'][i]))) * 10)
+    G['b_kind'][i], G['b_floors'][i], G['b_src'][i] = 1, F, 6 if way in KNOWN else 2; B['b'][str(i)] = {**B['b'].get(str(i), {}), **block(way, ring[i], roads)}
+area = np.array([abs(np.dot(r[:, 0], np.roll(r[:, 1], -1)) - np.dot(r[:, 1], np.roll(r[:, 0], -1))) / 2 for r in ring])
+for k, m in enumerate(S['md']):
+    a = G['b_md'] == k + 1; b_ = a & (G['b_kind'] == 1); fl = G['b_floors'][b_].astype(float)
+    m.update(blocks=int(b_.sum()), floors=round(float(np.average(fl, weights=area[b_])), 1), top=int(fl.max()), far=round(float((area * G['b_floors'])[a].sum()) / m['ha'] / 1e4, 2))
+S['meta']['height_src'] = {str(k): int(v) for k, v in zip(*np.unique(G['b_src'], return_counts=True))}
 for way in TOLD: i = str(int(np.flatnonzero(G['b_osm'] == way)[0])); B['b'][i] = told(way, B['b'].get(i, {}))
 (OUT / 'blocks.json').write_text(json.dumps(B, ensure_ascii=False, separators=(',', ':')))
 pack(OUT / 'gldani.bin.gz', G); (OUT / 'gldani.json').write_text(json.dumps(S, ensure_ascii=False, separators=(',', ':')))

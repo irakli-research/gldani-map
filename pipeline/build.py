@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter as gf, maximum_filter, map_coordinates
 from common import *
 import heights as H, terrain as T
 from match import CARS, follow, graph
-from models import BUILT, OWN, SHAPE, entry, footprint
+from models import BLOCKS, BUILT, KNOWN, OWN, SHAPE, entry, footprint, height
 
 t0 = time.time(); OUT = os.path.join(HERE, '..', 'public', 'data')
 allj, relj = load('all'), load('rel'); STAMP = allj['osm3s']['timestamp_osm_base']
@@ -50,7 +50,7 @@ for e in osm:
         if not bp.contains(p): p = max(parts(p.intersection(BOARD)) or [Polygon()], key=lambda q: q.area)
         if p.area < 7: continue
         p = p.simplify(.35 if p.area < 400 else .5); d = next((i + 1 for i, m in enumerate(mdp) if m.contains(p.representative_point())), 0); B.append((e, e['tags'], p, d, 2 if OWN.get(e['id'], {}).get('form') == 'aframe' else kind(e['tags'], p, d > 0)))
-lv, est, F, hstat = H.estimate([b[1] for b in B], [b[2] for b in B]); B = [(e, t, p, d, 1 if k == 0 and p.area > 180 and (lv[i] if lv[i] == lv[i] else est[i]) >= 5 else k) for i, (e, t, p, d, k) in enumerate(B)]; rows, rings, verts, nums, sts = [], [], [], [], []
+lv, est, F, hstat = H.estimate([b[1] for b in B], [b[2] for b in B]); B = [(e, t, p, d, 1 if e['id'] in BLOCKS or k == 0 and p.area > 180 and (lv[i] if lv[i] == lv[i] else est[i]) >= 5 else k) for i, (e, t, p, d, k) in enumerate(B)]; rows, rings, verts, nums, sts = [], [], [], [], []
 snum, sst = {'': 0}, {'': 0}; key = lambda dct, s: dct.setdefault(s, len(dct)); src_n = collections.Counter()
 def quad(p):
     r = p.simplify(.9); c = np.array(r.exterior.coords)[:-1]
@@ -67,8 +67,8 @@ for i, (e, t, p, d, k) in enumerate(B):
         elif k in (0, 7, 8) and np.isnan(F[i, 0]): L, src = 1 if p.area < 150 else 2, 3
     try: tag = float(re.match(r'[\d.]+', t.get('height', ''))[0])
     except TypeError: tag = None
-    per, add = {1: (2.8 if L in (5, 8, 9, 14, 16, 17) else 3.0, 1.5), 2: (2.8, .3), 3: (2.4, .2), 4: (3.4, .8), 5: (3.3, .6), 6: (4.2, 0), 7: (3.6, .6), 8: (4.6, .5), 9: (3.4, .8), 10: (4.0, .6), 11: (4.0, .3), 12: (3.0, .5), 13: (2.8, .2)}.get(k, (3.1, .5))
-    h = tag or L * per + add; own = OWN.get(e['id'])
+    if e['id'] in BLOCKS: L, src = BLOCKS[e['id']], 6 if e['id'] in KNOWN else 2
+    h = tag or height(k, L); own = OWN.get(e['id'])
     if tag: src = 1
     if own: h, L, src = own['h'], own['floors'], own.get('src', 4)
     if e['id'] in BUILT: k, L, src = 1, BUILT[e['id']], 5; h = L * 3 + 1.5

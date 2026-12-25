@@ -75,3 +75,9 @@ def pack(path, sect):
     for n, a in sect.items():
         a = np.asarray(a); b = a.tobytes(); head.append([n, a.dtype.str[1:], len(blob), a.size]); blob += b + b'\0' * (-len(b) % 4)
     h = json.dumps(head).encode(); h += b' ' * (-len(h) % 4); raw = len(h).to_bytes(4, 'little') + h + blob; open(path, 'wb').write(gzip.compress(raw, 9, mtime=0)); return len(raw), os.path.getsize(path)
+
+def shapes(G):
+    """Outer ring of every building and every road line in the packed data, in board metres."""
+    from shapely.geometry import LineString
+    xy, first, R = G['b_xy'].reshape(-1, 2) * .1, np.r_[0, np.cumsum(G['b_rings'].astype(int))], G['r_xy'].reshape(-1, 2) * .1; at, on = np.r_[0, np.cumsum(G['b_rn'].astype(int))], np.r_[0, np.cumsum(G['r_n'].astype(int))]
+    return [xy[at[k]:at[k + 1]] for k in first[:-1]], [LineString(R[a:b]) for a, b in zip(on, on[1:])]
