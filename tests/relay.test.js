@@ -24,6 +24,6 @@ test('routes without vehicles are asked rarely, and old positions are not shown'
 test('after a refusal the relay stops at once, says which rule it hit, rests, and then tries a single request', async (t) => {
   clock(t); let wall = true; const page = '<!DOCTYPE html><html><style>p{}</style><body>Web Page Blocked! Client IP: 10.1.2.3 <b>Attack ID:</b> 20000051</body></html>', r = await relay((url) => (wall ? new Response(page, { status: 403, headers: { 'content-type': 'text/html' } }) : ttc()(url))); t.after(r.close);
   const q = await r.get(); assert.equal(q.status, 502); assert.equal(q.body.error, 'TTC answered 403 from its firewall, rule 20000051'); for (let i = 0; i < 100; i++) { mock.timers.tick(8000); assert.equal((await r.get()).status, 502); } assert.equal(r.asked.length, 1);
-  mock.timers.tick(200000); await r.get(); assert.equal(r.asked.length, 2); wall = false; mock.timers.tick(16 * 60000); assert.equal((await r.get()).body.vehicles.length, 12);
+  mock.timers.tick(200000); await r.get(); assert.equal(r.asked.length, 2); mock.timers.tick(16 * 60000); await r.get(); assert.equal(r.asked.length, 2, 'the second rest is longer'); wall = false; mock.timers.tick(15 * 60000); assert.equal((await r.get()).body.vehicles.length, 12);
   wall = true; mock.timers.tick(61000); const had = r.asked.length; assert.equal((await r.get()).status, 502); assert.equal(r.asked.length, had + 1);
 });
