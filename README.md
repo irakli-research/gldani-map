@@ -32,7 +32,7 @@ Plain WebGL 2 through three.js with its own shaders: nested ground maps painted 
 
 ## Live buses
 
-The map reads vehicles from a small relay in `proxy/`, which asks TTC once every 15 seconds for all visitors together, leaves it alone for 15 minutes after a refusal, and keeps the access key out of the browser. While it gives no answer, or when another time is chosen, the map shows no vehicles and says why. It never draws made-up ones.
+The map reads vehicles from a small relay in `proxy/`, which asks TTC on behalf of all visitors together and keeps the access key out of the browser. It asks for 12 routes at a time, two requests at once and at most about 90 a minute, so each route comes round about every 30 seconds. It gives its own name (`gldani-buses-relay`), leaves TTC alone for 15 minutes after a refusal, and says in its answer which firewall rule refused it. While it gives no answer, or when another time is chosen, the map shows no vehicles and says why. It never draws made-up ones.
 
 1. Get access to the vehicle feed from TTC. TTC publishes no developer terms, so ask them before a public launch.
 2. Deploy the relay, for example on Cloudflare Workers (free plan): `cd proxy && npx wrangler secret put TTC_KEY && npx wrangler deploy`
