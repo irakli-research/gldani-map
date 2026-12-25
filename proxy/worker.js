@@ -1,4 +1,4 @@
-// Gldani bus relay. One small service asks TTC for vehicle positions once every few seconds and shares the answer with every
+// Gldani bus relay. One small service asks TTC for vehicle positions once every 15 seconds and shares the answer with every
 // visitor, so the map never multiplies the load on TTC and the access key never reaches a browser.
 // Runs unchanged on Cloudflare Workers, Deno Deploy or `deno serve proxy/worker.js`.
 //
@@ -7,17 +7,22 @@
 const ROUTES = '292 294 297 304 308 313 323 335 339 348 351 355 365 373 379 417 426 429 439 446 453 461 467 480 486 488 492 494 496 499 500 508 509 510 511 512 517 518 531 532 543 548'.split(' ');
 const BOX = [44.79, 41.775, 44.86, 41.83]; // only vehicles near Gldani are passed on
 const SUFFIXES = '0:01,0:02,0:03,1:01,1:02,1:03'; // direction and variant; TTC answers only for those a route has
-const FRESH = 8000, IDLE = 90000, memory = {}; // while nothing runs, at night, TTC is asked only every 90 seconds
+const FRESH = 15000, IDLE = 90000, REST = 15 * 60000, PAUSE = 20000, memory = {}; // while nothing runs, at night, TTC is asked only every 90 seconds
+let refused = null; // after a refusal (403, 429) TTC is left alone for 15 minutes, or for as long as it says
 
 const setting = (env, k) => env?.[k] ?? globalThis.Deno?.env?.get?.(k);
 async function ttc(env, path) {
   const base = setting(env, 'TTC_BASE') || 'https://transit.ttc.com.ge/pis-gateway/api', key = setting(env, 'TTC_KEY'); if (!key) throw Object.assign(new Error('TTC_KEY is not set'), { status: 503 });
-  const r = await fetch(base + path, { headers: { 'X-api-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(7000) }); if (!r.ok) throw Object.assign(new Error(`TTC answered ${r.status}`), { status: 502 }); return r.json();
+  if (refused && Date.now() < refused.until) throw refused.error;
+  const r = await fetch(base + path, { headers: { 'X-api-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(7000) }); if (r.ok) { refused = null; return r.json(); }
+  const wall = /<html/i.test(await r.text().catch(() => '')), error = Object.assign(new Error(`TTC answered ${r.status}${wall ? ' from its firewall' : ''}`), { status: 502 });
+  if (r.status === 403 || r.status === 429) refused = { error, until: Date.now() + Math.max((+r.headers.get('retry-after') || 0) * 1000, REST) }; throw error;
 }
-/** Runs `make` at most once per `ms`; callers in between share the result, and a failure falls back to the last good answer. */
+/** Runs `make` at most once per `ms`; callers in between share the result. A failure falls back to the last good answer for a minute, and the next try waits a little. */
 async function shared(key, ms, make) {
   const m = (memory[key] ??= {}); if (m.value && Date.now() - m.t < (typeof ms === 'function' ? ms(m.value) : ms)) return m.value;
-  m.job ??= make().then((v) => { m.value = v; m.t = Date.now(); return v; }).finally(() => { m.job = null; });
+  if (m.error && Date.now() - m.failed < PAUSE) { if (m.value && Date.now() - m.t < 60000) return m.value; throw m.error; }
+  m.job ??= make().then((v) => { m.value = v; m.t = Date.now(); m.error = null; return v; }, (e) => { m.error = e; m.failed = Date.now(); throw e; }).finally(() => { m.job = null; });
   try { return await m.job; } catch (e) { if (m.value && Date.now() - m.t < 60000) return m.value; throw e; }
 }
 const routeIds = (env) => shared('ids', 6 * 36e5, async () => Object.fromEntries((await ttc(env, '/v2/routes?modes=BUS&locale=ka')).filter((r) => ROUTES.includes(String(r.shortName))).map((r) => [String(r.shortName), r.id])));
