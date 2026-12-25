@@ -1,9 +1,9 @@
 {
   "name": "gldani-map",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Gldani, Tbilisi: a living architectural drawing with live buses, weather and a physically based runoff model",
+  "description": "Gldani, Tbilisi: a living, walkable 3D map with live buses, weather, building history and a physically based runoff model",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

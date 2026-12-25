@@ -1,7 +1,10 @@
 // Facade shader: windows set into the wall with real depth, rooms behind the glass, loggias, concrete screens, shopfronts,
 // panel joints, stains and light at night. Reads the plan made in facade.js from a texture, one texel per bay and floor.
-export const WALL_VS = /* glsl */ `in vec3 position; in vec4 aN, aU, aC; out vec3 vP, vN; out vec4 vU; flat out vec4 vC;
-void main(){ vP = position; vN = aN.xyz; vU = aU; vC = aC; gl_Position = uVP*vec4(position,1.); }`;
+/** How far a building is still under the ground in the year on show; it rises during its year of building */
+const GROW = /* glsl */ `uniform highp sampler2D uYr; uniform float uYear; float sink(int id){ if (uYear > 9000.) return 0.; vec2 y = texelFetch(uYr, ivec2(id&255, id>>8), 0).rg; float k = clamp((uYear-y.x)/.9,0.,1.); return k <= 0. ? 1e6 : (1.-k*k*(3.-2.*k))*(y.y+3.); }
+`;
+export const WALL_VS = GROW + /* glsl */ `out float vNw; in vec3 position; in vec4 aN, aU, aC; out vec3 vP, vN; out vec4 vU; flat out vec4 vC;
+void main(){ int id = int(aC.w+.5); vP = position; vN = aN.xyz; vU = aU; vC = aC; float s = sink(id); vNw = uYear > 9000. ? 0. : 1.-smoothstep(.6,2.6,uYear-texelFetch(uYr, ivec2(id&255, id>>8), 0).r); vP.z -= s; gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(vP,1.); }`;
 
 export const GLASS = /* glsl */ `
 /** Light seen through a window: reflected sky over a simple room with curtains. q: position in the pane (m), s: its size, d: view ray (tangent, inward, up) */
@@ -15,7 +18,7 @@ vec3 glass(vec3 p, vec3 n, vec3 v, vec2 q, vec2 s, vec3 T, vec3 id, float lit, f
   vec3 m = normalize(n+vec3((id.x-.5)*.03+(noise(p.xz*.6+p.y).r-.5)*.035, (id.y-.5)*.03, (id.z-.5)*.045)); vec3 r = reflect(v,m); float f = .05+.95*pow(1.-max(-dot(v,m),0.),5.); vec3 e = mix(uGroundCol*1.3+irradiance(vec3(r.xy,0.))*.09, skyAt(vec3(r.xy,abs(r.z)+.02),1.2), smoothstep(-.06,.12,r.z)); float hill = smoothstep(.0,.16,r.z+.04*noise(r.xy*.3).r); e = mix(e*.55, e, hill);
   float g = pow(max(dot(r,uSunDir),0.),900.)*sun; return in_*(1.-f)*.82+e*(f+.10)*(.35+.65*ao)+uSunCol*g*9.; }`;
 
-export const WALL_FS = /* glsl */ `in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uCells, uPaint; uniform float uSel, uHov, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
+export const WALL_FS = /* glsl */ `in float vNw; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uCells, uPaint; uniform float uSel, uHov, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
 ${GLASS}
 vec4 inf(int id, int k){ int i = id*4+k; return texelFetch(uInfo, ivec2(i&255, i>>8), 0); }
 float bx(float x, float a, float b, float w){ return clamp((min(x+w,b)-max(x-w,a))/(2.*w),0.,1.); }
@@ -69,17 +72,18 @@ void main(){
   else { alb = vec3(.30,.26,.20)*(.8+.4*tn.r); rough = .35; metal = .5; }
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
   alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
+  if (vNw > 0.) c = mix(c, vec3(1.25,.62,.10)*(dot(c,vec3(.33))*1.25+.03), vNw*.62);
   float hi = float(id) == uSel ? .34 : float(id) == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04), hi)+uSelCol*e*hi*.25; }
   if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*length(uCam-vP)*1.6,.16); c = mix(c, vec3(1.,.09,.04)*(length(uSH[0])*.5+.3), 1.-smoothstep(w*.6,w*1.2,l)); }
   o = vec4(fog(c,vP),1.); }`;
 
-export const DEPTH_VS = /* glsl */ `in vec3 position; in vec4 aN; void main(){ gl_Position = uVP*vec4(position,1.); }`;
+export const DEPTH_VS = GROW + /* glsl */ `in vec3 position; in vec4 aN, aC; void main(){ float s = sink(int(aC.w+.5)); gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(position-vec3(0.,0.,s),1.); }`;
 export const DEPTH_FS = `precision mediump float; out vec4 o; void main(){ o = vec4(1.); }`;
 
 /** Instances: iA = x, y, z, angle; iB = width, depth, height, variant; iD = tint, style, top flag */
-const PLACE = /* glsl */ `in vec3 position; in vec3 normal; in float aPart; in vec4 iA, iB; in vec3 iD; out vec3 vP, vN, vL; flat out vec4 vB; flat out vec3 vD; flat out float vK;
+const PLACE = GROW + /* glsl */ `in vec3 position; in vec3 normal; in float aPart; in vec4 iA, iB, iD; out vec3 vP, vN, vL; flat out vec4 vB; flat out vec3 vD; flat out float vK;
 vec3 put(vec3 p){ float c = cos(iA.w), s = sin(iA.w); return vec3(iA.x+p.x*c+p.y*s, iA.y+p.x*s-p.y*c, iA.z+p.z); } vec3 turn(vec3 p){ float c = cos(iA.w), s = sin(iA.w); return vec3(p.x*c+p.y*s, p.x*s-p.y*c, p.z); }`;
-export const BALC_VS = PLACE + /* glsl */ `void main(){ vec3 p = position*vec3(iB.x,iB.y,iB.z); if (aPart < .5) p.z = position.z*.15-.15; else if (aPart > 1.5) { p.z = iB.z-.15+position.z*.12; if (iD.z < .5) p = vec3(0.); } else p.z = position.z*(iB.z-.15); vL = p; vB = iB; vD = iD; vK = aPart; vP = put(p); vN = turn(normal); gl_Position = uVP*vec4(vP,1.); }`;
+export const BALC_VS = PLACE + /* glsl */ `void main(){ vec3 p = position*vec3(iB.x,iB.y,iB.z); if (aPart < .5) p.z = position.z*.15-.15; else if (aPart > 1.5) { p.z = iB.z-.15+position.z*.12; if (iD.z < .5) p = vec3(0.); } else p.z = position.z*(iB.z-.15); vL = p; vB = iB; vD = iD.xyz; vK = aPart; vP = put(p); vN = turn(normal); float s = sink(int(iD.w+.5)); vP.z -= s; gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(vP,1.); }`;
 export const BALC_FS = /* glsl */ `in vec3 vP, vN, vL; flat in vec4 vB; flat in vec3 vD; flat in float vK; out vec4 o; uniform vec4 uCut; ${GLASS}
 /** 0 solid parapet, 1 bars, 2 white frames, 3 brown frames, 4 clad in sheet */
 int kind_(float v, float st){ if (st > 5.5) return v < .55 ? 1 : v < .8 ? 0 : 2; if (st > 1.5 && st < 2.5) return v < .62 ? 0 : v < .84 ? 2 : v < .92 ? 3 : 4; return v < .40 ? 0 : v < .50 ? 1 : v < .78 ? 2 : v < .90 ? 3 : 4; }
@@ -98,6 +102,6 @@ void main(){ int k = kind_(vB.w,vD.y); vec3 n = normalize(vN), v = normalize(vP-
 export const BALC_DEPTH_FS = `precision highp float; in vec3 vL; flat in vec4 vB; flat in float vK; out vec4 o; void main(){ if (vK > .5 && vK < 1.5 && vL.z > 1.05 && vB.w < .5) discard; o = vec4(1.); }`;
 
 /** Small things on the walls. aPart: 0 air conditioner, 1 dish, 2 laundry, 3 porch */
-export const BITS_VS = PLACE + /* glsl */ `void main(){ vec3 p = position; int k = int(aPart+.5); if (k == 1) p *= iB.x; else if (k == 2) { p.x *= iB.x; p.y += sin(uTime*1.7+iA.x+position.x*3.)*.05*(-position.z)*(1.+length(uWind)*.4); } else if (k == 3 && position.z < 0.) p.z = -max(iB.x,.15); vL = position; vB = iB; vD = iD; vK = aPart; vP = put(p); vN = turn(normal); gl_Position = uVP*vec4(vP,1.); }`;
+export const BITS_VS = PLACE + /* glsl */ `void main(){ vec3 p = position; int k = int(aPart+.5); if (k == 1) p *= iB.x; else if (k == 2) { p.x *= iB.x; p.y += sin(uTime*1.7+iA.x+position.x*3.)*.05*(-position.z)*(1.+length(uWind)*.4); } else if (k == 3 && position.z < 0.) p.z = -max(iB.x,.15); vL = position; vB = iB; vD = iD.xyz; vK = aPart; vP = put(p); vN = turn(normal); float s = sink(int(iD.w+.5)); vP.z -= s; gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(vP,1.); }`;
 export const BITS_FS = /* glsl */ `in vec3 vP, vN, vL; flat in vec4 vB; flat in vec3 vD; flat in float vK; out vec4 o; void main(){ vec3 n = normalize(vN), v = normalize(vP-uCam); if (dot(v,n) > 0.) n = -n; int k = int(vK+.5); vec3 alb; float rough = .6; if (k == 0) { alb = vec3(.60,.60,.575); if (abs(vL.y-.3) < .02) { vec2 q = vec2(vL.x+.09,vL.z-.27); float r = length(q); alb = r < .20 ? mix(vec3(.08),vec3(.35),step(.5,fract(r*22.))) : alb; } alb *= .75+.3*vD.x; } else if (k == 1) alb = vec3(.52,.52,.50); else if (k == 2) { float s = floor((vL.x+.5)*6.), h = hash1(s+vD.x*77.), len = .45+.5*hash1(s*3.+vD.x*13.); vec2 q = vec2(fract((vL.x+.5)*6.), -vL.z); if (q.y > .03 && (q.x < .08 || q.x > .92 || q.y > len || h < .2)) discard; alb = q.y <= .03 ? vec3(.1) : h < .4 ? vec3(.72,.71,.69) : h < .55 ? vec3(.10,.13,.24) : h < .7 ? vec3(.42,.08,.09) : h < .85 ? vec3(.32,.42,.52) : vec3(.10); rough = .95; } else alb = vec3(.37,.36,.34)*(.8+.4*noise(vP.xy*.4).g);
   alb = snowy(alb,n.z,vP.xy,rough); vec3 c = shade(alb,n,vP,rough,0.,.8*groundAO(vP.xy+n.xy),sunShadow(vP,n)); o = vec4(fog(c,vP),1.); }`;

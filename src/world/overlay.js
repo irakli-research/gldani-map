@@ -26,6 +26,16 @@ export class Ring {
   set(p, color = '#ffb22e', r = 6) { this.e.show(this.m, !!p); this.on = !!p; if (p) { this.u.uAt.value.set(p[0], p[1], p[2] ?? this.g(p[0], p[1]), r); this.u.uC.value.set(...lin(color)); } this.e.dirty = true; }
 }
 
+/** See-through volumes for what is planned or being built. list: [{ring, z, h, color}] */
+export class Ghosts {
+  constructor(e) { this.e = e; this.m = []; this.mat = material(`in vec3 position; in vec4 aU; in vec3 aCol; out vec3 vP; out vec4 vU; flat out vec3 vC; void main(){ vP = position; vU = aU; vC = aCol; gl_Position = uVP*vec4(position,1.); }`, `in vec3 vP; in vec4 vU; flat in vec3 vC; out vec4 o; void main(){ float px = max(fwidth(vU.x),.001), py = max(fwidth(vU.y),.001), e, a; if (vU.w > .5) { e = 0.; a = .42; } else { float f = abs(fract(vU.y/3.+.5)-.5)*3.; e = max(1.-smoothstep(.10,.10+py*1.5,f)*1., 0.)*(1.-smoothstep(.5,1.6,py))*.55; e = max(e, 1.-smoothstep(.22,.22+px*1.5,min(vU.x,vU.z-vU.x))); a = .30; } vec3 c = vC*(length(uSH[0])*.55+.35+uNight*.25); o = vec4(fog(mix(c, vec3(1.)*(length(uSH[0])*.6+.3), e*.45),vP), clamp(a+e*.6,0.,.95)); }`, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide }); }
+  set(list) {
+    for (const m of this.m) { this.e.scene.remove(m); m.geometry.dispose(); } this.m = []; this.e.dirty = true; for (const q of list || []) { const P = [], U4 = [], C = [], I = [], c = lin(q.color), R = q.ring, n = R.length; const v = (x, y, z, u, w, L, t) => { P.push(x, y, z); U4.push(u, w, L, t); C.push(...c); return P.length / 3 - 1; };
+      for (let i = 0; i < n; i++) { const a = R[i], b = R[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = v(a[0], a[1], q.z, 0, 0, L, 0); v(b[0], b[1], q.z, L, 0, L, 0); v(b[0], b[1], q.z + q.h, L, q.h, L, 0); v(a[0], a[1], q.z + q.h, 0, q.h, L, 0); I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+      const k = P.length / 3; for (const p of R) v(p[0], p[1], q.z + q.h, 0, 0, 0, 1); for (const t of THREE.ShapeUtils.triangulateShape(R.map((p) => new THREE.Vector2(p[0], p[1])), [])) I.push(...t.map((i) => k + i)); this.m.push(this.e.add(geometry({ position: [new Float32Array(P), 3], aU: [new Float32Array(U4), 4], aCol: [new Float32Array(C), 3] }, new Uint16Array(I)), this.mat, { order: 22, cull: false })); }
+  }
+}
+
 /** Rain streaks and snowflakes in a box that travels with the camera */
 export class Fall {
   constructor(e, n) {

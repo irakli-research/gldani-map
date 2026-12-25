@@ -21,6 +21,14 @@ vec3 atmos(vec3 d){
   c = mix(c, vec3(dot(c,vec3(.3,.5,.2)))*vec3(.98,1.,1.03)*(1.05-.25*gz), uCloudK);
   vec3 night = mix(vec3(.0052,.0062,.0095), vec3(.0011,.0019,.0044), smoothstep(-.02,.55,gz))*(1.+uMoonK*2.2)*mix(1.,1.7,uCloudK); return c+night*uNightK; }`;
 
+/** Direct light at a moment: where it comes from, its colour from the air mass, and the share that gets through, from measured direct radiation where the forecast has it */
+export function daylight(L, w, bearing) {
+  const R = Math.PI / 180, dir = (o) => { const a = (o.az - bearing) * R, e = o.alt * R; return [Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e)]; }, s = dir(L.sun), m = dir(L.moon), cover = clamp((w?.cloud ?? 25) / 100), over = smooth(0.62, 1, cover), alt = L.sun.alt, night = 1 - smooth(-10, -1.5, alt), turb = 1.1 + 2.2 * clamp(((w?.pm25 ?? 14) - 8) / 60) + 2 * (w?.fog ?? 0), moonUp = smooth(-2, 12, L.moon.alt) * L.moon.lit;
+  const beam = alt <= -0.8 ? 0 : clamp(w?.direct != null && w.direct + w.diffuse > 25 ? (w.direct / (w.direct + w.diffuse)) * 1.18 : 1 - cover ** 1.7 * 0.96), am = 1 / (Math.sin(Math.max(alt, 0.1) * R) + 0.15 * (Math.max(alt, 0.1) + 3.9) ** -1.25), tr = [5.8, 13.5, 33.1].map((b, i) => Math.exp(-(b * 1e-6 * 8000 + 4.4e-6 * 1200 * turb + [0.65, 1.88, 0.085][i] * 1e-6 * 15000) * am)), up = smooth(-0.9, 1.2, alt);
+  const sun = tr.map((v) => v * 5.4 * beam * up); let key = s, col = sun; if (alt < -3 && L.moon.alt > 4) { key = m; const k = 0.03 * L.moon.lit * smooth(4, 20, L.moon.alt) * (1 - cover * 0.9) * smooth(-3, -9, alt); col = [k * 0.62, k * 0.78, k * 1.1]; }
+  if (key[2] < 0.035) { key = [key[0], key[1], 0.035]; const l = Math.hypot(...key); key = key.map((v) => v / l); } return { s, m, sun, key, col, cover, over, night, moonUp, turb, alt };
+}
+
 export class Sky {
   constructor(renderer) {
     this.r = renderer; const opt = { type: THREE.HalfFloatType, depthBuffer: false, wrapS: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true };
@@ -43,13 +51,13 @@ void main(){ vec4 q = uInv*vec4(vP,1.,1.); vec3 d = normalize(q.xyz/q.w-uCam); v
   }
   /** L: result of astronomy (sun, moon with alt and az in degrees); w: weather or null; bearing of the board */
   update(L, w, bearing) {
-    const R = Math.PI / 180, dir = (o) => { const a = (o.az - bearing) * R, e = o.alt * R; return [Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e)]; }, s = dir(L.sun), m = dir(L.moon), cover = clamp((w?.cloud ?? 25) / 100), over = smooth(0.62, 1, cover), alt = L.sun.alt, night = 1 - smooth(-10, -1.5, alt);
-    this.u.uS.value.set(...s); this.u.uCloudK.value = over * 0.92; this.u.uTurb.value = 1.1 + 2.2 * clamp(((w?.pm25 ?? 14) - 8) / 60) + 2 * (w?.fog ?? 0); this.u.uNightK.value = 1; const moonUp = smooth(-2, 12, L.moon.alt) * L.moon.lit; this.u.uMoonK.value = moonUp * (1 - over * 0.7);
-    pass(this.r, this.mLut, this.rt); pass(this.r, this.mSmall, this.small); this.r.readRenderTargetPixels(this.small, 0, 0, 32, 32, this.buf); this.r.setRenderTarget(null); this.harmonics();
-    // Direct light: colour from air mass; share that gets through from measured direct radiation where the forecast has it
-    const beam = alt <= -0.8 ? 0 : clamp(w?.direct != null && w.direct + w.diffuse > 25 ? (w.direct / (w.direct + w.diffuse)) * 1.18 : 1 - cover ** 1.7 * 0.96), am = 1 / (Math.sin(Math.max(alt, 0.1) * R) + 0.15 * (Math.max(alt, 0.1) + 3.9) ** -1.25), T = this.u.uTurb.value, tr = [5.8, 13.5, 33.1].map((b, i) => Math.exp(-(b * 1e-6 * 8000 + 4.4e-6 * 1200 * T + [0.65, 1.88, 0.085][i] * 1e-6 * 15000) * am)), up = smooth(-0.9, 1.2, alt);
-    const sun = tr.map((v) => v * 5.4 * beam * up); let key = s, col = sun; if (alt < -3 && L.moon.alt > 4) { key = m; const k = 0.03 * L.moon.lit * smooth(4, 20, L.moon.alt) * (1 - cover * 0.9) * smooth(-3, -9, alt); col = [k * 0.62, k * 0.78, k * 1.1]; }
-    if (key[2] < 0.035) { key = [key[0], key[1], 0.035]; const l = Math.hypot(...key); key = key.map((v) => v / l); }
+    this.want = [L, w, bearing]; if (this.reading) return this; const q = daylight(L, w, bearing), go = () => this.finish(q, L, w); this.u.uS.value.set(...q.s); this.u.uCloudK.value = q.over * 0.92; this.u.uTurb.value = q.turb; this.u.uNightK.value = 1; this.u.uMoonK.value = q.moonUp * (1 - q.over * 0.7);
+    pass(this.r, this.mLut, this.rt); pass(this.r, this.mSmall, this.small); const now = this.want;
+    if (!this.L) { this.r.readRenderTargetPixels(this.small, 0, 0, 32, 32, this.buf); this.r.setRenderTarget(null); return go(); } // later changes read back without making the picture wait
+    this.r.setRenderTarget(null); this.reading = true; this.r.readRenderTargetPixelsAsync(this.small, 0, 0, 32, 32, this.buf).then(go, go).then(() => { this.reading = false; this.changed?.(); if (this.want !== now) this.update(...this.want); }); return this;
+  }
+  finish({ m, sun, key, col, cover, night, moonUp, alt }, L, w) {
+    this.harmonics();
     U.uSunDir.value.set(...key); U.uSunCol.value.set(...col); U.uNight.value = night; this.du.uCover.value = cover; this.du.uSunDisc.value.set(...sun.map((v) => v * (alt > -1.5 ? 1 : 0))); this.du.uMoon.value.set(...m, moonUp); this.du.uAmb.value.copy(this.up).multiplyScalar(0.33);
     const g = this.up.clone().multiplyScalar(0.85).add(new THREE.Vector3(...col).multiplyScalar(Math.max(key[2], 0))); U.uGroundCol.value.set(g.x * 0.2, g.y * 0.19, g.z * 0.165).multiplyScalar(1 + 1.2 * U.uSnow.value);
     const vis = clamp(w?.vis ?? 26000, 250, 36000); U.uFog.value.set(1.15 / vis, 0, 0, 40); // exposure: bright days are held back, nights lifted, dusk in between

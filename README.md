@@ -1,18 +1,21 @@
 # გლდანი / Gldani
 
-A living architectural drawing of Gldani, Tbilisi: an ink axonometry with a rendered model on top, driven by real data.
-4,797 buildings with heights, ten microdistricts, both lakes, Bertubani, 55,000 trees, 42 bus and minibus routes, live weather, sunlight and a physically based rainwater model. Georgian and English, desktop and phone.
+A living 3D map of Gldani, Tbilisi, close enough to reality to walk through: Soviet panel blocks by series, real streets, bus stops and trees, driven by real data. Ten microdistricts, both lakes and Bertubani; 4,797 buildings, 109,000 trees and shrubs, 42 bus and minibus routes, 1,114 places. Georgian and English, desktop and phone.
 
-| Sheet | What it does |
+**Open it:** https://irakli-research.github.io/gldani-map/
+
+| Section | What it does |
 |---|---|
-| 1 District | Microdistrict figures, building cards, search, green cover, building heights, places |
-| 2 Transport | Routes, stops, live vehicles and arrivals (needs the relay below) |
-| 3 Weather | Current and forecast weather and air quality; the light, rain, snow, fog and wind follow it |
-| 4 Rainwater | Simulates runoff for a chosen storm; click to read the depth |
-| 5 Sun and shade | Hours of direct sun for a day; click to read a point |
-| 6 Section | A true cut through terrain and buildings |
+| District | Microdistricts, figures, history, projects, city works, photos, nature, earthquakes, climate, sources |
+| Places | Shops, schools, pharmacies and everything else, with what is open now |
+| Transport | Routes, stops, live vehicles, arrivals, vehicle models (needs the relay below) |
+| Weather | Current and forecast weather and air; light, rain, snow, fog and night follow it |
+| Rainwater | Simulates runoff for a chosen storm; click to read the depth |
+| Sun | Hours of direct sun for a day; click to read a point |
+| Construction | Year slider from 1968: blocks rise in the year they were built, planned ones stand see-through |
+| Analysis | Colours blocks by floors, year, series, use and distance to a stop, shop or park; greenness and surface heat from satellites; contours; a true section through terrain and buildings |
 
-Drag to move, scroll to zoom, right-drag or two fingers to turn and tilt. Keys: arrows, `+` `-`, `Q` `E`. The address bar always holds a link to the current view.
+Drag to move, scroll to zoom, right-drag or two fingers to turn and tilt; the walking button puts you on the street (arrow keys or W A S D). The address bar always holds a link to the current view.
 
 ## Run and publish
 
@@ -21,11 +24,15 @@ npm install
 npm run dev
 ```
 
-`npm test` runs the checks, `npm run build` writes a static site to `dist/` that works from any folder or host. For GitHub Pages: push to `main`, then set *Settings → Pages → Source* to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` does the rest.
+`npm test` runs the checks, `npm run build` writes a static site to `dist/` that works from any folder or host. A push to `main` publishes it to GitHub Pages (`.github/workflows/pages.yml`). `tests/ui.mjs` and `tests/shot.mjs` take screenshots of the app and of the bare 3D view.
+
+## How it is drawn
+
+Plain WebGL 2 through three.js with its own shaders: nested ground maps painted from vector streets at 5 cm per pixel, windows, loggias and balconies planned per wall from the building's series, instanced trees and street furniture, three sun shadow maps, a physical sky, ambient occlusion and bloom. A view costs 1 to 2 million triangles in about 300 draw calls. Resolution adapts to keep the frame rate, and there are four quality steps in the settings.
 
 ## Live buses
 
-The map reads vehicles from a small relay in `proxy/`, which asks TTC once every 8 seconds for all visitors together and keeps the access key out of the browser. Until it is connected, the site says so and shows no vehicles; "Preview movement" is labelled as a preview.
+The map reads vehicles from a small relay in `proxy/`, which asks TTC once every 8 seconds for all visitors together and keeps the access key out of the browser. While it gives no answer the map shows vehicles moving by a made-up timetable and labels them as a sample.
 
 1. Get access to the vehicle feed from TTC. TTC publishes no developer terms, so ask them before a public launch.
 2. Deploy the relay, for example on Cloudflare Workers (free plan): `cd proxy && npx wrangler secret put TTC_KEY && npx wrangler deploy`
@@ -53,17 +60,21 @@ TTC sends no cross-site headers, so a browser cannot read the feed directly and 
 
 ## Data
 
+The app lists every source with its licence under *District, Sources*. The main ones:
+
 | Layer | Source | Licence |
 |---|---|---|
-| Buildings, streets, stops, routes, places | OpenStreetMap, 24 December 2026 | ODbL |
+| Buildings, streets, stops, routes, places | OpenStreetMap, 25 December 2026; places also Overture Maps | ODbL; CDLA |
 | Route 323, not yet in OpenStreetMap | TTC, 25 December 2026 (`pipeline/ttc_routes.json`) | used with TTC's permission |
-| Heights: 821 counted, 3,550 estimated, 426 typical for type | OpenStreetMap floors; 3D-GloBFP | ODbL; CC BY 4.0 |
+| Heights | OpenStreetMap floors; 3D-GloBFP | ODbL; CC BY 4.0 |
+| Block series, architects | PhotoBuildings | CC BY-SA |
+| Building years | Landsat and Sentinel-2 pictures year by year, documents where they exist | free, attribution |
 | Trees and shrubs | Meta and WRI canopy height, 1 m | CC BY 4.0 |
-| Greenness | Copernicus Sentinel-2, 31 July 2025 | free, attribution |
 | Terrain | ALOS AW3D30 © JAXA; NASADEM | free, attribution; public domain |
 | Rain, soil | NOAA GHCN-Daily; ISRIC SoilGrids | public domain; CC BY 4.0 |
+| Photos | KartaView, Wikimedia Commons | CC BY-SA 4.0, as stated on each |
 | Weather, air | Open-Meteo, CAMS | CC BY 4.0, free for non-commercial use |
 
-Estimated floors are within one floor for 74 % of apartment blocks and 91 % of low buildings (leave-one-out test on 821 known ones). Every building card says where its height comes from. Windows, roof details, street lamps and lit flats are drawn by rule. The files in `public/data` derive from OpenStreetMap and stay under the ODbL.
+**What is measured and what is drawn by rule.** Every building card says where its height and year come from. Estimated floors are within one floor for 74 % of apartment blocks (leave-one-out test on 821 known ones). A block's year is a range read from satellite pictures; within the range the order in the year slider is notional. The number of flats is an estimate. Loggia glazing, laundry, dishes, roof details, parked cars, lamp posts between mapped ones and lit windows are drawn by rule, and tree species are assigned by rule; because the canopy model runs low, crowns are drawn 1 to 1.6 times taller by species. The buildings on the horizon outside the map are plain volumes without data. The files in `public/data` derive from OpenStreetMap and stay under the ODbL.
 
-To refresh the data: `pip install -r pipeline/requirements.txt`, then in `pipeline/` run `fetch.py`, `terrain.py`, `greenness.py`, `build.py`, `hydro.py`. `solver.py` runs the water tests.
+To refresh the data: `pip install -r pipeline/requirements.txt`, then in `pipeline/` run `fetch.py`, `terrain.py`, `greenness.py`, `build.py`, `streets.py`, `context.py`, `winter.py`, `hydro.py` and `enrich.py`. `solver.py` runs the water tests.

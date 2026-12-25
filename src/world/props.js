@@ -24,7 +24,7 @@ export class Props {
   }
   cars(st, g) {
     const xy = st.c_xy, by = { sedan: [], hatch: [], suv: [], van: [] }; for (let i = 0; i < st.c_a.length; i++) { const h = hash(i * 11), k = h < 0.42 ? 'sedan' : h < 0.72 ? 'hatch' : h < 0.93 ? 'suv' : 'van', x = xy[i * 2], y = xy[i * 2 + 1]; by[k].push([x, y, g(x, y), st.c_a[i] + (hash(i * 3) < 0.5 ? Math.PI : 0), ...paint(k === 'van' ? hash(i * 17) * 0.42 : hash(i * 17)), 0]); }
-    for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Scatter(this.e, [[car(k), 130], [car(k, false), 700]], by[k], { size: 160 })); this.sets.push(new Scatter(this.e, [[van({ L: 5.6, W: 1.98, H: 2.35, wb: 3.3, front: 0.95 }), 420]], by.van, { size: 260 })); this.parked = this.sets.slice(-4);
+    const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Scatter(this.e, [[car(k), 130], [car(k, false), 700]], by[k], { size: 160 })); this.sets.push(new Scatter(this.e, [[van({ L: 5.6, W: 1.98, H: 2.35, wb: 3.3, front: 0.95 }), 420]], by.van, { size: 260 })); this.parked = this.sets.slice(-4);
   }
   /** Plot walls and fences: block, concrete, sheet and railings in one mesh */
   walls(st, g) {

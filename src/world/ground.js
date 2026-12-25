@@ -3,12 +3,28 @@
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
 import { U, material, plain, HEAD, LIGHT, geometry } from '../gfx/common.js';
-import { ribbon } from '../model/ground.js';
 import { hex, clamp } from '../util.js';
 
 // surface colour (display values) and class: 0 asphalt, .33 concrete and slabs, .66 soil, 1 grass
 const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', 0.05], service: ['#6d6c6b', 0.06], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#5d5b5b', 0.01], cycle: ['#74524c', 0.03] };
 const AREA = { yard: null, garden: ['#686f48', 0.95], grassland: null, industrial: ['#8b8780', 0.5], commercial: ['#98948d', 0.36], bare: ['#9a8c76', 0.66], campus: ['#7f8560', 0.86], scrub: ['#667046', 0.97], wood: ['#5b6440', 0.93], park: ['#58693d', 1], cemetery: ['#6d7a50', 0.95], wetland: ['#7a7a4d', 0.95], parking: null, playground: ['#4f7266', 0.3], pitch: ['#3f7a4a', 0.28], water: null };
+
+const F32 = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n);
+/** Polyline -> strip with mitred bends and round joins and caps. aDir is an offset direction, so one mesh serves any width. */
+function ribbon(lines, round = true) {
+  const p = [], d = [], q = [], ix = [];
+  for (const { pts, w } of lines) {
+    let s = 0, last = 0; const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[Math.min(i + 1, n - 1)]; if (i) s += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const u = i ? unit(a, b) : unit(b, c), v = i < n - 1 ? unit(b, c) : u, k = 1 / Math.max(1 + u[0] * v[0] + u[1] * v[1], 0.45), m = [-(u[1] + v[1]) * k, (u[0] + v[0]) * k];
+      const j = p.length / 2; p.push(b[0], b[1], b[0], b[1]); d.push(m[0], m[1], -m[0], -m[1]); q.push(w / 2, s, w / 2, s); if (i) ix.push(last, last + 1, j, last + 1, j + 1, j); last = j;
+      if (round && (i === 0 || i === n - 1 || u[0] * v[0] + u[1] * v[1] < 0.96)) { const o = p.length / 2; p.push(b[0], b[1]); d.push(0, 0); q.push(w / 2, s); for (let t = 0; t < 12; t++) { p.push(b[0], b[1]); d.push(Math.cos((t / 12) * 6.2832), Math.sin((t / 12) * 6.2832)); q.push(w / 2, s); ix.push(o, o + 1 + t, o + 1 + ((t + 1) % 12)); } }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', F32(p, 2)); g.setAttribute('aDir', F32(d, 2)); g.setAttribute('aInfo', F32(q, 2)); g.setIndex(ix); return g;
+}
+const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 
 const fill = (polys) => { // [{rings: [[x, y]...], col, a}]
   const p = [], c = [], ix = [];

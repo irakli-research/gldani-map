@@ -1,4 +1,5 @@
 // The seven working panels: district, places, transport, weather, rainwater, sun, analysis.
+import { growthPanel } from './growth.js';
 import { el, clamp } from '../util.js';
 import { icon, num, btn, seg, check, range, rows, figures, h, led, item, badge, tag, note, link } from './bits.js';
 import { GROUPS } from './icons.js';
@@ -24,6 +25,7 @@ const PAGES = {
 const climate = (app) => { const C = app.facts.climate, m = new Date(app.s.time).getUTCMonth(), M = app.ka ? 'ი თ მ ა მ ი ი ა ს ო ნ დ'.split(' ') : 'J F M A M J J A S O N D'.split(' '), t = app.t.w; return [el('div', { html: yearChart(C.temp_c, C.rain_mm, M, { label: t.climate, month: m }) }), el('p', { class: 'key' }, el('i', { class: 'k-line' }), t.temp + ', °C', el('i', { class: 'k-bar' }), `${t.rainM}, ${t.mm}`), rows([[`${t.precip}, ${app.ka ? 'წელიწადში' : 'a year'}`, `${num(C.year.rain_mm)} ${t.mm}`], [t.temp, `${num(C.year.temp_c, 1)} °C`]]), note(t.climateNote(C.period)), srcLine(app, C.src)]; };
 
 export const PANEL = {
+  build: (app) => growthPanel(app),
   district(app) {
     const { t, d } = app, M = app.w.model.list; if (app.s.page) return PAGES[app.s.page](app);
     return [el('div', { class: 'intro' }, el('p', {}, t.d.about)), figures([[num(M.length), t.d.buildings], [num(M.filter((b) => b.kind === 1).length), t.d.blocks], [num(app.w.st.v_xy.length / 2), t.d.trees], [num(app.places.length), t.d.placesN]]), h(t.d.mds), el('div', { class: 'mds' }, d.md.map((m, i) => ({ m, i })).sort((a, b) => ord(a.m.ka) - ord(b.m.ka)).map(({ m, i }) => el('button', { type: 'button', onclick: () => app.select({ kind: 'md', id: i + 1 }, true), 'aria-label': t.md(m.ka) }, el('b', {}, app.nm(m)), el('small', {}, `${num(m.blocks)} ${app.ka ? 'კორპ.' : 'blocks'}`)))),

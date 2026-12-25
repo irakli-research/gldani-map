@@ -64,6 +64,15 @@ for q in PH:
         im = ImageOps.exif_transpose(Image.open(f"{SRC}/{q['file']}")).convert('RGB'); im.thumbnail((1280, 1280)); q['file'] = os.path.basename(q['file']).replace('.jpg', '.webp'); im.save(f"{OUT}/../photos/{q['file']}", quality=74, method=6); q['size'] = im.size
     q.pop('original', None); q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]; keep.append(q)
 dump('photos', keep); dump('sources', {k: v for k, v in reword(json.load(open(f'{SRC}/sources.json'))).items() if k != 'user_photos'})
+def ring(o): return [r1(q) for q in (o[:-1] if len(o) > 2 and o[0] == o[-1] else o)]
+CF = f'{SRC}/construction.json'; CP = []
+for q in reword(json.load(open(CF)))['projects'] if os.path.exists(CF) else []:
+    if not q.get('at'): continue
+    q['x'], q['y'] = r1(q.pop('at')); q['ka'], q['en'] = q.pop('name_ka', None) or q.get('name_en'), q.pop('name_en', None); q['b'] = [idx[k] for k in q.pop('buildings', None) or [] if k in idx]
+    if not pip(FR, q['x'], q['y']): continue
+    if q.get('outline'): q['ring'] = ring(q.pop('outline'))
+    CP.append({k: v for k, v in q.items() if v not in (None, '', [])})
+dump('construction', dict(projects=CP))
 GJ = json.load(open(f'{SRC}/street_objects.geojson'))['features']; K = []
 for f in GJ:
     if f['properties']['layer'] == 'kiosk': c = f['geometry']['coordinates']; c = c if f['geometry']['type'] == 'Point' else np.mean(c[0][:-1], 0); K.append(r1(c)) if pip(FR, *r1(c)) and f['geometry']['type'] == 'Point' else None
