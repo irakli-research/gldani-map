@@ -119,10 +119,11 @@ def merge_spots(state, found, picture, today, places):
 def osm(state, today, places, first):
     box = f'{BB[1]},{BB[0]},{BB[3]},{BB[2]}'
     q = f'[out:json][timeout:120][bbox:{box}];(nwr[building~"^(construction|proposed|planned)$"];nwr["construction:building"];nwr["proposed:building"];nwr["planned:building"];nwr[landuse=construction];way[building]["building:levels"~"^([89]|[1-9][0-9])$"];way[building=apartments];);out tags center;'
-    for host in ('overpass-api.de', 'overpass.private.coffee', 'maps.mail.ru/osm/tools/overpass'):      # public copies of the same map; the first is often busy
+    hosts, got = ('overpass-api.de', 'overpass.private.coffee', 'maps.mail.ru/osm/tools/overpass'), None      # public copies of the same map; they are often busy
+    for wait, host in [(w, h) for w in (5, 90, 5) for h in hosts]:
         try: got = json.loads(get(f'https://{host}/api/interpreter', urllib.parse.urlencode({'data': q}).encode(), timeout=150)); break
-        except Exception as e: error = e; time.sleep(5)
-    else: raise error
+        except Exception as e: print(host, repr(e)[:120], flush=True); error = e; time.sleep(wait)
+    if not got: raise error
     if got.get('remark'): raise RuntimeError(got['remark'][:200])
     if len(got['elements']) < 100: raise RuntimeError(f"only {len(got['elements'])} objects, the answer looks cut")
     now = {}
