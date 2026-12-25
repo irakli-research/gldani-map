@@ -78,3 +78,13 @@ The app lists every source with its licence under *District, Sources*. The main 
 **What is measured and what is drawn by rule.** Every building card says where its height and year come from. Estimated floors are within one floor for 74 % of apartment blocks (leave-one-out test on 821 known ones). A block's year is a range read from satellite pictures; within the range the order in the year slider is notional. The number of flats is an estimate. Loggia glazing, laundry, dishes, roof details, parked cars, lamp posts between mapped ones and lit windows are drawn by rule, and tree species are assigned by rule; because the canopy model runs low, crowns are drawn 1 to 1.6 times taller by species. The buildings on the horizon outside the map are plain volumes without data. The files in `public/data` derive from OpenStreetMap and stay under the ODbL.
 
 To refresh the data: `pip install -r pipeline/requirements.txt`, then in `pipeline/` run `fetch.py`, `terrain.py`, `greenness.py`, `build.py`, `streets.py`, `context.py`, `winter.py`, `hydro.py` and `enrich.py`. `solver.py` runs the water tests.
+
+## Construction watch
+
+Every Monday a GitHub Action (`.github/workflows/watch.yml`) looks for new building sites and writes `watch.json` to the branch `data`; `main` and the site stay untouched. `pipeline/watch/watch.py` reads three open sources:
+
+- **Sentinel-2 pictures**: ground opened since the same weeks of the two years before. In a test on past dates it found 11 of the 15 sites that had started in 2023 and 2024. A find is a change on the ground, not proof of a building; it is `new` at first and `lasting` when it is still there 45 days later.
+- **OpenStreetMap**: buildings and plots marked as planned or under construction, and their changes from week to week.
+- **matsne.gov.ge**: a new version of Tbilisi's general land use plan.
+
+Each find carries the zone of the plan (`zone`, `k2`, `blocks_allowed`) and the known project it belongs to (`known`). `base.json` holds what the finds are compared with; `base.py` rebuilds it.
