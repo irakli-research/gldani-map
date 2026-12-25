@@ -215,6 +215,15 @@ for e in load('routes')['elements']:
     for k in ss:
         if t['ref'] not in stops[k][5]: stops[k][5].append(t['ref'])
     routes.append(dict(ref=t['ref'], mini=int(mini), a=t.get('from', ''), b=t.get('to', ''), stops=ss, line=[[[round(float(x), 1), round(float(y), 1)] for x, y in s] for s in segs]))
+# Routes OpenStreetMap does not have yet, taken from TTC on 25 December 2026; skipped once OSM has them.
+known, byid = {r['ref'] for r in routes}, {s[0]: k for k, s in enumerate(stops) if s[0]}
+for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ttc_routes.json'))):
+    if r['ref'] in known: continue
+    segs = [np.array(LineString(q).simplify(.8).coords) for q in clip([tuple(to_board(*p)) for p in r['line']], inner) if LineString(q).length > 40]
+    ss = [byid[s[0]] for s in r['stops'] if s[0] in byid]
+    for k in ss:
+        if r['ref'] not in stops[k][5]: stops[k][5].append(r['ref'])
+    routes.append(dict(ref=r['ref'], mini=r['mini'], a=r['a'], b=r['b'], stops=ss, line=[[[round(float(x), 1), round(float(y), 1)] for x, y in s] for s in segs]))
 for s in stops: s[5].sort()
 strings['stops'], strings['routes'] = stops, routes; refs = sorted({(r['ref'], r['mini']) for r in routes}); print('stops', len(stops), 'routes', len(refs), 'of which minibus', sum(m for _, m in refs))
 metro = [[list(np.round(np.array(s.coords), 1).tolist()) for s in ([g] if g.geom_type == 'LineString' else g.geoms) if s.geom_type == 'LineString'] for e in osm if e['tags'].get('railway') == 'subway' and 'geometry' in e for g in [LineString(line(e['geometry'])).intersection(BOARD)] if not g.is_empty]

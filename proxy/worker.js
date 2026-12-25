@@ -4,7 +4,7 @@
 //
 // Settings: TTC_KEY (required, issued by TTC), ALLOW_ORIGIN (your site, default *), TTC_BASE (optional).
 // Endpoints follow the open-source client github.com/sunneydev/ttc-api; TTC publishes no specification.
-const ROUTES = '292 294 297 304 308 313 335 339 348 351 355 365 373 379 417 426 429 439 446 453 461 467 480 486 488 492 494 496 499 500 508 509 510 511 512 517 518 531 532 543 548'.split(' ');
+const ROUTES = '292 294 297 304 308 313 323 335 339 348 351 355 365 373 379 417 426 429 439 446 453 461 467 480 486 488 492 494 496 499 500 508 509 510 511 512 517 518 531 532 543 548'.split(' ');
 const BOX = [44.79, 41.775, 44.86, 41.83]; // only vehicles near Gldani are passed on
 const SUFFIXES = '0:01,0:02,0:03,1:01,1:02,1:03'; // direction and variant; TTC answers only for those a route has
 const FRESH = 8000, IDLE = 90000, memory = {}; // while nothing runs, at night, TTC is asked only every 90 seconds

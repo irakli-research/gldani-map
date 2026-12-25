@@ -1,7 +1,7 @@
 # გლდანი / Gldani
 
 A living architectural drawing of Gldani, Tbilisi: an ink axonometry with a rendered model on top, driven by real data.
-4,797 buildings with heights, ten microdistricts, both lakes, Bertubani, 55,000 trees, 41 bus and minibus routes, live weather, sunlight and a physically based rainwater model. Georgian and English, desktop and phone.
+4,797 buildings with heights, ten microdistricts, both lakes, Bertubani, 55,000 trees, 42 bus and minibus routes, live weather, sunlight and a physically based rainwater model. Georgian and English, desktop and phone.
 
 | Sheet | What it does |
 |---|---|
@@ -56,6 +56,7 @@ TTC sends no cross-site headers, so a browser cannot read the feed directly and 
 | Layer | Source | Licence |
 |---|---|---|
 | Buildings, streets, stops, routes, places | OpenStreetMap, 24 December 2026 | ODbL |
+| Route 323, not yet in OpenStreetMap | TTC, 25 December 2026 (`pipeline/ttc_routes.json`) | used with TTC's permission |
 | Heights: 821 counted, 3,550 estimated, 426 typical for type | OpenStreetMap floors; 3D-GloBFP | ODbL; CC BY 4.0 |
 | Trees and shrubs | Meta and WRI canopy height, 1 m | CC BY 4.0 |
 | Greenness | Copernicus Sentinel-2, 31 July 2025 | free, attribution |
