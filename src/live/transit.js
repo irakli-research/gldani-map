@@ -41,7 +41,7 @@ export class Transit {
     for (const d of route.dirs) for (const p of d.paths) { const n = p.nearest(x, y, o?.path === p ? o.s1 : null, h); n.c += o?.path && o.path !== p ? 12 : 0; if (!best || n.c < best.c - 2) best = { ...n, path: p, dir: d }; }
     const on = best && best.d < 45 && !best.against, v = { id, ref: route.ref, mini: route.mini, dir: on ? best.dir : (o?.dir ?? route.dirs[0]), next: q.next, way: q.dir, rx: x, ry: y, head, seen: now, t0: now, live: true, still: head == null, stop: null }; let far; // TTC gives no heading for a vehicle that stands
     if (v.still) { let m = NEAR; this.data.stops.forEach((s, i) => { const r = s[5].includes(route.ref) ? Math.hypot(s[3] - x, s[4] - y) : 1e9; if (r < m) { m = r; v.stop = i; } }); }
-    let stop = 0; const wait = Math.max(POLL * 1.05, Math.min(o ? now - o.seen : 0, 20000)); // this vehicle's own time between reports
+    let stop = 0; const wait = Math.max(POLL * 1.05, Math.min(o ? now - o.seen : 0, 36000)); // this vehicle's own time between reports
     if (on) {
       v.path = best.path; v.s1 = v.s0 = v.rep = best.s; const st = this.at.get(q.next), n = st && best.path.nearest(st[3], st[4], best.s); stop = n && n.d < 45 && n.s >= best.s - 15 ? n.s : best.path.len;
       if (cur) {
