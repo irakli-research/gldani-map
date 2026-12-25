@@ -188,7 +188,17 @@ ST = {n['id']: n for n in nodes if n['tags'].get('highway') == 'bus_stop' or n['
 for i, n in ST.items():
     p = to_board(n['lon'], n['lat'])
     if bp.contains(Point(p)) and n['tags'].get('name'): t = n['tags']; sidx[i] = len(stops); stops.append([t.get('gtfs:stop_id', ''), t.get('name:ka') or t['name'], t.get('name:en', ''), round(float(p[0]), 1), round(float(p[1]), 1), [], int(t.get('shelter') == 'yes')])
-routes = []
+def clip(pts, area):
+    """Parts of a path inside `area`, in travel order. A plain intersection would also cut the path wherever it crosses itself."""
+    out = []
+    for a, b in zip(pts, pts[1:]):
+        g = LineString([a, b]).intersection(area)
+        for s in sorted((s for s in getattr(g, 'geoms', [g]) if s.geom_type == 'LineString' and s.length > 0), key=lambda s: Point(a).distance(Point(s.coords[0]))):
+            c = [tuple(q) for q in s.coords]
+            if out and math.dist(out[-1][-1], c[0]) < .01: out[-1] += c[1:]
+            else: out.append(c)
+    return out
+routes, inner = [], BOARD.buffer(-2)
 for e in load('routes')['elements']:
     t = e['tags']; ls = [LineString(line(m['geometry'])) for m in e['members'] if m['type'] == 'way' and m.get('geometry') and len(m['geometry']) > 1 and not m.get('role', '').startswith('platform')]
     if t['route'] == 'subway' or not ls: continue
@@ -198,7 +208,7 @@ for e in load('routes')['elements']:
         if pts: c = c if np.hypot(*(c[0] - pts[-1])) <= np.hypot(*(c[-1] - pts[-1])) else c[::-1]
         elif len(ls) > 1: n0 = ls[1]; c = c if n0.distance(Point(c[-1])) <= n0.distance(Point(c[0])) else c[::-1]
         pts += list(c[1:] if pts and np.hypot(*(c[0] - pts[-1])) < 1 else c)
-    g = LineString(pts).intersection(BOARD.buffer(-2)); segs = [np.array(s.simplify(.8).coords) for s in ([g] if g.geom_type == 'LineString' else getattr(g, 'geoms', [])) if s.geom_type == 'LineString' and s.length > 40]
+    segs = [np.array(LineString(q).simplify(.8).coords) for q in clip(pts, inner) if LineString(q).length > 40]
     ss = [sidx[m['ref']] for m in e['members'] if m['type'] == 'node' and m['ref'] in sidx]
     if not segs or sum(len(s) for s in segs) < 3: continue
     mini = 'მიკრო' in t['name']; j = len(routes)
