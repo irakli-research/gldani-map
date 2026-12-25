@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter as gf, maximum_filter, map_coordinates
 from common import *
 import heights as H, terrain as T
 from match import CARS, follow, graph
-from models import OWN, footprint
+from models import BUILT, OWN, footprint
 
 t0 = time.time(); OUT = os.path.join(HERE, '..', 'public', 'data')
 allj, relj = load('all'), load('rel'); STAMP = allj['osm3s']['timestamp_osm_base']
@@ -71,6 +71,7 @@ for i, (e, t, p, d, k) in enumerate(B):
     h = tag or L * per + add; own = OWN.get(e['id'])
     if tag: src = 1
     if own: h, L, src = own['h'], own['floors'], 4
+    if e['id'] in BUILT: k, L, src = 1, BUILT[e['id']], 5; h = L * 3 + 1.5
     r = [np.array(q.coords)[:-1] for q in [p.exterior, *p.interiors]]; z = elev(r[0]); q = None if own else quad(p) if k == 2 or (k == 0 and p.area < 260 and d == 0) else None; roof = 0
     if q is not None:
         r = [q]; s = np.hypot(*np.diff(np.r_[q, q[:1]], axis=0).T); a, b = (s[0] + s[2]) / 2, (s[1] + s[3]) / 2; roof = 2 if max(a, b) / min(a, b) < 1.45 else 1

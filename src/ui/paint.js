@@ -1,6 +1,8 @@
 // Thematic colours: what each building or patch of ground is painted with, and the legend that explains it.
 import * as THREE from 'three';
 import { hex, clamp } from '../util.js';
+import { MAPS } from './maps.js';
+import { ghosts, plots } from './growth.js';
 
 const SEQ = ['#d8e6ea', '#a9cbd6', '#6fa9bf', '#3b7fa3', '#1f5583', '#122f5a'], FAR = ['#2c7a56', '#83b266', '#ecd674', '#e8964b', '#bd4530'], CATS = { 'P9-slab': '#2f6db3', 'P9-stepped': '#58a6c9', 'P9-angled': '#7f7fc4', 'P9-point': '#a56fb0', 'T16-75': '#c8542f', 'T16-96': '#e39a3b', 'T16-64': '#8c3b4a', 'Monolit-1': '#5d8a3a', 'NS-77': '#8f7a3a' };
 const USE = ['#8d979c', '#4b80b8', '#c99b5a', '#9b9488', '#d6b02f', '#e2853a', '#8a5fa8', '#c3477f', '#6d7780', '#cc3b3b', '#2f8f86', '#b5b5ae', '#d8773f', '#7a848a'];
@@ -24,7 +26,7 @@ export class Paint {
     if (this.tex[k]) return this.tex[k]; const g = this.app.facts.grids, q = g[k], { rows, cols } = g, a = new Uint8Array(rows * cols), v = q.data.flat(), s = v.filter((x) => x != null).sort((x, y) => x - y), lo = k === 'heat' ? s[Math.floor(s.length * 0.03)] : 5, hi = k === 'heat' ? s[Math.floor(s.length * 0.97)] : 75; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) a[(rows - 1 - r) * cols + c] = 255 * clamp(((q.data[r][c] ?? lo) - lo) / (hi - lo)); const t = new THREE.DataTexture(a, cols, rows, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return (this.tex[k] = { t, lo: lo * q.scale, hi: hi * q.scale });
   }
   apply() {
-    const { app } = this, s = app.s, w = app.w, g = w.ground.gu, an = s.mode === 'layers', S = an && s.paint !== 'none' ? this.scheme(s.paint) : null; w.city.paint(S ? (b) => { const c = S.f(b); return c ? [...hex(c), 0.82] : null; } : null, S ? 0.55 : 0); const L = an ? s.layer : 'none'; g.uHeatK.value = 0; if (L !== 'none') { g.uHeat.value = this.grid(L === 'ndvi' ? 'green' : 'heat').t; g.uHeatK.value = 0.72; g.uHeatP.value = L === 'ndvi' ? 1 : 0; } else if (s.mode === 'sun' && s.sunOn && w.fields.hrs) { g.uHeat.value = w.fields.normal(); g.uHeatK.value = 0.8; g.uHeatP.value = 0; }
-    g.uContour.value = an && s.contours ? 1 : 0; const c = s.cut, on = an && c.on ? 1 : 0, v = [c.dir === 'along' ? 1 : 0, c.dir === 'along' ? 0 : 1, c.pos, on]; g.uCut.value.set(...v); w.city.u.uCut.value.set(...v); w.ground.setTint(MD_COLORS, 0); app.need = true;
+    const { app } = this, s = app.s, w = app.w, g = w.ground.gu, an = s.mode === 'layers', S = an && s.paint !== 'none' ? this.scheme(s.paint) : null; w.city.paint(S ? (b) => { const c = S.f(b); return c ? [...hex(c), 0.82] : null; } : null, S || (an && MAPS.includes(s.layer)) ? 0.55 : 0); const L = an ? s.layer : 'none', on = (t, k) => { if (!t) return; g.uHeat.value = t; g.uHeatK.value = k; g.uHeatP.value = 2; }; g.uHeatK.value = 0; if (s.mode !== 'build') app.plans([]); if (MAPS.includes(L)) on(app.maps.draw(L), 0.86); else if (s.mode === 'build') { app.ghost.set(app.past ? null : ghosts(app)); const P = app.past ? [] : plots(app); app.plans(P); { if (P.length) on(app.maps.plots(P), 0.92); } } else if (L !== 'none') { g.uHeat.value = this.grid(L === 'ndvi' ? 'green' : 'heat').t; g.uHeatK.value = 0.72; g.uHeatP.value = L === 'ndvi' ? 1 : 0; } else if (s.mode === 'sun' && s.sunOn && w.fields.hrs) { g.uHeat.value = w.fields.normal(); g.uHeatK.value = 0.8; g.uHeatP.value = 0; }
+    g.uContour.value = an && s.contours ? 1 : 0; const c = s.cut, v = [c.dir === 'along' ? 1 : 0, c.dir === 'along' ? 0 : 1, c.pos, an && c.on ? 1 : 0]; g.uCut.value.set(...v); w.city.u.uCut.value.set(...v); w.ground.setTint(MD_COLORS, 0); app.need = true;
   }
 }

@@ -1,8 +1,9 @@
 // How Gldani grew and what comes next: a year for every building, the year slider, planned and unfinished blocks.
 import { el, clamp, hash } from '../util.js';
-import { h, item, note, num, icon } from './bits.js';
+import { h, item, note, num, icon, btn, check } from './bits.js';
 import { timeline, srcLine } from './cards.js';
 import { svg } from './icons.js';
+import { PLOT } from './maps.js';
 
 export const Y0 = 1968, Y1 = 2032, STATE = { building: '#ffb22e', permit: '#e8963a', planned: '#e8963a', stopped: '#8f9a9f', done: '#3f9f8c' };
 const real = (b) => b.kind === 1 || b.info?.y0 != null;
@@ -25,12 +26,37 @@ function bars(app, c) {
 export function growthPanel(app) {
   const { t, s, ref } = { t: app.t, s: app.s, ref: app.ui.ref }, g = t.g, set = (y) => { s.yplay = false; app.setYear(y); }, P = app.projects, open = P.filter((p) => p.status !== 'done'), done = P.filter((p) => p.status === 'done'); ref.gy = el('b', { class: 'gy' }); ref.gs = el('p', { class: 'gs' }); ref.gt = el('div', { class: 'gtl' }); ref.gp = el('button', { type: 'button', class: 'btn main gp', onclick: () => app.playYears() }); ref.gc = el('canvas', { class: 'gbars', 'aria-hidden': 'true' }); ref.gr = el('input', { type: 'range', min: String(Y0), max: String(Y1), step: '0.25', value: String(s.year), 'aria-label': g.slider, oninput: (e) => set(+e.target.value) }); ref.key = null;
   const row = (p) => item({ lead: el('span', { class: 'bd pj', style: `--c:${STATE[p.status]}` }, icon(p.status === 'planned' ? 'clock' : 'crane', 18)), title: app.nm(p), sub: [g.state[p.status], p.floors && `${num(p.floors)} ${t.m.fl}`, p.finish && g.till(p.finish.slice(0, 4))].filter(Boolean).join(', '), go: () => app.select({ kind: 'build', id: p.id }, true) }), n = app.growthN; requestAnimationFrame(() => growthTick(app, true));
-  return [el('div', { class: 'gh2' }, ref.gy, ref.gp), ref.gs, ref.gc, ref.gr, ref.gt, open.length ? [h(g.open, el('em', {}, num(open.length))), el('div', { class: 'list' }, open.map(row))] : null, done.length ? [h(g.done, el('em', {}, num(done.length))), el('div', { class: 'list' }, done.map(row))] : null, el('details', { class: 'more' }, el('summary', {}, g.how), note(g.known(n.exact, n.range, n.area)), note(g.rest), note(g.ground)), srcLine(app, ['landsat_mss', 'sentinel2'])];
+  const A = app.areas, room = A.filter((a) => a.kind === 'room'), plan = A.filter((a) => a.kind !== 'room'), seen = app.seen, W = app.watch, day = (d) => d.split('-').reverse().join('.'), sw = (k, c) => el('div', { class: 'sw', style: `--c:${c}` }, check(g.show[k], s.show[k], (on) => { s.show[k] = on; app.paint.apply(); }));
+  const long = (k, L, row, max = 5) => { const all = s.more?.[k], cut = L.length > max + 1 && !all; return el('div', { class: 'list' }, (cut ? L.slice(0, max) : L).map(row), L.length > max + 1 ? btn(cut ? g.all(num(L.length)) : g.less, () => { (s.more ??= {})[k] = !all; app.ui.panel(); }, { class: 'lk' }) : null); };
+  return [el('div', { class: 'gh2' }, ref.gy, ref.gp), ref.gs, ref.gc, ref.gr, ref.gt, h(g.onMap), el('div', { class: 'sws' }, sw('work', STATE.building), sw('room', PLOT.room), sw('plan', PLOT.reserve), sw('seen', SEEN)),
+    open.length ? [h(g.open, el('em', {}, num(open.length))), long('open', open, row, 7)] : null, done.length ? [h(g.done, el('em', {}, num(done.length))), el('div', { class: 'list' }, done.map(row))] : null,
+    h(g.roomH, el('em', {}, num(room.length))), el('div', { class: 'list' }, room.map((a) => areaRow(app, a))), note(g.roomNote), h(g.planH), el('div', { class: 'list' }, plan.map((a) => areaRow(app, a)), item({ lead: el('span', { class: 'bd pj', style: '--c:#5f6b70' }, icon('layers', 18)), title: g.zones, end: icon('chevron', 16), go: () => { app.s.tab = 0; app.mode('layers'); app.setLayer('zoning'); } })),
+    h(g.seenH, el('em', {}, num(seen.length))), long('seen', seen, (q) => seenRow(app, q), 4), note(g.seenNote), W ? note(g.checked(day(W.updated), day(W.picture))) : null, W?.newer ? el('p', { class: 'warn' }, g.newPlan) : null,
+    el('details', { class: 'more' }, el('summary', {}, g.how), note(g.known(n.exact, n.range, n.area)), note(g.rest), note(g.ground), note(app.ka ? app.D.construction.limits_ka : app.D.construction.limits_en)), srcLine(app, ['landsat_mss', 'sentinel2', 'genplan', 'osm'])];
+}
+export const SEEN = '#6d5fb5';
+const ha = (app, m2) => (m2 >= 10000 ? `${num(m2 / 1e4, m2 < 1e5 ? 1 : 0)} ${app.t.m.ha}` : `${num(m2)} ${app.ka ? 'მ²' : 'm²'}`);
+export const areaName = (app, a) => app.nm(a) || `${app.t.g.plot}, ${ha(app, a.area_m2)}`;
+const zoneText = (app, z) => { const q = app.zones[z]; return q ? `${q.mark}${q.k2 ? `, ${app.t.g.k2} ${num(q.k2, 1)}` : ''}` : app.t.g.zoneNo; };
+const areaRow = (app, a) => item({ lead: el('span', { class: 'bd pj', style: `--c:${PLOT[a.kind]}` }, icon('plan', 18)), title: areaName(app, a), sub: [a.kind === 'room' ? null : ha(app, a.area_m2), a.zone && zoneText(app, a.zone)].filter(Boolean).join(', '), go: () => app.select({ kind: 'area', id: a.id }, true) });
+export const seenKind = (app, q) => app.t.g.seenIt[q.osm ? 'osm' : q.first ? 'watch' : q.tall ? 'tall' : 'ground'];
+const seenRow = (app, q) => item({ lead: el('span', { class: 'bd pj', style: `--c:${SEEN}` }, icon('eyeOpen', 18)), title: seenKind(app, q), sub: [q.area_m2 && ha(app, q.area_m2), q.year ? app.t.g.seenY(q.year) : null, q.zone && app.zones[q.zone]?.mark].filter(Boolean).join(', '), go: () => app.select({ kind: 'seen', id: q.id }, true) });
+export { ha as areaText, zoneText };
+
+/** The weekly check of satellite pictures and OpenStreetMap: what is not in the list yet joins the marks on the map. Without the file the panel works as before */
+export async function loadWatch(app) {
+  if (app.watchAsked) return; app.watchAsked = true; try {
+    const r = await fetch('https://raw.githubusercontent.com/irakli-research/gldani-map/data/watch.json'); if (!r.ok) return; const w = await r.json(), far = (x, y) => ![...app.seen, ...app.projects].some((q) => Math.hypot(q.x - x, q.y - y) < 70), add = (id, at, o) => { const [x, y] = app.geo.toBoard(...at); if (app.d.inside(x, y) && far(x, y)) app.seen.push({ id, x, y, ...o }); };
+    for (const f of w.finds || []) if (!f.known) add(f.id, f.at, { area_m2: f.area_m2, first: f.first_seen, picture: f.picture, zone: f.zone, blocks: f.blocks_allowed, src: ['sentinel2'] }); for (const [id, f] of Object.entries(w.osm?.items || {})) if (!f.known && (f.status === 'planned' || f.status === 'building')) { const [x, y] = app.geo.toBoard(...f.at), b = app.w.model.grid.at(x, y); add(id, f.at, { osm: id, b: b?.id, floors: f.floors, zone: f.zone, blocks: f.blocks_allowed, src: ['osm'] }); }
+    app.watch = { updated: w.updated, picture: w.sources?.satellite?.picture || w.updated, newer: w.plan?.publication > w.plan?.mapped_publication }; if (app.s.mode === 'build' && !app.s.sel) { app.ui.panel(); app.need = true; }
+  } catch { /* the weekly file is an extra */ }
 }
 /** Refreshes what depends on the year, a few times a second while it plays */
 export function growthTick(app, force) {
   const r = app.ui.ref, s = app.s, g = app.t.g; if (!r.gy?.isConnected) return; const Y = Math.floor(s.year); r.gy.textContent = Y; const q = standing(app, s.year), future = s.year > today() + 0.2; r.gs.textContent = future ? g.future : g.stand(num(q.b), num(q.f)); r.gr.value = s.year; r.gr.setAttribute('aria-valuetext', String(Y)); r.gr.style.setProperty('--f', `${((s.year - Y0) / (Y1 - Y0)) * 100}%`); bars(app, r.gc); const pk = s.yplay ? 'pause' : 'play'; if (r.gpk !== pk || force) { r.gpk = pk; r.gp.innerHTML = svg(pk, 18) + `<span>${s.yplay ? g.stop : g.play}</span>`; }
   const L = app.facts.timeline.filter((e) => +String(e.year).slice(0, 4) <= Y).slice(-2).reverse(), k = L.map((e) => e.year + e.en).join(); if (r.gk !== k || force) { r.gk = k; r.gt.replaceChildren(timeline(app, L)); }
 }
-/** The volumes for planned and unfinished blocks */
-export const ghosts = (app) => app.projects.filter((p) => p.ring && p.status !== 'done').map((p) => ({ ring: p.ring, z: Math.min(...p.ring.map(([x, y]) => app.d.ground(x, y))) - 0.5, h: p.height_m || (p.floors || 9) * 3.05 + 1, color: STATE[p.status] || '#e8963a' }));
+/** The volumes for planned and unfinished blocks: only where the outline and the number of floors are known */
+export const ghosts = (app) => (app.s.show.work ? app.projects : []).filter((p) => p.status !== 'done' && p.status !== 'stopped').flatMap((p) => [...(p.parts || []), ...(p.floors ? (p.b || []).map((i) => ({ ring: app.w.model.list[i].rings[0].map((q) => [q[0], q[1]]), floors: p.floors })) : [])].filter((q) => q.floors).map((q) => ({ ring: q.ring, z: Math.min(...q.ring.map(([x, y]) => app.d.ground(x, y))) - 0.5, h: q.floors * 3.05 + 1, color: STATE[p.status] })));
+/** What the panel lays on the ground */
+export const plots = (app) => { const { s } = app, on = (k, id) => s.sel?.kind === k && s.sel.id === id; return [...(s.show.plan ? app.areas.filter((a) => a.kind !== 'room') : []), ...(s.show.room ? app.areas.filter((a) => a.kind === 'room') : []), ...(s.show.work ? app.projects.filter((p) => p.ring && p.status !== 'done').map((p) => ({ ...p, kind: 'work', color: STATE[p.status] })) : [])].map((a) => ({ ...a, on: on(a.kind === 'work' ? 'build' : 'area', a.id) })); };

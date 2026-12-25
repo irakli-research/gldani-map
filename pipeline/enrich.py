@@ -8,7 +8,7 @@ D = json.load(open(f'{SRC}/buildings.json')); B = D['buildings']; out = {}; r1 =
 for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel'])):
     q = B.get(('r' if rel else 'w') + str(o))
     if not q: continue
-    e = {k: q[k] for k in ('series', 'series_c', 'y0', 'y1', 'y_c', 'wall', 'wall_c', 'stairs', 'stairs_c', 'flats', 'flats_c', 'floors_c', 'doors_c', 'era', 'roof', 'colour', 'roof_colour', 'wall_osm') if k in q}
+    e = {k: q[k] for k in ('series', 'series_c', 'y0', 'y1', 'y_c', 'wall', 'wall_c', 'stairs', 'stairs_c', 'flats', 'flats_c', 'floors_c', 'doors_c', 'era', 'roof', 'colour', 'roof_colour', 'wall_osm', 'people', 'project', 'status') if k in q}
     if q.get('doors'): e['doors'] = [r1(p['at'] if isinstance(p, dict) else p) for p in q['doors']]
     if q.get('arches'): e['arches'] = [[*[r1(p) for p in a['line']], a.get('w', 4)] for a in q['arches']]
     if e: out[i] = e
@@ -65,14 +65,41 @@ for q in PH:
     q.pop('original', None); q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]; keep.append(q)
 dump('photos', keep); dump('sources', {k: v for k, v in reword(json.load(open(f'{SRC}/sources.json'))).items() if k != 'user_photos'})
 def ring(o): return [r1(q) for q in (o[:-1] if len(o) > 2 and o[0] == o[-1] else o)]
-CF = f'{SRC}/construction.json'; CP = []
-for q in reword(json.load(open(CF)))['projects'] if os.path.exists(CF) else []:
+# What is being built, and where the city plan leaves room for more
+import layers
+CO = reword(json.load(open(f'{SRC}/construction.json'))); need = {k for q in CO['projects'] for k in q.get('buildings') or [] if k not in idx}; RAW_ = {}
+for e in json.load(open(f'{SRC}/raw/osm.json'))['elements'] if need else []:
+    if f"w{e['id']}" in need and e['type'] == 'way' and e.get('geometry'): RAW_[f"w{e['id']}"] = [[p['lon'], p['lat']] for p in e['geometry']]
+CP = []; AR = []; SE = []; clean = lambda q: {k: v for k, v in q.items() if v not in (None, '', [], {})}
+for q in CO['projects']:
     if not q.get('at'): continue
-    q['x'], q['y'] = r1(q.pop('at')); q['ka'], q['en'] = q.pop('name_ka', None) or q.get('name_en'), q.pop('name_en', None); q['b'] = [idx[k] for k in q.pop('buildings', None) or [] if k in idx]
+    q['x'], q['y'] = r1(q.pop('at')); q['ka'], q['en'] = q.pop('name_ka', None) or q.get('name_en'), q.pop('name_en', None); W = q.pop('buildings', None) or []; q['b'] = [idx[k] for k in W if k in idx]; miss = [k for k in W if k not in idx and k in RAW_]
     if not pip(FR, q['x'], q['y']): continue
     if q.get('outline'): q['ring'] = ring(q.pop('outline'))
-    CP.append({k: v for k, v in q.items() if v not in (None, '', [])})
-dump('construction', dict(projects=CP))
+    P = [(p['ring'], p.get('floors') or q.get('floors')) for p in q.pop('parts', None) or []] + [(RAW_[k], None) for k in miss]; n = q.get('blocks') or []
+    if len(n) == len(P) and all(m.get('flats') for m in n):  # which block is which is not published: the one with more flats on a floor gets the larger footprint
+        for (g, _), m in zip(sorted(P, key=lambda p: -Polygon([to_board(*c) for c in p[0]]).area), sorted(n, key=lambda m: -m['flats'] / m['floors'])): P[[p[0] for p in P].index(g)] = (g, m['floors'])
+        q['order_c'] = 'guess'
+    q['parts'] = [clean(dict(ring=ring(g), floors=f)) for g, f in P]
+    for k in ('in_frame', 'osm', 'zones', 'next_phase_area', 'plot_c'): q.pop(k, None)
+    CP.append(clean(q))
+def area(kind, q, i=0):
+    """The part of a planning area that lies in the frame; whole says how much of it that is"""
+    g = Polygon([to_board(*p) for p in q['outline']]).buffer(0); c = g.intersection(BOARD); c = [p for p in getattr(c, 'geoms', [c]) if p.geom_type == 'Polygon' and p.area > 400]
+    if not c or (kind == 'room' and not BOARD.contains(g.centroid)): return
+    c = max(c, key=lambda p: p.area); at = c.representative_point(); AR.append(clean(dict(id=q.get('id') or kind, kind=kind, x=round(at.x, 1), y=round(at.y, 1), ring=[[round(v, 1) for v in p] for p in c.simplify(.8).exterior.coords[:-1]], area_m2=q.get('area_m2') or round(g.area), inside=round(c.area / g.area, 2), **{k: q.get(k) for k in ('zone', 'k2', 'max_floor_area_m2', 'hazard_share', 'ka', 'en', 'note_ka', 'note_en', 'src')})))
+for kind, L in (('room', CO['room']), ('reserve', CO['reserve']), ('next', CO['next_phase']), ('centre', [CO['centre']])):
+    for q in L: area(kind, q)
+for q in CO['detections']:
+    x, y = r1(q['at'])
+    if pip(FR, x, y): SE.append(clean(dict(id=q['id'], x=x, y=y, area_m2=q['area_m2'], year=q['seen'], tall='tall' in q['kind'], zone=q.get('zone'), blocks=q.get('blocks_allowed'), hazard_share=q.get('hazard_share'), src=q.get('src'))))
+Z = layers.zones(); dump('construction', dict(updated=CO['meta']['updated'], projects=CP, areas=AR, seen=SE, zones=Z, limits_ka=CO['meta']['limits_ka'], limits_en=CO['meta']['limits_en'])); print(len(CP), 'projects', len(AR), 'areas', len(SE), 'seen')
+# The plan zone of every building, one letter each
+from shapely.strtree import STRtree
+ZF = json.load(open(f'{SRC}/zoning.geojson'))['features']; ZP = [layers.board(layers.shape(f['geometry'])) for f in ZF]; ZT = STRtree(ZP); K = list(Z); zc = []; XY = G['b_xy'].reshape(-1, 2) / 10; RN, BR = G['b_rn'].astype(int), G['b_rings'].astype(int); r = k = 0
+for i in range(len(G['b_osm'])):
+    m = RN[r]; h = ZT.query(Polygon(XY[k:k + m]).buffer(0).representative_point(), 'within'); k += RN[r:r + BR[i]].sum(); r += BR[i]; zc.append(chr(97 + K.index(ZF[h[0]]['properties']['code'])) if len(h) else '.')
+BL = json.load(open(f'{OUT}/blocks.json')); BL['zones'], BL['z'] = K, ''.join(zc); json.dump(BL, open(f'{OUT}/blocks.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('zone known for', sum(c != '.' for c in zc), 'of', len(zc)); layers.main()
 GJ = json.load(open(f'{SRC}/street_objects.geojson'))['features']; K = []
 for f in GJ:
     if f['properties']['layer'] == 'kiosk': c = f['geometry']['coordinates']; c = c if f['geometry']['type'] == 'Point' else np.mean(c[0][:-1], 0); K.append(r1(c)) if pip(FR, *r1(c)) and f['geometry']['type'] == 'Point' else None

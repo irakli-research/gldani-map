@@ -22,6 +22,7 @@ export function undelta(d, nx, k) {
 export async function loadBoard(base = './data/') {
   const [bin, s] = await Promise.all([get(base + 'gldani.bin.gz').then(gunzip).then(unpack), get(base + 'gldani.json').then((r) => r.json())]);
   const { nx, ny, x0, y0, z0 } = s.meta, z = undelta(bin.z, nx, 0.01), D = 10;
+  for (const l of s.lakes) shore(z, l.ring, l.level - z0, { nx, ny, x0, y0, D });
   /** ground height in metres above the board datum */
   const ground = (x, y) => {
     const u = Math.min(Math.max((x - x0) / D, 0), nx - 1.001), v = Math.min(Math.max((y - y0) / D, 0), ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * nx + i;
@@ -29,6 +30,14 @@ export async function loadBoard(base = './data/') {
   };
   const F = s.frame, inside = (x, y) => pip(F, x, y);
   return { ...s, bin, z, D, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
+}
+/** Distance from a spot to the outline of a ring */
+const edge = (R, x, y) => { let m = 1e9; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[j], ux = R[i][0] - a, uy = R[i][1] - b, k = Math.min(Math.max(((x - a) * ux + (y - b) * uy) / (ux * ux + uy * uy || 1), 0), 1); m = Math.min(m, Math.hypot(x - a - ux * k, y - b - uy * k)); } return m; };
+/** Makes the terrain meet the water along the mapped outline and not along its own 10 m grid: banks rise from the outline, and the bed falls away from it as steeply */
+function shore(z, R, w, { nx, ny, x0, y0, D }) {
+  const X = R.map((p) => p[0]), Y = R.map((p) => p[1]), lim = (v, o, n) => Math.min(Math.max(Math.round((v - o) / D), 1), n - 2), i0 = lim(Math.min(...X) - 25, x0, nx), i1 = lim(Math.max(...X) + 25, x0, nx), j0 = lim(Math.min(...Y) - 25, y0, ny), j1 = lim(Math.max(...Y) + 25, y0, ny), S = new Map(), bed = [];
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + i * D, y = y0 + j * D, k = j * nx + i, q = edge(R, x, y); if (pip(R, x, y)) bed.push([k, q]); else if (q < 15) { z[k] = w + Math.min(z[k] - w, 0.1 + q * 0.9); S.set(k, Math.max(z[k] - w, 0) / Math.max(q, 1)); } }
+  for (const [k, q] of bed) { let m = 0; if (q < 15) for (const o of [-nx - 1, -nx, -nx + 1, -1, 1, nx - 1, nx, nx + 1]) m = Math.max(m, S.get(k + o) || 0); z[k] = Math.min(z[k], w - 0.35 - q * m); }
 }
 const sample = (a, k) => a.filter((_, i) => i % k === 0);
 /** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py) */
