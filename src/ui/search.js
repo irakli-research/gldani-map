@@ -1,5 +1,6 @@
 // Search over everything on the map. Georgian or Latin letters, any word order, "კორპუსი 12", "vekua 9", "აფთიაქი".
 import { CAT } from './icons.js';
+import { HOME, NAME } from '../dogs/place.js';
 const LAT = [['tch', 'ჭ'], ['sh', 'შ'], ['ch', 'ჩ'], ['ts', 'ც'], ['dz', 'ძ'], ['gh', 'ღ'], ['kh', 'ხ'], ['zh', 'ჟ'], ['a', 'ა'], ['b', 'ბ'], ['g', 'გ'], ['d', 'დ'], ['e', 'ე'], ['v', 'ვ'], ['w', 'ვ'], ['z', 'ზ'], ['t', 'თ'], ['i', 'ი'], ['k', 'კ'], ['l', 'ლ'], ['m', 'მ'], ['n', 'ნ'], ['o', 'ო'], ['p', 'პ'], ['r', 'რ'], ['s', 'ს'], ['u', 'უ'], ['f', 'ფ'], ['q', 'ქ'], ['y', 'ყ'], ['c', 'ც'], ['j', 'ჯ'], ['h', 'ჰ'], ['x', 'ხ']];
 const FOLD = { ტ: 'თ', ქ: 'კ', ყ: 'კ', ფ: 'პ', წ: 'ც', ჭ: 'ჩ' }; // letters that Latin spelling cannot tell apart
 const ORD = ['პირველი', 'მეორე', 'მესამე', 'მეოთხე', 'მეხუთე', 'მეექვსე', 'მეშვიდე', 'მერვე', 'მეცხრე', 'მეათე'];
@@ -15,6 +16,7 @@ export class Search {
     d.md.forEach((m, i) => add({ kind: 'md', id: i + 1, x: m.c[0], y: m.c[1] }, [T.ka.md(m.ka), T.en.md(m.ka), ...[numeral(m.en)].flatMap((n) => [`${n} მკრ`, `${n} მიკრორაიონი`, `microdistrict ${n}`])], 6));
     d.lakes.forEach((l, i) => add({ kind: 'lake', id: i, x: l.at[0], y: l.at[1] }, [l.ka, l.en, 'გლდანის ტბა', 'gldani lake'], 5)); add({ kind: 'metro', id: 0, x: d.metroAt[0], y: d.metroAt[1] }, ['მეტრო ახმეტელის თეატრი', 'ახმეტელის თეატრი', 'Akhmeteli Theatre metro'], 8);
     const seen = new Map(); for (const [ka, en, c, x, y, , len] of d.streets) { const q = seen.get(ka); if (!q || len > q.len) seen.set(ka, { ka, en, c, x, y, len }); } for (const q of seen.values()) add({ kind: 'street', id: q.ka, x: q.x, y: q.y, len: q.len }, [q.ka, q.en], 8);
+    add({ kind: 'dogs', id: 0, x: HOME[0], y: HOME[1] }, [NAME, "Maiko's dogs", 'ძაღლები', 'dogs'], 5);
     for (const r of routes) add({ kind: 'route', id: r.ref }, [r.ref, ...both((t) => `${r.mini ? t.tr.miniN : t.tr.busN} ${r.ref}`)], 5, r.dirs.map((q) => q.b)); d.stops.forEach((s, i) => add({ kind: 'stop', id: i, x: s[3], y: s[4] }, [s[1], s[2], (s[0] || '').split(':')[1]], 1));
     for (const p of places) add({ kind: 'place', id: p.id, p, x: p.x, y: p.y }, [p.ka, p.en, p.brand, ...both((t) => t.cat[p.cat])], p.minor ? 0 : 3, [CAT[p.cat] && T.ka.group[CAT[p.cat].g], p.addr]);
     for (const b of model.list) if (b.num || b.name) { const [a, e] = mdn(b.md); add({ kind: 'building', id: b.id, b, x: b.cx, y: b.cy }, [b.num, b.name, ...both((t) => t.block(b.num || ''))], b.kind === 1 ? 3 : 1, [b.st, b.stEn, a && T.ka.md(a), a && T.en.md(a), a && `${a} მკრ`]); }

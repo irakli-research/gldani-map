@@ -1,7 +1,7 @@
 // The camera rig: drag the ground, zoom to the cursor, orbit and tilt, glide to places, ride with a vehicle, or walk the streets.
 import { clamp, lerp, smooth } from '../util.js';
 
-export const LIMIT = { near: 9, far: 5400, low: 3, top: 89 }, FOV = { map: 38, walk: 64 };
+export const LIMIT = { near: 3, far: 5400, low: 3, top: 89 }, FOV = { map: 38, walk: 64 };
 const D = Math.PI / 180, EYE = 1.68, KEYS = ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd', 'q', 'e', '+', '=', '-', 'shift'], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2), wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
@@ -18,7 +18,7 @@ export class Rig {
   stop() { this.fly = null; this.v = null; this.vw = null; }
   /** Sets the view, kept inside the board and above the ground */
   set(v, snap) {
-    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); q.x = clamp(q.x, m.x0 - 400, m.x1 + 1100); q.y = clamp(q.y, m.y0 - 400, m.y1 + 350); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? 2); if (v.z == null) q.z = snap ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
+    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); q.x = clamp(q.x, m.x0 - 400, m.x1 + 1100); q.y = clamp(q.y, m.y0 - 400, m.y1 + 350); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? Math.min(2, v.dist * 0.13)); if (v.z == null) q.z = snap ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
   }
   /** Where the pointer ray meets the level plane at height z; far or missing hits are pulled in */
   plane(px, py, z) { const d = this.w.e.ray(px, py), o = this.w.eye, t = d[2] < -0.004 ? (z - o[2]) / d[2] : 1e9, L = this.view.dist * 4 + 200, k = t > 0 && t < L ? t : L; return [o[0] + d[0] * k, o[1] + d[1] * k, t > 0 && t < L]; }
@@ -51,7 +51,7 @@ export class Rig {
   }
   /** Glide to a view. Angles take the short way; long hops rise first, so the way there can be seen */
   to(v, ms = 1100) {
-    if (this.walk) this.leave(false); this.stop(); const a = { ...this.view }, b = { ...a, ...v }; b.z = v.z ?? this.w.gz(b.x, b.y) + 2; if (!ms || calm()) { this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2; return this.set(b); } this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2;
+    if (this.walk) this.leave(false); this.stop(); const a = { ...this.view }, b = { ...a, ...v }; b.z = v.z ?? this.w.gz(b.x, b.y) + Math.min(2, b.dist * 0.13); if (!ms || calm()) { this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2; return this.set(b); } this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2;
     const far = Math.hypot(b.x - a.x, b.y - a.y), hop = Math.max(0, far * 0.75 - Math.max(a.dist, b.dist)); this.fly = { a, b, da: wrap(b.az - a.az), t0: performance.now(), ms: ms * clamp(0.75 + far / 1400, 0.8, 1.9), hop };
   }
   // ---- walking
@@ -79,7 +79,7 @@ export class Rig {
     if (this.v && !this.p.size) { const f = Math.exp(-dt * 4.2); this.v.x *= f; this.v.y *= f; this.set({ x: v.x + this.v.x * dt * 1000, y: v.y + this.v.y * dt * 1000 }); if (Math.hypot(this.v.x, this.v.y) * 1000 < v.dist * 0.01) this.v = null; }
     if (this.follow) { const f = this.follow(); if (f) { const k = Math.min(dt * 5, 1); this.set({ x: lerp(v.x, f.x, k), y: lerp(v.y, f.y, k), z: lerp(v.z, f.z + 1.6, k), az: f.a == null || this.p.size ? v.az : v.az + wrap(90 - f.a / D + 180 + 24 - v.az) * Math.min(dt * 0.8, 1) }); } else this.cb.unfollow?.(); }
     if (K.size) { const n = 620 * dt; const dx = on('arrowleft', 'a') - on('arrowright', 'd'), dy = on('arrowup', 'w') - on('arrowdown', 's'); if (dx || dy) this.pan(dx * n, dy * n); if (on('q', 'e')) this.turn((on('q') - on('e')) * 70 * dt, 0); if (on('+', '=')) this.zoom(Math.exp(-1.4 * dt)); if (on('-')) this.zoom(Math.exp(1.4 * dt)); }
-    const g = this.w.gz(v.x, v.y) + (this.lift ?? 2); if (!this.fly && !this.follow && Math.abs(g - v.z) > 0.02) v.z = lerp(v.z, g, Math.min(dt * 6, 1));
+    const g = this.w.gz(v.x, v.y) + (this.lift ?? Math.min(2, v.dist * 0.13)); if (!this.fly && !this.follow && Math.abs(g - v.z) > 0.02) v.z = lerp(v.z, g, Math.min(dt * 6, 1));
   }
 }
 const inside = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };

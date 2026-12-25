@@ -9,7 +9,7 @@ const ORDER = { FL: [0.25, 0.5, 0.42], FR: [0.75, 1, 0.56], HL: [0, 0, 0], HR: [
 
 export class Body {
   constructor(breed, x, y, a, seed = 0) {
-    this.b = breed; this.R = rest(breed); const J = this.R.J, s = (this.s = breed.s); Object.assign(this, { x, y, a, v: 0, turn: 0, clock: seed, t: seed * 10 });
+    this.b = breed; this.R = rest(breed); const J = this.R.J, s = (this.s = breed.s); Object.assign(this, { x, y, a, v: 0, g: 0, turn: 0, clock: seed, t: seed * 10 });
     this.want = { v: 0, turn: 0, sit: 0, lie: 0, bow: 0, neck: 0.75, head: 0, yaw: 0, roll: 0, jaw: 0, tail: 0.2, wag: 0, ears: 0, scratch: 0, tongue: 0 }; this.now = { ...this.want }; this.J = {}; this.blink = 0; this.nextBlink = 1 + seed * 3; this.breath = seed; this.wagT = 0; this.kick = 0; this.earV = 0; this.earA = 0; this.lastZ = 0;
     this.home = { FL: [J.toeL[0], J.toeL[1]], FR: [J.toeR[0], J.toeR[1]], HL: [J.phaL[0], J.phaL[1]], HR: [J.phaR[0], J.phaR[1]] }; this.foot = {}; for (const f of FEET) { const p = this.out(...this.home[f]); this.foot[f] = { p, from: p, u: 1, on: true, z: 0, k: 0 }; }
     const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); this.L = { hum: d(J.humL, J.radL), rad: d(J.radL, J.metL), fem: d(J.femL, J.tibL), tib: d(J.tibL, J.tarL), n1: d(J.neckA, J.neckB), n2: d(J.neckB, J.head), t: d(J.t0, J.t1), met: d(J.metL, J.toeL), tar: d(J.tarL, J.phaL), chin: d(J.jaw, J.chin) }; this.span = [J.neckA[0] - J.pelvis[0], J.neckA[2] - J.pelvis[2]]; void s;
