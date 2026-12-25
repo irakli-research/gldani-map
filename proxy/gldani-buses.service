@@ -1,0 +1,26 @@
+# The asking part of the bus relay as a service on a small Linux server in Georgia (systemd). See "Live buses" in the README.
+[Unit]
+Description=Gldani bus relay: reads TTC, answers pipe.js on Cloudflare
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/node /opt/gldani-buses/home.mjs
+Restart=always
+RestartSec=30
+# settings.json holds the keys: only root can read the original, the service gets its own copy
+LoadCredential=settings.json:/etc/gldani-buses/settings.json
+Environment=SETTINGS=%d/settings.json
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target
