@@ -1,5 +1,7 @@
 // Puts the buildings on screen: solids in chunks, balconies and small parts as instances near the camera.
 import * as THREE from 'three';
+import { hash } from '../util.js';
+import { festive } from './festive.js';
 import { material, plain, HEAD, geometry } from '../gfx/common.js';
 import { chunks } from './buildings.js';
 import * as G from './facadeGL.js';
@@ -16,14 +18,20 @@ export class City {
     const mat = (this.mat = material(G.WALL_VS, G.WALL_FS, this.u)), dep = plain(HEAD + G.DEPTH_VS, G.DEPTH_FS, engine.depthUniforms(this.u)); this.solids = chunks(M).map((g) => engine.add(g, mat, { depth: dep, order: 1 }));
     const S = { side: THREE.DoubleSide }, bm = material(G.BALC_VS, G.BALC_FS, this.u, S), bd = plain(HEAD + G.BALC_VS, G.BALC_DEPTH_FS, engine.depthUniforms(this.u), S), tm = material(G.BITS_VS, G.BITS_FS, this.u, S); this.sets = [];
     const B = boxGeo([[-0.5, 0, 0, 0.5, 1, 1, 0, 'udlrf'], [-0.5, 0, 0, 0.5, 1, 1, 1, 'lrf'], [-0.53, 0, 0, 0.53, 1.06, 1, 2, 'udlrf']]), ac = boxGeo([[-0.4, 0.06, 0, 0.4, 0.3, 0.55, 0, 'udlrf']]), cl = boxGeo([[-0.5, 0, -1, 0.5, 0, 0, 2, 'f']]), po = boxGeo([[-1.5, 0, 2.55, 1.5, 1.7, 2.72, 3, 'udlrf'], [-1.35, 1.45, -1, -1.2, 1.6, 2.55, 3, 'lrfb'], [1.2, 1.45, -1, 1.35, 1.6, 2.55, 3, 'lrfb'], [-1.5, 0, -1, 1.5, 1.7, 0, 3, 'ulrf']]);
-    this.inst(M.inst.balc, B, bm, bd, 900, (r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]]); this.inst(M.inst.ac, ac, tm, null, 260, (r) => [r[0], r[1], r[2], r[3], 1, 1, 1, 0, r[4] * 5 % 1, 0, 0]); this.inst(M.inst.dish, dish(), tm, null, 320, (r) => [r[0], r[1], r[2], r[3], r[4], 1, 1, 0, 0, 0, 0]); this.inst(M.inst.cloth, cl, tm, null, 260, (r) => [r[0], r[1], r[2], r[3], r[4], 1, 1, 0, r[5], 0, 0]); this.inst(M.inst.porch, po, tm, plain(HEAD + G.BITS_VS, G.DEPTH_FS, engine.depthUniforms(this.u), S), 320, (r) => [r[0], r[1], r[4], r[3], Math.max(r[4] - r[2], 0.15), 1, 1, 0, r[5], 0, 0]);
+    this.inst(M.inst.balc, B, bm, bd, 900, (r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]]); this.inst(M.inst.ac, ac, tm, null, 260, (r) => [r[0], r[1], r[2], r[3], 1, 1, 1, 0, r[4] * 5 % 1, 0, 0]); this.inst(M.inst.dish, dish(), tm, null, 320, (r) => [r[0], r[1], r[2], r[3], r[4], 1, 1, 0, 0, 0, 0]); this.inst(M.inst.cloth, cl, tm, null, 260, (r) => [r[0], r[1], r[2], r[3], r[4], 1, 1, 0, r[5], 0, 0]); this.inst(M.inst.porch, po, tm, plain(HEAD + G.BITS_VS, G.DEPTH_FS, engine.depthUniforms(this.u), S), 320, (r) => [r[0], r[1], r[4], r[3], Math.max(r[4] - r[2], 0.15), 1, 1, 0, r[5], 0, 0]); this.fairy(M.inst.balc);
   }
+  /** Christmas lights on a few balconies; `setDate` shows them from 15 December to the end of January */
+  fairy(rows) {
+    const p = [], ix = [], few = rows.filter((r, i) => hash(r.at(-1) * 13 + i * 7) < 0.062); for (let i = 0; i < 72; i++) { const o = p.length / 3; p.push(-1, -1, i, 1, -1, i, 1, 1, i, -1, 1, i); ix.push(o, o + 1, o + 2, o, o + 2, o + 3); } const b = { p: new Float32Array(p), n: new Float32Array(p.length), k: new Float32Array(p.length / 3), ix: new Uint16Array(ix) }, pick = (h, w) => { for (let i = 0; i < w.length; i++) if ((h -= w[i]) < 0) return i; return 0; }, n0 = this.sets.length;
+    this.inst(few, b, material(G.FAIRY_VS, G.FAIRY_FS, this.u, { transparent: true, premultipliedAlpha: true, depthWrite: false }), null, 1500, (r) => { const h = (k) => hash(r[0] * 31 + r[1] * 17 + r[2] * 101 + k); return [r[0], r[1], r[2], r[3], r[4], r[5], r[6], h(1), pick(h(2), [0.3, 0.18, 0.34, 0.1, 0.08]), pick(h(3), [0.3, 0.2, 0.26, 0.1, 0.14]), h(4)]; }); this.fairies = this.sets.slice(n0); for (const s of this.fairies) s.m.renderOrder = 13; this.few = few.length;
+  }
+  setDate(date) { const on = festive(date); for (const s of this.fairies) s.off = !on; }
   inst(rows, b, mat, dep, far, f, size = 240) {
     const by = new Map(); for (const r of rows) { const k = `${Math.floor(r[0] / size)},${Math.floor(r[1] / size)}`; by.has(k) ? by.get(k).push(r) : by.set(k, [r]); }
     for (const q of by.values()) { const A = new Float32Array(q.length * 4), B = new Float32Array(q.length * 4), D = new Float32Array(q.length * 4); let x = 0, y = 0, z = 0; q.forEach((r, i) => { const v = f(r); A.set(v.slice(0, 4), i * 4); B.set(v.slice(4, 8), i * 4); D.set([v[8], v[9], v[10], r.at(-1)], i * 4); x += r[0]; y += r[1]; z += r[2]; }); x /= q.length; y /= q.length; z /= q.length; let R = 0; for (const r of q) R = Math.max(R, Math.hypot(r[0] - x, r[1] - y, r[2] - z)); const g = geometry({ position: [b.p, 3], normal: [b.n, 3], aPart: [b.k, 1], iA: [A, 4, false, true], iB: [B, 4, false, true], iD: [D, 4, false, true] }, b.ix, [x, y, z, R + 6], q.length); this.sets.push({ m: this.e.add(g, mat, { depth: dep, maps: [true, true, false], order: 2 }), x, y, z, R, far }); }
   }
   /** Shows only what the camera can make out */
-  update(eye, k = 1) { this.u.uBalcR.value = 900 * k; for (const s of this.sets) this.e.show(s.m, Math.hypot(eye[0] - s.x, eye[1] - s.y, eye[2] - s.z) - s.R < s.far * k); }
+  update(eye, k = 1) { this.u.uBalcR.value = 900 * k; for (const s of this.sets) this.e.show(s.m, !s.off && Math.hypot(eye[0] - s.x, eye[1] - s.y, eye[2] - s.z) - s.R < s.far * k); }
   /** The year each building appears, as a number per building */
   years(f) { const t = this.u.uYr.value, a = t.image.data; for (const b of this.M.list) a.set([f(b), b.top - b.zg, 0, 0], b.id * 4); t.needsUpdate = true; }
   /** Shows the district as it stood in a year; null brings back today */

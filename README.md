@@ -79,6 +79,8 @@ The app lists every source with its licence under *District, Sources*. The main 
 
 To refresh the data: `pip install -r pipeline/requirements.txt`, then in `pipeline/` run `fetch.py`, `terrain.py`, `greenness.py`, `build.py`, `streets.py`, `context.py`, `winter.py`, `hydro.py` and `enrich.py` (which also writes the ground layers through `layers.py`). `solver.py` runs the water tests.
 
+From 15 December to 31 January Christmas lights are up (`src/world/festive.js`): an angel with a trumpet on every second tall pole of the main streets, shaped after the real decoration, and strings of lamps on about one balcony in sixteen. Which poles and which balconies is by rule, not surveyed.
+
 Four dogs live on the lawn beside block 49. `node pipeline/dogs.mjs` shapes them from the measurements in `src/dogs/form.js` and writes `public/data/dogs.bin.gz` (36,000 to 60,000 triangles each); run it after any change there. How they move is worked out live: planted feet and leg joints in `body.js`, what they feel like doing in `mind.js`. Their barks are recordings by Joseph Sardin (BigSoundBank, CC0).
 
 ## Construction watch

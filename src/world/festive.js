@@ -1,0 +1,41 @@
+// The Christmas lights on the poles of the main streets: an angel blowing a trumpet, bent from steel and rope light, as it hangs in Tbilisi from the holidays to the end of January.
+import { Kit, M, Scatter } from './kit.js';
+import { hash } from '../util.js';
+
+/** Tbilisi dates on which the lights hang: 15 December to 31 January */
+export const festive = (date) => { const t = new Date(date.getTime() + 144e5), m = t.getUTCMonth(), d = t.getUTCDate(); return m === 0 || (m === 11 && d >= 15); };
+
+// Outlines traced from a photograph of one of them; units there, then metres from the axis of the pole
+const S = 1.6 / 1020, X0 = 0.32, Z1 = 6.72, at = ([x, y]) => [X0 + (x - (230 - ((y - 150) * 52) / 1340)) * S, Z1 - (y - 48) * S];
+const LINE = {
+  wing: [[232, 150], [234, 210], [262, 285], [305, 350], [365, 410], [430, 443], [490, 458], [532, 460]], wingIn: [[246, 160], [300, 215], [360, 265], [420, 300], [472, 322]], tip: [[232, 150], [222, 118], [236, 74], [258, 108], [252, 142]],
+  arm: [[650, 462], [710, 440], [765, 410], [810, 355], [845, 300], [872, 260]], horn: [[750, 285], [800, 272], [865, 258], [930, 245], [1000, 222], [1050, 195], [1085, 150], [1108, 95], [1120, 48]], bell: [[1120, 48], [1150, 100], [1172, 180], [1205, 225], [1230, 278]], hornLow: [[872, 260], [905, 263], [960, 246], [1030, 228], [1100, 226], [1150, 248], [1196, 284], [1230, 278]],
+  body: [[640, 462], [655, 520], [672, 590], [688, 680], [692, 780], [680, 870], [650, 980], [605, 1070], [540, 1170], [460, 1270], [370, 1360], [280, 1430], [215, 1470], [180, 1492]], inner: [[585, 462], [610, 530], [628, 600], [620, 690], [600, 790], [560, 880], [500, 960], [430, 1020], [350, 1060], [270, 1088], [195, 1110]], inner2: [[600, 470], [634, 590], [662, 700]],
+  strut: [[880, 142], [886, 200], [875, 255]], cable: [[45, 752], [80, 762], [110, 782], [150, 805], [185, 822], [215, 826]], cable2: [[200, 836], [206, 890], [226, 985], [254, 1084], [290, 1122], [350, 1106], [382, 1060]],
+};
+const HEAD = [610, 265, 143];
+/** Points every `d` metres along a smooth line through the marks */
+function smoothLine(L, d) { const P = L.map(at), n = P.length, out = []; for (let i = 0; i < n - 1; i++) { const a = P[Math.max(i - 1, 0)], b = P[i], c = P[i + 1], e = P[Math.min(i + 2, n - 1)], m = Math.max(Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / d), 1); for (let j = 0; j < m; j++) { const t = j / m, f = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t * t * t); out.push([f(0), f(1)]); } } out.push(P[n - 1]); return out; }
+const pick = (L, t) => { const x = t * (L.length - 1), i = Math.min(Math.floor(x), L.length - 2), k = x - i; return [L[i][0] + (L[i + 1][0] - L[i][0]) * k, L[i][1] + (L[i + 1][1] - L[i][1]) * k]; };
+
+/** lod 0: every wire and lamp; 1: outlines with fewer lamps; 2: a few glowing strokes */
+export function angel(lod) {
+  const k = new Kit(), STEEL = '#c3c8c9', step = [0.028, 0.07, 0.2][lod], r = [0.0115, 0.017, 0.045][lod], glow = ['#ffffff', '#c8c8c8', '#6a6a6a'][lod], tube = (P, q, sides, col, m, y = 0) => k.tube(P.map(([x, z]) => [x, y, z]), q, sides, col, m), rope = (n) => tube(smoothLine(LINE[n], step), r, [6, 4, 3][lod], glow, M.rope);
+  for (const n of ['wing', 'arm', 'horn', 'bell', 'body', ...(lod < 2 ? ['tip', 'hornLow'] : [])]) rope(n); const ring = Array.from({ length: [41, 21, 9][lod] }, (_, i, a = (i / [40, 20, 8][lod]) * 6.2832) => at([HEAD[0] + Math.cos(a) * HEAD[2], HEAD[1] + Math.sin(a) * HEAD[2]]));
+  if (lod === 2) { tube(ring, 0.03, 3, '#50545c', M.spark); tube([at([260, 1300]), at([400, 1180]), at([560, 960])], 0.09, 3, '#2c3036', M.spark); tube([at([290, 230]), at([400, 350]), at([500, 400])], 0.06, 3, '#30343a', M.spark); return k; }
+  // steel frame, its two brackets with clamps, and the cable
+  const bar = (a, b, w = 0.0085, y = -0.016) => tube([at(a), at(b)], w, 4, STEEL, M.metal, y); bar([230, 142], [178, 1492]); bar([230, 142], [1088, 138]); bar([218, 427], [748, 430]); bar([205, 778], [690, 778]); for (const y of [470, 1137]) { const z = at([200, y])[1]; k.box(0.08, -0.024, z - 0.012, X0 + 0.004, -0.008, z + 0.012, STEEL, M.metal); if (!lod) { k.box(0.075, -0.05, z - 0.045, 0.092, 0.05, z + 0.03, STEEL, M.metal); for (const s of [-1, 1]) k.tube([[0.09, s * 0.055, z - 0.02], [0.0, s * 0.1, z - 0.02], [-0.09, s * 0.055, z - 0.02]], 0.006, 5, STEEL, M.metal); } }
+  tube(ring, lod ? 0.011 : 0.0075, lod ? 3 : 5, '#aeb6c4', M.wire); for (const n of ['wingIn', 'inner']) tube(smoothLine(LINE[n], step * 1.5), lod ? 0.012 : 0.0095, lod ? 3 : 5, n === 'inner' ? '#cdb887' : '#b9c0cc', M.wire); if (!lod) { tube(smoothLine(LINE.inner2, 0.05), 0.009, 5, '#cdb887', M.wire, 0.012); tube(smoothLine(LINE.strut, 0.04), 0.006, 5, STEEL, M.metal); for (const n of ['cable', 'cable2']) tube(smoothLine(LINE[n], 0.025).map(([x, z], i) => [x + Math.sin(i * 1.7) * 0.004, z + Math.cos(i * 1.3) * 0.005]), 0.0055, 5, '#d8dcd8', M.wire, -0.028); }
+  // wires wound across the shapes, with cold white lamps on them
+  const wire = (a, b, i, w = 0.0042) => { const n = lod ? 2 : 6, P = []; for (let j = 0; j <= n; j++) { const t = j / n, q = Math.sin(t * Math.PI) * (hash(i * 7 + 1) - 0.5) * 0.03; P.push([a[0] + (b[0] - a[0]) * t + q * 0.4, a[1] + (b[1] - a[1]) * t - Math.abs(q) + Math.sin(j * 2.6 + i) * 0.0025]); } tube(P, lod ? 0.006 : w, lod ? 3 : 4, '#c9d0dc', M.wire, (i % 2 ? 1 : -1) * 0.008); return P; };
+  let seed = 0; const lamp = ([x, z], y) => { const q = (lod ? 0.017 : 0.0105) * (0.75 + 0.6 * hash(seed * 5 + 2)), c = ['#ffffff', '#d5d5d5', '#9c9c9c'][seed++ % 3], o = [x + (hash(seed) - 0.5) * 0.02, y + (hash(seed * 3) - 0.5) * 0.02, z]; const v = [[q, 0, 0], [0, q, 0], [-q, 0, 0], [0, -q, 0]], add = (d) => [o[0] + d[0], o[1] + d[1], o[2] + d[2]]; for (let i = 0; i < 4; i++) for (const s of [1, -1]) { const a = add(v[i]), b = add(v[(i + 1) % 4]), t = add([0, 0, s * q * 1.35]); k.quad(...(s > 0 ? [a, b, t, t] : [b, a, t, t]), c, M.spark, [[seed, 0], [seed, 0], [seed, 0], [seed, 0]], [v[i][0] / q, v[i][1] / q, s * 0.6]); } };
+  const skip = lod ? 2 : 1, along = (P, n, i) => { for (let j = 0; j < n; j++) lamp(pick(P, (j + 0.15 + 0.7 * hash(i * 13 + j)) / n), (i % 2 ? 1 : -1) * 0.012); };
+  { const [cx, cy, R] = HEAD, u = [0.44, 0.898], v = [0.898, -0.44]; for (let i = 0; i < 9; i += skip) { const o = (-0.88 + (i * 1.76) / 8) * R, h = Math.sqrt(R * R - o * o) * 0.97, e = [cx + v[0] * o, cy + v[1] * o], P = wire(at([e[0] - u[0] * h, e[1] - u[1] * h]), at([e[0] + u[0] * h, e[1] + u[1] * h]), i); if (!lod) wire([P[0][0] + 0.016, P[0][1] - 0.004], [P[6][0] + 0.014, P[6][1]], i + 40); along(P, lod ? 3 : 4 + (i % 3 === 1), i + 1); } }
+  { const A = smoothLine(LINE.wingIn, 0.03), B = smoothLine(LINE.wing.slice(1), 0.03); for (let i = 0; i < 15; i += skip) { const t = (i + 0.4) / 15; along(wire(pick(A, t), pick(B, Math.min(t * 0.92 + 0.02 + 0.05 * hash(i), 1)), i + 60), i % 3 ? 2 : 1, i + 30); } for (let i = 0; i < (lod ? 0 : 4); i++) wire(pick(A, i / 4), pick(B, i / 4 + 0.2), i + 80); }
+  { const A = smoothLine(LINE.inner, 0.03), B = smoothLine(LINE.body, 0.03); for (let i = 0; i < 26; i += skip) { const t = (i + 0.3) / 26, w = t * t; along(wire(pick(A, Math.min(t * 0.98 + (hash(i * 3) - 0.5) * 0.04, 1)), pick(B, Math.min(t * 0.80 + 0.03 + 0.05 * hash(i), 1)), i + 100), Math.round((lod ? 1 : 1.2) + 3.2 * w), i + 60); }
+    const foot = at([188, 1300]), C = [[195, 1118], [186, 1210], [180, 1300], [178, 1400], [178, 1470]].map(at); void foot; for (let i = 0; i < 12; i += skip) { const t = i / 12; along(wire(pick(C, t), pick(B, 0.70 + t * 0.28), i + 140), 3, i + 90); } for (let i = 0; i < (lod ? 0 : 7); i++) wire(pick(C, 0.25 + i * 0.1), pick(A, 0.98 - i * 0.055), i + 170); }
+  { const A = smoothLine(LINE.bell, 0.03), B = smoothLine(LINE.hornLow.slice(3), 0.03), C = smoothLine(LINE.horn.slice(4), 0.03); for (let i = 1; i < 6; i += skip) along(wire(pick(C, 1 - i / 7), pick(A, i / 7), i + 200), 1, i + 130); for (let i = 1; i < 5; i += skip) wire(pick(B, i / 6), pick(A, 0.45 + i / 10), i + 210); }
+  return k;
+}
+/** Hangs one on every second pole, as on the photographs: rows as in Scatter */
+export const hang = (e, rows) => new Scatter(e, [[angel(0), 62], [angel(1), 210], [angel(2), 900]], rows, { size: 260, shadow: false, order: 3 });

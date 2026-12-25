@@ -99,6 +99,18 @@ void main(){ int k = kind_(vB.w,vD.y); vec3 n = normalize(vN), v = normalize(vP-
   float mw = k == 4 ? W : W/max(floor(W/.72+.5),1.), m = abs(fract((X+W*.5)/mw+.5)-.5)*mw, fw = k == 3 ? .045 : .04; float e = max(1.-smoothstep(fw-px,fw+px,m), max(1.-smoothstep(.06,.06+py,h-pr), smoothstep(H-.09-py,H-.09,h))); if (hash1(t*5.) < .5) e = max(e, 1.-smoothstep(.025,.025+py,abs(h-H+.5))); if (side && k == 4) e = 1.; vec3 fr = k == 2 ? vec3(.74,.74,.72) : k == 3 ? vec3(.27,.165,.10) : vec3(.40,.41,.42);
   vec3 T = normalize(cross(vec3(0,0,1),n)); vec3 id = vec3(t, fract(vB.w*37.), fract(t*17.)); float lit = step(1.-uLit*.8,fract(vB.w*91.))*uNight*.7;
   vec3 g = glass(vP,n,v,vec2(X,h-1.7),vec2(W,1.5),T,id*vec3(.8,.6,1.),lit,0.,sun,ao); o = vec4(fog(mix(g, shade(fr,n,vP,.45,0.,ao,sun), clamp(e,0.,1.)),vP),1.); }`;
+/** Christmas lights on a balcony: 72 small lamps on a string. position: corner x, corner y, number; iD: colours, how it hangs, how it blinks */
+export const FAIRY_VS = PLACE + /* glsl */ `out vec2 vQ; out vec3 vE; void main(){
+  float i = position.z, t = i/71., W = iB.x+.04, D = iB.y+.05, st = iB.w, H = iB.z-.24, z, x, y = D, a = fract(iB.w*53.7)*6.28; int how = int(iD.y+.5), hue = int(iD.x+.5); float rail = 1.06;
+  if (how == 0 || how == 4) { float L = 2.*D+W, s = t*L; if (s < D) { x = -W*.5; y = s; } else if (s < D+W) x = s-D-W*.5; else { x = W*.5; y = L-s; } z = rail-.03-(how == 0 ? .13 : .02)*abs(sin(s*3.6)); }
+  else if (how == 1) { float c = floor(i/4.), r = mod(i,4.), len = .35+.65*hash1(c*3.1+iA.x); x = (c/17.-.5)*W; z = rail-.03-r*.15*len-.02*hash1(i); }
+  else if (how == 2) { float h = H-rail, L = 2.*(h+W), s = t*L; if (s < h) { x = -W*.5; z = rail+s; } else if (s < h+W) { x = s-h-W*.5; z = H; } else if (s < 2.*h+W) { x = W*.5; z = H-(s-h-W); } else { x = W*.5-(s-2.*h-W); z = rail; } }
+  else { float s = t*9.; x = (t-.5)*W; z = .18+.72*abs(fract(s*.5)*2.-1.); }
+  float k = mod(i,5.); vec3 warm = vec3(1.,.56,.20), c = hue == 0 ? warm : hue == 1 ? vec3(.55,.72,1.) : hue == 2 ? (k < 1. ? vec3(1.,.10,.06) : k < 2. ? vec3(1.,.62,.08) : k < 3. ? vec3(.08,1.,.22) : k < 4. ? vec3(.12,.30,1.) : vec3(1.,.16,.55)) : hue == 3 ? (mod(i,2.) < 1. ? vec3(1.,.08,.05) : vec3(1.,.72,.36)) : vec3(.10,.28,1.);
+  float m = iD.z, b = m < .55 ? .94+.06*sin(uTime*3.+i*1.7) : m < .75 ? .30+.70*smoothstep(-.4,.7,sin(uTime*1.3+a)) : m < .9 ? .22+.78*smoothstep(.0,.6,sin(uTime*2.6-i*.55+a)) : .25+.75*step(.5,fract(uTime*.55+mod(i,3.)/3.));
+  float on = smoothstep(.25,.6,uNight)*step(fract(iB.w*91.3),.22+uLit*1.35); vec3 P = put(vec3(x,y,z)); float s = sink(int(iD.w+.5)), d = length(uCam-P), r0 = .085, r = max(r0, 1.35*uPx*d); vE = c*b*on*3.4*(r0*r0)/(r*r)*exp(-d*.00055); vQ = position.xy; P += normalize(uCam-P)*.05; P.z -= s;
+  gl_Position = s > 1e5 || on < .01 ? vec4(2.,2.,2.,1.) : uVP*vec4(P,1.); vec2 pr = vec2(length(vec3(uVP[0][0],uVP[1][0],uVP[2][0])), length(vec3(uVP[0][1],uVP[1][1],uVP[2][1]))); gl_Position.xy += position.xy*r*pr; }`;
+export const FAIRY_FS = /* glsl */ `in vec2 vQ; in vec3 vE; out vec4 o; void main(){ float d = dot(vQ,vQ); if (d > 1.) discard; float g = 1.-d; o = vec4(vE*(g*g*g*.30+1.3*smoothstep(.09,.02,d)), 0.); }`;
 export const BALC_DEPTH_FS = `precision highp float; in vec3 vL; flat in vec4 vB; flat in float vK; out vec4 o; void main(){ if (vK > .5 && vK < 1.5 && vL.z > 1.05 && vB.w < .5) discard; o = vec4(1.); }`;
 
 /** Small things on the walls. aPart: 0 air conditioner, 1 dish, 2 laundry, 3 porch */
