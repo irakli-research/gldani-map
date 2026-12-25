@@ -18,13 +18,13 @@ export class Rig {
   stop() { this.fly = null; this.v = null; this.vw = null; }
   /** Sets the view, kept inside the board and above the ground */
   set(v, snap) {
-    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); q.x = clamp(q.x, m.x0 - 400, m.x1 + 1100); q.y = clamp(q.y, m.y0 - 400, m.y1 + 350); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? Math.min(2, v.dist * 0.13)); if (v.z == null) q.z = snap ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
+    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); q.x = clamp(q.x, m.x0 - 400, m.x1 + 1100); q.y = clamp(q.y, m.y0 - 400, m.y1 + 350); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? Math.min(2, q.dist * 0.13)); if (v.z == null) q.z = snap || !Number.isFinite(q.z) ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
   }
   /** Where the pointer ray meets the level plane at height z; far or missing hits are pulled in */
   plane(px, py, z) { const d = this.w.e.ray(px, py), o = this.w.eye, t = d[2] < -0.004 ? (z - o[2]) / d[2] : 1e9, L = this.view.dist * 4 + 200, k = t > 0 && t < L ? t : L; return [o[0] + d[0] * k, o[1] + d[1] * k, t > 0 && t < L]; }
   grab(px, py) { const h = this.w.pick(px, py), v = this.view; return h ? { x: h.x, y: h.y, z: h.z } : { x: v.x, y: v.y, z: v.z, far: true }; }
   zoom(k, px, py) {
-    const v = this.view, h = px == null ? null : this.w.pick(px, py), d = clamp(v.dist * k, LIMIT.near, LIMIT.far), r = d / v.dist; const t = h && !this.follow ? { x: h.x + (v.x - h.x) * r, y: h.y + (v.y - h.y) * r } : {}; this.set({ ...t, dist: d }); this.w.place();
+    const v = this.view, h = px == null ? null : this.w.pick(px, py), d = clamp(v.dist * k, LIMIT.near, LIMIT.far), r = d / v.dist; const t = h && !this.follow ? { x: h.x + (v.x - h.x) * r, y: h.y + (v.y - h.y) * r } : {}; const el = r > 1 && !this.follow ? Math.max(v.el, Math.min(v.el + (r - 1) * 26, 3 + 25 * smooth(30, 420, d))) : v.el; this.set({ ...t, dist: d, el }); this.w.place(); // going out from street level the view tips down, so that no wall ends up in front of it
   }
   pan(dx, dy) { const v = this.view, a = v.az * D, k = (2 * Math.tan((this.w.e.cam.fov * D) / 2) * v.dist) / this.w.e.H, s = Math.max(Math.sin(v.el * D), 0.32), rx = -Math.cos(a), ry = Math.sin(a), fx = -Math.sin(a), fy = -Math.cos(a); this.set({ x: v.x - rx * dx * k + (fx * dy * k) / s, y: v.y - ry * dx * k + (fy * dy * k) / s }); }
   turn(da, de) { this.set({ az: this.view.az + da, el: this.view.el + de }); }
