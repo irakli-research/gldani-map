@@ -84,6 +84,8 @@ To refresh the data: `pip install -r pipeline/requirements.txt`, then in `pipeli
 
 Seasons (`src/world/season.js`): trees, grass and the ground follow the date on the map. Plum, peach and cherry flower from the second half of March, leaves come out through April, colours peak in early November and branches are bare by December. The season buttons go to a typical day of that season. The dates are typical ones for Tbilisi, not a forecast, and which trees flower is by rule, not surveyed.
 
+Falling leaves (`src/world/leaves.js`, `src/world/breeze.js`): from October into December leaves let go in the gusts, swing, spin or spiral down with the wind of the weather, land, and are swept along by the next strong gust. Rain and snow keep them down. The gusts are worked out once as running sums, so the path of every leaf is a function of the time and the graphics card does all the work.
+
 Light between the buildings (`src/gfx/bounce.js`): once per change of sun or weather, on a 4 m grid, the app works out how much sky each place sees and from which side, and what the sunlit ground and walls throw back; a frame only reads the result. At night every street lamp, entrance lamp and shop window lights its own surroundings, with the shadows of the buildings. Which entrances and houses have a lamp is by rule, not surveyed. Under broken clouds the shadows of clouds drift over the district; where exactly they lie is not measured.
 
 From 15 December to 31 January Christmas lights are up (`src/world/festive.js`): an angel with a trumpet on every second tall pole of the main streets, shaped after the real decoration, and strings of lamps on about one balcony in sixteen. Which poles and which balconies is by rule, not surveyed.
