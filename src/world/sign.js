@@ -6,8 +6,8 @@ import { material, plain, HEAD } from '../gfx/common.js';
 import { Kit, KIT_VS } from './kit.js';
 import { hash } from '../util.js';
 
-/** Where it stands: on the left as one turns in from the street, between the track and the plot wall */
-export const PLACE = { x: 806.1, y: 762.1, a: -Math.PI / 2 - 0.05 };
+/** Where it stands: on the left as one turns in from the street, between the track and the plot wall. Turned 30 degrees to the right, towards people who come up the street */
+export const PLACE = { x: 806.1, y: 762.1, a: -Math.PI / 2 - 0.05 + Math.PI / 6 };
 const S = { post: 0, end: 1, soil: 2, stone: 3, leaf: 4, steel: 5, rope: 6, board: 7, face: 8 }; // from `rope` on it swings
 const W = 0.17, H = 2.25, BEAM = { x0: -0.335, x1: 0.565, z0: 1.965, z1: 2.06, d: 0.09 }, B = { x0: 0.155, x1: 0.525, z0: 1.525, z1: 1.8, t: 0.028, r: 0.055 };
 
