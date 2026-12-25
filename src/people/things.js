@@ -69,7 +69,7 @@ export class Things {
   constructor(e, house) {
     this.e = e; const k = new Kit(), I = []; for (const n of THINGS) { const [f, a] = FROM[n] || [n]; MAKE[f](k, a); while (I.length < k.v) I.push(id[n]); }
     this.T = new Float32Array(N * 12); const u = (this.u = { uT: { value: this.T }, uHouse: { value: house } }), o = { side: THREE.DoubleSide }, g = geometry({ position: [new Float32Array(k.p), 3], aN: [new Int8Array(k.n), 4, true], aCol: [new Uint8Array(k.c), 4], aUv: [new Float32Array(k.u), 2], aI: [new Uint8Array(I), 1] }, k.v > 65535 ? new Uint32Array(k.i) : new Uint16Array(k.i));
-    this.mesh = e.add(g, material(VS, FS, { ...u, uHome: HOME }, o), { depth: plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms(), ...u }, o), maps: [true, true, false], order: 3, cull: false }); this.tris = k.i.length / 3;
+    this.mesh = e.add(g, material(VS, FS, { ...u, uHome: HOME }, o), { depth: plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms(), ...u }, o), maps: [true, true, false], order: 3, cull: false, live: true }); this.tris = k.i.length / 3;
   }
   /** Puts a thing at p (house axes), turned by q */
   put(n, p, q = ONE, s = 1) { const [x, y, z, w] = q, k = id[n] * 12, T = this.T; T[k] = (1 - 2 * (y * y + z * z)) * s; T[k + 1] = 2 * (x * y - z * w) * s; T[k + 2] = 2 * (x * z + y * w) * s; T[k + 3] = p[0]; T[k + 4] = 2 * (x * y + z * w) * s; T[k + 5] = (1 - 2 * (x * x + z * z)) * s; T[k + 6] = 2 * (y * z - x * w) * s; T[k + 7] = p[1]; T[k + 8] = 2 * (x * z - y * w) * s; T[k + 9] = 2 * (y * z + x * w) * s; T[k + 10] = (1 - 2 * (x * x + y * y)) * s; T[k + 11] = p[2]; }

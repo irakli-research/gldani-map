@@ -33,7 +33,7 @@ export class Traffic {
   setTime(date) { const h = (date.getTime() / 36e5 + 4) % 24; if (Math.abs(h - this.hour) > 0.7 && Math.abs(h - this.hour) < 23.3) this.fresh = true; this.hour = h; }
   mesh(n, l) {
     const id = n + l; if (this.m[id]) return this.m[id]; const { e } = this, B = PARTS[n], M = (this.models[n] ??= new Model(e, B, SHEET[B.draw] || drawCar, n === 'van' ? { cover: 9, see: 0.5 } : B.draw ? { cover: 9, see: 0.25 } : {})), Q = [0, 1, 2, 3].map(() => new Float32Array(CAP * 4)), g = M.copies([e.level < 1 ? 2 : 3, 1, 0][l], null, ...Q); g.instanceCount = 0; const L = ['iA', 'iB', 'iE', 'iF']; for (const a of L) g.attributes[a].usage = THREE.DynamicDrawUsage;
-    return (this.m[id] = { Q, g, L, n: 0, mesh: e.add(g, M.mat(0), { depth: M.dep(0), maps: [true, true, false], order: 2, cull: false }) });
+    return (this.m[id] = { Q, g, L, n: 0, mesh: e.add(g, M.mat(0), { depth: M.dep(0), maps: [true, true, false], order: 2, cull: false, live: true }) });
   }
   put(n, l, x, y, z, a, tilt, rgb, chance, brake, F) { const m = this.mesh(n, l); if (m.n >= CAP) return; const i = m.n++ * 4, [A, B, E, G] = m.Q; A[i] = x; A[i + 1] = y; A[i + 2] = z; A[i + 3] = a; B[i] = rgb[0]; B[i + 1] = rgb[1]; B[i + 2] = rgb[2]; B[i + 3] = chance; E[i] = tilt; E[i + 1] = 1; E[i + 2] = brake; E[i + 3] = 1; G[i] = F[0]; G[i + 1] = F[1]; G[i + 2] = F[2]; G[i + 3] = F[3]; }
   update(w, t) {

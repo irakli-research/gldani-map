@@ -25,9 +25,9 @@ export class Engine {
     this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.wx = null; this.pad = [0, 0]; // pad: shift of the picture's centre in half screens, for panels that cover a side
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setTimeout(() => location.reload(), 900); });
   }
-  /** Adds a drawable; `depth` is its material for the shadow maps, `maps` which of the three it is drawn in */
-  add(geo, mat, { depth, maps = [true, true, true], order = 0, cull = true } = {}) {
-    const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; this.sh.scene.add(s); m.userData.shadow = s; } return m;
+  /** Adds a drawable; `depth` is its material for the shadow maps, `maps` which of the three it is drawn in, live: it moves by itself */
+  add(geo, mat, { depth, maps = [true, true, true], order = 0, cull = true, live = false } = {}) {
+    const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; s.userData.live = live; this.sh.scene.add(s); m.userData.shadow = s; } return m;
   }
   show(m, on) { m.visible = on; if (m.userData.shadow) m.userData.shadow.userData.on = on; }
   /** Uniforms for a depth material: the shadow map's matrix in place of the camera's */

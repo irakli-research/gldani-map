@@ -23,7 +23,7 @@ export class Fleet {
   /** Mesh for one level of detail: 0 the full model, 1 lighter, 2 far away. Each is made when it is first needed */
   mesh(n, l) {
     const id = n + l; if (this.m[id]) return this.m[id]; const e = this.e, A = new Float32Array(CAP * 4), B = new Float32Array(CAP * 4), E = new Float32Array(CAP * 4), D = BUS[n], M = D && (this.models[n] ??= new Model(e, D, SHEET[D.draw], { see: D.bus ? 0.5 : 0.6, lamps: D.bus ? 0.02 : 0.008, cover: 9, signs: this.signs })); if (!D && n !== 'bellows') return null;
-    const g = M ? M.copies([e.level < 1 ? 2 : 3, 1, 0][l], null, A, B, E) : bellows().geo(null, A, B, E); g.instanceCount = 0; for (const a of ['iA', 'iB', 'iE']) g.attributes[a].usage = THREE.DynamicDrawUsage; return (this.m[id] = { A, B, E, g, n: 0, mesh: e.add(g, M ? M.mat(0) : kitMaterial(), { depth: M ? M.dep(0) : kitDepth(e), maps: [true, true, false], order: 2, cull: false }) });
+    const g = M ? M.copies([e.level < 1 ? 2 : 3, 1, 0][l], null, A, B, E) : bellows().geo(null, A, B, E); g.instanceCount = 0; for (const a of ['iA', 'iB', 'iE']) g.attributes[a].usage = THREE.DynamicDrawUsage; return (this.m[id] = { A, B, E, g, n: 0, mesh: e.add(g, M ? M.mat(0) : kitMaterial(), { depth: M ? M.dep(0) : kitDepth(e), maps: [true, true, false], order: 2, cull: false, live: true }) });
   }
   model(ref, mini) { return mini ? 'transit' : this.info?.routes?.[ref]?.model || 'bmc12'; }
   length(m) { return this.info?.models?.[m]?.length || 12; }

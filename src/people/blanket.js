@@ -16,7 +16,7 @@ export const hem = (k) => Y0 + 0.1 + (6.86 - Y0 - 0.1) * k;
 export class Blanket {
   constructor(e, house) {
     this.e = e; const ix = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + NX + 1; ix.push(a, a + 1, b + 1, a, b + 1, b); } const n = (NX + 1) * (NY + 1), u = { uHouse: { value: house }, uHome: HOME }, o = { side: THREE.DoubleSide }; this.P = new Float32Array(n * 3); this.N = new Float32Array(n * 3); this.U = new Float32Array(n * 2); this.H = new Float32Array(n);
-    const g = (this.geo = geometry({ position: [this.P, 3], aN: [this.N, 3], aUv: [this.U, 2] }, new Uint16Array(ix))); this.mesh = e.add(g, material(VS, FS, u, o), { depth: plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms(), ...u }, o), maps: [true, false, false], order: 3, cull: false }); this.show(false);
+    const g = (this.geo = geometry({ position: [this.P, 3], aN: [this.N, 3], aUv: [this.U, 2] }, new Uint16Array(ix))); this.mesh = e.add(g, material(VS, FS, u, o), { depth: plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms(), ...u }, o), maps: [true, false, false], order: 3, cull: false, live: true }); this.show(false);
   }
   show(on) { this.e.show(this.mesh, on); }
   /** sleepers: [{ rig, k }], k: how far under the blanket (0 to 1) */
