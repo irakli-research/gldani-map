@@ -90,6 +90,8 @@ Bus stops (`src/stops/`) have a shelter and an arrivals board only where one is 
 
 Close to the ground in the shade the picture opens up and loses the blue tint of the sky, as eyes do (`src/world/eye.js`).
 
+At the mouth of ფოშის ჩიხი stands its wooden name post (`src/world/sign.js`), shaped after the real one: a square timber with a cross-beam, and a board on two ropes with the name carved in and painted red.
+
 Four dogs live on the lawn beside block 49. `node pipeline/dogs.mjs` shapes them from the measurements in `src/dogs/form.js` and writes `public/data/dogs.bin.gz` (36,000 to 60,000 triangles each); run it after any change there. How they move is worked out live: planted feet and leg joints in `body.js`, what they feel like doing in `mind.js`. Their barks are recordings by Joseph Sardin (BigSoundBank, CC0).
 
 Two figures spend their day at the wooden house at the end of the lane. They follow the clock and the weather of the map: coffee on the deck, reading, chopping wood, planing a board, watering, dinner in the yard, television in the evening, bed at 23:00; in rain, frost or darkness they stay in. They are drawn figures and show nobody in particular. `pipeline/people.py` builds their meshes from MakeHuman community parts (CC0) and grows the curls; `src/people/life.js` holds the timetable, `moves.js` what each doing looks like, `walk.js` the footsteps on lawn, steps and stair.
