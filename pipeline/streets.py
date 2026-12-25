@@ -101,7 +101,7 @@ for q in car:
     if q['bridge'] and q['c'] > 2: continue
     g, w, n = q['g'], q['w'], q['lanes']; put = lambda kind, off: add(kind, g.offset_curve(off).intersection(inner).difference(keep)) if abs(off) > .01 else add(kind, g.intersection(inner).difference(keep))
     if q['bus']:                                                       # a double yellow line keeps the bus lane against the traffic apart
-        put(YELLOW, w / 2 - 3.65 - .13); put(YELLOW, w / 2 - 3.65 + .13); put(DASH, (-(w / 2) + (w / 2 - 3.65)) / 2 - .4)
+        put(YELLOW, w / 2 - 3.65 - .13); put(YELLOW, w / 2 - 3.65 + .13); put(DASH, ((w / 2 - 3.65) - (w / 2 - 1.8)) / 2 if q['cyc'] else -1.825)
         if q['cyc']: put(SOLID, -(w / 2 - 1.8))
     elif q['c'] < 3 and n >= 2:
         lw = (w - .6) / n; two = not q['one']
@@ -109,7 +109,7 @@ for q in car:
             off = -(w - .6) / 2 + i * lw
             if two and n % 2 == 0 and i == n // 2: put(SOLID, off - .0)
             else: put(DASH, off)
-    elif q['c'] == 3 and w >= 6.2 and q['paved'] and not q['one'] and urbanp.intersects(g): put(DASH, 0)
+    elif q['c'] == 3 and w >= 6.2 and q['paved'] and not q['one'] and urbanp.intersects(g): put(DASH, -.75 * park_side(g.coords))
 for x, y, a, w in S['signals']:
     for s in (1, -1): px, py = x - math.cos(a) * 3.6 * s, y - math.sin(a) * 3.6 * s; nx, ny = -math.sin(a) * s, math.cos(a) * s; L.append((STOP, np.array([[px - nx * (w / 2 - .4), py - ny * (w / 2 - .4)], [px - nx * .3, py - ny * .3]])))
 ln, lk, lv = [], [], []
@@ -179,14 +179,14 @@ print('entrances on', len(ent), 'buildings,', sum(map(len, ent.values())))
 
 # parked cars
 cars = []; cell = {}
-def put_car(x, y, a, force=False):
+def put_car(x, y, a, c=0, rng=rng):
     q = Point(x, y); 
     if not bp.contains(q): return
     body = Polygon([(x + math.cos(a) * u - math.sin(a) * v, y + math.sin(a) * u + math.cos(a) * v) for u, v in ((-2.3, -1), (2.3, -1), (2.3, 1), (-2.3, 1))])
     if builtpp.intersects(body) or crossp.intersects(body): return
     key = (int(x // 6), int(y // 6))
     if any((x - u) ** 2 + (y - v) ** 2 < d2 for i in (-1, 0, 1) for j in (-1, 0, 1) for u, v, d2 in cell.get((key[0] + i, key[1] + j), ())): return
-    cell.setdefault(key, []).append((x, y, 5.4)); cars.append((x, y, a + (math.pi if rng.random() < .5 else 0)))
+    cell.setdefault(key, []).append((x, y, 5.4)); cars.append((x, y, a + (math.pi if rng.random() < .5 else 0), c))
 jp = prep(unary_union([Point(p).buffer(7) for p in junc]))
 for p in parts(park.intersection(BOARD)):
     if p.area < 60: continue
@@ -203,8 +203,18 @@ for q in roads:
         d = 4.
         while d < g.length - 4:
             a, b = g.interpolate(d - 1), g.interpolate(d + 1); t = math.atan2(b.y - a.y, b.x - a.x); p = g.interpolate(d); o = (q['w'] / 2 + (-.75 if q['c'] == 3 else .75)) * sg; x, y = p.x - math.sin(t) * o, p.y + math.cos(t) * o
-            if rng.random() < dens and not jp.intersects(Point(p.x, p.y)): put_car(x, y, t + rng.normal(0, .03))
+            if rng.random() < dens and not jp.intersects(Point(p.x, p.y)): put_car(x, y, t + rng.normal(0, .03), q['c'])
             d += 5.4 + rng.exponential(1.2)
+# lanes with houses: cars stand on one side only, so that two cars can meet on the other. A generator of its own, so that nothing further down changes
+own = np.random.default_rng(11); lane_cars = {i for i, c in enumerate(cars) if i >= npark and c[3] == 3}; cars = [c for i, c in enumerate(cars) if i not in lane_cars]; cell = {}
+for x, y, *_ in cars: cell.setdefault((int(x // 6), int(y // 6)), []).append((x, y, 5.4))
+for q in roads:
+    if q['c'] != 3 or not q['paved'] or q['g'].length < 14: continue
+    g, dens, d, sg = q['g'], .66 if urbanp.intersects(q['g']) else .2, 4., park_side(q['g'].coords)
+    while d < g.length - 4:
+        a, b = g.interpolate(d - 1), g.interpolate(d + 1); t = math.atan2(b.y - a.y, b.x - a.x); p = g.interpolate(d); o = (q['w'] / 2 - .75) * sg; x, y = p.x - math.sin(t) * o, p.y + math.cos(t) * o
+        if own.random() < dens and not jp.intersects(Point(p.x, p.y)): put_car(x, y, t + own.normal(0, .03), 3, own)
+        d += 5.4 + own.exponential(1.)
 print('cars', npark, len(cars))
 
 # walls around private plots: along lanes with houses, open at drives, corners and buildings

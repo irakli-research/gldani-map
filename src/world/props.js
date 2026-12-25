@@ -6,10 +6,13 @@ import { FURNITURE, farLamp } from './models.js';
 import { BODY, BUS } from '../cars/form.js'; import { drawCar, drawVan } from '../cars/sheet.js'; import { Model, Parked } from '../cars/cars.js';
 import { hang, festive } from './festive.js';
 import { Stops } from '../stops/stops.js';
+import { lights } from '../traffic/net.js';
 import { hash } from '../util.js';
 
 const PAINT = [['#e9eaea', 24], ['#b9bdc0', 20], ['#191a1c', 19], ['#5a5e63', 11], ['#7d8286', 6], ['#24344f', 6], ['#6e1a1c', 5], ['#8f1f1f', 3], ['#2c4a3b', 2], ['#8a7a60', 2], ['#3d6ea0', 2]], SUM = PAINT.reduce((a, p) => a + p[1], 0);
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), paint = (h) => { let v = h * SUM; for (const [c, w] of PAINT) if ((v -= w) < 0) return rgb(c); return [0.8, 0.8, 0.8]; };
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+/** Colour of a car for a number from 0 to 1, in about the shares seen on the streets */
+export const paint = (h) => { let v = h * SUM; for (const [c, w] of PAINT) if ((v -= w) < 0) return rgb(c); return [0.8, 0.8, 0.8]; };
 
 export class Props {
   constructor(e, d, st, model, places, objects) {
@@ -18,7 +21,7 @@ export class Props {
     put('bollard', F('bollard').map((l) => at(l)), 170, { shadow: false }); put('rail', F('rail').map((l) => at(l)), 260); for (const [n, far] of [['bin', 160], ['dumpster', 260], ['gate', 220], ['gym', 260], ['liftgate', 220], ['swing', 260], ['tap', 140], ['terminal', 200]]) put(n, F(n).map((l) => at(l)), far);
     this.halts = new Stops(e, d, places?.stops); this.stops = this.halts.list;
     // traffic lights stand on the right before the crossing and face the traffic
-    const sg = []; d.signals.forEach(([x, y, a, w], i) => { for (const k of [0, 1]) { const q = a + k * Math.PI, c = Math.cos(q), s = Math.sin(q), r = w / 2 + 0.7, px = x + s * r - c * 2.4, py = y - c * r - s * 2.4; sg.push([px, py, g(px, py), q + Math.PI, 1, 1, 1, (i * 7.3) % 8]); } }); put('signal', sg, 420);
+    const sg = [], phase = lights(d.signals); d.signals.forEach(([x, y, a, w], i) => { for (const k of [0, 1]) { const q = a + k * Math.PI, c = Math.cos(q), s = Math.sin(q), r = w / 2 + 0.7, px = x + s * r - c * 2.4, py = y - c * r - s * 2.4; sg.push([px, py, g(px, py), q + Math.PI, 1, 1, 1, phase[i] / 7]); } }); put('signal', sg, 420);
     put('kiosk', (objects?.kiosk || []).map((p) => at(p)), 420);
     // benches by the entrances, playgrounds where they are mapped
     const be = []; for (const p of model.inst.porch) if (hash(p[0] * 13 + p[1]) < 0.55) for (const s of [1, -1]) { const c = Math.cos(p[3]), n = Math.sin(p[3]), x = p[0] + n * 2.9 + c * 2.3 * s, y = p[1] - c * 2.9 + n * 2.3 * s; be.push([x, y, g(x, y), p[3] + (s > 0 ? Math.PI : 0), 1, 1, 1, 0]); } put('bench', be, 170); const pg = d.poi.filter((p) => p[0] === 'playground'); put('slide', pg.map((p) => at([p[1], p[2], hash(p[1]) * 6])), 420); put('swing', pg.map((p) => at([p[1] + 5, p[2] + 1.5, hash(p[1]) * 6])), 420);

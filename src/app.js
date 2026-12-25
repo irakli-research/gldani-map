@@ -44,7 +44,7 @@ export class App {
     this.fall = new Fall(w.e, w.e.level ? 9000 : 3500); w.parts.push(this.fall); this.ring = new Ring(w.e, d.ground); this.lineBus = new Ribbon(w.e, d.ground); this.lineBack = new Ribbon(w.e, d.ground); this.border = new Ribbon(w.e, d.ground); this.planLine = { next: new Ribbon(w.e, d.ground), centre: new Ribbon(w.e, d.ground), reserve: new Ribbon(w.e, d.ground) }; this.labels = new Labels($('#text'), w); this.labels.lang = this.s.lang; this.maps = new Maps(this); this.paint = new Paint(this); this.s.year = today(); this.ghost = new Ghosts(w.e); prepareGrowth(this);
     this.rig = new Rig($('#gl'), w, { tap: (p) => this.tap(p), hover: (p) => (this.ptr = p), move: () => (this.viewed = performance.now()), grab: (on, b) => { $('#gl').style.cursor = on ? (b ? 'move' : 'grabbing') : ''; this.held = on; }, unfollow: () => this.follow(null), walk: (on) => this.walking(on) });
     const q = this.q, v = q.get('v')?.split(',').map(Number); Object.assign(w.view, START); w.view.z = d.ground(START.x, START.y); if (v?.length === 5 && v.every(Number.isFinite)) { this.rig.set({ x: v[0], y: v[1], dist: v[2], az: v[3], el: v[4] }, true); this.given = true; }
-    w.dogs.voice.on = store.get('gldani-sound') !== '0'; this.ui = new Interface(this); this.applyTime(true); this.syncFleet(); this.ui.all(); this.mode(this.s.mode, true); return this;
+    w.dogs.voice.on = store.get('gldani-sound') !== '0'; w.traffic.on = store.get('gldani-traffic') !== '0'; this.ui = new Interface(this); this.applyTime(true); this.syncFleet(); this.ui.all(); this.mode(this.s.mode, true); return this;
   }
   /** Places get a height, the building they are in, and a spot on the outside of its wall */
   prepare() {
@@ -57,6 +57,7 @@ export class App {
   }
 
   sound(on) { this.w.dogs.voice.on = on; store.set('gldani-sound', on ? '1' : '0'); }
+  traffic(on) { this.w.traffic.on = on; store.set('gldani-traffic', on ? '1' : '0'); this.need = true; }
 
   // ---- time and weather
   setTime(ms, live = false) { this.s.time = ms; this.s.live = live; this.applyTime(); this.ui.time(); }
@@ -123,7 +124,7 @@ export class App {
   async rain(on) { const sim = await this.hydro(); if (!sim) return; if (on && sim.t >= sim.end) this.resetStorm(); this.s.storm.on = on; this.applyTime(); this.ui.panel(); }
 
   // ---- years of building
-  setYear(y) { const s = this.s; s.year = clamp(y, Y0, Y1); const past = s.mode === 'build' && s.year < today() - 0.3; if (past !== !!this.past) { this.past = past; for (const q of this.w.props.parked) q.off = past; this.w.shops.off = this.w.sign.off = past; this.syncFleet(); if (s.mode === 'build') this.paint.apply(); } U.uPast.value = past ? clamp((2006 - s.year) / 26, 0, 1) : 0; this.w.city.year(past ? s.year : null); growthTick(this); this.need = true; }
+  setYear(y) { const s = this.s; s.year = clamp(y, Y0, Y1); const past = s.mode === 'build' && s.year < today() - 0.3; if (past !== !!this.past) { this.past = past; for (const q of this.w.props.parked) q.off = past; this.w.shops.off = this.w.sign.off = this.w.traffic.off = past; this.syncFleet(); if (s.mode === 'build') this.paint.apply(); } U.uPast.value = past ? clamp((2006 - s.year) / 26, 0, 1) : 0; this.w.city.year(past ? s.year : null); growthTick(this); this.need = true; }
   playYears() { const s = this.s; if (s.yplay) { s.yplay = false; this.setYear(s.year); return; } if (s.year > today() - 0.5) { s.year = Y0; this.rig.to({ ...START, dist: 2500, el: 40, az: this.w.view.az }, 1500); } s.yplay = true; this.need = true; }
 
   home() { this.rig.to({ ...START }, 1300); }
@@ -147,7 +148,7 @@ export class App {
   tick(t, dt) {
     const { s, rig, w, e } = this; if (document.hidden) return false; if (s.live && t - (this.lt || 0) > 20000) { this.lt = t; s.time = Date.now(); this.applyTime(); this.ui.time(); } if (s.playing) { s.time += Math.min(dt, 100) * 1500; if (t - (this.pt || 0) > 66) { this.pt = t; this.applyTime(); this.ui.time(); } }
     if (s.yplay) { s.year = Math.min(s.year + (Math.min(dt, 100) / 1000) * 2.7, Y1); if (s.year >= today()) { s.yplay = false; s.year = today(); } this.setYear(s.year); }
-    rig.tick(t); const busy = rig.busy || !!rig.walk || t - rig.moved < 350, storm = s.storm.on && s.mode === 'rain'; if (storm) this.runStorm(t); const near = w.view.dist < 1400, life = this.fleetMode === 'live' || near || this.fall.k > 0 || this.lineBus.moving || this.ring.on, close = (w.dogs?.on && w.dogs.near < 90) || (w.people?.on && w.people.near < 75) || (w.leaves?.on && w.leaves.near < 120), gap = busy || s.playing || s.yplay || this.fade || storm ? 0 : this.need || e.dirty ? 0 : life ? (close ? 14 : near ? 30 : 48) : 1e9; const [l, r2] = this.ui.pads(), k = clamp(dt / 160); e.pad[0] = Math.abs(l - e.pad[0]) < 0.002 ? l : lerp(e.pad[0], l, k); e.pad[1] = Math.abs(r2 - e.pad[1]) < 0.002 ? r2 : lerp(e.pad[1], r2, k); const moving = e.pad[0] !== l || e.pad[1] !== r2; if (!moving && t - (this.drawn || 0) < gap) return false; this.draw(t, dt); if ((busy || close) && !s.playing) e.adapt(dt); return true;
+    rig.tick(t); const busy = rig.busy || !!rig.walk || t - rig.moved < 350, storm = s.storm.on && s.mode === 'rain'; if (storm) this.runStorm(t); const near = w.view.dist < 1400, cars = w.traffic.on && !w.traffic.off, life = this.fleetMode === 'live' || near || (cars && w.view.dist < 6000) || this.fall.k > 0 || this.lineBus.moving || this.ring.on, close = (w.dogs?.on && w.dogs.near < 90) || (w.people?.on && w.people.near < 75) || (w.leaves?.on && w.leaves.near < 120) || (cars && w.traffic.near < 170), gap = busy || s.playing || s.yplay || this.fade || storm ? 0 : this.need || e.dirty ? 0 : life ? (close ? 14 : near || cars ? 30 : 48) : 1e9; const [l, r2] = this.ui.pads(), k = clamp(dt / 160); e.pad[0] = Math.abs(l - e.pad[0]) < 0.002 ? l : lerp(e.pad[0], l, k); e.pad[1] = Math.abs(r2 - e.pad[1]) < 0.002 ? r2 : lerp(e.pad[1], r2, k); const moving = e.pad[0] !== l || e.pad[1] !== r2; if (!moving && t - (this.drawn || 0) < gap) return false; this.draw(t, dt); if ((busy || close) && !s.playing) e.adapt(dt); return true;
   }
   draw(t, dt = 16) {
     const { s, w, e, rig } = this; this.drawn = t; this.need = false; const list = this.vehicles(performance.now()), sel = s.sel?.kind === 'vehicle' ? s.sel.id : null, drawn = w.fleet.update(list, t, sel, w.eye); this.hover(); e.moving = rig.busy; w.frame(t); if (sel && t - (this.vt || 0) > 900) { this.vt = t; this.ui.vehicle(drawn.find((v) => v.id === sel)); } if (rig.walk && t - (this.wt || 0) > 500) { this.wt = t; this.ui.walkStreet(this.streetHere()); } if (t - (this.ct || 0) > 80) { this.ct = t; this.ui.compass(); } if (rig.moved > (this.hm || 0) && !rig.busy) { this.hm = performance.now(); this.hash(); this.ui.moved(); }

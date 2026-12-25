@@ -44,11 +44,13 @@ export async function loadDogs(breeds, base = './data/') { const b = unpack(awai
 /** The two people at the wooden house: meshes, bones and curls (pipeline/people.py) */
 export async function loadPeople(base = './data/') { const b = unpack(await gunzip(await get(base + 'people.bin.gz'))), o = { w: {}, m: {} }; for (const k in b) o[k[0]][k.slice(2)] = b[k]; return o; }
 const sample = (a, k) => a.filter((_, i) => i % k === 0);
-/** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py) */
+/** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py), and the network of driving lanes (pipeline/traffic.py) */
 export async function loadStreets(d, base = './data/') {
-  const [b, s] = await Promise.all([get(base + 'streets.bin.gz').then(gunzip).then(unpack), get(base + 'streets.json').then((r) => r.json())]), { x0, y0 } = d.meta;
+  const [b, s, ways] = await Promise.all([get(base + 'streets.bin.gz').then(gunzip).then(unpack), get(base + 'streets.json').then((r) => r.json()), get(base + 'ways.bin.gz').then(gunzip).then(unpack)]), { x0, y0 } = d.meta;
+  // parked cars that would stand in a driving lane are left out
+  const off = new Set(ways.c_off), keep = Array.from(b.c_a.keys()).filter((i) => !off.has(i)); b.c_xy = Uint16Array.from(keep.flatMap((i) => [b.c_xy[i * 2], b.c_xy[i * 2 + 1]])); b.c_a = Uint16Array.from(keep, (i) => b.c_a[i]);
   const xy = (a) => { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 2) { o[i] = a[i] / 16 + x0; o[i + 1] = a[i + 1] / 16 + y0; } return o; }, ang = (a) => Float32Array.from(a, (v) => (v / 65535) * Math.PI * 2);
-  return { ...s, bin: b, s_xy: xy(b.s_xy), l_xy: xy(b.l_xy), c_xy: xy(b.c_xy), c_a: ang(b.c_a), w_xy: xy(b.w_xy), v_xy: xy(b.v_xy), f_xy: xy(b.f_xy), f_a: ang(b.f_a) };
+  return { ...s, bin: b, ways, s_xy: xy(b.s_xy), l_xy: xy(b.l_xy), c_xy: xy(b.c_xy), c_a: ang(b.c_a), w_xy: xy(b.w_xy), v_xy: xy(b.v_xy), f_xy: xy(b.f_xy), f_a: ang(b.f_a) };
 }
 /** Hills, neighbouring buildings and power lines outside the board (pipeline/context.py) */
 export async function loadContext(base = './data/') {

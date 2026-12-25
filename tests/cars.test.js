@@ -5,7 +5,7 @@ const all = Object.entries({ ...BODY, ...BUS }), tris = (g) => g.idx.length / 3,
 test('vehicles: sound geometry at every level of detail, light enough for a phone', () => {
   for (const [n, B] of all) for (const [f, most] of [[3, 34000], [2, 18000], [1, 3300], [0, 720]]) {
     const g = build(B, f), v = g.pos.length / 3; assert.ok(tris(g) <= most, `${n} ${f}: ${tris(g)}`); for (const a of [g.pos, g.uv]) assert.ok(a.every(Number.isFinite), n); assert.ok(Math.max(...g.idx.slice(0, 60000)) < v); assert.equal(g.nor.length, v * 4); assert.equal(g.col.length, v * 4);
-    let out = 0, seen = 0; for (let i = 0; i < v; i++) if (g.col[i * 4 + 3] === PART.body && Math.abs(g.pos[i * 3 + 1]) > 0.5 && g.pos[i * 3 + 2] > 0.6 && Math.abs(g.nor[i * 4 + 1]) > 90) { seen++; if (g.pos[i * 3 + 1] * g.nor[i * 4 + 1] > 0) out++; } assert.ok(seen > 4 && out === seen, `${n} ${f}: ${seen - out} of ${seen} corners look inwards`);
+    let out = 0, seen = 0; for (let i = 0; i < v; i++) if (g.col[i * 4 + 3] === PART.body && Math.abs(g.pos[i * 3 + 1]) > 0.5 && g.pos[i * 3 + 2] > 0.6 && Math.abs(g.nor[i * 4 + 1]) > 90 && !(B.bed && g.pos[i * 3] < B.bed && Math.abs(g.pos[i * 3 + 1]) < 0.88)) { seen++; /* the inside of an open bed does look inwards */ if (g.pos[i * 3 + 1] * g.nor[i * 4 + 1] > 0) out++; } assert.ok(seen > 4 && out === seen, `${n} ${f}: ${seen - out} of ${seen} corners look inwards`);
   }
 });
 test('vehicles: the size of the real ones', () => {

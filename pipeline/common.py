@@ -66,6 +66,10 @@ def road_width(t):
     try: return max(ROAD_W.get(t['highway'], 4), float(t['lanes']) * 3.4)
     except (KeyError, ValueError): return ROAD_W.get(t['highway'], 4)
 
+def park_side(c):
+    """The side of a lane on which cars are parked: 1 left of its direction, -1 right. The same side of the world for lanes that go on in the same direction"""
+    x, y = c[-1][0] - c[0][0], c[-1][1] - c[0][1]; return 1 if -y * .6 + x * .8 > 0 else -1
+
 def pack(path, sect):
     head, blob = [], b''
     for n, a in sect.items():

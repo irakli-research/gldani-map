@@ -26,7 +26,25 @@ export const BODY = {
     belt: [[-2.29, 0.83], [-2.2, 1.06], [-1.8, 1.14], [-0.8, 1.115], [0.4, 1.09], [1.05, 1.075], [1.7, 1.01], [2.12, 0.9], [2.33, 0.67]], wide: [[-2.29, 0.72], [-2.25, 0.82], [-2.1, 0.885], [-1.8, 0.92], [-1.2, 0.94], [-0.2, 0.94], [0.9, 0.938], [1.4, 0.93], [1.9, 0.885], [2.15, 0.82], [2.27, 0.74], [2.33, 0.64]],
     sill: [[-2.29, 0.52], [-2.18, 0.4], [-1.8, 0.33], [-1, 0.285], [1.1, 0.28], [1.9, 0.29], [2.2, 0.33], [2.33, 0.42]], wheels: [1.4, -1.32], r: 0.365, R: 0.425, lean: 0.27, edge: 0.125, screen: [1.07, 0.38], back: [-2.21, -1.95], bow: [0.18, 0.08], nose: 0.18, tail: 0.1, doors: [0.82, -0.12, -1.06], rear: 'hatch', clad: 0.1,
   },
+  // electric saloon and crossover: low bonnet, no grille, one arch of glass from the windscreen to the tail
+  ev: {
+    top: [[-2.35, 0.8], [-2.31, 0.96], [-2.22, 1.035], [-2.0, 1.075], [-1.74, 1.105], [-1.35, 1.25], [-0.95, 1.365], [-0.5, 1.43], [-0.1, 1.443], [0.3, 1.405], [0.66, 1.27], [1.0, 1.07], [1.26, 0.925], [1.6, 0.845], [1.92, 0.765], [2.16, 0.68], [2.29, 0.595], [2.35, 0.5]],
+    belt: [[-2.35, 0.78], [-2.2, 0.965], [-1.6, 0.985], [-0.6, 0.95], [0.4, 0.91], [1.1, 0.865], [1.7, 0.79], [2.1, 0.67], [2.35, 0.47]], wide: [[-2.35, 0.68], [-2.31, 0.77], [-2.18, 0.85], [-1.85, 0.905], [-1.3, 0.924], [-0.3, 0.92], [0.8, 0.918], [1.45, 0.916], [1.9, 0.87], [2.14, 0.8], [2.29, 0.7], [2.35, 0.6]],
+    sill: [[-2.35, 0.4], [-2.25, 0.3], [-1.9, 0.215], [-1, 0.175], [1.1, 0.165], [1.9, 0.185], [2.2, 0.215], [2.35, 0.28]], wheels: [1.49, -1.39], r: 0.335, R: 0.378, lean: 0.38, edge: 0.13, screen: [1.24, 0.4], back: [-1.74, -0.82], bow: [0.2, 0.16], nose: 0.27, tail: 0.16, doors: [0.9, -0.16, -1.1], rear: 'boot', handles: true, ev: true, fin: true, plateF: 0.29, plateR: 0.72,
+  },
+  evx: {
+    top: [[-2.38, 0.9], [-2.34, 1.05], [-2.25, 1.125], [-2.08, 1.185], [-1.8, 1.335], [-1.4, 1.485], [-0.95, 1.58], [-0.4, 1.622], [0.05, 1.615], [0.42, 1.54], [0.78, 1.365], [1.08, 1.17], [1.3, 1.045], [1.62, 0.965], [1.95, 0.88], [2.2, 0.775], [2.32, 0.67], [2.38, 0.55]],
+    belt: [[-2.38, 0.88], [-2.22, 1.055], [-1.6, 1.095], [-0.6, 1.055], [0.4, 1.015], [1.1, 0.975], [1.7, 0.9], [2.12, 0.765], [2.38, 0.52]], wide: [[-2.38, 0.7], [-2.34, 0.79], [-2.2, 0.875], [-1.85, 0.938], [-1.3, 0.96], [-0.3, 0.955], [0.8, 0.952], [1.45, 0.95], [1.92, 0.9], [2.16, 0.83], [2.32, 0.72], [2.38, 0.62]],
+    sill: [[-2.38, 0.46], [-2.28, 0.36], [-1.9, 0.27], [-1, 0.225], [1.1, 0.215], [1.9, 0.235], [2.22, 0.265], [2.38, 0.34]], wheels: [1.52, -1.37], r: 0.358, R: 0.404, lean: 0.36, edge: 0.13, screen: [1.28, 0.44], back: [-2.1, -1.12], bow: [0.2, 0.15], nose: 0.27, tail: 0.15, doors: [0.92, -0.16, -1.12], rear: 'hatch', handles: true, ev: true, fin: true, plateF: 0.33, plateR: 0.74,
+  },
+  pickup: {
+    top: [[-2.66, 0.92], [-2.63, 1.07], [-2.54, 1.115], [-1.3, 1.13], [-1.06, 1.14], [-0.98, 1.3], [-0.88, 1.6], [-0.76, 1.735], [-0.5, 1.785], [0.0, 1.79], [0.36, 1.755], [0.62, 1.66], [0.96, 1.42], [1.3, 1.175], [1.7, 1.12], [2.2, 1.055], [2.48, 0.96], [2.61, 0.83], [2.66, 0.68]],
+    belt: [[-2.66, 0.9], [-2.5, 1.08], [-0.95, 1.105], [0.4, 1.09], [1.3, 1.07], [2.1, 0.99], [2.46, 0.88], [2.66, 0.65]], wide: [[-2.66, 0.82], [-2.62, 0.88], [-2.45, 0.92], [-1.4, 0.93], [-0.2, 0.93], [1.0, 0.93], [1.7, 0.925], [2.2, 0.885], [2.46, 0.82], [2.6, 0.74], [2.66, 0.64]],
+    sill: [[-2.66, 0.55], [-2.52, 0.45], [-2.1, 0.39], [-1, 0.36], [1.1, 0.35], [2.2, 0.36], [2.5, 0.4], [2.66, 0.48]], wheels: [1.71, -1.49], r: 0.39, R: 0.455, lean: 0.24, edge: 0.12, screen: [1.31, 0.6], back: [-1.04, -0.82], bow: [0.18, 0.04], nose: 0.18, tail: 0.05, doors: [1.06, 0.06, -0.84], rear: 'gate', clad: 0.1, bed: -1.1,
+  },
 };
+// a taxi is a white saloon with a lit sign on its roof
+BODY.taxi = { ...BODY.sedan, more: (H, S, B, fine) => { const p = S.crown(-0.32, 0); if (fine) H.blob([p[0], 0, p[2] + 0.075], [0.075, 0.2, 0.07], ['#ffc21a', PART.lamp], 3.4, [0, 4, 6, 8][fine]).blob([p[0], 0, p[2] + 0.01], [0.09, 0.22, 0.012], TRIM, 4, 4); } };
 
 /** Panel van and minibus: a short bonnet, a sloping windscreen, a tall box behind */
 function van({ L, W, H, wb, front, panes, col }) {
@@ -66,14 +84,14 @@ export function shape(B) {
 const SIDE = [0, 0.03, 0.09, 0.2, 0.33, 0.46, 0.6, 0.73, 0.85, 0.94, 1], LITE = [0, 0.12, 0.6, 0.8, 1], FAR = [0, 0.6, 1];
 /** Half cross-section from the lower edge to the middle of the roof; `fine` 0 to 3 */
 function section(S, x, fine) {
-  const c = S.cabin(x), zb = Math.min(S.low(x), c.zs - 0.015), P = [], n = fine > 1; for (const t of n ? SIDE : fine ? LITE : FAR) { const m = Math.max(c.zs - 0.25, zb + 0.004), z = t < 0.6 ? lerp(zb, m, t / 0.6) : lerp(m, c.zs, (t - 0.6) / 0.4), y = S.flank(x, z); P.push([lerp(S.plan(x, y), S.plan(x, y, 1), clamp((z - c.zs) / 0.25 + 1)), y - (t === 0 ? 0.004 : 0), z]); } // just under the belt the wings follow the bow of the windows
+  const c = S.cabin(x), zb = Math.min(S.low(x), c.zs - 0.015), P = [], n = fine > 1; for (const t of n ? SIDE : fine ? LITE : FAR) { const m = Math.max(c.zs - 0.25, zb + 0.004), z = t < 0.6 ? lerp(zb, m, t / 0.6) : lerp(m, c.zs, (t - 0.6) / 0.4), y = S.flank(x, z); P.push([lerp(S.plan(x, y), S.plan(x, y, 1), clamp((z - c.zs) / (S.B.ev ? 0.13 : 0.25) + 1)), y - (t === 0 ? 0.004 : 0), z]); } // just under the belt the wings follow the bow of the windows
   for (const t of n ? [0, 0.3, 0.65, 1] : fine ? [0, 1] : [0.96]) P.push(S.side(x, t)); const a = [c.y1, c.z1], m = [c.y1 - S.B.lean * c.r * 0.6, c.ze], b = [c.y2, c.ze + 0.0]; for (const t of n ? [0.2, 0.4, 0.6, 0.8, 1] : fine ? [0.5, 1] : [1]) { const u = 1 - t, y = u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], z = u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]; P.push([S.plan(x, y, 1), y, z]); }
   for (const q of n ? [0.86, 0.66, 0.44, 0.22, 0] : fine ? [0.5, 0] : [0]) P.push(S.crown(x, q)); return P;
 }
 /** Stations: closer together where the outline turns quickly and round the wheels */
 function stations(S, fine) {
-  const { B, X0, X1 } = S, step = [1.2, 0.4, 0.1, 0.052][fine], X = new Set(), put = (x) => x > X0 + 0.004 && x < X1 - 0.004 && X.add(+x.toFixed(4)); for (let x = X0 + step * 0.6; x < X1; x += step) put(x); const near = fine > 1 ? [0.012, 0.03, 0.06, 0.1, 0.15, 0.21] : fine ? [0.04, 0.14, 0.3] : [0.12]; for (const d of near) { put(X0 + d); put(X1 - d); }
-  const A = []; for (const a of B.wheels) { const n = [2, 6, 10, 18][fine]; for (let i = 0; i <= n; i++) A.push(a + Math.cos((i / n) * Math.PI) * (B.R - 0.0002)); A.push(a + B.R + 0.004, a - B.R - 0.004); } const gap = [0.2, 0.08, 0.03, 0.016][fine], L = [...X].filter((x) => A.every((a) => Math.abs(a - x) > gap)); for (const p of [...(B.screen || []), ...(B.back || [])]) if (p > X0 && p < X1 && A.every((a) => Math.abs(a - p) > gap)) L.push(p);
+  const { B, X0, X1 } = S, step = [1.2, 0.4, 0.1, 0.052][fine] * (B.coarse || 1), X = new Set(), put = (x) => x > X0 + 0.004 && x < X1 - 0.004 && X.add(+x.toFixed(4)); for (let x = X0 + step * 0.6; x < X1; x += step) put(x); const near = fine > 1 ? [0.012, 0.03, 0.06, 0.1, 0.15, 0.21] : fine ? [0.04, 0.14, 0.3] : [0.12]; for (const d of near) { put(X0 + d); put(X1 - d); }
+  const A = []; for (const a of B.wheels) { if (a < X0 || a > X1) continue; const n = [2, 6, 10, 18][fine]; for (let i = 0; i <= n; i++) A.push(a + Math.cos((i / n) * Math.PI) * (B.R - 0.0002)); A.push(a + B.R + 0.004, a - B.R - 0.004); } const gap = [0.2, 0.08, 0.03, 0.016][fine], L = [...X].filter((x) => A.every((a) => Math.abs(a - x) > gap)); for (const p of [...(B.screen || []), ...(B.back || [])]) if (p > X0 && p < X1 && A.every((a) => Math.abs(a - p) > gap)) L.push(p);
   return [X0, ...L, ...A, X1].sort((a, b) => a - b).filter((x, i, a) => !i || x - a[i - 1] > 0.0015);
 }
 
@@ -108,8 +126,8 @@ export class Hull {
 }
 
 /** What a corner belongs to: the drawn body, plain trim, rubber, a rim, a number plate, mirror glass, bright metal */
-export const PART = { body: 0, trim: 1, rubber: 2, rim: 3, plate: 4, glass: 5, metal: 6, tint: 7, sign: 8 };
-const TRIM = ['#0d0e0f', PART.trim], WELL = ['#050505', PART.rubber], TYRE = ['#1a1a1b', PART.rubber];
+export const PART = { body: 0, trim: 1, rubber: 2, rim: 3, plate: 4, glass: 5, metal: 6, tint: 7, sign: 8, lamp: 9 };
+export const TRIM = ['#0d0e0f', PART.trim]; const WELL = ['#050505', PART.rubber], TYRE = ['#1a1a1b', PART.rubber];
 
 export function wheel(H, x, y, r, w, fine) {
   const s = Math.sign(y), o = [x, y, r], n = [8, 14, 18, 30][fine]; H.turned(o, fine > 2 ? [[r * 0.67, -0.012], [r * 0.7, 0.004], [r * 0.8, 0.012], [r * 0.93, 0.004], [r * 0.985, -0.022], [r, -0.05], [r, -w + 0.05], [r * 0.985, -w + 0.022], [r * 0.9, -w]] : fine > 1 ? [[r * 0.67, -0.004], [r * 0.93, 0.006], [r, -0.04], [r, -w]] : fine ? [[r * 0.67, 0], [r * 0.98, 0], [r, -w]] : [[r * 0.67, 0], [r, 0]], n, TYRE, s);
@@ -118,18 +136,18 @@ export function wheel(H, x, y, r, w, fine) {
 /** Whole car. fine: 0 far, 1 middle, 2 and 3 near */
 export function build(B, fine = 3) {
   const S = shape(B), H = new Hull(), X = stations(S, fine), body = [B.col || '#ffffff', PART.body], R = X.map((x) => section(S, x, fine)), n = R[0].length;
-  for (const s of [1, -1]) {
+  for (const s of [1, -1]) { // each half of the body
     const G = R.map((r) => r.map(([x, y, z]) => [x, y * s, z])); H.grid(G, body, s > 0);
     for (const [k, d] of [[0, -1], [X.length - 1, 1]]) { const Q = R[k], q = fine > 1 ? [1, 0.75, 0.5, 0.25, 0] : [1, 0]; H.grid(Q.map((p) => q.map((f) => [S.plan(X[k], p[1] * f) + (p[0] - S.plan(X[k], p[1])) * f * f, p[1] * f * s, p[2]])), body, (d > 0) !== (s > 0)); }
     if (fine) H.grid(X.map((x, i) => { const [px, y, z] = R[i][0], arch = z > S.sill(x) + 0.02; return arch ? [[px, y * s, z], [px, (y - 0.27) * s, z], [px, (y - 0.271) * s, 0.2], [px, 0, 0.2]] : [[px, y * s, z], [px, (y - 0.27) * s, z - 0.01], [px, (y - 0.271) * s, z - 0.01], [px, 0, z - 0.01]]; }), WELL, s < 0);
     for (const a of B.wheels) wheel(H, a, s * (S.flank(a, B.r + B.R + 0.02) - 0.012), B.r, B.tyre || 0.205, fine);
     if (!fine || B.mirror) continue; const m = S.side(B.screen[0] - 0.24, 0.12, s); // mirror on a short arm
-    { H.blob([m[0] + 0.01, m[1] + s * 0.125, m[2] + 0.075], [0.075, 0.105, 0.068], ['#ffffff', PART.tint], 3.2, [0, 3, 6, 10][fine], s * 0.12); if (fine > 1) H.blob([m[0] + 0.02, m[1] + s * 0.03, m[2] + 0.03], [0.04, 0.06, 0.022], TRIM, 3, 4); if (fine > 1) H.blob([m[0] - 0.052, m[1] + s * 0.128, m[2] + 0.077], [0.018, 0.088, 0.054], ['#8a9299', PART.glass], 4, 5, s * 0.12); }
+    { H.blob([m[0] + 0.01, m[1] + s * 0.125, m[2] + 0.075], [0.075, 0.105, 0.068], B.ev ? TRIM : ['#ffffff', PART.tint], 3.2, [0, 3, 6, 10][fine], s * 0.12); if (fine > 1) H.blob([m[0] + 0.02, m[1] + s * 0.03, m[2] + 0.03], [0.04, 0.06, 0.022], TRIM, 3, 4); if (fine > 1) H.blob([m[0] - 0.052, m[1] + s * 0.128, m[2] + 0.077], [0.018, 0.088, 0.054], ['#8a9299', PART.glass], 4, 5, s * 0.12); }
     if (fine > 2 && B.doors && !B.handles) for (const x of [B.doors[1] + 0.13, B.doors[2] + 0.17]) { const z = S.belt(x) - 0.095; H.blob([S.plan(x, 0.9), s * (S.flank(x, z) + 0.012), z], [0.085, 0.013, 0.0135], ['#ffffff', PART.tint], 3.4, 6); }
   }
   if (fine) { const ok = B.ends || [true, true], z = [B.plateF ?? S.sill(S.X1) + 0.13, B.plateR ?? (B.rear === 'boot' ? 0.72 : 0.78)]; for (const [x, k, d] of [[S.X1 + 0.014, 0, 1], [S.X0 - 0.014, 1, -1]]) if (ok[k]) H.plate([x, -0.26 * d, z[k]], [x, 0.26 * d, z[k]], [x, 0.26 * d, z[k] + 0.112], [x, -0.26 * d, z[k] + 0.112], ['#ffffff', PART.plate]);
     if (fine > 2 && !B.fin) { const f = S.crown(-0.95, 0); H.blob([f[0], 0, f[2] + 0.012], [0.09, 0.016, 0.034], ['#ffffff', PART.tint], 2.4, 7); for (const s of [0.52, -0.08]) { const a = S.crown(S.B.screen[0] - 0.02, s), b = S.crown(S.B.screen[0] - 0.13, s - 0.62); H.tube([[a[0], a[1], a[2] + 0.012], [b[0], b[1], b[2] + 0.014]], 0.007, 4, TRIM); } }
-  } if (B.mirror) extras(H, S, B, fine); return H.done();
+  } if (B.more) B.more(H, S, B, fine); else if (B.mirror) extras(H, S, B, fine); return H.done();
 }
 
 /** What stands out from a van or a bus: mirrors, wipers, destination signs, units on the roof */
