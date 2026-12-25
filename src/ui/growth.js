@@ -6,17 +6,17 @@ import { svg } from './icons.js';
 import { PLOT } from './maps.js';
 
 export const Y0 = 1968, Y1 = 2032, STATE = { building: '#ffb22e', permit: '#e8963a', planned: '#e8963a', stopped: '#8f9a9f', done: '#3f9f8c' };
-const real = (b) => b.kind === 1 || b.info?.y0 != null;
+const real = (b) => b.kind === 1 || b.info?.y0 != null, rising = (b) => b.info?.status === 'building'; // rising: stands on the map as a site, not yet a finished block
 
 /** Gives every building a year to appear in. Known ranges are filled evenly; the rest of a microdistrict follows its blocks; older houses stand from the start. */
 export function prepareGrowth(app) {
-  const L = app.w.model.list, M = app.d.md.map((m) => app.facts.microdistricts[m.ka]?.built || null), n = { exact: 0, range: 0, area: 0 }; for (const b of L) { const f = b.info, r = hash(b.id * 31 + 7); b.known = f?.y0 != null; if (b.known) { const a = f.y0, z = f.y1 ?? a; b.yr = a + r * (z - a + 1) * 0.96; if (real(b)) z - a < 2 ? n.exact++ : n.range++; } else if (b.md && M[b.md - 1] && b.kind !== 2) { const [a, z] = M[b.md - 1]; b.yr = a + 0.8 + r * (z - a + 1.6); if (real(b)) n.area++; } else b.yr = b.model?.year || 0; }
-  const H = (app.bars = Array.from({ length: Y1 - Y0 + 1 }, () => [0, 0])); for (const b of L) if (real(b) && b.yr) { const a = b.info?.y0 ?? Math.floor(b.yr), z = b.info?.y1 ?? a; for (let y = a; y <= z; y++) if (H[y - Y0]) H[y - Y0][0] += 1 / (z - a + 1); }
+  const L = app.w.model.list, M = app.d.md.map((m) => app.facts.microdistricts[m.ka]?.built || null), n = { exact: 0, range: 0, area: 0, rising: 0 }; for (const b of L) { const f = b.info, r = hash(b.id * 31 + 7); b.known = f?.y0 != null; if (b.known) { const a = f.y0, z = f.y1 ?? a; b.yr = rising(b) ? z + r * 0.9 : a + r * (z - a + 1) * 0.96; if (real(b)) rising(b) ? n.rising++ : z - a < 2 ? n.exact++ : n.range++; } else if (b.md && M[b.md - 1] && b.kind !== 2) { const [a, z] = M[b.md - 1]; b.yr = a + 0.8 + r * (z - a + 1.6); if (real(b)) n.area++; } else b.yr = b.model?.year || 0; }
+  const H = (app.bars = Array.from({ length: Y1 - Y0 + 1 }, () => [0, 0])); for (const b of L) if (real(b) && b.yr && !rising(b)) { const a = b.info?.y0 ?? Math.floor(b.yr), z = b.info?.y1 ?? a; for (let y = a; y <= z; y++) if (H[y - Y0]) H[y - Y0][0] += 1 / (z - a + 1); }
   for (const p of app.projects) { const y = Math.floor(parseFloat(p.finish)); if (y && H[y - Y0] && p.status !== 'done') H[y - Y0][1] += Math.max(p.buildings?.length || 1, 1); } app.growthN = n; app.w.city.years((b) => b.yr); app.md0 = M.map((q) => q?.[0] || 0);
 }
 export const today = () => new Date().getFullYear() + new Date().getMonth() / 12;
 /** Blocks and flats that stand in a year */
-export const standing = (app, y) => { let b = 0, f = 0; for (const q of app.w.model.list) if (real(q) && q.yr && q.yr <= y) { b++; f += q.info?.flats || 0; } return { b, f }; };
+export const standing = (app, y) => { let b = 0, f = 0; for (const q of app.w.model.list) if (real(q) && !(rising(q) && y <= today()) && q.yr && q.yr <= y) { b++; f += q.info?.flats || 0; } return { b, f }; };
 
 function bars(app, c) {
   const W = c.clientWidth, H = c.clientHeight; if (!W) return; const k = Math.min(devicePixelRatio || 1, 2); if (c.width !== Math.round(W * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); } const g = c.getContext('2d'), S = getComputedStyle(c), ink = S.getPropertyValue('--ink2'), y = app.s.year, B = app.bars, mx = Math.max(...B.map((q) => q[0] + q[1])), n = B.length, X = (i) => 10 + (i / (n - 1)) * (W - 20), bw = Math.max(((W - 20) / (n - 1)) * 0.72, 1.5), base = H - 16; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);

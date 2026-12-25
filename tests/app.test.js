@@ -50,3 +50,16 @@ test('every bus line keeps to the streets', () => {
   const X = [], C = d.bin; let v = 0; for (let i = 0; i < C.r_n.length; i++) { const c = C.r_class[i] & 15, n = C.r_n[i]; if (c < 5) for (let j = 1; j < n; j++) X.push([v + j - 1, v + j].flatMap((q) => [C.r_xy[q * 2] / 10, C.r_xy[q * 2 + 1] / 10])); v += n; }
   const off = (x, y) => Math.min(...X.map(([a, b, p, q]) => { const l = (p - a) ** 2 + (q - b) ** 2 || 1, t = Math.min(Math.max(((x - a) * (p - a) + (y - b) * (q - b)) / l, 0), 1); return Math.hypot(x - a - (p - a) * t, y - b - (q - b) * t); })); for (const r of d.routes) { const D = r.line.flat().filter((_, i) => i % 5 === 0).map((p) => off(...p)); assert.ok(D.filter((q) => q > 6).length <= Math.max(2, D.length * 0.12), `${r.ref} ${r.b}`); }
 });
+test('ground layers: every shape has a class with a colour and stays on the board', () => {
+  const m = d.meta, box = (r, n) => { for (let i = 0; i < r.length; i += 2) assert.ok(r[i] >= m.x0 * 2 - 2 && r[i] <= m.x1 * 2 + 2 && r[i + 1] >= m.y0 * 2 - 2 && r[i + 1] <= m.y1 * 2 + 2, `${n} ${r[i] / 2}, ${r[i + 1] / 2}`); };
+  for (const n of ['zoning', 'landuse', 'hazard', 'soil', 'cover', 'slope']) {
+    const L = json(`layers/${n}`), C = L.views ? L.views.flatMap((v) => v.classes) : L.classes; assert.ok(C.length > 1 && C.every((c) => c.ka && c.en && c.ha >= 0), n); assert.ok(L.src?.length || L.views.every((v) => v.src.length), n); for (const k of L.src || []) assert.ok(sources[k] || Object.values(sources).some((s) => s?.[k]), `${n}: source ${k}`);
+    if (L.shapes) { assert.ok(L.shapes.length > 10); for (const [c, ...rings] of L.shapes) { assert.ok(L.classes[c], n); for (const r of rings) { assert.ok(r.length >= 6 && r.length % 2 === 0); box(r, n); } } } else for (const v of L.views || [L]) { const rows = v.rows || L.grid.rows; assert.ok(rows.length > 50 && rows.every((r) => r.length === rows[0].length), n); }
+  }
+});
+test('construction: plots, plan areas and satellite finds are complete, and every building has its plan zone', () => {
+  const construction = json('construction');
+  assert.ok(construction.projects.length > 15 && construction.areas.length > 5 && construction.seen.length > 20); const Z = construction.zones, ids = [...construction.projects, ...construction.areas, ...construction.seen].map((q) => q.id); assert.equal(new Set(ids).size, ids.length);
+  for (const q of [...construction.areas, ...construction.seen]) assert.ok(Number.isFinite(q.x + q.y), q.id); for (const a of construction.areas) if (a.zone) assert.ok(Z[a.zone], `${a.id} ${a.zone}`); assert.equal(blocks.z.length, d.bin.b_kind.length); assert.ok([...blocks.z].every((c) => c === '.' || Z[blocks.zones[c.charCodeAt(0) - 97]]));
+});
+test('kiosks stand clear of buildings', () => { for (const [x, y, a] of json('objects').kiosk) { assert.ok(Number.isFinite(a)); assert.ok(!model.grid.at(x, y), `${x}, ${y}`); } });
