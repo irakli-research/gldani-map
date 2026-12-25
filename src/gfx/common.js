@@ -10,7 +10,7 @@ export const U = {
   uSunDir: v3(0, 0, 1), uSunCol: v3(1, 1, 1), uSkyTex: v(null), uSH: v(Array.from({ length: 9 }, () => new THREE.Vector3())), uGroundCol: v3(0.2, 0.2, 0.18), uFog: v4(),
   uNight: v(0), uLit: v(0.4), uSnow: v(0), uWet: v(0), uSummer: v(0), uWind: v2(),
   uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v([new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]), uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
-  uNoise: v(null), uAO: v(null), uBoard: v4(), uSel: v(-1), uHov: v(-1), uSelCol: v3(0.1, 0.85, 0.6),
+  uNoise: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uHov: v(-1), uSelCol: v3(0.1, 0.85, 0.6),
 };
 
 export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: HEAD + vs, fragmentShader: HEAD + LIGHT + fs, uniforms: { ...U, ...uniforms }, ...o });
@@ -26,7 +26,7 @@ vec3 srgb(vec3 c){ return c*c*(c*.305306011+.682171111)+c*.012522878; }
 `;
 
 export const LIGHT = /* glsl */ `
-uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
+uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO, uHgt; uniform vec3 uLampC; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
 vec2 skyUV(vec3 d){ float t = asin(clamp(d.z,-1.,1.))/(PI*.5); return vec2(atan(d.y,d.x)/(2.*PI)+.5, .5+.5*sign(t)*sqrt(abs(t))); }
 vec3 skyAt(vec3 d, float lod){ return textureLod(uSkyTex, skyUV(d), lod).rgb; }
 vec3 irradiance(vec3 n){ return max(uSH[0]*.282095+uSH[1]*.488603*n.y+uSH[2]*.488603*n.z+uSH[3]*.488603*n.x+uSH[4]*1.092548*n.x*n.y+uSH[5]*1.092548*n.y*n.z+uSH[6]*.315392*(3.*n.z*n.z-1.)+uSH[7]*1.092548*n.x*n.z+uSH[8]*.546274*(n.x*n.x-n.y*n.y), 0.); }
@@ -42,15 +42,17 @@ float sunShadow(vec3 p, vec3 n){
   q = (uShM[2]*vec4(p+n*uShT.z*(1.+2.*nl),1.)).xyz*.5+.5; e = abs(q-.5); if (max(e.x,e.y) < .49 && e.z < .5) return pcf(uSh2, q-vec3(0,0,.0002), 1.);
   return 1.; }
 float groundAO(vec2 p){ vec2 q = (p-uBoard.xy)/uBoard.zw; vec2 e = abs(q-.5); return max(e.x,e.y) > .5 ? 1. : texture(uAO, q).r; }
+/** Street lamps at night: pools of light on the ground, fading up the walls */
+vec3 lampLight(vec3 p, vec3 n){ if (uNight < .02) return vec3(0.); vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); if (max(e.x,e.y) > .5) return vec3(0.); float h = p.z-texture(uHgt,q).r; return uLampC*texture(uAO,q).g*smoothstep(13.,2.,h)*(.42+.58*max(n.z,0.))*uNight*.30; }
 vec4 noise(vec2 p){ return texture(uNoise, p); }
 float ggx(float nh, float a){ float a2 = a*a, d = nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
 vec3 envBRDF(vec3 f0, float r, float nv){ vec4 c = r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a = min(c.x*c.x, exp2(-9.28*nv))*c.x+c.y; vec2 k = vec2(-1.04,1.04)*a+c.zw; return f0*k.x+k.y; }
 /** Outgoing light of a surface. ao: sky visibility, sun: sun visibility (0-1) */
 vec3 shade(vec3 alb, vec3 n, vec3 p, float rough, float metal, float ao, float sun){
   vec3 vw = normalize(uCam-p); float nl = max(dot(n,uSunDir),0.), nv = max(dot(n,vw),.02); vec3 f0 = mix(vec3(.04), alb, metal), d = alb*(1.-metal);
-  float bounce = clamp(.5-.5*n.z,0.,1.); vec3 e = uSunCol*nl*sun+irradiance(n)*ao+uGroundCol*bounce*(.35+.65*ao);
+  float bounce = clamp(.5-.5*n.z,0.,1.); vec3 ir = irradiance(n); ir = mix(ir, vec3(dot(ir,vec3(.3,.5,.2))), .25)*1.05; vec3 e = uSunCol*nl*sun+ir*ao+uGroundCol*bounce*(.35+.65*ao)+lampLight(p,n);
   vec3 h = normalize(vw+uSunDir); float a = max(rough*rough,.004), D = ggx(max(dot(n,h),0.),a), vis = .25/mix(nl*nv, 1., .5+.5*a); vec3 F = f0+(1.-f0)*pow(1.-max(dot(vw,h),0.),5.);
-  vec3 r = reflect(-vw,n); vec3 env = mix(uGroundCol*1.2, skyAt(vec3(r.xy,abs(r.z)+.02), rough*6.), smoothstep(-.12,.1,r.z));
+  vec3 r = reflect(-vw,n); vec3 env = mix(uGroundCol*1.5, skyAt(vec3(r.xy,abs(r.z)+.02), rough*6.), smoothstep(-.12,.1,r.z));
   return d*e+min(D*vis,40.)*F*uSunCol*nl*sun*PI*.32+env*envBRDF(f0,rough,nv)*ao; }
 vec3 fog(vec3 c, vec3 p){ vec3 d = p-uCam; float L = length(d); vec3 r = d/max(L,1e-3); float hz = max(uCam.z-uFog.w, p.z-uFog.w), dens = uFog.x*exp(-max(min(uCam.z,p.z)-uFog.w,0.)*.0011); float f = 1.-exp(-pow(L*dens,1.12)); vec3 s = skyAt(normalize(vec3(r.xy, max(r.z,.0)+.03)), 2.); return mix(c, s*mix(vec3(1.), vec3(.93,.97,1.04), .5), f); }
 vec3 snowy(vec3 alb, float up, vec2 p, inout float rough){ float s = smoothstep(.35,.75, up+(noise(p*.09).r-.5)*.5)*uSnow; rough = mix(rough,.75,s); return mix(alb, vec3(.86,.89,.93), s); }

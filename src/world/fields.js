@@ -1,0 +1,30 @@
+// Board-wide maps made at start: how much sky each spot sees, where street lamps shine, and (on demand) hours of direct sun.
+import * as THREE from 'three';
+import { U, pass, plain, QUAD } from '../gfx/common.js';
+import { sunAt, sunTimes } from '../sky.js';
+
+export class Fields {
+  constructor(e, d, list, st) {
+    this.e = e; this.d = d; const { x0, y0, x1, y1 } = d.meta, S = (this.S = e.level ? 2 : 3), W = (this.W = Math.ceil((x1 - x0) / S)), H = (this.H = Math.ceil((y1 - y0) / S)), g = (this.g = new Float32Array(W * H)), t = (this.t = new Float32Array(W * H)), px = new Uint16Array(W * H * 2), hf = THREE.DataUtils.toHalfFloat;
+    for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) g[k] = t[k] = d.ground(x0 + (i + 0.5) * S, y0 + (j + 0.5) * S);
+    for (const b of list) { if (b.kind === 11) continue; const j0 = Math.max(0, Math.ceil((b.bb[1] - y0) / S - 0.5)), j1 = Math.min(H - 1, Math.floor((b.bb[3] - y0) / S - 0.5)); for (let j = j0; j <= j1; j++) { const y = y0 + (j + 0.5) * S, xs = []; for (const r of b.rings) for (let i = 0, q = r.length - 1; i < r.length; q = i++) if (r[i][1] > y !== r[q][1] > y) xs.push(((r[q][0] - r[i][0]) * (y - r[i][1])) / (r[q][1] - r[i][1]) + r[i][0]); xs.sort((a, c) => a - c); for (let q = 0; q + 1 < xs.length; q += 2) for (let i = Math.max(0, Math.ceil((xs[q] - x0) / S - 0.5)), i1 = Math.min(W - 1, Math.floor((xs[q + 1] - x0) / S - 0.5)); i <= i1; i++) t[j * W + i] = Math.max(t[j * W + i], b.zt); } }
+    for (let k = 0; k < W * H; k++) { px[k * 2] = hf(g[k]); px[k * 2 + 1] = hf(t[k]); }
+    const T = (this.height = new THREE.DataTexture(px, W, H, THREE.RGFormat, THREE.HalfFloatType)); T.minFilter = T.magFilter = THREE.LinearFilter; T.needsUpdate = true; U.uHgt.value = T;
+    this.rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); const lamp = this.lamps(st, S * 1);
+    const mat = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uH, uL; uniform float uS; void main(){ vec2 px = 1./vec2(textureSize(uH,0)); vec2 c = texture(uH,vUv).rg; float vis = 0.; for (int i = 0; i < 16; i++) { float a = float(i)*.392699+.13; vec2 d = vec2(cos(a),sin(a)); float m = 0.; for (int k = 0; k < 9; k++) { float r = 1.6*pow(1.55,float(k)); m = max(m, (textureLod(uH, vUv+d*r*px/uS*1.5, 0.).g-c.r)/(r*1.5)); } vis += 1./(1.+m*m); } o = vec4(clamp(vis/16.*.92+.08,0.,1.), texture(uL,vUv).r, 0., 1.); }`, { uH: { value: T }, uL: { value: lamp }, uS: { value: S } }, { depthTest: false, depthWrite: false }); pass(e.r, mat, this.rt); e.r.setRenderTarget(null); U.uAO.value = this.rt.texture; lamp.dispose(); mat.dispose();
+  }
+  /** Light pools of the street lamps */
+  lamps(st, S) {
+    const { W, H } = this, { x0, y0 } = this.d.meta, f = new Float32Array(W * H), B = st.bin, L = st.furn.indexOf('lamp'); for (let i = 0; i < B.f_k.length; i++) { if (B.f_k[i] !== L) continue; const h = B.f_h[i] / 10, arm = h > 5 ? 1.6 : 0, x = (st.f_xy[i * 2] + Math.cos(st.f_a[i]) * arm - x0) / S, y = (st.f_xy[i * 2 + 1] + Math.sin(st.f_a[i]) * arm - y0) / S, R = (h * 2.3) / S, k = h > 5 ? 1 : 0.5; for (let q = Math.max(0, Math.floor(y - R)); q <= Math.min(H - 1, y + R); q++) for (let p = Math.max(0, Math.floor(x - R)); p <= Math.min(W - 1, x + R); p++) { const r = Math.hypot(p + 0.5 - x, q + 0.5 - y) / R; if (r < 1) f[q * W + p] += (k * (1 - r * r) ** 2) / (1 + 3 * r * r); } }
+    const u = new Uint8Array(W * H).map((_, k) => Math.min(255, f[k] * 170)), t = new THREE.DataTexture(u, W, H, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
+  }
+  /** Hours of direct sun on the ground and roofs for a day: marches from every cell towards the sun, every `step` minutes */
+  sunHours(date, step = 20) {
+    const { e, W, H, S, d } = this, r = e.r; this.hrs ??= new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.mSun ??= plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uH; uniform vec3 uD; uniform float uS, uK; void main(){ vec2 px = 1./vec2(textureSize(uH,0)); float z = texture(uH,vUv).g+.4, lit = 1.; vec2 d = normalize(uD.xy); float sl = uD.z/length(uD.xy); for (int i = 1; i < 90; i++) { float r = float(i)*uS*(1.+float(i)*.012); float q = textureLod(uH, vUv+d*r*px/uS, 0.).g; if (q > z+sl*r) { lit = 0.; break; } if (sl*r > 90.) break; } o = vec4(lit*uK); }`, { uH: { value: this.height }, uD: { value: new THREE.Vector3() }, uS: { value: S }, uK: { value: 1 } }, { depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+    const { rise, set } = sunTimes(date), ms = step * 6e4, u = this.mSun.uniforms, D = Math.PI / 180; r.setRenderTarget(this.hrs); r.setClearColor(0, 0); r.clear(); let n = 0; for (let t = +rise + ms / 2; t < +set; t += ms) { const s = sunAt(new Date(t)); if (s.alt < 0.8) continue; const a = (s.az - d.meta.bearing) * D, c = Math.cos(s.alt * D); u.uD.value.set(Math.sin(a) * c, Math.cos(a) * c, Math.sin(s.alt * D)); u.uK.value = step / 60; pass(r, this.mSun, this.hrs); n++; } r.setRenderTarget(null); r.setClearColor(0, 1); this.max = (n * step) / 60; return this.hrs.texture;
+  }
+  /** Hours at a point (reads one texel back) */
+  hoursAt(x, y) { if (!this.hrs) return 0; const { x0, y0 } = this.d.meta, b = new Uint16Array(4), i = Math.floor((x - x0) / this.S), j = Math.floor((y - y0) / this.S); if (i < 0 || j < 0 || i >= this.W || j >= this.H) return 0; this.e.r.readRenderTargetPixels(this.hrs, i, j, 1, 1, b); return THREE.DataUtils.fromHalfFloat(b[0]); }
+  /** Top of whatever stands at a point */
+  top(x, y) { const { x0, y0 } = this.d.meta, i = Math.floor((x - x0) / this.S), j = Math.floor((y - y0) / this.S); return i < 0 || j < 0 || i >= this.W || j >= this.H ? null : this.t[j * this.W + i]; }
+}

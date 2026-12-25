@@ -17,7 +17,7 @@ vec3 atmos(vec3 d){
     vec3 n = p/length(p); float cs = dot(n,uS); float sh = smoothstep(-.02,.02, cs+sqrt(max(0.,1.-pow(RE/length(p),2.))));
     vec3 ol = vec3(0); float TL = hit(p,uS,RA)/6.; for (int j = 0; j < 6; j++) ol += dens(max(length(p+uS*TL*(float(j)+.5))-RE,0.))*TL;
     vec3 tr = exp(-tau(od+ol))*sh; R += tr*q.x; M += tr*q.y; MS += exp(-tau(od*.75))*(q.x*BR+q.y*4.e-6)*smoothstep(-.18,.35,cs); }
-  vec3 c = 21.*(R*BR*pr+M*4.e-6*pm)+MS*vec3(.36,.40,.46)*1.25;
+  vec3 c = 27.*(R*BR*pr+M*4.e-6*pm)+MS*vec3(.50,.51,.52)*1.75;
   c = mix(c, vec3(dot(c,vec3(.3,.5,.2)))*vec3(.98,1.,1.03)*(1.05-.25*gz), uCloudK);
   vec3 night = mix(vec3(.0052,.0062,.0095), vec3(.0011,.0019,.0044), smoothstep(-.02,.55,gz))*(1.+uMoonK*2.2)*mix(1.,1.7,uCloudK); return c+night*uNightK; }`;
 
@@ -53,7 +53,7 @@ void main(){ vec4 q = uInv*vec4(vP,1.,1.); vec3 d = normalize(q.xyz/q.w-uCam); v
     U.uSunDir.value.set(...key); U.uSunCol.value.set(...col); U.uNight.value = night; this.du.uCover.value = cover; this.du.uSunDisc.value.set(...sun.map((v) => v * (alt > -1.5 ? 1 : 0))); this.du.uMoon.value.set(...m, moonUp); this.du.uAmb.value.copy(this.up).multiplyScalar(0.33);
     const g = this.up.clone().multiplyScalar(0.85).add(new THREE.Vector3(...col).multiplyScalar(Math.max(key[2], 0))); U.uGroundCol.value.set(g.x * 0.2, g.y * 0.19, g.z * 0.165).multiplyScalar(1 + 1.2 * U.uSnow.value);
     const vis = clamp(w?.vis ?? 26000, 250, 36000); U.uFog.value.set(1.15 / vis, 0, 0, 40); // exposure: bright days are held back, nights lifted, dusk in between
-    const lum = 0.32 * (0.3 * g.x + 0.59 * g.y + 0.11 * g.z); this.exposure = 0.2 / (lum ** 0.8 * 0.62 + 0.022); this.L = L; this.night = night; return this;
+    const lum = 0.32 * (0.3 * g.x + 0.59 * g.y + 0.11 * g.z); this.exposure = 0.36 / (lum ** 0.8 * 0.62 + 0.022); this.L = L; this.night = night; return this;
   }
   harmonics() {
     const c = U.uSH.value, b = this.buf, n = 32; for (const q of c) q.set(0, 0, 0); const A = [3.141593, 2.094395, 2.094395, 2.094395, 0.785398, 0.785398, 0.785398, 0.785398, 0.785398], w = (4 * Math.PI) / (n * n);

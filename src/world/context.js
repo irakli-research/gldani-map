@@ -7,7 +7,7 @@ export function buildContext(e, d, ctx, tex) {
   const fs = (far) => /* glsl */ `in vec3 vP, vN; out vec4 o; uniform sampler2D uSum, uFarS, uWin, uFarW; uniform vec4 uRN, uRF; uniform float uMix;
 bool inside(vec2 p){ return p.x>-1000.&&p.x<1290.&&p.y>-1760.&&p.y<2130.&&!(p.x>110.&&p.y<-1480.+(p.x-110.)*.724576); }
 void main(){ ${far ? 'vec2 e = abs(vP.xy-vec2(140.)); if (max(e.x,e.y) < 4980.) discard;' : 'if (inside(vP.xy)) discard;'} vec2 a = (vP.xy-uRN.xy)/uRN.zw, b = (vP.xy-uRF.xy)/uRF.zw; vec2 q = abs(a-.5); float k = smoothstep(.47,.4995,max(q.x,q.y));
-  vec3 cs = mix(texture(uSum,a).rgb, texture(uFarS,b).rgb, k), cw = mix(texture(uWin,a).rgb, texture(uFarW,b).rgb, k); if (dot(cs,vec3(1.)) < .03) cs = vec3(.20,.27,.17); if (dot(cw,vec3(1.)) < .03) cw = vec3(.34,.27,.22); vec3 c = mix(cw,cs,uMix); c = srgb(c)*1.55+.006; float l = dot(c,vec3(.3,.6,.1)); c = mix(vec3(l),c,.86);
+  vec3 cs = mix(texture(uSum,a).rgb, texture(uFarS,b).rgb, k), cw = mix(texture(uWin,a).rgb, texture(uFarW,b).rgb, k); if (dot(cs,vec3(1.)) < .03) cs = vec3(.20,.27,.17); if (dot(cw,vec3(1.)) < .03) cw = vec3(.34,.27,.22); vec3 c = mix(cw,cs,uMix); c = srgb(c)*1.7+.008; float l = dot(c,vec3(.3,.6,.1)); c = mix(vec3(l)*vec3(1.05,1.,.86),c,.62);
   float n = noise(vP.xy*.009).r, m = noise(vP.xy*.06).g, dist = length(uCam-vP); c *= mix(1., .72+.34*n+.24*m, 1.-smoothstep(1500.,6000.,dist)); float r = .95; vec3 nn = normalize(vN); c = snowy(c,nn.z,vP.xy,r); o = vec4(fog(shade(c,nn,vP,r,0.,.93,${far ? '1.' : 'sunShadow(vP,nn)'}),vP),1.); }`;
   const vs = `in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`;
   const grid = (z, g, far) => {
