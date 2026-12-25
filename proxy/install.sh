@@ -14,5 +14,7 @@ if [ "$(major)" -lt 22 ]; then
 fi
 install -d -m 755 /opt/gldani-buses; install -m 644 home.mjs worker.js /opt/gldani-buses/; echo '{"type":"module"}' > /opt/gldani-buses/package.json
 install -d -m 700 /etc/gldani-buses; if [ -f settings.json ]; then install -m 600 settings.json /etc/gldani-buses/settings.json; rm settings.json; fi
+# A server TTC refuses is of no use, so nothing is started there
+CREDENTIALS_DIRECTORY=/etc/gldani-buses /usr/bin/node /opt/gldani-buses/home.mjs check
 install -m 644 gldani-buses.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable gldani-buses; systemctl restart gldani-buses
 sleep 5; systemctl --no-pager --lines=5 status gldani-buses

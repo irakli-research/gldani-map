@@ -11,7 +11,6 @@ Restart=always
 RestartSec=30
 # settings.json holds the keys: only root can read the original, the service gets its own copy
 LoadCredential=settings.json:/etc/gldani-buses/settings.json
-Environment=SETTINGS=%d/settings.json
 DynamicUser=yes
 ProtectSystem=strict
 ProtectHome=yes
