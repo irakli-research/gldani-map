@@ -18,7 +18,7 @@ export class Rig {
   stop() { this.fly = null; this.v = null; this.vw = null; }
   /** Sets the view, kept inside the board and above the ground */
   set(v, snap) {
-    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); q.x = clamp(q.x, m.x0 - 350, m.x1 + 350); q.y = clamp(q.y, m.y0 - 350, m.y1 + 350); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? 2); if (v.z == null) q.z = snap ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
+    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); q.x = clamp(q.x, m.x0 - 400, m.x1 + 1100); q.y = clamp(q.y, m.y0 - 400, m.y1 + 350); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? 2); if (v.z == null) q.z = snap ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
   }
   /** Where the pointer ray meets the level plane at height z; far or missing hits are pulled in */
   plane(px, py, z) { const d = this.w.e.ray(px, py), o = this.w.eye, t = d[2] < -0.004 ? (z - o[2]) / d[2] : 1e9, L = this.view.dist * 4 + 200, k = t > 0 && t < L ? t : L; return [o[0] + d[0] * k, o[1] + d[1] * k, t > 0 && t < L]; }

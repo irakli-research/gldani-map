@@ -72,16 +72,19 @@ for e in json.load(open(f'{SRC}/raw/osm.json'))['elements'] if need else []:
     if f"w{e['id']}" in need and e['type'] == 'way' and e.get('geometry'): RAW_[f"w{e['id']}"] = [[p['lon'], p['lat']] for p in e['geometry']]
 CP = []; AR = []; SE = []; clean = lambda q: {k: v for k, v in q.items() if v not in (None, '', [], {})}
 for q in CO['projects']:
-    if not q.get('at'): continue
-    q['x'], q['y'] = r1(q.pop('at')); q['ka'], q['en'] = q.pop('name_ka', None) or q.get('name_en'), q.pop('name_en', None); W = q.pop('buildings', None) or []; q['b'] = [idx[k] for k in W if k in idx]; miss = [k for k in W if k not in idx and k in RAW_]
-    if not pip(FR, q['x'], q['y']): continue
+    at = q.pop('at', None); q['out'] = bool(at) and not pip(FR, *r1(at))  # outside the frame a project is only a mark; without a place it is only in the list
+    if at: q['x'], q['y'] = r1(at)
+    if not at or q['out']:
+        for k in ('outline', 'parts', 'buildings'): q.pop(k, None)
+    q['apps'] = [[a.get('no'), a['date'], *re.fullmatch('(.)(P|B|PB)(.)', a['code']).groups()] for a in sorted(q.pop('applications', None) or [], key=lambda a: a['date'], reverse=True)]
+    q['ka'], q['en'] = q.pop('name_ka', None) or q.get('name_en'), q.pop('name_en', None); W = q.pop('buildings', None) or []; q['b'] = [idx[k] for k in W if k in idx]; miss = [k for k in W if k not in idx and k in RAW_]
     if q.get('outline'): q['ring'] = ring(q.pop('outline'))
     P = [(p['ring'], p.get('floors') or q.get('floors')) for p in q.pop('parts', None) or []] + [(RAW_[k], None) for k in miss]; n = q.get('blocks') or []
     if len(n) == len(P) and all(m.get('flats') for m in n):  # which block is which is not published: the one with more flats on a floor gets the larger footprint
         for (g, _), m in zip(sorted(P, key=lambda p: -Polygon([to_board(*c) for c in p[0]]).area), sorted(n, key=lambda m: -m['flats'] / m['floors'])): P[[p[0] for p in P].index(g)] = (g, m['floors'])
         q['order_c'] = 'guess'
     q['parts'] = [clean(dict(ring=ring(g), floors=f)) for g, f in P]
-    for k in ('in_frame', 'osm', 'zones', 'next_phase_area', 'plot_c'): q.pop(k, None)
+    for k in ('in_frame', 'osm', 'zones', 'next_phase_area', 'plot_c', 'permit_app', 'permit_match', 'last_step_ka', 'last_step_en', 'work_near', 'cls'): q.pop(k, None)
     CP.append(clean(q))
 def area(kind, q, i=0):
     """The part of a planning area that lies in the frame; whole says how much of it that is"""
