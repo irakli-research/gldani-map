@@ -51,7 +51,7 @@ test('what is cited has a source, and photos carry their author and licence', ()
   assert.equal(sources.user_photos, undefined); for (const p of json('photos')) { assert.ok(p.author && p.licence, p.id); assert.ok(p.file ? has(`photos/${p.file}`) : /^https:/.test(p.remote) && /^https:/.test(p.page), p.id); }
 });
 test('buildings with a model of their own stand on their footprint, below their stated height', () => {
-  for (const b of model.list.filter((q) => q.model)) { assert.ok(b.model.year > 1900); const [x0, y0, x1, y1] = b.bb; let top = 0; for (let x = x0; x <= x1; x += 0.25) for (let y = y0; y <= y1; y += 0.25) if (model.grid.at(x, y) === b) top = Math.max(top, b.over(x, y) - b.model.z); near(top, b.h, 0.6, 'height'); }
+  for (const b of model.list.filter((q) => q.model)) { assert.ok(!('year' in b.model) || b.model.year > 1900); const [x0, y0, x1, y1] = b.bb; let top = 0; for (let x = x0; x <= x1; x += 0.25) for (let y = y0; y <= y1; y += 0.25) if (model.grid.at(x, y) === b) top = Math.max(top, b.over(x, y) - b.model.z); near(top, b.zt - b.model.z, 0.6, `height of ${b.model.form}`); }
   assert.equal(model.list.filter((q) => q.model).length, Object.keys(d.models).length); const { k, g } = aframe(); for (const m of [k, g]) { assert.ok(m.p.every(Number.isFinite) && m.i.every((i) => i < m.v)); } near(Math.max(...k.p.filter((_, i) => i % 3 === 2)), 9, 0.05);
 });
 test('every bus line keeps to the streets', () => {

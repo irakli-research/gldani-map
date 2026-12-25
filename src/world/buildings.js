@@ -5,7 +5,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { geometry } from '../gfx/common.js';
 import { hash, clamp, hex } from '../util.js';
 import { CELL, STYLE as S, planWall, styleOf } from './facade.js';
-import { over } from './own.js';
+import { over, under } from './own.js';
 
 export const KIND = { other: 0, block: 1, house: 2, garage: 3, school: 4, kindergarten: 5, church: 6, shop: 7, works: 8, health: 9, public: 10, canopy: 11, site: 12, plant: 13 };
 export const FACE = { wall: 0, roof: 1, pitch: 2, coping: 3, box: 4, boxTop: 5, cone: 6, sign: 7 };
@@ -59,7 +59,7 @@ export function buildBuildings({ bin: b, ground, num, st, bname, models }, block
     // which wall each known door belongs to
     B.doorT = {}; B.hasDoors = false; for (const [x, y] of nf?.doors || []) { let bd = 9, bi = -1, bt = 0; R.forEach((p, i) => { const q = next(R, i), L = len[i]; if (L < 1.5) return; const t = clamp(((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / (L * L)), d = Math.hypot(x - p[0] - (q[0] - p[0]) * t, y - p[1] - (q[1] - p[1]) * t); if (d < bd) { bd = d; bi = i; bt = t * L; } }); if (bi >= 0) { (B.doorT[bi] ??= []).push(bt); B.hasDoors = true; } }
     if (kind === KIND.canopy) { ringWalls(R, zt - 0.5, zt, zg, FACE.coping); cap(rings, zt, FACE.roof); cap([R.slice().reverse()], zt - 0.5, FACE.coping); for (let i = 0, n = Math.min(R.length, 8); i < n; i++) { const p = R[Math.floor((i * R.length) / n)], x = p[0] + (cx - p[0]) * 0.14, y = p[1] + (cy - p[1]) * 0.14; box(x, y, zb, ax, 0.3, 0.3, zt - 0.5 - zb); } B.top = zt; list.push(B); continue; }
-    if (roof === 4) { B.model = { ...models[id], z: Math.max(zg, Math.max(...R.map((p) => ground(p[0], p[1]))) - 0.35) }; B.over = over(B.model, B.model.z); list.push(B); continue; } // drawn by own.js
+    if (roof === 4) { B.model = { ...models[id], z: models[id].z ?? Math.max(zg, Math.max(...R.map((p) => ground(p[0], p[1]))) - 0.35) }; B.over = over(B.model, B.model.z); B.under = under(B.model, B.model.z); list.push(B); continue; } // drawn by own.js
     const first = R.findIndex((_, i) => B.doorT[i]) >= 0 ? R.findIndex((_, i) => B.doorT[i]) : len.indexOf(best);
     rings.forEach((q, j) => q.forEach((p, i) => {
       const e = next(q, i), dx = e[0] - p[0], dy = e[1] - p[1], L = Math.hypot(dx, dy); if (L < 0.05) return; const mx = (p[0] + e[0]) / 2, my = (p[1] + e[1]) / 2, nx = dy / L, ny = -dx / L, w = { L, i: i + j * 50, long: L / best, doors: j ? [] : B.doorT[i] || [], first: !j && i === first, street: streetDist ? streetDist(mx + nx * 8, my + ny * 8) < 13 : false }, pl = planWall(B, style, w, F), [ox, oy] = alloc(pl.nb, Math.max(F, 1)), nb = pl.nb, bw = L / nb, ux = dx / L, uy = dy / L, a = Math.atan2(uy, ux);

@@ -12,7 +12,7 @@ from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, P
 from shapely.ops import linemerge, substring, unary_union
 from shapely.prepared import prep
 from common import *
-from models import OWN, clear
+from models import OPENINGS, OWN, clear
 
 OUT = os.path.join(HERE, '..', 'public', 'data'); rng = np.random.default_rng(11)
 
@@ -29,7 +29,7 @@ for i, n in enumerate(G['b_rings']):
     q = []
     for _ in range(n): q.append(G['b_xy'].reshape(-1, 2)[k:k + G['b_rn'][r]] / 10.); k += G['b_rn'][r]; r += 1
     p = Polygon(q[0], q[1:]).buffer(0); B.append(p if p.geom_type == 'Polygon' else max(p.geoms, key=lambda s: s.area))
-KIND, FLOORS, BMD = G['b_kind'], G['b_floors'], G['b_md']; solid = [p for p, q in zip(B, KIND) if q != 11]; bt = STRtree(B); built = unary_union(solid); builtp = built.buffer(.35)
+KIND, FLOORS, BMD = G['b_kind'], G['b_floors'], G['b_md']; solid = [p for p, q in zip(B, KIND) if q != 11]; bt = STRtree(B); passage = unary_union([box(*o) for o in OPENINGS]); built = unary_union(solid).difference(passage); builtp = built.buffer(.35).difference(passage)
 md = unary_union([Polygon(m['ring']).buffer(0) for m in S['md']]); urban = md.buffer(70); urbanp = prep(urban)
 lakes = unary_union([Polygon(l['ring']).buffer(0) for l in S['lakes']])
 
@@ -45,10 +45,11 @@ def cut(g, d=80.):
 
 # ---- roads
 RC = ['trunk primary motorway', 'secondary', 'tertiary primary_link secondary_link trunk_link tertiary_link', 'residential unclassified living_street', 'service', 'pedestrian', 'track', 'footway cycleway', 'steps', 'path']; rc = {q: i for i, s in enumerate(RC) for q in s.split()}
+under = lambda e: e['tags'].get('tunnel') == 'building_passage' and e['tags']['highway'] not in ('steps', 'service') and e['tags'].get('level') in (None, '0') and passage.contains(LineString(line(e['geometry'])).centroid)
 LOOSE = ('unpaved', 'ground', 'gravel', 'dirt', 'grass', 'fine_gravel', 'pebblestone', 'compacted', 'sand', 'rock', 'dirt/sand'); roads = []
 for e in osm:
     t = e['tags']; h = t.get('highway')
-    if h not in rc or t.get('area') == 'yes' or t.get('tunnel') in ('yes', 'building_passage') or t.get('indoor') == 'yes': continue
+    if h not in rc or t.get('area') == 'yes' or t.get('tunnel') in ('yes', 'building_passage') and not under(e) or t.get('indoor') == 'yes': continue
     g = LineString(line(e['geometry'])); c = rc[h]
     if not bp.intersects(g) or g.length < 1: continue
     w = road_width(t); lanes = int(re.match(r'\d+', t.get('lanes', '0') or '0')[0]) if t.get('lanes') else 0
@@ -144,7 +145,7 @@ def lampline(g, off, gap, h, both=False):
                 x, y = p.x - math.sin(t) * o * sg, p.y + math.cos(t) * o * sg; pt = Point(x, y)
                 if not hardp.intersects(pt): break
                 o += .8
-            if bp.contains(pt) and not hardp.intersects(pt.buffer(.25)) and not builtpp.intersects(pt.buffer(.5)) and all((x - u) ** 2 + (y - v) ** 2 > 196 for u, v in lamp_pts[-60:]): lamp_pts.append((x, y)); P['lamp'].append((x, y, t - sg * math.pi / 2, h))
+            if bp.contains(pt) and not hardp.intersects(pt.buffer(.25)) and not builtpp.intersects(pt.buffer(.5)) and not passage.intersects(pt.buffer(1)) and all((x - u) ** 2 + (y - v) ** 2 > 196 for u, v in lamp_pts[-60:]): lamp_pts.append((x, y)); P['lamp'].append((x, y, t - sg * math.pi / 2, h))
         sgn = -sgn; d += gap
 for q in sorted(car, key=lambda q: q['c']):
     if q['c'] < 3: lampline(q['g'], q['w'] / 2 + .7, 30, 9.5)
@@ -251,7 +252,7 @@ for i, j in zip(*hit):
     f = (d + .45) / max(d, .05); nxy = xy[i] + (np.array([q.x, q.y]) - xy[i]) * f
     if len(bl.query(Point(nxy), predicate='intersects')): keepi[i] = False; dropped += 1
     else: xy[i] = nxy; moved += 1
-for m in OWN.values(): keepi &= ~shapely.contains(Polygon(clear(m)), shapely.points(xy))
+for m in (m for m in OWN.values() if clear(m)): keepi &= ~shapely.contains(Polygon(clear(m)), shapely.points(xy))
 wg, sg_ = at(ndw, xy[:, 0], xy[:, 1]), at(ndvi, xy[:, 0], xy[:, 1]); u = rng.random(len(xy)); inmd = shapely.contains(md, shapely.points(xy)); kind = np.zeros(len(xy), 'u1')
 ever = (wg > .47) & (u < .8) | (wg > .38) & (u < .32) | (u < .07); v = rng.random(len(xy)); tall = h > 8.5
 kind[:] = np.where(ever, np.where(v < .62, 2, 3), np.where(tall & (v < .22) & inmd, 1, np.where((h < 5.5) & ~inmd, 4, 0))); kind[nt:] = np.where(ever[nt:], 6, 5); kind[(kind == 3) & (h > 15)] = 2

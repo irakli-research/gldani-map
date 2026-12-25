@@ -2,6 +2,7 @@
 import gzip, json, os, re, sys
 import numpy as np
 from common import *
+from models import told
 SRC = os.environ.get('GLDANI_DATA', '/mnt/project-files/gldani-data'); OUT = os.path.join(HERE, '..', 'public', 'data')
 b = gzip.open(f'{OUT}/gldani.bin.gz').read(); n = int.from_bytes(b[:4], 'little'); G = {k: np.frombuffer(b, '<' + t, ln, 4 + n + off) for k, t, off, ln in json.loads(b[4:4 + n])}
 D = json.load(open(f'{SRC}/buildings.json')); B = D['buildings']; out = {}; r1 = lambda p: [round(float(v), 1) for v in to_board(*p)]
@@ -11,6 +12,7 @@ for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel'])):
     e = {k: q[k] for k in ('series', 'series_c', 'y0', 'y1', 'y_c', 'wall', 'wall_c', 'stairs', 'stairs_c', 'flats', 'flats_c', 'floors_c', 'doors_c', 'era', 'roof', 'colour', 'roof_colour', 'wall_osm', 'people', 'project', 'status') if k in q}
     if q.get('doors'): e['doors'] = [r1(p['at'] if isinstance(p, dict) else p) for p in q['doors']]
     if q.get('arches'): e['arches'] = [[*[r1(p) for p in a['line']], a.get('w', 4)] for a in q['arches']]
+    e = told(int(o), e)
     if e: out[i] = e
 series = {k: {q: v.get(q) for q in ('name', 'ka', 'floors', 'flats', 'architect', 'builder', 'structure', 'built', 'built_gldani', 'depth_m', 'stair_m', 'institute') if v.get(q)} for k, v in D['series'].items()}
 json.dump(dict(series=series, b=out), open(f'{OUT}/blocks.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('blocks', len(out), os.path.getsize(f'{OUT}/blocks.json') // 1024, 'KB')

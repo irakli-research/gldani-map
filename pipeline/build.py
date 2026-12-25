@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter as gf, maximum_filter, map_coordinates
 from common import *
 import heights as H, terrain as T
 from match import CARS, follow, graph
-from models import BUILT, OWN, footprint
+from models import BUILT, OWN, SHAPE, entry, footprint
 
 t0 = time.time(); OUT = os.path.join(HERE, '..', 'public', 'data')
 allj, relj = load('all'), load('rel'); STAMP = allj['osm3s']['timestamp_osm_base']
@@ -44,12 +44,12 @@ def kind(t, p, inmd):
 B = []
 for e in osm:
     if 'building' not in e['tags'] or e['tags']['building'] in ('no', 'ruins'): continue
-    for p in [Polygon(footprint(OWN[e['id']]))] if e['id'] in OWN else parts(poly(e)):
+    for p in [Polygon(footprint(OWN[e['id']]))] if e['id'] in OWN and OWN[e['id']]['form'] in SHAPE else parts(poly(e)):
         c = p.centroid
         if not bp.contains(c) or ex.contains(c): continue
         if not bp.contains(p): p = max(parts(p.intersection(BOARD)) or [Polygon()], key=lambda q: q.area)
         if p.area < 7: continue
-        p = p.simplify(.35 if p.area < 400 else .5); d = next((i + 1 for i, m in enumerate(mdp) if m.contains(p.representative_point())), 0); B.append((e, e['tags'], p, d, 2 if e['id'] in OWN else kind(e['tags'], p, d > 0)))
+        p = p.simplify(.35 if p.area < 400 else .5); d = next((i + 1 for i, m in enumerate(mdp) if m.contains(p.representative_point())), 0); B.append((e, e['tags'], p, d, 2 if OWN.get(e['id'], {}).get('form') == 'aframe' else kind(e['tags'], p, d > 0)))
 lv, est, F, hstat = H.estimate([b[1] for b in B], [b[2] for b in B]); B = [(e, t, p, d, 1 if k == 0 and p.area > 180 and (lv[i] if lv[i] == lv[i] else est[i]) >= 5 else k) for i, (e, t, p, d, k) in enumerate(B)]; rows, rings, verts, nums, sts = [], [], [], [], []
 snum, sst = {'': 0}, {'': 0}; key = lambda dct, s: dct.setdefault(s, len(dct)); src_n = collections.Counter()
 def quad(p):
@@ -70,13 +70,14 @@ for i, (e, t, p, d, k) in enumerate(B):
     per, add = {1: (2.8 if L in (5, 8, 9, 14, 16, 17) else 3.0, 1.5), 2: (2.8, .3), 3: (2.4, .2), 4: (3.4, .8), 5: (3.3, .6), 6: (4.2, 0), 7: (3.6, .6), 8: (4.6, .5), 9: (3.4, .8), 10: (4.0, .6), 11: (4.0, .3), 12: (3.0, .5), 13: (2.8, .2)}.get(k, (3.1, .5))
     h = tag or L * per + add; own = OWN.get(e['id'])
     if tag: src = 1
-    if own: h, L, src = own['h'], own['floors'], 4
+    if own: h, L, src = own['h'], own['floors'], own.get('src', 4)
     if e['id'] in BUILT: k, L, src = 1, BUILT[e['id']], 5; h = L * 3 + 1.5
     r = [np.array(q.coords)[:-1] for q in [p.exterior, *p.interiors]]; z = elev(r[0]); q = None if own else quad(p) if k == 2 or (k == 0 and p.area < 260 and d == 0) else None; roof = 0
     if q is not None:
         r = [q]; s = np.hypot(*np.diff(np.r_[q, q[:1]], axis=0).T); a, b = (s[0] + s[2]) / 2, (s[1] + s[3]) / 2; roof = 2 if max(a, b) / min(a, b) < 1.45 else 1
     if k == 6 and p.area > 60: roof = 3
     if own: roof = 4
+    if own and 'z' in own: h = own['z'] + ZB + own['h'] - z.mean()
     for j, q in enumerate(r):
         q = np.asarray(q); area2 = np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])
         if (area2 > 0) != (j == 0): q = q[::-1]
@@ -88,7 +89,7 @@ for n, j in (('b_floors', 3), ('b_kind', 4), ('b_md', 5), ('b_src', 6), ('b_roof
 sect['b_osm'], sect['b_num'], sect['b_st'] = np.array(R[8], 'u4'), np.array(R[9], 'u2'), np.array(R[10], 'u2'); sect['b_rel'] = np.array(['members' in b[0] for b in B], 'u1')
 sect['b_rn'], sect['b_xy'] = np.array(rings, 'u2'), num(np.concatenate(verts), 10, 'i2'); strings['num'], strings['st'] = list(snum), list(sst)
 strings['bname'] = {i: [t.get('name:ka') or KA.get(t['name'], t['name']), t.get('name:en', '')] for i, (e, t, *_) in enumerate(B) if 'name' in t}
-strings['models'] = {i: {k: OWN[b[0]['id']][k] for k in ('form', 'x', 'y', 'a', 'year')} for i, b in enumerate(B) if b[0]['id'] in OWN}; strings['bname'].update({i: OWN[B[i][0]['id']]['name'] for i in strings['models'] if 'name' in OWN[B[i][0]['id']]})
+strings['models'] = {i: entry(OWN[b[0]['id']]) for i, b in enumerate(B) if b[0]['id'] in OWN}; strings['bname'].update({i: OWN[B[i][0]['id']]['name'] for i in strings['models'] if 'name' in OWN[B[i][0]['id']]})
 print('buildings', len(B), 'height source', dict(src_n), hstat, 'kinds', collections.Counter(b[4] for b in B), 'pitched', sum(r[7] in (1, 2) for r in rows))
 
 # ---- ground areas (painted in this order)
