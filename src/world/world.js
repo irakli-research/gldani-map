@@ -12,6 +12,7 @@ import { Fields } from './fields.js';
 import { Props } from './props.js';
 import { Fleet } from './fleet.js';
 import { Water } from './water.js';
+import { Dogs } from '../dogs/dogs.js';
 import { sunAt, moonAt } from '../sky.js';
 import { clamp, smooth } from '../util.js';
 
@@ -23,7 +24,7 @@ export class World {
   constructor(canvas, { d, st, ctx, blocks, transport, objects }, opt = {}) { this.e = new Engine(canvas, opt); Object.assign(this, { d, st, ctx, blocks, transport, objects }); this.view = { x: 145, y: 60, z: 40, dist: 2600, az: 200, el: 38 }; this.date = new Date(); this.wx = null; this.eye = [0, 0, 0]; }
   async build(step = () => {}) {
     const { d, st, ctx, e } = this, pause = () => new Promise((r) => setTimeout(r)); step(0.05); const [near, far, nearW, farW] = await Promise.all(['near-summer', 'far-summer', 'near-winter', 'far-winter'].map((n) => texture(`./data/ctx-${n}.webp`))); step(0.25); this.around = buildContext(e, d, ctx, { near, far, nearW, farW }); await pause(); step(0.35);
-    this.ground = new Ground(e, d, st, ctx, { near }); await pause(); step(0.55); const D = d.streetDist || (() => 99); this.model = buildBuildings(d, this.blocks, D); await pause(); step(0.75); this.city = new City(e, this.model); this.own = new Own(e, this.city, this.model.list); await pause(); step(0.82); this.trees = new Trees(e, d, st); await pause(); step(0.88); this.fields = new Fields(e, d, this.model.list, st); this.props = new Props(e, d, st, this.model, this.transport, this.objects); await pause(); step(0.94); this.water = new Water(e, d); this.parts = [this.trees, this.props, this.water]; await pause(); return this;
+    this.ground = new Ground(e, d, st, ctx, { near }); await pause(); step(0.55); const D = d.streetDist || (() => 99); this.model = buildBuildings(d, this.blocks, D); await pause(); step(0.75); this.city = new City(e, this.model); this.own = new Own(e, this.city, this.model.list); await pause(); step(0.82); this.trees = new Trees(e, d, st); await pause(); step(0.88); this.fields = new Fields(e, d, this.model.list, st); this.props = new Props(e, d, st, this.model, this.transport, this.objects); await pause(); step(0.94); this.water = new Water(e, d); this.dogs = new Dogs(e, d); this.parts = [this.trees, this.props, this.water, this.dogs]; await pause(); return this;
   }
   /** Everything that follows from the moment and the weather */
   setTime(date, wx) {

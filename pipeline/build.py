@@ -88,7 +88,7 @@ for n, j in (('b_floors', 3), ('b_kind', 4), ('b_md', 5), ('b_src', 6), ('b_roof
 sect['b_osm'], sect['b_num'], sect['b_st'] = np.array(R[8], 'u4'), np.array(R[9], 'u2'), np.array(R[10], 'u2'); sect['b_rel'] = np.array(['members' in b[0] for b in B], 'u1')
 sect['b_rn'], sect['b_xy'] = np.array(rings, 'u2'), num(np.concatenate(verts), 10, 'i2'); strings['num'], strings['st'] = list(snum), list(sst)
 strings['bname'] = {i: [t.get('name:ka') or KA.get(t['name'], t['name']), t.get('name:en', '')] for i, (e, t, *_) in enumerate(B) if 'name' in t}
-strings['models'] = {i: {k: OWN[b[0]['id']][k] for k in ('form', 'x', 'y', 'a', 'year')} for i, b in enumerate(B) if b[0]['id'] in OWN}; strings['bname'].update({i: OWN[B[i][0]['id']]['name'] for i in strings['models']})
+strings['models'] = {i: {k: OWN[b[0]['id']][k] for k in ('form', 'x', 'y', 'a', 'year')} for i, b in enumerate(B) if b[0]['id'] in OWN}; strings['bname'].update({i: OWN[B[i][0]['id']]['name'] for i in strings['models'] if 'name' in OWN[B[i][0]['id']]})
 print('buildings', len(B), 'height source', dict(src_n), hstat, 'kinds', collections.Counter(b[4] for b in B), 'pitched', sum(r[7] in (1, 2) for r in rows))
 
 # ---- ground areas (painted in this order)

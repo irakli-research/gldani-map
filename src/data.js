@@ -39,6 +39,8 @@ function shore(z, R, w, { nx, ny, x0, y0, D }) {
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + i * D, y = y0 + j * D, k = j * nx + i, q = edge(R, x, y); if (pip(R, x, y)) bed.push([k, q]); else if (q < 15) { z[k] = w + Math.min(z[k] - w, 0.1 + q * 0.9); S.set(k, Math.max(z[k] - w, 0) / Math.max(q, 1)); } }
   for (const [k, q] of bed) { let m = 0; if (q < 15) for (const o of [-nx - 1, -nx, -nx + 1, -1, 1, nx - 1, nx, nx + 1]) m = Math.max(m, S.get(k + o) || 0); z[k] = Math.min(z[k], w - 0.35 - q * m); }
 }
+/** Meshes of the dogs (pipeline/dogs.mjs) */
+export async function loadDogs(breeds, base = './data/') { const b = unpack(await gunzip(await get(base + 'dogs.bin.gz'))); return Object.fromEntries(breeds.map(({ id }) => [id, Object.fromEntries(['pos', 'nor', 'col', 'bi', 'bw', 'comb', 'kind', 'idx', 'solid'].map((k) => [k, k === 'solid' ? b[`${id}_solid`][0] : b[`${id}_${k}`]]))])); }
 const sample = (a, k) => a.filter((_, i) => i % k === 0);
 /** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py) */
 export async function loadStreets(d, base = './data/') {
