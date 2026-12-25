@@ -260,4 +260,4 @@ strings['lakes'] = [dict(ka=n, en=en, level=round(float(dt[k]), 1), ha=round(p.a
 for m in strings['md']: print(m['ka'], {k: v for k, v in m.items() if k not in ('ring', 'at', 'c', 'ka', 'en')})
 
 if __name__ == '__main__':
-    print('bin', pack(f'{OUT}/gldani.bin.gz', sect)); json.dump(strings, open(f'{OUT}/gldani.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('json', os.path.getsize(f'{OUT}/gldani.json')); print(round(time.time() - t0, 1), 's')
+    print('bin', pack(f'{OUT}/gldani.bin.gz', sect)); open(f'{OUT}/gldani.json', 'w').write(re.sub('მიკრო[ -]რაიონ', 'მიკრორაიონ', json.dumps(strings, ensure_ascii=False, separators=(',', ':')))); print('json', os.path.getsize(f'{OUT}/gldani.json')); print(round(time.time() - t0, 1), 's')

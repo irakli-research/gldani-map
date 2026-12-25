@@ -1,5 +1,5 @@
 """Folds the researched facts (gldani-data: buildings.json, transport.json) into public/data, keyed by the board's own indices."""
-import gzip, json, os, sys
+import gzip, json, os, re, sys
 import numpy as np
 from common import *
 SRC = os.environ.get('GLDANI_DATA', '/mnt/project-files/gldani-data'); OUT = os.path.join(HERE, '..', 'public', 'data')
@@ -21,7 +21,7 @@ json.dump(dict(models=T['models'], routes={k: {q: v[q] for q in keep if q in v} 
 from PIL import Image, ImageOps
 S = json.load(open(f'{OUT}/gldani.json')); FR = S['frame']; MD = {'A': 'ა', 'IIIa': 'IIIა'}; MDS = [m['ka'] for m in S['md']]
 def pip(r, x, y): return sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(r, r[1:] + r[:1])) % 2 == 1
-def dump(name, o): p = f'{OUT}/{name}.json'; json.dump(o, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(name, os.path.getsize(p) // 1024, 'KB')
+def dump(name, o): p = f'{OUT}/{name}.json'; open(p, 'w').write(re.sub('მიკრო[ -]რაიონ', 'მიკრორაიონ', json.dumps(o, ensure_ascii=False, separators=(',', ':')))); print(name, os.path.getsize(p) // 1024, 'KB')
 def name(k): return MD.get(k, k)
 KA = {'177 Skola': '177-ე საჯარო სკოლა', 'Gimnaziis Servantesi Aia-GESS': 'სერვანტესის გიმნაზია აია-GESS'}  # names that the sources give only in Latin letters
 idx = {('r' if rel else 'w') + str(o): i for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel']))}

@@ -25,7 +25,7 @@ export class Interface {
   /** The search box sits in the panel on a computer and over the map on a phone */
   place() { const p = phone(); this.isPhone = p; (p ? this.root : this.top).prepend(this.box); }
   resize() { if (phone() !== this.isPhone) { this.place(); this.app.s.open = !phone(); this.all(); } this.bar.draw(); if (phone()) this.sheet(this.snap); this.section(); }
-  all() { this.rail.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === this.app.s.mode))); document.documentElement.classList.toggle('open', this.app.s.open); this.card(); this.time(); this.transit(); }
+  all() { this.rail.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === this.app.s.mode))); if (phone() && this.at !== this.app.s.mode) { const b = this.rail.querySelector('[aria-pressed="true"]'); this.at = this.app.s.mode; b?.parentNode.scrollTo({ left: b.offsetLeft - 12, behavior: 'smooth' }); } document.documentElement.classList.toggle('open', this.app.s.open); this.card(); this.time(); this.transit(); }
   openPanel(on, snap) { this.app.s.open = on; document.documentElement.classList.toggle('open', on); if (phone()) this.sheet(snap ?? (on ? Math.max(this.snap, 1) : 0)); this.app.need = true; }
 
   // ---- panel
