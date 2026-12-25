@@ -1,6 +1,6 @@
 // Frame graph of the 3D view: shadows, scene, post. Holds the camera and everything drawable.
 import * as THREE from 'three';
-import { U, makeNoise } from './common.js';
+import { U, makeNoise, tier } from './common.js';
 import { Shadows } from './shadows.js';
 import { Sky } from './sky.js';
 import { Post } from './post.js';
@@ -21,7 +21,7 @@ export function guessQuality(gl) {
 export class Engine {
   constructor(canvas, { quality } = {}) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false })); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.sortObjects = true;
-    this.level = quality ?? guessQuality(r.getContext()); this.q = { ...QUALITY[this.level] }; this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(38, 1, 1, 30000); this.cam.up.set(0, 0, 1); this.sh = new Shadows(this.q.shadow); this.sky = new Sky(r); this.sky.changed = () => (this.dirty = true); this.post = new Post(r); U.uNoise.value = makeNoise(); this.scene.add(this.sky.dome); this.sh.scene.matrixWorldAutoUpdate = false;
+    this.level = tier.level = quality ?? guessQuality(r.getContext()); this.q = { ...QUALITY[this.level] }; this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(38, 1, 1, 30000); this.cam.up.set(0, 0, 1); this.sh = new Shadows(this.q.shadow); this.sky = new Sky(r); this.sky.changed = () => (this.dirty = true); this.post = new Post(r); U.uNoise.value = makeNoise(); this.scene.add(this.sky.dome); this.sh.scene.matrixWorldAutoUpdate = false;
     this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.wx = null; this.pad = [0, 0]; // pad: shift of the picture's centre in half screens, for panels that cover a side
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setTimeout(() => location.reload(), 900); });
   }

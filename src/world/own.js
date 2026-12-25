@@ -85,7 +85,7 @@ vec3 roomLight(vec3 l, vec3 n, float sh, float on){
 `;
 const FS = ROOM + /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uHov, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint;
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), em = vec3(0.); if (dot(n,v) > 0.) n = -n; float d = length(uCam-vP), rough = .85, metal = 0., on = smoothstep(.1,.4,uNight)*smoothstep(.05,.1,uLit), near = 1.-smoothstep(25.,120.,d);
-  if (m == ${S.pane}) { vec3 r = reflect(v,n); float f = .06+.94*pow(1.-max(-dot(v,n),0.),5.); vec3 e = mix(uGroundCol*.6, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.12,r.z)), c = irradiance(n)*.012+vec3(1.,.70,.40)*.32*on*(.7+.3*vUv.y)+e*f; o = vec4(fog(c,vP),1.); return; }
+  if (m == ${S.pane}) { vec3 r = reflect(v,n); float f = .06+.94*pow(1.-max(-dot(v,n),0.),5.); vec3 e = mix(uGroundCol*.6, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.12,r.z)), c = irradiance(n)*.012+vec3(1.,.70,.40)*.32*on*(.7+.3*vUv.y)+e*f; o = vec4(fog(c,vP),soft_); return; }
   if (m == ${S.boards} || m == ${S.deck} || m == ${S.roomWood}) { bool wl = m == ${S.boards}; vec2 q = wl ? vUv : m == ${S.deck} ? vL.xy : vUv; float row = q.y/(wl ? .165 : .14), r = floor(row), b = floor((q.x+hash1(r*1.7+3.)*3.)/2.7), t = hash2(vec2(b,r+7.)), fr = fract(row), w = fwidth(row); vec4 a = noise(vec2(q.x*.11+t*5.,q.y*1.9+r*.31)); float fine = noise(vec2(q.x*.5+t*3.,q.y*7.)).b;
     float gap = smoothstep(0.,.07+w,fr)*smoothstep(0.,.03+w,1.-fr), jx = abs(fract((q.x+hash1(r*1.7+3.)*3.)/2.7)-.5); gap *= 1.-.6*smoothstep(.4965-fwidth(q.x)/2.7,.4985,jx); alb *= mix(1., (.82+.34*t)*(.74+.52*a.g)*(.82+.36*fine), .25+.75*near); if (wl) alb = mix(alb, alb*vec3(1.10,1.03,.96), smoothstep(.55,.8,a.r)); alb *= mix(.93, .32+.68*gap, near); rough = wl ? .9 : .7; }
   else if (m == ${S.roof}) { float a = noise(vP.xy*.21+vL.z*.1).g, b = noise(vUv*.9).b; alb *= (.82+.36*a)*(.9+.2*b); rough = .62; }
@@ -100,7 +100,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   if (uTint.a > 0.) alb = mix(alb, srgb(uTint.rgb)*(.75+dot(alb,vec3(.5))), uTint.a); vec3 c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (m == ${S.leaf}) c += alb*uSunCol*sun*max(-dot(n,uSunDir),0.)*.5;
   c += alb*vec3(1.,.74,.45)*on*uHome.x*.5*smoothstep(-3.4,-.4,vL.y)*step(vL.y,.1)*smoothstep(1.2,.4,vL.z)*max(n.z,.15)*smoothstep(6.4,4.,abs(vL.x)); // what the glass front spills on the deck
   if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-uTint.a)); float hi = uMe == uSel ? .34 : uMe == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
-  o = vec4(fog(c,vP),1.); }`;
+  o = vec4(fog(c,vP),soft_); }`;
 const GLASS_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; void main(){ vec3 n = normalize(vN), v = normalize(vP-uCam); if (dot(n,v) > 0.) n = -n; float on = smoothstep(.1,.4,uNight), f = .05+.95*pow(1.-max(-dot(v,n),0.),5.); vec3 r = reflect(v,n), e = mix(uGroundCol*.55+irradiance(vec3(r.xy,0.))*.05, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.14,r.z)), h = normalize(uSunDir-v); vec3 c = e*f+uSunCol*sunShadow(vP,n)*pow(max(dot(n,h),0.),700.)*4.; float a = clamp(f+.10*(1.-on),0.,1.); o = vec4(c,a); }`;
 
 /** Places the models and keeps them in step with selection, paint and the year */

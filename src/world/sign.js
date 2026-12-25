@@ -99,7 +99,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == ${S.stone}) alb *= .7+.6*noise(vL.xy*3.+vL.z).b; else if (m == ${S.leaf}) { alb *= mix(vec3(1.2,.98,.72),vec3(1.),uSummer)*(.45+.55*smoothstep(0.,.1,vL.z)); n = normalize(n+vec3(0.,0.,1.5)); }
   else if (m == ${S.steel}) rough = .45;
   if (near > 0. && m != ${S.soil} && m != ${S.stone}) { vec3 X = dFdx(vP), Y = dFdy(vP), r1 = cross(Y,n), r2 = cross(n,X); float D = dot(X,r1), k = m == ${S.post} ? .0014 : m == ${S.board} || m == ${S.face} ? .0006 : 0.; vec3 g = sign(D)*(dFdx(h)*r1+dFdy(h)*r2)*k; n = normalize(abs(D)*n-g*near); }
-  alb *= 1.-.25*uWet; alb = snowy(alb,n.z*step(float(m),${S.rope}.5),vP.xy,rough); vec3 c = shade(alb,n,vP,rough,0.,ao,sun); if (m == ${S.leaf}) c += alb*uSunCol*sun*.12; o = vec4(fog(c,vP),1.); }`;
+  alb *= 1.-.25*uWet; alb = snowy(alb,n.z*step(float(m),${S.rope}.5),vP.xy,rough); vec3 c = shade(alb,n,vP,rough,0.,ao,sun); if (m == ${S.leaf}) c += alb*uSunCol*sun*.12; o = vec4(fog(c,vP),soft_); }`;
 
 export class LaneSign {
   constructor(e, ground) {

@@ -30,7 +30,7 @@ void main(){
   else if (m == ${S.led}) { vec2 N = vec2(${LED[0]}.,${LED[1]}.), q = vec2(vUv.x,1.-vUv.y); float w = fwidth(vUv.x)*N.x, near = textureLod(uLed,(floor(q*N)+.5)/N,0.).r, far = texture(uLed,q).r, dotty = smoothstep(.46,.46-max(w,.12),length(fract(q*N)-.5)); float t = mix(smoothstep(.25,.7,near)*dotty, far*.62, smoothstep(.35,.8,w)); alb = vec3(.012)+vec3(.02)*dotty*smoothstep(.6,.2,w); em = vec3(1.,.50,.06)*t*uOn*mix(1.9,.62,on)*(1.+.9*uSunCol.g*sun); rough = .4; }
   if (m != ${S.sheet} && m != ${S.poster} && m != ${S.led} && m != ${S.strip} && deep < .3) alb = snowy(alb,n.z,vP.xy,rough);
   vec3 c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (in_ && on > 0. && vL.z < 2.55) c += alb*(1.-metal*.6)*strips(vL,n)*on*1.15;
-  o = vec4(fog(c,vP),1.); }`;
+  o = vec4(fog(c,vP),soft_); }`;
 const GLASS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC; out vec4 o; ${MIRROR}
 void main(){
   int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam); if (dot(n,v) > 0.) n = -n; float on = smoothstep(.2,.5,uNight), nv = max(-dot(v,n),0.), f = .055+.945*pow(1.-nv,5.), sun = sunShadow(vP,n), px = length(vP-uCam)*uPx; vec3 h = normalize(uSunDir-v), c = mirror(reflect(v,n),vP)*f*(1.-.45*on)+uSunCol*sun*pow(max(dot(n,h),0.),900.)*5.; float a = f;

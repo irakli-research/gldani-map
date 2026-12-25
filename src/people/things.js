@@ -62,8 +62,8 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == 6) { rough = .33; alb *= .85+.3*noise(vL.xy*9.).b; } else if (m == 7) rough = .16;
   else if (m == 8) { if (vUv.x < 1.5 && vUv.x > -1.5) { vec2 q = abs(vUv); float w = max(fwidth(q.y)*26.,.001), ln = smoothstep(.30,.45,abs(fract(q.y*26.)-.5)*1.4), on = step(.12,q.x)*step(q.x,.90)*step(.08,q.y)*step(q.y,.92)*step(hash1(floor(q.y*26.)+vI)*.5,1.02-q.x*.55); alb *= 1.-.55*on*(1.-ln)*smoothstep(1.6,.5,w)*(.6+.4*hash1(floor(q.x*60.)+floor(q.y*26.)*7.)); } }
   else if (m == 9) { alb *= .84+.3*noise(vL.xy*13.+vL.z*7.).b; rough = .92; }
-  float sun = sunShadow(vP,n); if (m == 10) { c = skyAt(vec3(v.xy,.5),2.)*.5+uSunCol*sun*.12; o = vec4(fog(c,vP),1.); return; }
-  alb *= 1.-.2*uWet*(1.-uIn); if (uIn < .5) alb = snowy(alb,n.z*(vI < 7.5 ? 1. : 0.),vP.xy,rough); c = lit(alb,n,vP,rough,ao,sun); if (m == 7 && uIn > .5) { vec3 h = normalize(normalize(vec3(.4,-.8,.9))-v); c += vec3(.25)*pow(max(dot(n,h),0.),90.)*.3; } o = vec4(fog(c,vP),1.); }`;
+  float sun = sunShadow(vP,n); if (m == 10) { c = skyAt(vec3(v.xy,.5),2.)*.5+uSunCol*sun*.12; o = vec4(fog(c,vP),soft_); return; }
+  alb *= 1.-.2*uWet*(1.-uIn); if (uIn < .5) alb = snowy(alb,n.z*(vI < 7.5 ? 1. : 0.),vP.xy,rough); c = lit(alb,n,vP,rough,ao,sun); if (m == 7 && uIn > .5) { vec3 h = normalize(normalize(vec3(.4,-.8,.9))-v); c += vec3(.25)*pow(max(dot(n,h),0.),90.)*.3; } o = vec4(fog(c,vP),soft_); }`;
 
 export class Things {
   constructor(e, house) {

@@ -28,7 +28,7 @@ npm run dev
 
 ## How it is drawn
 
-Plain WebGL 2 through three.js with its own shaders: nested ground maps painted from vector streets at 5 cm per pixel, windows, loggias and balconies planned per wall from the building's series, instanced trees and street furniture, three sun shadow maps, a physical sky, ambient occlusion and bloom. A view costs 1 to 2 million triangles in about 300 draw calls. Resolution adapts to keep the frame rate, and there are four quality steps in the settings.
+Plain WebGL 2 through three.js with its own shaders: nested ground maps painted from vector streets at 5 cm per pixel, windows, loggias and balconies planned per wall from the building's series, instanced trees and street furniture, three sun shadow maps with edges that widen with distance, light bounced between buildings, a physical sky, ambient occlusion and bloom. A view costs 1 to 2 million triangles in about 300 draw calls. Resolution adapts to keep the frame rate, and there are four quality steps in the settings.
 
 ## Live buses
 
@@ -81,6 +81,8 @@ The app lists every source with its licence under *District, Sources*. The main 
 **What is measured and what is drawn by rule.** Every building card says where its height and year come from. Estimated floors are within one floor for 74 % of apartment blocks (leave-one-out test on 821 known ones). A block's year is a range read from satellite pictures; within the range the order in the year slider is notional. The number of flats is an estimate. Loggia glazing, laundry, dishes, roof details, parked cars, lamp posts between mapped ones and lit windows are drawn by rule, and tree species are assigned by rule; because the canopy model runs low, crowns are drawn 1 to 1.6 times taller by species. The buildings on the horizon outside the map are plain volumes without data. The files in `public/data` derive from OpenStreetMap and stay under the ODbL.
 
 To refresh the data: `pip install -r pipeline/requirements.txt`, then in `pipeline/` run `fetch.py`, `terrain.py`, `greenness.py`, `build.py`, `streets.py`, `context.py`, `winter.py`, `hydro.py` and `enrich.py` (which also writes the ground layers through `layers.py`). `solver.py` runs the water tests.
+
+Light between the buildings (`src/gfx/bounce.js`): once per change of sun or weather, on a 4 m grid, the app works out how much sky each place sees and from which side, and what the sunlit ground and walls throw back; a frame only reads the result. At night every street lamp, entrance lamp and shop window lights its own surroundings, with the shadows of the buildings. Which entrances and houses have a lamp is by rule, not surveyed. Under broken clouds the shadows of clouds drift over the district; where exactly they lie is not measured.
 
 From 15 December to 31 January Christmas lights are up (`src/world/festive.js`): an angel with a trumpet on every second tall pole of the main streets, shaped after the real decoration, and strings of lamps on about one balcony in sixteen. Which poles and which balconies is by rule, not surveyed.
 

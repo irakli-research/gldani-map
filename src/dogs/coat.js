@@ -15,14 +15,14 @@ float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
 void main(){ vec3 v = normalize(vP-uCam), n = normalize(vN); float t = vS.x, ao = vS.y, sun = sunShadow(vP+n*.01,n), gao = groundAO(vP.xy); vec3 alb = srgb(vC.rgb), c; ao *= mix(.75,1.,gao);
   if (vK == 1) { // eye: iris, pupil, wet surface; the lid comes down over it
     float a = dot(normalize(vR),normalize(vT)), r = acos(clamp(a,-1.,1.)); vec3 iris = alb*(.7+.9*n3(vR*26.)); alb = mix(vec3(.16,.13,.12), iris*.75, smoothstep(1.20,1.10,r)); alb *= 1.-.85*smoothstep(.95,1.12,r)*(1.-smoothstep(1.15,1.3,r)); alb = mix(alb, vec3(.003), smoothstep(.62,.52,r)); float lid = vR.z-(1.05-uLife.y*2.2);
-    if (lid > 0.) { c = shade(vec3(.018,.014,.012),n,vP,.6,0.,ao*.7,sun); } else { c = shade(alb,n,vP,.5,0.,ao*.6,sun); vec3 q = reflect(v,n); c += skyAt(vec3(q.xy,abs(q.z)+.05),1.5)*.035; vec3 h = normalize(uSunDir-v); c += uSunCol*sun*pow(max(dot(n,h),0.),900.)*3.; } o = vec4(fog(c,vP),1.); return; }
-  if (vK == 2) { o = vec4(fog(shade(alb,n,vP,.35,0.,ao,sun),vP),1.); return; }
+    if (lid > 0.) { c = shade(vec3(.018,.014,.012),n,vP,.6,0.,ao*.7,sun); } else { c = shade(alb,n,vP,.5,0.,ao*.6,sun); vec3 q = reflect(v,n); c += skyAt(vec3(q.xy,abs(q.z)+.05),1.5)*.035; vec3 h = normalize(uSunDir-v); c += uSunCol*sun*pow(max(dot(n,h),0.),900.)*3.; } o = vec4(fog(c,vP),soft_); return; }
+  if (vK == 2) { o = vec4(fog(shade(alb,n,vP,.35,0.,ao,sun),vP),soft_); return; }
   float len = vC.a*.1, px = length(fwidth(vR)), gloss = vS.z, fine = n3(vR*90.), clump = n3(vR*vec3(38.,46.,38.)); vec3 T = normalize(vT-n*dot(vT,n)*.6+1e-4);
   if (t > 0.) { if (len < .0012) discard; float dens = mix(330.,205.,smoothstep(.01,.05,len)); vec3 g = normalize(vG+1e-4), q = (vR-g*dot(vR,g)*.62)*dens; vec3 id = floor(q), f = fract(q)-.5; float h = h3(id), tall = (.35+.65*h)*(.62+.6*clump); vec2 j = vec2(h3(id+7.),h3(id+13.))-.5; float d = length(f-vec3(j*.35,0.)), w = .62*(1.-pow(t/max(tall,.05),1.6)), sm = clamp(px*dens,.06,1.); float a = smoothstep(w+sm*.35,w-sm*.35,d)*step(t,tall); a = mix(a, clamp(1.15-t*1.25,0.,1.)*.8, smoothstep(.7,1.6,px*dens)); if (a < uHair.x) discard; alb *= 1.+(h-.45)*mix(.10,.42,smoothstep(.004,.02,len)); }
   alb *= .86+.28*fine; alb *= mix(1., mix(mix(.72,.42,smoothstep(.006,.025,len)),1.1,pow(t,.65)), uHair.y*smoothstep(.002,.012,len)); 
   float wrap = .28*smoothstep(.002,.02,len); vec3 nn = normalize(n+T*.12*t); c = shade(alb,nn,vP,mix(.82,.28,gloss),0.,ao*mix(1.,.55+.45*t,uHair.y*smoothstep(.002,.012,len)),sun); c += alb*uSunCol*sun*max(wrap-abs(dot(n,uSunDir))*wrap,0.)*.35*ao;
   vec3 h = normalize(uSunDir-v); float th = dot(T,h), sp = pow(max(1.-th*th,0.),70.)*max(dot(n,uSunDir)*.6+.4,0.); c += uSunCol*sun*sp*(.018+.06*alb)*ao*(1.-gloss); float rim = pow(1.-max(-dot(v,n),0.),3.); c += alb*irradiance(vec3(-v.xy,.3))*rim*.22*ao;
-  if (uWet > .3) c *= 1.-.22*uWet*(1.-gloss); o = vec4(fog(c,vP),1.); }`;
+  if (uWet > .3) c *= 1.-.22*uWet*(1.-gloss); o = vec4(fog(c,vP),soft_); }`;
 
 /** Meshes of one dog: the body with its shadow, and hair in up to `layers` layers */
 export class Coat {

@@ -47,7 +47,7 @@ void main(){
     if (m != ${S.sign} && m != ${S.lamp} && m != ${S.cross}) alb = snowy(alb,n.z,vP.xy,rough);
     c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (on*open > 0. && vL.y < -.04 && m != ${S.sign} && I.w < 1.5) { vec2 l = vec2(-sin(fr(vF,0).w),cos(fr(vF,0).w)); c += alb*vec3(1.,.90,.74)*on*open*.2*smoothstep(A.y+.2,A.y-.4,vL.z)*exp(vL.y*.8)*(.25+.75*max(dot(n.xy,l),0.)+.45*max(n.z,0.)); }
   }
-  if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim); o = vec4(fog(c,vP),1.); }`;
+  if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim); o = vec4(fog(c,vP),soft_); }`;
 /** Light that falls through the glass on the pavement */
 const SPILL_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC; flat in int vF; out vec4 o; ${DATA} void main(){ vec4 A = fr(vF,1), B = fr(vF,2), I = fr(vF,4); float w = A.x*.5; float k = smoothstep(.12,.45,uNight)*B.x*smoothstep(w+1.3,w-.7,abs(vUv.x))*exp(-vUv.y*.62)*smoothstep(4.2,2.6,vUv.y); if (k < .004) discard; vec4 g = noise(vP.xy*.4); vec3 c = vec3(1.,.86,.62)*k*.046*(.8+.4*g.r); o = vec4(c*exp(-length(vP-uCam)*.0012),0.); }`;
 

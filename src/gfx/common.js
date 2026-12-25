@@ -11,9 +11,12 @@ export const U = {
   uNight: v(0), uLit: v(0.4), uSnow: v(0), uWet: v(0), uSummer: v(0), uWind: v2(),
   uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v([new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]), uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
   uNoise: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uHov: v(-1), uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0), uExpo: v(1),
+  uGiA: v(null), uGiB: v(null), uGiG: v(null), uGiS: v4(), uLampT: v(null), uCloudS: v3(),
 };
 
-export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: HEAD + vs, fragmentShader: HEAD + LIGHT + fs, uniforms: { ...U, ...uniforms }, ...o });
+/** Quality step the materials are made for; set by the engine before any of them exist */
+export const tier = { level: 2 };
+export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ defines: { TIER: tier.level }, glslVersion: THREE.GLSL3, vertexShader: HEAD + vs, fragmentShader: HEAD + LIGHT + fs, uniforms: { ...U, ...uniforms }, ...o });
 export const plain = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms, ...o });
 
 export const HEAD = /* glsl */ `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
@@ -26,37 +29,64 @@ vec3 srgb(vec3 c){ return c*c*(c*.305306011+.682171111)+c*.012522878; }
 `;
 
 export const LIGHT = /* glsl */ `
-uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO, uHgt; uniform vec3 uLampC; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
+#define GI0 2.
+#define GI1 15.
+/** Share of the light from all sides in the last surface shaded: only that part is darkened in corners (post.js) */
+float soft_ = 1.;
+/** Large-scale sky visibility is part of shade(); parts that pass it on multiply by one */
+#define groundAO(p) 1.
+uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO, uHgt; uniform vec3 uCloudS, uLampC; uniform sampler2D uGiA, uGiB, uGiG, uLampT; uniform vec4 uGiS; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
 vec2 skyUV(vec3 d){ float t = asin(clamp(d.z,-1.,1.))/(PI*.5); return vec2(atan(d.y,d.x)/(2.*PI)+.5, .5+.5*sign(t)*sqrt(abs(t))); }
 vec3 skyAt(vec3 d, float lod){ return textureLod(uSkyTex, skyUV(d), lod).rgb; }
 /** Light under which a drawn-on colour (lines, layers, marks) looks equally strong by day and by night */
 float flat_(){ return .66/uExpo; }
 vec3 irradiance(vec3 n){ return max(uSH[0]*.282095+uSH[1]*.488603*n.y+uSH[2]*.488603*n.z+uSH[3]*.488603*n.x+uSH[4]*1.092548*n.x*n.y+uSH[5]*1.092548*n.y*n.z+uSH[6]*.315392*(3.*n.z*n.z-1.)+uSH[7]*1.092548*n.x*n.z+uSH[8]*.546274*(n.x*n.x-n.y*n.y), 0.); }
+vec4 noise(vec2 p){ return texture(uNoise, p); }
 float tap(sampler2DShadow m, vec3 s){ return texture(m, s); }
 float pcf(sampler2DShadow m, vec3 s, float r){ vec2 d = 1./vec2(textureSize(m,0)); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; vec2 u = vec2(cos(a), sin(a))*r*d, w = vec2(-u.y, u.x);
   return (tap(m, s+vec3(u,0.))+tap(m, s-vec3(u,0.))+tap(m, s+vec3(w,0.))+tap(m, s-vec3(w,0.))+tap(m, s+vec3((u+w)*.35,0.)))*.2; }
+/** The nearest map with edges that widen with the distance to what casts the shadow, as the sun is not a point */
+float soft(sampler2DShadow m, vec3 s){
+#if TIER > 1
+  mat4 M = uShM[0]; float k = .5*length(vec3(M[0][2],M[1][2],M[2][2])), t = .9/uShT.x; vec2 d = 1./vec2(textureSize(m,0)); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; vec2 u = vec2(cos(a), sin(a))*d, w = vec2(-u.y, u.x);
+  float r1 = .10*t, r2 = .44*t, f1 = 2.*tap(m, s-vec3(u*r1,5.*k)), f2 = tap(m, s+vec3(w*r2,-20.*k))+tap(m, s-vec3(w*r2,20.*k)), r = max(mix(1.3, max(r1,1.3), clamp(2.-f1,0.,1.)), mix(1.3, max(r2,1.3), clamp(2.-f2,0.,1.)));
+  if (r > 1.8) { float v = 0.; for (int i = 0; i < 9; i++) { float g = a+float(i)*2.399963, q = sqrt((float(i)+.5)/9.)*r*1.35; v += tap(m, s+vec3(cos(g)*d.x*q, sin(g)*d.y*q, 0.)); } return v/9.; }
+#endif
+  return pcf(m, s, 1.3); }
 /** Sun visibility from three nested shadow maps; outside them everything is lit */
-float sunShadow(vec3 p, vec3 n){
-  if (uSunCol.g < 1e-4) return 0.;
+float cloudShade(vec3 p){ if (uCloudS.x < .01) return 1.; vec2 c = (p.xy+uSunDir.xy/max(uSunDir.z,.12)*900.)*.00041+uCloudS.yz; vec4 t = noise(c); float n = t.r*.84+t.g*.16, k = mix(.84,.27,uCloudS.x); return 1.-.86*smoothstep(.1,.32,uCloudS.x)*smoothstep(k-.05,k+.13,n); }
+float mapShadow(vec3 p, vec3 n);
+float sunShadow(vec3 p, vec3 n){ if (uSunCol.g < 1e-4) return 0.; float s = mapShadow(p,n); return s > 0. ? s*cloudShade(p) : 0.; }
+float mapShadow(vec3 p, vec3 n){
   float nl = 1.-abs(dot(n, uSunDir)); vec3 q = (uShM[0]*vec4(p+n*uShT.x*(1.+2.*nl),1.)).xyz*.5+.5; vec3 e = abs(q-.5);
-  if (max(e.x,e.y) < .49 && e.z < .5) return pcf(uSh0, q-vec3(0,0,.00006), 1.3);
+  if (max(e.x,e.y) < .49 && e.z < .5) return soft(uSh0, q-vec3(0,0,.00006));
   q = (uShM[1]*vec4(p+n*uShT.y*(1.+2.*nl),1.)).xyz*.5+.5; e = abs(q-.5); if (max(e.x,e.y) < .49 && e.z < .5) return pcf(uSh1, q-vec3(0,0,.0001), 1.1);
   q = (uShM[2]*vec4(p+n*uShT.z*(1.+2.*nl),1.)).xyz*.5+.5; e = abs(q-.5); if (max(e.x,e.y) < .49 && e.z < .5) return pcf(uSh2, q-vec3(0,0,.0002), 1.);
   return 1.; }
-float groundAO(vec2 p){ vec2 q = (p-uBoard.xy)/uBoard.zw; vec2 e = abs(q-.5); return max(e.x,e.y) > .5 ? 1. : mix(texture(uAO, q).r, .88, uPast); }
-/** Street lamps at night: pools of light on the ground, fading up the walls */
-vec3 lampLight(vec3 p, vec3 n){ if (uNight < .02) return vec3(0.); vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); if (max(e.x,e.y) > .5) return vec3(0.); float h = p.z-texture(uHgt,q).r; return uLampC*texture(uAO,q).g*smoothstep(13.,2.,h)*(.42+.58*max(n.z,0.))*uNight*.30; }
-vec4 noise(vec2 p){ return texture(uNoise, p); }
+float skyAO(vec2 p){ vec2 q = (p-uBoard.xy)/uBoard.zw; vec2 e = abs(q-.5); return max(e.x,e.y) > .5 ? 1. : mix(texture(uAO, q).r, .88, uPast); }
+/** Street lamps: L holds the sum of their light at a place, its direction and its warmth */
+vec3 lampCol(vec4 L){ return .115*mix(vec3(1.0,.89,.72), vec3(1.25,.62,.22), clamp(L.a/max(L.r,1e-4),0.,1.)); }
+vec3 lampOn(vec4 L, vec3 n, float h){ if (uNight < .02 || L.r < 1e-4) return vec3(0.); vec2 d = L.gb/L.r; float k = length(d), up = sqrt(max(1.-min(k*k,.98),.02)); vec3 D = vec3(d, up*clamp(1.-h/8.,-.4,1.)); float s = length(D); return lampCol(L)*L.r*smoothstep(11.,3.,h)*(s*max((dot(n,D/s)+.08)/1.08,0.)+(1.-s)*.4)*uNight; }
+vec3 lampLight(vec3 p, vec3 n){ vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); return uNight < .02 || max(e.x,e.y) > .5 ? vec3(0.) : lampOn(texture(uLampT,q), n, p.z-texture(uAO,q).b); }
+/** Light from the surroundings on a surface: sky as far as it is seen from this side, sunlit walls, the ground in front. open: share of the sky */
+vec3 around(vec3 p, vec3 n, float ao, out float open){ vec3 sky = irradiance(n); sky = mix(sky, vec3(dot(sky,vec3(.3,.5,.2))), .12); vec2 q = (p.xy+n.xy*uGiS.x*.55-uBoard.xy)/uBoard.zw, e = abs(q-.5); float dn = .5-.5*n.z; open = 1.; if (max(e.x,e.y) > .5) return sky*ao+uGroundCol*dn*(.35+.65*ao);
+  vec4 G = texture(uAO,q); float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,14.,h)); vec3 c = uNight < .02 ? vec3(0.) : lampOn(texture(uLampT,q),n,h);
+  if (n.z > .93) { if (h < 40.) c += texture(uGiA,vec2(q.x,y)).rgb*(.10+.45*(1.-au))*(1.-high)*(1.-uPast)*ao; s = au; } // level surfaces need neither the sides nor the ground
+  else { if (high < 1.) { float t = clamp((h-GI0)/(GI1-GI0),0.,1.); vec4 A = texture(uGiA,vec2(q.x,y+(t > .5 ? .5 : 0.))), B = texture(uGiB,vec2(q.x,y+(t > .5 ? .5 : 0.)));
+      if (t > .02 && t < .98) { float o = t > .5 ? 0. : .5, k = t > .5 ? 1.-t : t; A = mix(A,texture(uGiA,vec2(q.x,y+o)),k); B = mix(B,texture(uGiB,vec2(q.x,y+o)),k); }
+      s = mix(mix(clamp(A.a*(1.+1.57*dot(B.zw,n.xy)),0.,1.25),1.,high), au, up*up); c += A.rgb*(max(.3183*length(n.xy)+.5*dot(B.xy,n.xy),0.)+up*(.10+.45*(1.-au)))*(1.-high)*(1.-uPast)*ao; }
+    c += mix(textureLod(uGiG, q+n.xy*h*.7/uBoard.zw, log2(1.+h*.9/uGiS.x)).rgb,uGroundCol,uPast)*dn*(.35+.65*ao); }
+  s = mix(s, .9, uPast); open = min(s,1.); return c+sky*s*ao; }
 float ggx(float nh, float a){ float a2 = a*a, d = nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
 vec3 envBRDF(vec3 f0, float r, float nv){ vec4 c = r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a = min(c.x*c.x, exp2(-9.28*nv))*c.x+c.y; vec2 k = vec2(-1.04,1.04)*a+c.zw; return f0*k.x+k.y; }
 /** Outgoing light of a surface. ao: sky visibility, sun: sun visibility (0-1) */
 vec3 shade(vec3 alb, vec3 n, vec3 p, float rough, float metal, float ao, float sun){
   vec3 vw = normalize(uCam-p); float nl = max(dot(n,uSunDir),0.), nv = max(dot(n,vw),.02); vec3 f0 = mix(vec3(.04), alb, metal), d = alb*(1.-metal);
-  float bounce = clamp(.5-.5*n.z,0.,1.); vec3 ir = irradiance(n); ir = mix(ir, vec3(dot(ir,vec3(.3,.5,.2))), .25)*1.05; vec3 e = uSunCol*nl*sun+ir*ao+uGroundCol*bounce*(.35+.65*ao)+lampLight(p,n);
+  float open; vec3 amb = around(p,n,ao,open), key = uSunCol*nl*sun, e = key+amb; soft_ = dot(amb,vec3(.3,.59,.11))/max(dot(e,vec3(.3,.59,.11)),1e-6);
   vec3 h = normalize(vw+uSunDir); float a = max(rough*rough,.004), D = ggx(max(dot(n,h),0.),a), vis = .25/mix(nl*nv, 1., .5+.5*a); vec3 F = f0+(1.-f0)*pow(1.-max(dot(vw,h),0.),5.);
-  vec3 r = reflect(-vw,n); vec3 env = mix(uGroundCol*1.5, skyAt(vec3(r.xy,abs(r.z)+.02), rough*6.), smoothstep(-.12,.1,r.z));
-  return d*e+min(D*vis,40.)*F*uSunCol*nl*sun*PI*.32+env*envBRDF(f0,rough,nv)*ao; }
-vec3 fog(vec3 c, vec3 p){ vec3 d = p-uCam; float L = length(d); vec3 r = d/max(L,1e-3); float a = max(min(uCam.z,p.z)-uFog.w,0.)/900., b = max(max(uCam.z,p.z)-uFog.w,0.)/900., dens = uFog.x*(b-a < .002 ? exp(-a) : (exp(-a)-exp(-b))/(b-a)); float f = 1.-exp(-pow(L*dens,1.12)); vec3 s = skyAt(normalize(vec3(r.xy, max(r.z,.0)+.03)), 2.); return mix(c, s*mix(vec3(1.), vec3(.93,.97,1.04), .5), f); }
+  vec3 r = reflect(-vw,n); vec3 env = mix(uGroundCol*1.5, rough > .74 ? irradiance(vec3(r.xy,abs(r.z))) : skyAt(vec3(r.xy,abs(r.z)+.02), rough*6.), smoothstep(-.12,.1,r.z));
+  return d*e+min(D*vis,40.)*F*uSunCol*nl*sun*PI*.32+env*envBRDF(f0,rough,nv)*ao*(.25+.75*open); }
+vec3 fog(vec3 c, vec3 p){ vec3 d = p-uCam; float L = length(d); vec3 r = d/max(L,1e-3); float a = max(min(uCam.z,p.z)-uFog.w,0.)/900., b = max(max(uCam.z,p.z)-uFog.w,0.)/900., dens = uFog.x*(b-a < .002 ? exp(-a) : (exp(-a)-exp(-b))/(b-a)); float f = 1.-exp(-pow(L*dens,1.12)); if (f < .003) return c; vec3 s = skyAt(normalize(vec3(r.xy, max(r.z,.0)+.03)), 2.); return mix(c, s*mix(vec3(1.), vec3(.93,.97,1.04), .5), f); }
 vec3 snowy(vec3 alb, float up, vec2 p, inout float rough){ float s = smoothstep(.35,.75, up+(noise(p*.09).r-.5)*.5)*uSnow; rough = mix(rough,.75,s); return mix(alb, vec3(.86,.89,.93), s); }
 `;
 

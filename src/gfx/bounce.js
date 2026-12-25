@@ -1,0 +1,42 @@
+// Light between the buildings. Once per change of sun or weather it works out, on a coarse grid over the whole board, how
+// much sky each place sees and from which side, and what the sunlit ground and walls around it throw back. Drawing a frame
+// then only reads the result, so the light is directional everywhere and costs a few texture reads.
+import * as THREE from 'three';
+import { U, HEAD, LIGHT, pass, plain, QUAD } from './common.js';
+
+const T0 = '#define TIER 0\n';
+const FLAT = { depthTest: false, depthWrite: false }, H16 = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+const TILES = 14;
+/** Height above which the sun is seen, for every place: the outline of shadows without a shadow map */
+const REACH = `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uH; uniform vec3 uL; uniform vec2 uSz; uniform float uC;
+void main(){ vec2 d = normalize(uL.xy+1e-5); float sl = uL.z/max(length(uL.xy),1e-4), m = -1e3; for (int i = 1; i < 44; i++) { float r = float(i)*uC*(.55+float(i)*.012); vec2 q = vUv+d*r/uSz; if (max(abs(q.x-.5),abs(q.y-.5)) > .5) break; m = max(m, textureLod(uH,q,0.).g-sl*r); if (sl*r > 95.) break; } o = vec4(m,0.,0.,1.); }`;
+/** Light leaving the ground and the roofs */
+const GLOW = `${T0}${HEAD}${LIGHT} in vec2 vUv; out vec4 o; uniform sampler2D uTop, uReach, uMapG; void main(){ vec2 h = texture(uHgt,vUv).rg; float z = h.g, roof = smoothstep(1.5,3.,h.g-h.r), lit = smoothstep(-1.2,1.2,z-texture(uReach,vUv).r); vec4 g = texture(uMapG,vUv); vec3 alb = mix(srgb(g.rgb), vec3(.27,.26,.25), roof); alb = mix(alb, vec3(.8,.83,.87), uSnow*.9);
+  vec2 p = uBoard.xy+vUv*uBoard.zw; vec3 e = uSunCol*max(uSunDir.z,0.)*lit+irradiance(vec3(0,0,1))*mix(texture(uAO,vUv).r,1.,roof); vec4 L = texture(uLampT,vUv); e += lampCol(L)*L.r*sqrt(max(1.-dot(L.gb,L.gb)/max(L.r*L.r,1e-5),0.05))*uNight*(1.-roof); o = vec4(alb*e,1.); }`;
+/** What surrounds a place at two heights: light from the walls (rgb) and its side, share of the sky and its side */
+const ROUND = `${T0}${HEAD}${LIGHT} in vec2 vUv; layout(location=0) out vec4 oA; layout(location=1) out vec4 oB; uniform sampler2D uReach; uniform float uC; uniform int uN;
+float F(float e){ return .5*e+.25*sin(2.*e); }
+void main(){ float lay = step(.5,vUv.y); vec2 q = vec2(vUv.x, vUv.y*2.-lay), h = texture(uHgt,q).rg; float z = h.r+mix(GI0,GI1,lay); bool inside = h.g > z && h.g-h.r > 2.5; vec3 A = vec3(0.); vec2 v = vec2(0.), sv = vec2(0.); float al = 1e-5, sk = 1e-5;
+  for (int i = 0; i < uN; i++) { float f = (float(i)+.37)*6.2831853/float(uN); vec2 d = vec2(cos(f),sin(f)); float m = 0., e0 = 0., r = uC*.8; bool in_ = inside;
+    for (int k = 0; k < 10; k++, r *= 1.42) { vec2 p = q+d*r/uBoard.zw; if (max(abs(p.x-.5),abs(p.y-.5)) > .5) break; vec2 t = textureLod(uHgt,p,0.).rg; bool wall = t.g-t.r > 2.; if (in_) { if (!wall || t.g < z) in_ = false; else continue; } float s = (t.g-z)/r; if (s <= m) continue;
+      float e1 = atan(s), w = F(e1)-F(e0); vec2 pq = p-d*uC*.9/uBoard.zw; float zb = max(z+r*m,t.r), lit = clamp((t.g-max(zb,textureLod(uReach,pq,0.).r))/max(t.g-zb,.5),0.,1.); vec3 gl = textureLod(uGiG,pq,1.).rgb, L = wall ? vec3(.47,.425,.36)*(uSunCol*max(dot(-d,uSunDir.xy),0.)*lit+irradiance(vec3(-d,0.))*.55+gl*.5) : gl; A += L*w; float l = dot(L,vec3(.3,.59,.11))*w; v += d*l; al += l; m = s; e0 = e1; }
+    float w = .785398-F(e0); sk += w; sv += d*w; }
+  oA = vec4(A*2./float(uN), sk/(float(uN)*.785398)); oB = vec4(v/al, sv/sk); }`;
+
+export class Bounce {
+  /** hgt: heights (ground, top); map: picture of the whole ground */
+  constructor(e, fields, map) {
+    this.e = e; const low = !e.level, C = (this.C = low ? 6 : 4), [bw, bh] = [U.uBoard.value.z, U.uBoard.value.w], W = (this.W = Math.round(bw / C)), H = (this.H = Math.round(bh / C)), rt = (o) => new THREE.WebGLRenderTarget(W, H * 2, { ...H16, count: 2, ...o });
+    this.a = rt(); this.b = rt(); this.reach = new THREE.WebGLRenderTarget(W, H, { ...H16, format: THREE.RedFormat }); this.glow = new THREE.WebGLRenderTarget(W, H, { ...H16, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }); U.uGiG.value = this.glow.texture; U.uGiS.value.set(C, H, bw, bh);
+    const u = { uH: { value: fields.height }, uL: U.uSunDir, uSz: { value: new THREE.Vector2(bw, bh) }, uC: { value: C }, uReach: { value: this.reach.texture }, uMapG: { value: map }, uN: { value: low ? 12 : 16 } };
+    this.mReach = plain(QUAD, REACH, u, FLAT); this.mGlow = plain(QUAD, GLOW, { ...U, ...u }, FLAT); this.mRound = plain(QUAD, ROUND, { ...U, ...u }, FLAT); this.key = ''; this.tile = -1;
+  }
+  /** What the result depends on, rounded so that it changes only when the picture would */
+  state() { const s = U.uSunDir.value, c = U.uSunCol.value, h = U.uSH.value[0], q = (v) => (v > 1e-5 ? Math.round(Math.log(v) * 14) : -999); return [s.x * 110, s.y * 110, s.z * 110].map(Math.round).join() + [c.x, c.y, c.z, h.x, h.z].map(q).join() + Math.round(U.uSnow.value * 8) + Math.round(U.uNight.value * 12); }
+  /** A little of the work per frame; all of it when `now`. Returns true while there is more to do */
+  update(now) {
+    const r = this.e.r; if (this.tile < 0) { const k = this.state(); if (k === this.key) return false; now ||= !this.key; this.key = k; pass(r, this.mReach, this.reach); pass(r, this.mGlow, this.glow); this.tile = 0; if (!now) { r.setRenderTarget(null); return true; } }
+    const t = this.b, h = Math.ceil((this.H * 2) / TILES); for (; this.tile < TILES; ) { t.scissorTest = true; t.scissor.set(0, this.tile * h, this.W, h); pass(r, this.mRound, t); this.tile++; if (!now) break; } r.setRenderTarget(null);
+    if (this.tile < TILES) return true; this.tile = -1; this.b = this.a; this.a = t; U.uGiA.value = t.textures[0]; U.uGiB.value = t.textures[1]; return now ? this.state() !== this.key : true;
+  }
+}

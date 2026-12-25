@@ -23,7 +23,7 @@ void main(){ int m = int(vT+.5); vec3 n = normalize(vN), v = normalize(vP-uCam),
   else if (m == 5) { vec3 r = reflect(v,n); o = vec4(fog(mirror(r,ao)*.8,vP),1.); return; } else if (m == 6) { alb = vC; metal = .9; rough = .25; } else if (m == 8) { vec2 q = vUv*vec2(256.,32.), c = (floor(q)+.5)/vec2(256.,32.), f = fwidth(q); float far = smoothstep(.3,.7,max(f.x,f.y)), l = length(fract(q)-.5); q = mix(c,vUv,far); q = vec2(q.x*.5+fract(vB.w), (floor(vB.w)+1.-q.y)/48.); // lamps in rows when near
     float t = mix(textureLod(uSigns,q,1.).r*smoothstep(.52,.24,l)*1.9, texture(uSigns,vec2(vUv.x*.5+fract(vB.w),(floor(vB.w)+1.-vUv.y)/48.)).r, far); alb = vec3(.012); em = vec3(1.,.50,.05)*t*(.55+uSunCol.g*.35)*step(0.,vB.w); coat = .3; } else { alb = vC*vC*1.1; rough = .6; }
   alb = snowy(alb,n.z,vP.xy,rough); coat *= 1.-uSnow*max(n.z,0.); vec3 c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (coat > 0.) { vec3 r = reflect(v,n); float k = max(-dot(v,n),0.), f = min(.045+.955*pow(1.-k,5.),.34)*coat*smoothstep(0.,.12,k); vec3 h = normalize(uSunDir-v); c = c*(1.-f)+mirror(r,ao)*f+uSunCol*sun*pow(max(dot(n,h),0.),520.)*3.*coat; }
-  if (vE.w < .5) c *= 1.18; o = vec4(fog(c,vP),1.); }`;
+  if (vE.w < .5) c *= 1.18; o = vec4(fog(c,vP),soft_); }`;
 const DEPTH = 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 /** Picture and materials of one model. draw(B, W, make) gives the drawing */

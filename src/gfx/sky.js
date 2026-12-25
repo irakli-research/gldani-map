@@ -20,15 +20,18 @@ vec3 atmos(vec3 d){
     vec3 tr = exp(-tau(od+ol))*sh; R += tr*q.x; M += tr*q.y; MS += exp(-tau(od*.75))*(q.x*BR+q.y*4.e-6)*smoothstep(-.18,.35,cs); }
   vec3 c = 27.*(R*BR*pr+M*4.e-6*pm)+MS*vec3(.50,.51,.52)*1.75;
   c = mix(c, vec3(dot(c,vec3(.3,.5,.2)))*vec3(.98,1.,1.03)*(1.05-.25*gz), uCloudK);
-  vec3 night = mix(vec3(.0052,.0062,.0095), vec3(.0011,.0019,.0044), smoothstep(-.02,.55,gz))*(1.+uMoonK*2.2)*mix(1.,1.7,uCloudK); return c+night*uNightK; }`;
+  vec3 night = mix(vec3(.0060,.0055,.0066), vec3(.0008,.0013,.0030), smoothstep(-.02,.42,gz))*(1.+uMoonK*2.2)*mix(1.,1.7,uCloudK); return c+night*uNightK; }`;
 
 /** Direct light at a moment: where it comes from, its colour from the air mass, and the share that gets through, from measured direct radiation where the forecast has it */
 export function daylight(L, w, bearing) {
   const R = Math.PI / 180, dir = (o) => { const a = (o.az - bearing) * R, e = o.alt * R; return [Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e)]; }, s = dir(L.sun), m = dir(L.moon), cover = clamp((w?.cloud ?? 25) / 100), over = smooth(0.62, 1, cover), alt = L.sun.alt, night = 1 - smooth(-10, -1.5, alt), turb = 1.1 + 2.2 * clamp(((w?.pm25 ?? 14) - 8) / 60) + 2 * (w?.fog ?? 0), moonUp = smooth(-2, 12, L.moon.alt) * L.moon.lit;
   const beam = alt <= -0.8 ? 0 : clamp(w?.direct != null && w.direct + w.diffuse > 25 ? (w.direct / (w.direct + w.diffuse)) * 1.18 : 1 - cover ** 1.7 * 0.96), am = 1 / (Math.sin(Math.max(alt, 0.1) * R) + 0.15 * (Math.max(alt, 0.1) + 3.9) ** -1.25), tr = [5.8, 13.5, 33.1].map((b, i) => Math.exp(-(b * 1e-6 * 8000 + 4.4e-6 * 1200 * turb + [0.65, 1.88, 0.085][i] * 1e-6 * 15000) * am)), up = smooth(-0.9, 1.2, alt);
   const sun = tr.map((v) => v * 5.4 * beam * up); let key = s, col = sun; if (alt < -3 && L.moon.alt > 4) { key = m; const k = 0.03 * L.moon.lit * smooth(4, 20, L.moon.alt) * (1 - cover * 0.9) * smooth(-3, -9, alt); col = [k * 0.62, k * 0.78, k * 1.1]; }
-  if (key[2] < 0.035) { key = [key[0], key[1], 0.035]; const l = Math.hypot(...key); key = key.map((v) => v / l); } return { s, m, sun, key, col, cover, over, night, moonUp, turb, alt };
+  if (key[2] < 0.035) { key = [key[0], key[1], 0.035]; const l = Math.hypot(...key); key = key.map((v) => v / l); } return { s, m, sun, key, col, cover, over, night, moonUp, turb, alt, beam };
 }
+
+/** Under broken clouds the measured beam is an average: how much brighter the sun is in the gaps, 0 where the clouds throw no shadows of their own */
+export const gaps = (cover, beam, alt) => (alt > 2 && cover > 0.12 && cover < 0.93 ? Math.max(1, Math.min(1 / Math.max(beam, 0.05), 1 / (1 - 0.86 * cover * smooth(0.1, 0.32, cover)))) : 0);
 
 export class Sky {
   constructor(renderer) {
@@ -57,8 +60,9 @@ void main(){ vec4 q = uInv*vec4(vP,1.,1.); vec3 d = normalize(q.xyz/q.w-uCam); v
     if (!this.L) { this.r.readRenderTargetPixels(this.small, 0, 0, 32, 32, this.buf); this.r.setRenderTarget(null); return go(); } // later changes read back without making the picture wait
     this.r.setRenderTarget(null); this.reading = true; this.r.readRenderTargetPixelsAsync(this.small, 0, 0, 32, 32, this.buf).then(go, go).then(() => { this.reading = false; this.changed?.(); if (this.want !== now) this.update(...this.want); }); return this;
   }
-  finish({ m, sun, key, col, cover, night, moonUp, alt }, L, w) {
+  finish({ m, sun, key, col, cover, night, moonUp, alt, beam }, L, w) {
     this.harmonics();
+    const gap = gaps(cover, beam, alt), wind = (w?.wind ?? 2) * 0.00041 * 2, ang = w?.windAng ?? 0.7, sec = ((L.ms ?? 0) / 1000) % 1e5; U.uCloudS.value.set(gap ? cover : 0, -Math.cos(ang) * wind * sec, -Math.sin(ang) * wind * sec); if (gap) col = col.map((v) => v * gap);
     U.uSunDir.value.set(...key); U.uSunCol.value.set(...col); U.uNight.value = night; this.du.uCover.value = cover; this.du.uSunDisc.value.set(...sun.map((v) => v * (alt > -1.5 ? 1 : 0))); this.du.uMoon.value.set(...m, moonUp); this.du.uAmb.value.copy(this.up).multiplyScalar(0.33);
     const g = this.up.clone().multiplyScalar(0.85).add(new THREE.Vector3(...col).multiplyScalar(Math.max(key[2], 0))); U.uGroundCol.value.set(g.x * 0.2, g.y * 0.19, g.z * 0.165).multiplyScalar(1 + 1.2 * U.uSnow.value);
     const vis = clamp(w?.vis ?? 26000, 250, 36000); U.uFog.value.set(1.15 / vis, 0, 0, 40);

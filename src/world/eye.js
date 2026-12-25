@@ -12,14 +12,15 @@ export class Eye {
   constructor(w) { this.w = w; this.k = null; this.goal = 0; this.at = -1e9; this.key = ''; }
   /** Share of the picture that no sun reaches, 0 to 1; the sky counts as light */
   shade() {
-    const { w } = this, { e } = w, s = U.uSunDir.value; if (s.z < 0.02 || U.uSunCol.value.y < 1e-3) return 1; let n = 0;
+    const { w } = this, { e } = w, s = U.uSunDir.value; if (s.z < 0.02 || U.uSunCol.value.y < 1e-3) return 1; if (U.uNight.value > 0.5) return 0; let n = 0;
     for (const [u, v] of PTS) { const h = w.pick(u * e.W, v * e.H); if (!h) continue; const o = w.eye, L = Math.hypot(o[0] - h.x, o[1] - h.y, o[2] - h.z) || 1, q = [0, 1, 2].map((i) => [h.x, h.y, h.z][i] + ((o[i] - [h.x, h.y, h.z][i]) / L) * 0.6); if (!w.sees(q[0], q[1], q[2], 1.6, [q[0] + s.x * 400, q[1] + s.y * 400, q[2] + s.z * 400])) n++; } return n / PTS.length;
   }
   /** now: without the slow adjustment. Returns true while the eye is still adjusting */
   update(t, now) {
     const { w } = this, { sky, post } = w.e, v = w.view, near = 1 - smooth(110, 420, v.dist), s = U.uSunDir.value;
-    if (now || t - this.at > 240) { const key = near ? [v.x, v.y, v.z, v.dist, v.az, v.el, s.x * 50, s.y * 50, s.z * 50].map((q) => q.toFixed(1)).join() : ''; if (key !== this.key) { this.key = key; this.goal = near ? near * smooth(0.3, 0.95, this.shade()) : 0; } this.dt = 0; this.at = t; }
+    if (now || t - this.at > 240) { const key = near ? [v.x, v.y, v.z, v.dist, v.az, v.el, s.x * 50, s.y * 50, s.z * 50].map((q) => q.toFixed(1)).join() : ''; if (key !== this.key) { this.key = key; this.goal = near ? near * smooth(0.3, 0.95, this.shade()) : 0; this.dark = near && U.uNight.value > 0.5 ? near * (1 - 0.5 * w.fields.lampAt(v.x, v.y) - 0.5 * w.fields.lampAt(w.eye[0], w.eye[1])) : 0; } this.dt = 0; this.at = t; }
     const d = Math.min(Math.max(t - (this.t ?? t), 0), 100); this.t = t; this.k = this.k == null || now ? this.goal : this.k + (this.goal - this.k) * (1 - Math.exp(-d / 420)); if (Math.abs(this.goal - this.k) < 0.004) this.k = this.goal;
-    const { gain, tint } = sky.shade, k = this.k; sky.exposure = U.uExpo.value = sky.open * (1 + (gain - 1) * k); post.f.uTint.value.set(...tint.map((q) => 1 + (q - 1) * k)); return this.k !== this.goal;
+    const { gain, tint } = sky.shade, k = this.k; this.dk = this.dk == null || now ? this.dark || 0 : this.dk + ((this.dark || 0) - this.dk) * (1 - Math.exp(-d / 900)); if (Math.abs(this.dk - (this.dark || 0)) < 0.004) this.dk = this.dark || 0; // away from lamps the eye gets used to the dark
+    sky.exposure = U.uExpo.value = sky.open * (1 + (gain - 1) * k) * (1 + 0.6 * this.dk * U.uNight.value); post.f.uTint.value.set(...tint.map((q) => 1 + (q - 1) * k)); return this.k !== this.goal || this.dk !== (this.dark || 0);
   }
 }
