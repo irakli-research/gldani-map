@@ -7,6 +7,9 @@ const FONT = '"Noto Sans Georgian", system-ui, sans-serif', PATH = {}, path = (n
 export const BLUE = '#1d4f91', LED = '#ffb22e', NIGHT = '#14110b', TTC = '#0f6b4f', MINI = '#2b5a8c', RED = '#c8202b';
 const EM = 'condensed ', f = (w, s, st = '') => `${st}${w} ${s}px ${FONT}`;
 
+/** Marks of what is only planned; everything else in the construction list carries a crane */
+export const MARK = { planned: 'clock', permit: 'doc' };
+
 export class Labels {
   constructor(canvas, world) { this.c = canvas; this.g = canvas.getContext('2d'); this.w = world; this.lang = 'ka'; this.sp = new Map(); this.st = new Map(); this.hits = []; this.pad = [0, 0, 0, 0]; this.k = 1; this.prep(); }
   prep() {
@@ -58,7 +61,7 @@ export class Labels {
     // house and block numbers on their enamel plates
     if (!S.noNum && mpp < 0.8) { const lim = walk ? 130 : clamp(900 * (0.55 / Math.max(mpp, 0.12)) ** 0.4, 300, 1300); for (const q of this.blocks) { const b = q.b, D = nr(q.x, q.y); if ((S.year && b.yr > S.year) || D > (q.big ? lim : lim * 0.3) || (!q.big && mpp > 0.16) || S.selB === b.id) continue; let { x, y, z } = q; if (D < 230 && (eye[2] < b.top + 25 || walk)) { const n = this.front(b); x = n[0]; y = n[1]; z = Math.min(n[2] + (walk ? 3.1 : 5.5), b.zt - 0.5); } this.put({ id: q.id, x, y, z, s: this.plate(b.num, q.big && mpp < 0.45), hit: { building: b.id }, gap: 2, hide: true, skip: 1.2 }); } }
     if (mpp < 1.05) { const size = clamp(15 - mpp * 5, 11, 14.5), M = [1.05, 0.8, 0.5, 0.24]; for (const s of this.streets) if (mpp < M[s.c] && nr(s.x, s.y) < 1500) this.line(s, s.c < 2 ? size : size - 1.5); }
-    for (const p of S.projects || []) { const h = p.floors && p.status !== 'done' && (p.parts || p.b) ? p.floors * 3.05 + 1 : 8; this.put({ id: `c${p.id}`, x: p.x, y: p.y, z: d.ground(p.x, p.y) + h + 2, s: this.icon('crane', { building: '#b8740f', permit: '#a85e14', planned: '#a85e14', stopped: '#5f6b70', done: '#23705f' }[p.status] || '#a85e14', S.build === p.id ? 16 : 13), hit: { build: p.id }, gap: 2 }); }
+    const names = []; for (const p of [...(S.projects || [])].sort((a, b) => !!MARK[b.status] - !!MARK[a.status])) { if (p.x == null) continue; const h = p.floors && p.status !== 'done' && (p.parts || p.b) ? p.floors * 3.05 + 1 : 8; const on = this.put({ id: `c${p.id}`, x: p.x, y: p.y, z: this.w.gz(p.x, p.y) + h + 2, s: this.icon(MARK[p.status] || 'crane', { building: '#b8740f', permit: '#b5401c', planned: '#b03a78', stopped: '#5f6b70', done: '#23705f' }[p.status] || '#a85e14', S.build === p.id ? 16 : 13), hit: { build: p.id }, gap: 2 }); if (on && MARK[p.status] && mpp < 3.4) { const q = this.under(this.nm(p), 12.5, 600, 150); names.push({ id: `ct${p.id}`, x: p.x, y: p.y, z: this.w.gz(p.x, p.y) + h + 2, s: q.s, dy: q.dy + 2, gap: 0, hit: { build: p.id } }); } } for (const q of names) this.put(q);
     for (const q of S.signs || []) { const z = d.ground(q.x, q.y) + 4, s = this.icon(q.icon, q.color, q.on ? 14 : q.small ? 9 : 12, { sq: !q.small }); this.put({ id: `g${q.id}`, x: q.x, y: q.y, z, s, hit: q.hit, gap: 1, force: q.on && !!q.hit }); if (q.text && mpp < 3.4) this.put({ id: `gt${q.id}`, x: q.x, y: q.y, z, ...this.under(q.text, 12.5, 600, 150), hit: q.hit }); }
     for (const l of S.free || []) this.put(l);
     // fade and paint, back to front

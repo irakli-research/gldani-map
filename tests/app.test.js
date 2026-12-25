@@ -61,5 +61,7 @@ test('construction: plots, plan areas and satellite finds are complete, and ever
   const construction = json('construction');
   assert.ok(construction.projects.length > 15 && construction.areas.length > 5 && construction.seen.length > 20); const Z = construction.zones, ids = [...construction.projects, ...construction.areas, ...construction.seen].map((q) => q.id); assert.equal(new Set(ids).size, ids.length);
   for (const q of [...construction.areas, ...construction.seen]) assert.ok(Number.isFinite(q.x + q.y), q.id); for (const a of construction.areas) if (a.zone) assert.ok(Z[a.zone], `${a.id} ${a.zone}`); assert.equal(blocks.z.length, d.bin.b_kind.length); assert.ok([...blocks.z].every((c) => c === '.' || Z[blocks.zones[c.charCodeAt(0) - 97]]));
+  const soon = construction.projects.filter((p) => p.status === 'planned' || p.status === 'permit'); assert.ok(soon.filter((p) => Number.isFinite(p.x + p.y)).length > 10);
+  for (const p of construction.projects) { assert.ok(p.x == null ? !p.ring && !p.out : Number.isFinite(p.x + p.y), p.id); for (const k of p.src) assert.ok(sources[k], `${p.id} ${k}`); for (const [, date, k, s, r] of p.apps || []) { assert.match(date, /^20\d\d-\d\d(-\d\d)?$/); for (const L of [T.ka, T.en]) assert.ok(L.g.app[k] && L.g.app[s] && L.g.app[r], `${p.id} ${k}${s}${r}`); } }
 });
 test('kiosks stand clear of buildings', () => { for (const [x, y, a] of json('objects').kiosk) { assert.ok(Number.isFinite(a)); assert.ok(!model.grid.at(x, y), `${x}, ${y}`); } });
