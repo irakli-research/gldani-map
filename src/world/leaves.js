@@ -13,7 +13,7 @@ vec3 spin(vec3 v, vec3 k, float a){ float c = cos(a), s = sin(a); return v*c+cro
 float ground(vec2 p){ return texture(uAO,(p-uBoard.xy)/uBoard.zw).b; }
 void main(){ gl_Position = vec4(2.,2.,2.,1.); float q = iB.z, id = position.z, h = iB.x, W = uAir.z; int kind = int(iB.w+.5); vec2 sd = vec2(q*913.7+id*1.37, fract(q*77.7)*311.+id*7.9), f = hash22(sd); bool sail = fract(f.x*17.) > .70; float T = (4.+h*1.15+5.*f.x)*(sail ? 1.7 : 1.), t = airTime(iA.xy), ph = t/T+f.y*7., n = floor(ph), age = (ph-n)*T, t0 = t-age;
   vec2 a = hash22(sd+n*3.1), b = hash22(sd.yx*1.7+n*5.3); vec4 B0 = blown(t0); if (b.x > uFall*(.26+1.5*B0.z)) return; // most let go in a gust
-  vec2 c = hash22(sd*1.3+n*7.7+11.), d = hash22(sd.yx+n*2.9+31.); float u = mix(.08,.97,a.x), z0 = h*mix(kind == 1 ? .1 : .28,.97,u), rad = iB.y*sqrt(max(1.-pow((u-.52)/.54,2.),0.))*sqrt(mix(.3,1.,a.y)), an = c.x*6.2832; vec2 P = iA.xy+vec2(cos(an),sin(an))*rad;
+  vec2 c = hash22(sd*1.3+n*7.7+11.), d = hash22(sd.yx+n*2.9+31.); float u = mix(.08,.97,a.x), z0 = h*mix(kind == 1 ? .1 : .28,.97,u), rad = iB.y*sqrt(max(1.-(u-.52)*(u-.52)/.2916,0.))*sqrt(mix(.3,1.,a.y)), an = c.x*6.2832; vec2 P = iA.xy+vec2(cos(an),sin(an))*rad;
   float m = d.y, v = m > .45 && m < .72 ? mix(.62,.95,c.y) : mix(.72,1.3,c.y)*(sail ? .55 : 1.), th = z0/(v*(1.-.05*W)), tf = min(age,th), s = tf/th, ga = age-th; bool down = ga > 0.;
   vec4 B = blown(t), BT = blown(t0+th), M = down ? BT : B; float way = M.x-B0.x, H = max(z0*(1.-s)+(sail ? .9+.35*W : .30+.20*W)*(way-s*(BT.x-B0.x)),0.); if (down) H = 0.; vec2 dir = uAir.xy, side = vec2(-dir.y,dir.x);
   P += dir*W*mix(.6,1.1,d.x)*(sail ? 1.5 : 1.)*(.35*tf+1.3*way)*smoothstep(0.,1.4,tf)+side*W*.34*(M.w-B0.w);
