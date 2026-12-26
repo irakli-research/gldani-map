@@ -66,7 +66,7 @@ export class Rig {
   // ---- the bicycle
   /** Gets on, from where one stands or drops to the street first */
   mount(x, y, yaw) {
-    if (!this.walk && !this.enter(x, y, yaw)) return false; const { w, walk: k } = this; if (k.bike) return true; this.solids ??= new Solids(w.st, w.trees); this.near(k); const at = this.lane(k), r = new Ride({ gz: (a, b) => w.gz(a, b), blocked: (a, b) => this.blocked(a, b) || this.solids.at(a, b), calm: calm() }); if (this.last) { r.gear = this.last.gear; r.trip = this.last.trip; }
+    if (!this.walk && !this.enter(x, y, yaw)) return false; const { w, walk: k } = this; if (k.bike) return true; this.solids ??= new Solids(w.st, w.trees); this.near(k); const at = this.lane(k), r = new Ride({ gz: (a, b) => w.gz(a, b), blocked: (a, b) => this.blocked(a, b) || this.solids.at(a, b) || w.sport?.stops(a, b, 0.45), calm: calm() }); if (this.last) { r.gear = this.last.gear; r.trip = this.last.trip; }
     k.bike = r.place(at.x, at.y, at.yaw); k.look = { yaw: 0, pitch: VIEW.pitch, t: 0 }; k.from = { eye: [...w.eye], fov: w.e.cam.fov, dir: this.gaze() }; k.k = calm() ? 1 : 0; this.vw = null; this.keys.clear(); w.bike.take(r); this.cb.walk?.(true); return true;
   }
   /** Gets off and goes on walking */
@@ -91,7 +91,7 @@ export class Rig {
   blocked(x, y) { const m = this.w.d.meta; if (x < m.x0 + 6 || x > m.x1 - 6 || y < m.y0 + 6 || y > m.y1 - 6 || !this.w.d.inside(x, y)) return true; for (const [i, j] of [[0, 0], [0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]]) { const b = this.w.model.grid.at(x + i, y + j); if (b && b.kind !== 11 && b.under?.(x + i, y + j) == null) return true; } return this.w.d.lakes.some((l) => inside(l.ring, x, y)); }
   stand(x, y) { for (let r = 0; r < 70; r += 1.5) for (let i = 0, n = r ? Math.ceil(r * 1.6) + 5 : 1; i < n; i++) { const a = (i / n) * 6.2832, p = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (!this.blocked(...p)) return p; } return null; }
   look(dy, dp) { const k = this.walk; if (k.bike) { const L = k.look; L.yaw = clamp(L.yaw + dy, -VIEW.side, VIEW.side); L.pitch = clamp(L.pitch + dp, VIEW.low, VIEW.high); L.t = this.moved = performance.now(); return; } k.yaw += dy; k.pitch = clamp(k.pitch + dp, -55, 70); this.moved = performance.now(); this.cb.move?.(); }
-  step(f, s) { const k = this.walk, a = k.yaw * D, dx = Math.sin(a) * f + Math.cos(a) * s, dy = Math.cos(a) * f - Math.sin(a) * s; let go = false; if (!this.blocked(k.x + dx, k.y + dy)) { k.x += dx; k.y += dy; go = true; } else if (!this.blocked(k.x + dx, k.y)) { k.x += dx; go = true; } else if (!this.blocked(k.x, k.y + dy)) { k.y += dy; go = true; } if (go) k.bob += Math.hypot(f, s); this.moved = performance.now(); this.cb.move?.(); return go; }
+  step(f, s) { const k = this.walk, a = k.yaw * D, dx = Math.sin(a) * f + Math.cos(a) * s, dy = Math.cos(a) * f - Math.sin(a) * s, F = this.w.sport, in_ = F?.stops(k.x, k.y), no = (x, y) => this.blocked(x, y) || (!in_ && F?.stops(x, y)); let go = false; if (!no(k.x + dx, k.y + dy)) { k.x += dx; k.y += dy; go = true; } else if (!no(k.x + dx, k.y)) { k.x += dx; go = true; } else if (!no(k.x, k.y + dy)) { k.y += dy; go = true; } if (go) k.bob += Math.hypot(f, s); this.moved = performance.now(); this.cb.move?.(); return go; }
   goto(x, y) { this.vw = { x, y, t: performance.now() }; }
 
   tick(t) {

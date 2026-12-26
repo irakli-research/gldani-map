@@ -5,6 +5,7 @@ import { Body } from './body.js';
 import { Motion } from './motion.js';
 import { COLD, WARM, moves } from './who.js';
 import { Walks } from './walks.js';
+import { on } from '../sport/place.js';
 import { Town } from './town.js';
 import { Umbrellas } from './umbrella.js';
 import { U, once, pic as file, tier } from '../gfx/common.js';
@@ -21,7 +22,7 @@ export function places(w, b) {
   const { x0, y0 } = w.d.meta, out = (a) => a - Math.PI / 2, front = (x, y, a, r) => ({ x: x + Math.sin(a) * r, y: y - Math.cos(a) * r, a: out(a) });
   return {
     doors: w.model.inst.porch.map((p) => ({ ...front(p[0], p[1], p[3], 0.7), out: 3.4 })), shops: (w.shops.list || []).map((s) => ({ ...front(s.x + Math.cos(s.a) * s.m.dx, s.y + Math.sin(s.a) * s.m.dx, s.a, 0.6), out: 2.3 })), benches: (w.props.benches || []).map((p) => ({ x: p[0], y: p[1], a: p[3] })),
-    stops: w.props.halts.list.map((s) => ({ x: s.x, y: s.y, a: s.yaw, bench: s.kind.sh, busy: 1 + Math.min(s.kind.sh ? 2.4 : 1, 3) })), play: Array.from(b.p_r, (r, i) => { const pitch = !!b.p_k[i]; return { x: b.p_xy[i * 2] / 16 + x0, y: b.p_xy[i * 2 + 1] / 16 + y0, a: 0, pitch, r: Math.min((r / 8) * 0.75, pitch ? 13 : 6.5), n: pitch ? 7 : 5 }; }),
+    stops: w.props.halts.list.map((s) => ({ x: s.x, y: s.y, a: s.yaw, bench: s.kind.sh, busy: 1 + Math.min(s.kind.sh ? 2.4 : 1, 3) })), play: Array.from(b.p_r, (r, i) => { const pitch = !!b.p_k[i]; return { x: b.p_xy[i * 2] / 16 + x0, y: b.p_xy[i * 2 + 1] / 16 + y0, a: 0, pitch, r: Math.min((r / 8) * 0.75, pitch ? 13 : 6.5), n: pitch ? 7 : 5 }; }).filter((p) => !p.pitch || !w.d.sport?.list.some((q) => on(q, p.x, p.y, 3))).concat((w.d.sport?.list || []).map((q) => ({ x: q.x, y: q.y, a: 0, pitch: true, r: Math.min(q.W * 0.36, 13), n: q.W < 9 ? 3 : 7 }))),
   };
 }
 /** Slabs before the entrances and steps before the shops: how high somebody stands on them, or null */
@@ -43,7 +44,7 @@ export class Crowd {
     S.ready = (async () => {
       const [M, m, b] = await Promise.all([loadCrowd(name), (this.motion ??= loadMotion().then((x) => new Motion(x)).catch((x) => { this.motion = null; throw x; })), (this.ways ??= loadWalks().catch((x) => { this.ways = null; throw x; }))]);
       for (const id of Object.keys(M)) { const pic = await picture(file(`crowd-${id}`)), w = W[id], B = (S.bodies[id] = new Body(this.e, M[id], pic, m, moves(w))); B.w = w; B.clear(); B.send(); do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
-      if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(new Walks(b, w.d.meta), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
+      if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(new Walks(b, w.d.meta).fenced((w.d.sport?.list || []).filter((p) => p.tall || p.rail)), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
       S.cast = Object.fromEntries(Object.entries(S.bodies).map(([id, B]) => [id, { n: B.w.n, walk: B.w.walk, old: B.w.old, kid: B.w.kid, hang: B.w.hang, moves: B.moves }])); this.e.dirty = true; return S;
     })(); S.ready.catch(() => { this.drop(name); this.wait = performance.now() + 20000; }); return S.ready;
   }
