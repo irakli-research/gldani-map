@@ -269,4 +269,4 @@ def main():
     b = pack(items); open(f'{OUT}/people.bin.gz', 'wb').write(b); print(len(b) // 1024, 'KB', {f: os.path.getsize(f'{OUT}/{f}') // 1024 for f in sorted(os.listdir(OUT)) if f.startswith('people-')})
 
 
-main()
+if __name__ == '__main__': main()

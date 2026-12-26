@@ -43,6 +43,11 @@ function shore(z, R, w, { nx, ny, x0, y0, D }) {
 export async function loadDogs(breeds, base = './data/') { const b = unpack(await gunzip(await get(base + 'dogs.bin.gz'))); return Object.fromEntries(breeds.map(({ id }) => [id, Object.fromEntries(['pos', 'nor', 'col', 'bi', 'bw', 'comb', 'kind', 'idx', 'solid'].map((k) => [k, k === 'solid' ? b[`${id}_solid`][0] : b[`${id}_${k}`]]))])); }
 /** The two people at the wooden house: meshes, bones and curls (pipeline/people.py) */
 export async function loadPeople(base = './data/') { const b = unpack(await gunzip(await get(base + 'people.bin.gz'))), o = { w: {}, m: {} }; for (const k in b) o[k[0]][k.slice(2)] = b[k]; return o; }
+/** Passers-by in clothes for the cold or the warm half of the year (pipeline/crowd.py), and the recorded movements (pipeline/motion.py) */
+export async function loadCrowd(name, base = './data/') { const b = unpack(await gunzip(await get(`${base}crowd-${name}.bin.gz`))), o = {}; for (const k in b) { const i = k.indexOf('_'); (o[k.slice(0, i)] ??= {})[k.slice(i + 1)] = b[k]; } return o; }
+/** The network of ways on foot (pipeline/walks.py) */
+export const loadWalks = async (base = './data/') => unpack(await gunzip(await get(base + 'walks.bin.gz')));
+export const loadMotion = async (base = './data/') => gunzip(await get(base + 'motion.bin.gz'));
 const sample = (a, k) => a.filter((_, i) => i % k === 0);
 /** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py), and the network of driving lanes (pipeline/traffic.py) */
 export async function loadStreets(d, base = './data/') {
