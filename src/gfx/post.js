@@ -44,12 +44,16 @@ export class Post {
   soften(cam, zone) {
     const { r, z } = this, m = cam.matrixWorld.elements, { width: w, height: h } = this.col; if (!this.mOut) { Object.assign(z, zone.u); this.mOut = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uCol, uAOt; uniform float uAOk, uE; ${DEPTH} ${PLACE} ${ZONE} ${SHADE} void main(){ vec4 c = texture(uCol,vUv); float k = max(zone(place(vUv)), .004); vec3 q = c.rgb*shade(texture(uAOt,vUv).rg, c.a); if (!(dot(q,q) < 1e8)) q = vec3(0.); o = vec4(clamp(q, 0., 3./uE)*k, k); }`, z, N); this.mFocus = plain(QUAD, `#define FOCUS\n${this.fin}`, { ...this.f, ...z }, N); }
     if (!this.zt || this.zt[0].width !== w >> 1 || this.zt[0].height !== h >> 1) { this.zt?.forEach((t) => t.dispose()); this.zt = [1, 2, 3, 3].map((i) => new THREE.WebGLRenderTarget(Math.max(w >> i, 2), Math.max(h >> i, 2), half)); [z.uZ1.value, z.uZ2.value, z.uZ3.value] = this.zt.map((t) => t.texture); }
-    z.uAt.value.set(m[12], m[13], m[14]); z.uRt.value.set(m[0], m[1], m[2]); z.uUp.value.set(m[4], m[5], m[6]); z.uFw.value.set(-m[8], -m[9], -m[10]); const [a, b, c, d] = this.zt, go = (from, to, x = 0, y = 0) => { this.s.uTex.value = from.texture; this.s.uDir.value.set(x, y); pass(r, this.mSoft, to); }; pass(r, this.mOut, a); go(a, b); go(b, c); go(c, d, 1 / c.width, 0); go(d, c, 0, 1 / c.height);
+    z.uAt.value.set(m[12], m[13], m[14]); z.uRt.value.set(m[0], m[1], m[2]); z.uUp.value.set(m[4], m[5], m[6]); z.uFw.value.set(-m[8], -m[9], -m[10]); const [a, b, c, d] = this.zt; pass(r, this.mOut, a); this.soft(a, b); this.soft(b, c); this.soft(c, d, 1 / c.width, 0); this.soft(d, c, 0, 1 / c.height);
   }
+  /** One picture to another: smaller, or, with a direction, blurred along it */
+  soft(from, to, x = 0, y = 0) { this.s.uTex.value = from.texture; this.s.uDir.value.set(x, y); pass(this.r, this.mSoft, to); }
+  /** The last finished picture once more, into a target of any size */
+  again(target) { pass(this.r, this.last, target); }
   run(cam, exposure, ao, target = null, zone = null) {
     const r = this.r; this.u.uP.value.set(1 / cam.projectionMatrix.elements[0], 1 / cam.projectionMatrix.elements[5], -cam.projectionMatrix.elements[8], -cam.projectionMatrix.elements[9]); this.u.uNF.value.set(cam.near, cam.far); this.u.uAOk.value = ao ? 0.92 : 0;
     if (ao) { pass(r, this.mAO, this.ao); this.b.uTex.value = this.ao.texture; this.b.uDir.value.set(1 / this.ao.width, 0); pass(r, this.mBlur, this.ao2); this.b.uTex.value = this.ao2.texture; this.b.uDir.value.set(0, 1 / this.ao.height); pass(r, this.mBlur, this.ao); }
     this.d.uTex.value = this.col.texture; this.d.uT.value = 1.15; this.d.uE.value = exposure; for (const t of this.chain) { pass(r, this.mDown, t); this.d.uTex.value = t.texture; this.d.uT.value = 0; this.d.uE.value = 1; } r.autoClear = false; for (let i = this.chain.length - 1; i > 0; i--) { this.up.uTex.value = this.chain[i].texture; pass(r, this.mUp, this.chain[i - 1]); }
-    this.f.uE.value = exposure; this.f.uT.value = (performance.now() * 0.06) % 64 | 0; if (zone) this.soften(cam, zone); pass(r, zone ? this.mFocus : this.mFinal, target);
+    this.f.uE.value = exposure; this.f.uT.value = (performance.now() * 0.06) % 64 | 0; if (zone) this.soften(cam, zone); pass(r, (this.last = zone ? this.mFocus : this.mFinal), target);
   }
 }

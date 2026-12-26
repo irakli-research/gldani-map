@@ -4,7 +4,7 @@ const d = await board(), D = json('names'), L = tracks(D, (x, y) => d.ground(x, 
 
 test('marks: clear near the eye, gone far away, and they unfold from the ground up', () => {
   assert.equal(nearness(10, 50, 100), 1); assert.equal(nearness(200, 50, 100), 0); let was = 1; for (let D = 50; D <= 100; D += 5) { const f = nearness(D, 50, 100); assert.ok(f <= was); was = f; }
-  assert.deepEqual(arrive(0), { foot: 0, pole: 0, flag: 0, text: 0 }); assert.deepEqual(arrive(1), { foot: 1, pole: 1, flag: 1, text: 1 }); for (let a = 0.05; a < 1; a += 0.05) { const q = arrive(a); assert.ok(q.foot >= q.pole && q.pole >= q.flag && q.flag >= q.text, a); }
+  assert.deepEqual(arrive(0), { pole: 0, plate: 0, text: 0 }); assert.deepEqual(arrive(1), { pole: 1, plate: 1, text: 1 }); for (let a = 0.05; a < 1; a += 0.05) { const q = arrive(a); assert.ok(q.pole >= q.plate && q.plate >= q.text, a); }
   assert.equal(sizeOf(1), 1); assert.equal(sizeOf(0), SIZES[0]); assert.ok(sizeOf(0.5) < 1);
 });
 test('a number stands inside its block, also when the block is bent', () => {
