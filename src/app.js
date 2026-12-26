@@ -14,7 +14,7 @@ import { Rig, FOV } from './ui/camera.js';
 import { Labels, within, TTC, MINI } from './ui/labels.js';
 import { Search } from './ui/search.js';
 import { catOf } from './ui/icons.js';
-import { prepareGrowth, growthTick, loadWatch, today, Y0, Y1, SEEN } from './ui/growth.js';
+import { prepareGrowth, growthTick, loadWatch, today, Y0, Y1, STATE, SEEN } from './ui/growth.js';
 import { Maps, MAPS, PLOT } from './ui/maps.js';
 import { Ghosts } from './world/overlay.js';
 import { Interface } from './ui/interface.js';
