@@ -19,9 +19,11 @@ export class Rig {
   get view() { return this.w.view; }
   get busy() { return !!(this.fly || this.v || this.p.size || this.wheel || this.keys.size || this.follow || this.vw); }
   stop() { this.fly = null; this.v = null; this.vw = null; }
+  /** A chosen place beyond the usual edge moves the edge out, so that one can look around there and come back */
+  reach({ x, y }, room = 350) { const E = this.edge; if (!E) return; E[0] = Math.min(E[0], x < E[0] ? Math.max(x - room, -4600) : E[0]); E[1] = Math.max(E[1], x > E[1] ? Math.min(x + room, 4600) : E[1]); E[2] = Math.min(E[2], y < E[2] ? Math.max(y - room, -4600) : E[2]); E[3] = Math.max(E[3], y > E[3] ? Math.min(y + room, 4600) : E[3]); }
   /** Sets the view, kept inside the board and above the ground */
   set(v, snap) {
-    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); q.x = clamp(q.x, m.x0 - 400, m.x1 + 1100); q.y = clamp(q.y, m.y0 - 400, m.y1 + 600); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? Math.min(2, q.dist * 0.13)); if (v.z == null) q.z = snap || !Number.isFinite(q.z) ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
+    const w = this.w, m = w.d.meta, q = w.view; Object.assign(q, v); const E = this.edge ??= [m.x0 - 400, m.x1 + 1100, m.y0 - 400, m.y1 + 600]; q.x = clamp(q.x, E[0], E[1]); q.y = clamp(q.y, E[2], E[3]); q.dist = clamp(q.dist, LIMIT.near, LIMIT.far); q.el = clamp(q.el, LIMIT.low, LIMIT.top); q.az = ((q.az % 360) + 360) % 360; const g = w.gz(q.x, q.y) + (this.lift ?? Math.min(2, q.dist * 0.13)); if (v.z == null) q.z = snap || !Number.isFinite(q.z) ? g : lerp(q.z, g, 0.16); this.moved = performance.now(); this.cb.move?.();
   }
   /** Where the pointer ray meets the level plane at height z; far or missing hits are pulled in */
   plane(px, py, z) { const d = this.w.e.ray(px, py), o = this.w.eye, t = d[2] < -0.004 ? (z - o[2]) / d[2] : 1e9, L = this.view.dist * 4 + 200, k = t > 0 && t < L ? t : L; return [o[0] + d[0] * k, o[1] + d[1] * k, t > 0 && t < L]; }
@@ -54,7 +56,7 @@ export class Rig {
   }
   /** Glide to a view. Angles take the short way; long hops rise first, so the way there can be seen */
   to(v, ms = 1100) {
-    if (this.walk) this.leave(false); this.stop(); const a = { ...this.view }, b = { ...a, ...v }; b.z = v.z ?? this.w.gz(b.x, b.y) + Math.min(2, b.dist * 0.13); if (!ms || calm()) { this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2; return this.set(b); } this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2;
+    if (this.walk) this.leave(false); this.stop(); const a = { ...this.view }, b = { ...a, ...v }; this.reach(b); b.z = v.z ?? this.w.gz(b.x, b.y) + Math.min(2, b.dist * 0.13); if (!ms || calm()) { this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2; return this.set(b); } this.lift = v.z != null ? v.z - this.w.gz(b.x, b.y) : 2;
     const far = Math.hypot(b.x - a.x, b.y - a.y), hop = Math.max(0, far * 0.75 - Math.max(a.dist, b.dist)); this.fly = { a, b, da: wrap(b.az - a.az), t0: performance.now(), ms: ms * clamp(0.75 + far / 1400, 0.8, 1.9), hop };
   }
   // ---- walking

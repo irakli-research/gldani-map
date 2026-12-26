@@ -1,14 +1,13 @@
-"""Heritage of old Gldani from the state register (CC0, nsdi.gov.ge records 257 and 202): the page in the district panel and the church that stands inside the frame.
+"""Heritage of old Gldani from the state register (CC0, nsdi.gov.ge records 257 and 202): the page in the district panel and the marks on the map, most of them beyond the frame.
 
-The texts are short retellings of the register. Settlements and burial grounds never get coordinates here: an exact point invites digging.
+The texts are short retellings of the register. Points that it marks as "to be verified" say so in the app. Irakli chose to show every place exactly (2026-12-26).
 Run alone it adds the set to public/data as it stands; enrich.py calls add() at its end."""
 import json, os
 from common import HERE, to_board
 OUT = os.path.join(HERE, '..', 'public', 'data')
 SRC = {'title': 'Immovable cultural heritage monuments and objects (National Spatial Data Infrastructure, records 257 and 202), read 2026-12-26', 'url': 'https://nsdi.gov.ge/ka/catalog/list', 'licence': 'CC0 1.0', 'attribution': 'National Agency for Cultural Heritage Preservation of Georgia'}
-RUIN = 'heritage-20087'
 CHURCHES = [
-    dict(id=20087, place=RUIN, ka='ღვთისმშობლის ეკლესია', en='Church of the Mother of God', when_ka='VIII–IX საუკუნეები', when_en='8th–9th century', text_ka='პატარა დარბაზული ეკლესია, 5.9 × 4.5 მ, ნაგებია რიყის ქვითა და ქვიშაქვით. სრული სიმაღლით მხოლოდ აღმოსავლეთის კედელი დგას.', text_en='A small single-nave church, 5.9 × 4.5 m, of river stone and sandstone. Only the east wall still stands to its full height.'),
+    dict(id=20087, ka='ღვთისმშობლის ეკლესია', en='Church of the Mother of God', when_ka='VIII–IX საუკუნეები', when_en='8th–9th century', text_ka='პატარა დარბაზული ეკლესია, 5.9 × 4.5 მ, ნაგებია რიყის ქვითა და ქვიშაქვით. სრული სიმაღლით მხოლოდ აღმოსავლეთის კედელი დგას.', text_en='A small single-nave church, 5.9 × 4.5 m, of river stone and sandstone. Only the east wall still stands to its full height.'),
     dict(id=5061, monument=True, ka='წმ. გრიგოლ ღვთისმეტყველის ეკლესია', en='Church of St Gregory the Theologian', when_ka='IX–X საუკუნეები', when_en='9th–10th century', text_ka='სამეკლესიანი ბაზილიკა სოფელ გლდანის ჩრდილოეთით, ძველ სასაფლაოზე, 11.1 × 10.7 მ. ნაგებია ქვიშაქვის თანაბარი კვადრებით. კონტრფორსები XVIII–XIX საუკუნეებში მიაშენეს.', text_en='A triple-church basilica in the old cemetery north of Gldani village, 11.1 × 10.7 m, of even sandstone blocks. The buttresses were added in the 18th–19th century.'),
     dict(id=10510, ka='სომხური ეკლესია', en='Armenian church', when_ka='XIX საუკუნე', when_en='19th century', text_ka='დარბაზული ეკლესია სოფელ გლდანის დასავლეთ განაპირას, სასაფლაოზე, 7.7 × 6.1 მ. ნაგებია ქვიშაქვითა და აგურით.', text_en='A single-nave church in the cemetery on the western edge of Gldani village, 7.7 × 6.1 m, of sandstone and brick.'),
 ]
@@ -26,13 +25,19 @@ SITES = [
     dict(id=20110, ka='სამაროვანი კალოებში', en='Kaloebi burial ground', when_ka='შუა საუკუნეები', when_en='Middle Ages', text_ka='ქვის ბრტყელი ფილებით ნაგები ქვაყუთები, დამხრობილი აღმოსავლეთიდან დასავლეთისკენ.', text_en='Cists of flat stone slabs, laid from east to west.'),
     dict(id=20113, ka='ყორღანი', en='Kurgan', when_ka='თარიღი დაუდგენელია', when_en='Not dated', text_ka='ქვის დიდი სამარხი ყორღანი, დიამეტრი 54 მ, სიმაღლე 5 მ.', text_en='A large burial mound of stone, 54 m across and 5 m high.'),
 ]
-AT = (44.82782, 41.820267)  # the register's own point for the church inside the frame, marked there as exact
+# the register's own points (lon, lat); True: the register calls the point exact
+AT = {20087: (44.82782, 41.820267, True), 5061: (44.828935, 41.827688, True), 10510: (44.795709, 41.82436, False), 20099: (44.857894, 41.806293, False), 20100: (44.858576, 41.806031, True), 20103: (44.822205, 41.817566, False), 24725: (44.844087, 41.79067, False), 47716: (44.817431, 41.825425, True),
+      20101: (44.823048, 41.826966, False), 20107: (44.803398, 41.831466, False), 26510: (44.822894, 41.832547, True), 20093: (44.818624, 41.824043, False), 20105: (44.830268, 41.83354, False), 20110: (44.823097, 41.817121, False), 20113: (44.848685, 41.813921, False)}
 
 def add():
     def load(n): return json.load(open(f'{OUT}/{n}.json', encoding='utf-8'))
     def save(n, o): open(f'{OUT}/{n}.json', 'w', encoding='utf-8').write(json.dumps(o, ensure_ascii=False, separators=(',', ':')))
     d, p, s = load('district'), load('places'), load('sources'); d['heritage'] = dict(src='nsdi_heritage', churches=CHURCHES, sites=SITES); s['nsdi_heritage'] = SRC
-    c = CHURCHES[0]; x, y = (round(float(v), 1) for v in to_board(*AT)); p['p'] = [q for q in p['p'] if q['id'] != RUIN] + [dict(cat='sight', sub='church ruin', ka=c['ka'], en=c['en'], id=RUIN, x=x, y=y, src=['nsdi_heritage'], checked='2026-12-26')]
+    L = []
+    for sub, q in [('church', q) for q in CHURCHES] + [('site', q) for q in SITES]:
+        lon, lat, sure = AT[q['id']]; x, y = (round(float(v), 1) for v in to_board(lon, lat)); q['place'] = f"heritage-{q['id']}"
+        L.append(dict(cat='heritage', sub=sub, ka=q['ka'], en=q['en'], id=q['place'], x=x, y=y, src=['nsdi_heritage'], checked='2026-12-26', **({} if sure else {'pos_c': 'to be verified in the register'})))
+    p['p'] = [q for q in p['p'] if not q['id'].startswith('heritage-')] + L
     save('district', d); save('places', p); save('sources', s); print('heritage', len(CHURCHES), 'churches,', len(SITES), 'sites')
 
 if __name__ == '__main__': add()
