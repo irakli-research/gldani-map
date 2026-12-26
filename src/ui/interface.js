@@ -62,8 +62,8 @@ export class Interface {
   clear() { const W = innerWidth, H = innerHeight; return phone() ? [0, 112, W, H - this.sheetH()] : this.two ? [372, 72, W - 396, H - 92] : [this.app.s.open && !this.app.rig.walk ? 376 : 0, 72, W - 72, H - 92]; }
   /** The free part of the picture once something of this kind is chosen, in pixels */
   room(kind) { const W = innerWidth, H = innerHeight; return phone() ? [W, H - 112 - Math.min(H * 0.46, 430)] : BOARD[kind] && broad() ? [W - 768, H - 164] : [W - 448, H - 164]; }
-  pads() { const { app } = this; if (app.rig.walk || app.studio?.state) return [0, 0]; if (phone()) return [0, clamp((this.sheetH() - 104) / innerHeight, -0.2, 0.55)]; const [a, b, c, d] = this.clear(), W = innerWidth, H = innerHeight; return [(a - (W - c)) / W, (H - d - b) / H]; }
-  covers() { const W = innerWidth, H = innerHeight, [a, b, c, d] = this.clear(); return [[-50, -50, a, H + 50], [-50, -50, W + 50, b], [-50, d, W + 50, H + 50], ...(this.two ? [[c, 0, W, H]] : phone() ? [[W - 58, H - this.sheetH() - 230, W, H]] : [[W - 72, 0, W, 520]])]; }
+  pads() { const { app } = this; if (app.rig.walk || app.studio?.state) return [0, 0]; if (phone()) return [0, clamp((this.sheetH() - 104 - (/^(building|place|stop|build)$/.test(app.s.sel?.kind) ? 56 : 0)) / innerHeight, -0.2, 0.55)]; /* room above a chosen thing for its mark */ const [a, b, c, d] = this.clear(), W = innerWidth, H = innerHeight; return [(a - (W - c)) / W, (H - d - b) / H]; }
+  covers() { const W = innerWidth, H = innerHeight, [a, b, c, d] = this.clear(); return [[-50, -50, a, H + 50], [-50, -50, W + 50, b], [-50, d, W + 50, H + 50], ...(this.two ? [[c, 0, W, H]] : phone() ? [[W - 58, H - this.sheetH() - 230, W, H], [-50, d - 66, 250, d]] : [[W - 72, 0, W, 520]])]; }
 
   // ---- phone sheet
   sheetH() { return this.drag ?? [78, Math.min(innerHeight * 0.46, 430), innerHeight - 74][this.snap]; }
