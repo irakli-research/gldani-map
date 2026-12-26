@@ -239,7 +239,7 @@ for e in osm:
     if b not in ('wall', 'fence', 'retaining_wall'): continue
     g = LineString(line(e['geometry'])).intersection(BOARD)
     for s in getattr(g, 'geoms', [g]):
-        if s.geom_type == 'LineString' and s.length > 2: walls.append((3 if b == 'fence' else 0, np.array(s.simplify(.15).coords)))
+        if s.geom_type == 'LineString' and s.length > 2: walls.append(({'fence': 3, 'retaining_wall': 4}.get(b, 0), np.array(s.simplify(.15).coords)))
 print('walls by rule', nrule, 'mapped', len(walls) - nrule)
 
 # ---- trees: trunks moved off roads and walls; species from height, winter greenness and place

@@ -1,0 +1,17 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { board, json } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { MALLS, MALL_TOP } from '../src/mall/index.js'; import { DISCS } from '../src/mall/row.js'; import { BASE, ORIGIN, S } from '../src/mall/front.js'; import { SHEET, size, tile } from '../src/mall/sheet.js';
+
+const d = await board(), model = buildBuildings(d, json('blocks')), of = (f) => model.list.find((b) => b.model?.form === f), ground = (x, y) => d.ground(ORIGIN[0] + x, ORIGIN[1] + y) - BASE, parts = Object.fromEntries(Object.entries(MALLS).map(([f, make]) => [f, make(ground).k])), each = (k, f) => { for (let i = 0; i < k.p.length; i += 3) f(k.p[i], k.p[i + 1], k.p[i + 2]); };
+
+test('the buildings by the mall are sound meshes in their places', () => {
+  for (const [f, k] of Object.entries(parts)) { const b = of(f); assert.ok(b, f); assert.deepEqual([b.model.x, b.model.y, b.model.z, b.model.a], [...ORIGIN, BASE, 0], f); assert.ok([k.p, k.n, k.u].every((a) => a.every(Number.isFinite)), f); assert.ok(k.v < 65536 && k.i.length % 3 === 0 && k.i.every((i) => i < k.v), f); assert.ok(k.c.every((c, i) => Number.isInteger(c) && c >= 0 && (i % 4 < 3 ? c < 256 : (c & 63) <= Math.max(...Object.values(S)))), f);
+    const m = f === 'annex' ? 24 : f === 'mall' ? 19 : f === 'restaurant' ? 9 : 6; let far = 0; each(k, (x, y) => { x += ORIGIN[0]; y += ORIGIN[1]; far = Math.max(far, b.bb[0] - x, x - b.bb[2], b.bb[1] - y, y - b.bb[3]); }); assert.ok(far < m, `${f} ${far}`); }
+});
+test('they stand on the ground and reach the height that the map tells', () => {
+  for (const [f, k] of Object.entries(parts)) { const b = of(f), R = b.rings[0]; let top = -1e9, low = 1e9; each(k, (x, y, z) => { top = Math.max(top, z); low = Math.min(low, z); }); const g = Math.min(...R.map((p) => d.ground(...p))) - BASE; if (b.kind !== 11) assert.ok(low < g + 0.05, `${f} floats: ${low} over ${g}`); assert.ok(b.zt - BASE <= top + 0.1 && top - (b.zt - BASE) < (f === 'annex' ? 11 : 7.6), `${f} ${top} ${b.zt - BASE}`); for (const p of R) { const h = MALL_TOP[f](p[0] - ORIGIN[0], p[1] - ORIGIN[1]); assert.ok(Number.isFinite(h) && h > 5 && h < 38, f); } }
+  assert.ok(of('tall').h > 30 && of('tall').h < 36); assert.equal(of('tall').floors, 9); assert.ok(of('mall').h > 14 && of('mall').h < 20);
+});
+test('cars fit under the round roofs of the petrol station', () => { for (const [f, { c, r, z }] of Object.entries(DISCS)) { const G = ground(...c); assert.ok(z - 1.45 - G > 4.5, f); let n = 0; const k = parts[f]; each(k, (x, y, h) => { if (Math.hypot(x - c[0], y - c[1]) > r * 0.7 && h < G + 4.4 && h > G + 1) n++; }); assert.equal(n, 0, f); } });
+test('names on them are plain lettering from our own sheet', () => {
+  const src = ['sheet', 'mall', 'row', 'look'].map((f) => readFileSync(new URL(`../src/mall/${f}.js`, import.meta.url), 'utf8')).join('\n'); for (const m of src.matchAll(/k\.sign\('(\w+)'/g)) assert.ok(SHEET.at[m[1]], m[1]); assert.ok(!/\.(png|jpe?g|webp)/.test(src)); const boxes = Object.values(SHEET.at); boxes.forEach(([x, y, w, h], i) => { assert.ok(x >= 0 && y >= 0 && x + w <= SHEET.w && y + h <= SHEET.h); boxes.forEach(([a, b, c, e], j) => assert.ok(i === j || x + w <= a || a + c <= x || y + h <= b || b + e <= y)); }); for (const n of Object.keys(SHEET.at)) { assert.ok(size(n).every((v) => v > 0)); assert.ok(tile(n).flat().every((v) => v >= 0 && v <= 1)); }
+});

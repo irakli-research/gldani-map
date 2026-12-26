@@ -19,9 +19,14 @@ EDGE = {587717099: dict(kind=7, floors=2, h=16.0, src=7), 1071336223: dict(kind=
         1062295684: dict(kind=7), 1062295685: dict(kind=7), 1062295686: dict(kind=7, floors=2, h=8.5), 1062295687: dict(kind=7, floors=2, h=9.5), 1062295688: dict(kind=7, floors=2, h=9.5), 1062295689: dict(kind=7, floors=2, h=8.5),
         1062295690: dict(kind=7), 1351917867: dict(kind=7, floors=4)}
 SPAN = dict(x=-6.0, y=-384.2, a=0.0, z=59.8)                                    # the building that crosses both avenues: three parts, one set of axes (src/bridge/form.js)
+ROW = dict(x=-40.0, y=-1500.0, a=0.0, z=20.0)
 OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors=2, year=2026),
        187776667: dict(SPAN, form='dkd', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']), 187776659: dict(SPAN, form='dkdwest', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']),
        1343570518: dict(form='shell', x=650.0, y=1015.95, a=.0091, z=98.7, h=7.0, floors=2, src=6),  # two bare storeys, unfinished, lived in: described by a resident
+       # by the metro: the mall and the row north of it, one set of axes (src/mall), heights above z after street photographs
+       **{way: dict(ROW, form=form, h=h, floors=floors, src=7) for way, form, h, floors in (
+           (587717099, 'mall', 15.0, 2), (1071336223, 'annex', 7.1, 1), (1073373811, 'store', 10.2, 2), (79880116, 'restaurant', 12.7, 2), (1064553116, 'discA', 10.9, 1), (1346027563, 'discB', 12.3, 1),
+           (1064558560, 'shops', 9.0, 1), (1064558561, 'tall', 37.1, 9), (878894508, 'drum', 24.3, 6))},
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Height of a building: metres per floor and what the roof adds, by kind (1 apartment block, 2 house, ...)
 def height(kind, floors):

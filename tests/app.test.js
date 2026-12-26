@@ -12,7 +12,7 @@ test('every building is a sane solid', () => {
   const s = cut({ ...d, inside: (x, y) => x > -1000 && x < 1290 && y > -1700 && y < 2130 }, model.grid, 'along', 330); assert.ok(s.run.length > 15 && s.top.floors >= 9);
 });
 test('the mall by the metro and its neighbours stand on the map at their measured height', () => {
-  const by = (w) => model.list.find((b) => d.bin.b_osm[b.id] === w), all = [[587717099, 16, 'City Mall Gldani'], [1064558561, 33], [878894508, 20.5], [79880116, 9.6]]; for (const [w, h] of all) { const b = by(w); assert.ok(b, `${w}`); near(b.h, h, 3.5, `${w}`); assert.equal(b.kind, 7); assert.equal(b.src, 7); }
+  const by = (w) => model.list.find((b) => d.bin.b_osm[b.id] === w), all = [[587717099, 19, 'City Mall Gldani'], [1064558561, 33], [878894508, 20.5], [79880116, 9.6]]; for (const [w, h] of all) { const b = by(w); assert.ok(b, `${w}`); near(b.h, h, 3.5, `${w}`); assert.equal(b.kind, 7); assert.equal(b.src, 7); }
   for (const [w, f] of [[1531870236, 23], [1531870237, 28], [1531870238, 22]]) { const b = by(w); assert.equal(b.floors, f); assert.equal(b.info.project, 'gldani_inn'); assert.equal(b.info.status, 'building'); }
 });
 test('a numbered block of the microdistricts never stands as a shed', () => {

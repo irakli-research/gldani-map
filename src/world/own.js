@@ -1,5 +1,5 @@
 // Buildings that have a model of their own instead of walls drawn from a footprint: a wooden A-frame house, below, and the
-// building that spans both avenues and an unfinished one (src/bridge).
+// building that spans both avenues and an unfinished one (src/bridge), the mall by the metro and its row of neighbours (src/mall).
 // Local axes: x to the right as seen from the front, y from the front to the back, z up from the ground. Metres.
 import * as THREE from 'three';
 import { material, plain, HEAD, U } from '../gfx/common.js';
@@ -8,6 +8,8 @@ import { hash } from '../util.js';
 import { east, west, ramp, TOPS, OPEN } from '../bridge/form.js';
 import { shell, SHELL_TOP } from '../bridge/shell.js';
 import { Art, FS as BRIDGE, DEPTH as BRIDGE_DEPTH } from '../bridge/bridge.js';
+import { MALLS, MALL_TOP } from '../mall/index.js';
+import { Sheet, FS as MALL, DEPTH as MALL_DEPTH } from '../mall/look.js';
 
 /** The stair, shared with the people who use it: steps, first and last, front and back */
 export const STAIR = { n: 13, x0: -1.1, x1: 1.6, y0: 3.05, y1: 3.95 }, FLOOR_AT = 0.46, LOFT_AT = 3.58;
@@ -75,7 +77,7 @@ export function aframe() {
 }
 /** Lamps and television of the house, set by the people who live there */
 export const HOME = { value: new THREE.Vector4(1, 1, 0, 0) };
-const FORM = { aframe, dkd: east, dkdwest: west, dkdramp: ramp, shell }, TOP = { ...TOPS, shell: SHELL_TOP, aframe: (x) => Math.max(0.3, H - Math.abs(x) / K, x > 1 && x <= TX ? eave(x) + 0.2 : 0, x > TX && x <= WX ? 6.5 : 0) };
+const FORM = { aframe, dkd: east, dkdwest: west, dkdramp: ramp, shell, ...MALLS }, TOP = { ...TOPS, ...MALL_TOP, shell: SHELL_TOP, aframe: (x) => Math.max(0.3, H - Math.abs(x) / K, x > 1 && x <= TX ? eave(x) + 0.2 : 0, x > TX && x <= WX ? 6.5 : 0) };
 /** Height of the model above a spot, for picking, shade and sight lines */
 export const over = ({ form, x, y, a }, z) => { const c = Math.cos(a), s = Math.sin(a); return (u, v) => z + TOP[form]((u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s); };
 /** Models with a way through: height of the opening above a spot, or null where the building stands on the ground */
@@ -111,12 +113,15 @@ const GLASS_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, v
 
 /** Places the models and keeps them in step with selection, paint and the year */
 export class Own {
-  constructor(e, city, list) {
-    this.e = e; this.city = city; this.all = []; for (const b of list) { if (!b.model) continue; const { k, g } = FORM[b.model.form](), A = new Float32Array([b.model.x, b.model.y, b.model.z, b.model.a]), B = new Float32Array([1, 1, 1, 0]), at = [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)], home = b.model.form === 'aframe', art = home ? null : (this.art ??= new Art(e.level)), u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(home ? { uHome: HOME } : art.u) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, home ? 'precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vec4(1.); }' : BRIDGE_DEPTH, { ...e.depthUniforms(), uSummer: U.uSummer }, o);
-      this.all.push({ b, u, A, solid: e.add(k.geo(at, A, B), material(KIT_VS, home ? FS : BRIDGE, u, o), { depth: dep, order: 1 }), glass: g && e.add(g.geo(at, A, B), material(KIT_VS, GLASS_FS, {}, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 12 }) }); }
+  constructor(e, city, list, ground) {
+    this.e = e; this.city = city; this.all = []; const HOUSE = 'precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vec4(1.); }';
+    for (const b of list) {
+      if (!b.model) continue; const { form, x, y, z, a } = b.model, ca = Math.cos(a), sa = Math.sin(a), { k, g } = FORM[form]((u, v) => ground(x + u * ca - v * sa, y + u * sa + v * ca) - z), A = new Float32Array([x, y, z, a]), B = new Float32Array([1, 1, 1, 0]), at = [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)];
+      const mall = form in MALLS, art = form === 'aframe' ? null : mall ? (this.sheet ??= new Sheet(e.level)) : (this.art ??= new Art(e.level)), [fs, ds] = mall ? [MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(art ? art.u : { uHome: HOME }) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, o);
+      this.all.push({ b, u, A, art, solid: e.add(k.geo(at, A, B), material(KIT_VS, fs, u, o), { depth: dep, order: 1 }), glass: g && e.add(g.geo(at, A, B), material(KIT_VS, GLASS_FS, {}, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 12 }) }); }
   }
   update(eye) {
-    if (this.art && !this.art.done) this.art.near(Math.min(...this.all.filter((q) => q.b.model.form.startsWith('dkd')).map((q) => Math.hypot(eye[0] - q.b.cx, eye[1] - q.b.cy, eye[2] - q.b.zg))));
+    for (const t of [this.art, this.sheet]) if (t && !t.done) t.near(Math.min(...this.all.filter((q) => q.art === t).map((q) => Math.hypot(eye[0] - q.b.cx, eye[1] - q.b.cy, eye[2] - q.b.zg))));
     const p = this.city.paintData, y = this.city.u.uYear.value; for (const q of this.all) { const i = q.b.id * 4, k = y > 9000 ? 1 : Math.min(Math.max((y - (q.b.yr || 0)) / 0.9, 0), 1), z = q.b.model.z - (1 - k * k * (3 - 2 * k)) * (q.b.h + 1); q.u.uTint.value.set(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255, p[i + 3] / 255); this.e.show(q.solid, k > 0); if (q.glass) this.e.show(q.glass, k > 0); if (Math.abs(q.A[2] - z) > 1e-3) { q.A[2] = z; for (const m of [q.solid, q.glass]) if (m) { m.geometry.attributes.iA.array[2] = z; m.geometry.attributes.iA.needsUpdate = true; } } }
   }
 }
