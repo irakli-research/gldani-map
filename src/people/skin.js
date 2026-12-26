@@ -11,7 +11,7 @@ mat4x3 bones(uvec4 b, vec4 w){ mat4x3 M = mat4x3(0.); for (int i = 0; i < 4; i++
 vec3 out3(vec3 p){ float c = cos(uAt.w), s = sin(uAt.w); return vec3(p.x*c-p.y*s, p.x*s+p.y*c, p.z); }
 `;
 const VS = BEND + /* glsl */ `in vec3 position; in vec4 aN, aW; in uvec4 aB; in vec2 aU; in vec2 aK; out vec3 vP, vN, vR; out vec2 vU; out float vA, vF; flat out int vK;
-void main(){ vec3 q = position*2.-vec3(1.,1.,.05); mat4x3 M = bones(aB,aW); vec3 p = M*vec4(q,1.); vP = uAt.xyz+out3(p); vN = out3(mat3(M)*aN.xyz); vA = aN.w; vU = aU; vR = q; vK = int(aK.x+.5); vF = aK.y/255.; gl_Position = uVP*vec4(vP,1.); }`;
+void main(){ vec3 q = position*2.-vec3(1.,1.,.05); if (aK.x < .5) q -= aN.xyz*.010*smoothstep(1.51,1.45,q.z)*smoothstep(1.,1.1,q.z)*smoothstep(.26,.20,abs(q.x)); mat4x3 M = bones(aB,aW); vec3 p = M*vec4(q,1.); vP = uAt.xyz+out3(p); vN = out3(mat3(M)*aN.xyz); vA = aN.w; vU = aU; vR = q; vK = int(aK.x+.5); vF = aK.y/255.; gl_Position = uVP*vec4(vP,1.); }`;
 export const LIT = ROOM + /* glsl */ `uniform vec4 uHouse; uniform float uIn;
 vec3 inHouse(vec3 p){ float c = cos(uHouse.w), s = sin(uHouse.w); p -= uHouse.xyz; return vec3(p.x*c+p.y*s, -p.x*s+p.y*c, p.z); }
 vec3 dirHouse(vec3 p){ float c = cos(uHouse.w), s = sin(uHouse.w); return vec3(p.x*c+p.y*s, -p.x*s+p.y*c, p.z); }

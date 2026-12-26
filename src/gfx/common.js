@@ -12,6 +12,7 @@ export const U = {
   uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v([new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]), uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
   uNoise: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uHov: v(-1), uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0), uExpo: v(1),
   uGiA: v(null), uGiB: v(null), uGiG: v(null), uGiS: v4(), uLampT: v(null), uCloudS: v3(), uSeason: v4(),
+  uNear: v([new THREE.Vector4(), new THREE.Vector4()]), uNearC: v([new THREE.Vector3(), new THREE.Vector3()]), uTab: v4(), uTabH: v3(), // lights in a garden: place and reach, colour; the table that throws a shadow under the first: middle and turn, half its sides and height
 };
 
 /** Quality step the materials are made for; set by the engine before any of them exist */
@@ -69,10 +70,16 @@ float skyAO(vec2 p){ vec2 q = (p-uBoard.xy)/uBoard.zw; vec2 e = abs(q-.5); retur
 /** Street lamps: L holds the sum of their light at a place, its direction and its warmth */
 vec3 lampCol(vec4 L){ return .115*mix(vec3(1.0,.89,.72), vec3(1.25,.62,.22), clamp(L.a/max(L.r,1e-4),0.,1.)); }
 vec3 lampOn(vec4 L, vec3 n, float h){ if (uNight < .02 || L.r < 1e-4) return vec3(0.); vec2 d = L.gb/L.r; float k = length(d), up = sqrt(max(1.-min(k*k,.98),.02)); vec3 D = vec3(d, up*clamp(1.-h/8.,-.4,1.)); float s = length(D); return lampCol(L)*L.r*smoothstep(11.,3.,h)*(s*max((dot(n,D/s)+.08)/1.08,0.)+(1.-s)*.4)*uNight; }
-vec3 lampLight(vec3 p, vec3 n){ vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); return uNight < .02 || max(e.x,e.y) > .5 ? vec3(0.) : lampOn(texture(uLampT,q), n, p.z-texture(uAO,q).b); }
+/** Bulbs and a fire in a garden, too small for the map of the street lamps. 0: bulbs, 1: fire */
+uniform vec4 uNear[2], uTab; uniform vec3 uNearC[2], uTabH;
+vec3 nearLight(vec3 p, vec3 n){ vec3 c = vec3(0.); for (int i = 0; i < 2; i++) { float R = uNear[i].w; vec3 d = uNear[i].xyz-p; float q = dot(d,d); if (q >= R*R) continue; float k = max((dot(n,d)/sqrt(q+1e-4)+.12)/1.12,0.), f = 1.-q/(R*R);
+  if (i == 0 && p.z < uTabH.z-.004 && d.z > .05) { float t = (uTabH.z-p.z)/d.z; vec2 h = p.xy+d.xy*t-uTab.xy; h = abs(vec2(h.x*uTab.z+h.y*uTab.w, h.y*uTab.z-h.x*uTab.w)); float w = .015+.16*t; vec2 a = 1.-smoothstep(uTabH.xy-w, uTabH.xy+w, h); k *= 1.-.97*a.x*a.y; }
+  if (i == 1 && d.z > .43) k *= smoothstep(.22,1.05,length(d.xy)); // the bowl's own shadow
+  c += uNearC[i]*k*f*f/(q+.3); } return c; }
+vec3 lampLight(vec3 p, vec3 n){ if (uNight < .02) return vec3(0.); vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); return max(e.x,e.y) > .5 ? vec3(0.) : lampOn(texture(uLampT,q), n, p.z-texture(uAO,q).b)+nearLight(p,n); }
 /** Light from the surroundings on a surface: sky as far as it is seen from this side, sunlit walls, the ground in front. open: share of the sky */
 vec3 around(vec3 p, vec3 n, float ao, out float open){ vec3 sky = irradiance(n); sky = mix(sky, vec3(dot(sky,vec3(.3,.5,.2))), .12); vec2 q = (p.xy+n.xy*uGiS.x*.55-uBoard.xy)/uBoard.zw, e = abs(q-.5); float dn = .5-.5*n.z; open = 1.; if (max(e.x,e.y) > .5) return sky*ao+uGroundCol*dn*(.35+.65*ao);
-  vec4 G = texture(uAO,q); float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,14.,h)); vec3 c = uNight < .02 ? vec3(0.) : lampOn(texture(uLampT,q),n,h);
+  vec4 G = texture(uAO,q); float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,14.,h)); vec3 c = uNight < .02 ? vec3(0.) : lampOn(texture(uLampT,q),n,h)+nearLight(p,n);
   if (n.z > .93) { if (h < 40.) c += texture(uGiA,vec2(q.x,y)).rgb*(.10+.45*(1.-au))*(1.-high)*(1.-uPast)*ao; s = au; } // level surfaces need neither the sides nor the ground
   else { if (high < 1.) { float t = clamp((h-GI0)/(GI1-GI0),0.,1.); vec4 A = texture(uGiA,vec2(q.x,y+(t > .5 ? .5 : 0.))), B = texture(uGiB,vec2(q.x,y+(t > .5 ? .5 : 0.)));
       if (t > .02 && t < .98) { float o = t > .5 ? 0. : .5, k = t > .5 ? 1.-t : t; A = mix(A,texture(uGiA,vec2(q.x,y+o)),k); B = mix(B,texture(uGiB,vec2(q.x,y+o)),k); }

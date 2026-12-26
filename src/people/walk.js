@@ -2,6 +2,7 @@
 import { axis, by, euler, flat } from './math.js';
 import { clamp, smooth } from '../util.js';
 import { idle, place } from './moves.js';
+import { TABLE, TREE, FIRE, BED } from '../yard/place.js';
 import { STAIR, FLOOR_AT, LOFT_AT } from '../world/own.js';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -12,7 +13,7 @@ export const NODES = {
 };
 const WAYS = [['yard', 'top', 'steps'], ['top', 'out'], ['out', 'in'], ['in', 'mid'], ['mid', 'gap'], ['gap', 'base'], ['base', 'head', 'stair'], ['head', 'loft'], ['loft', 'foot'], ['foot', 'bedW'], ['loft', 'bedM'], ['in', 'k1'], ['k1', 'k2'], ['k2', 'k3']];
 /** What one walks round in the yard: x, y, radius */
-export const ROUND = [[-3.9, -6.9, 1.35], [0.2, -7.55, 1.0], [5.2, -7.2, 0.95], [-7.2, -7.1, 1.3], [-1.2, -4.75, 0.45]];
+export const ROUND = [[TABLE[0], TABLE[1], 1.45], [TREE[0], TREE[1], 0.45], [FIRE[0], FIRE[1], 0.72], [(BED.x0 + BED.x1) / 2, (BED.y0 + BED.y1) / 2, 1.0], [0.2, -7.55, 1.0], [5.2, -7.2, 0.95], [-7.2, -7.1, 1.3], [-1.2, -4.75, 0.45]];
 const clear = (a, b) => ROUND.every(([x, y, r]) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / L); return Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y) > r; });
 const YARD = Object.keys(NODES).filter((n) => /^y/.test(n)), link = {}; const join = (a, b, k) => { (link[a] ??= []).push([b, k, dist(NODES[a], NODES[b])]); (link[b] ??= []).push([a, k && `-${k}`, dist(NODES[a], NODES[b])]); };
 for (const [a, b, k] of WAYS) join(a, b, k); YARD.forEach((a, i) => YARD.slice(i + 1).forEach((b) => clear(NODES[a], NODES[b]) && join(a, b)));

@@ -79,6 +79,12 @@ export function tv(g, t, h, me) {
   else { P.hip[0] = -0.20; P.hq = euler(-0.40, -0.14, -0.10); P.spine = [0.02 + laugh, -0.22, 0]; P.neck = [0.30, -0.20, 0]; P.l.p = [-0.22, 0.44 * k, g.rig.sole]; P.r.p = [-0.10, 0.34 * k, g.rig.sole]; P.r.yaw = 0.2; P.L = lay(g, 'L', [-0.33, 0.24, h + 0.24], [0.75, 0.6, -0.1], [0.1, -0.1, -1], [-0.8, -0.4, -0.1]); P.R = lay(g, 'R', [-0.10, 0.24, h + 0.27], [-0.75, 0.6, -0.1], [-0.1, -0.1, -1], [0.8, -0.4, -0.1]); }
   const e = P.neck[1]; look(g, P, [0.0, 1.45, 0.62], 0.7); P.neck[1] = e; P.lid = 0.1; return P;
 }
+// ---- by the fire in the evening, on a stump: palms held out to it, now and then a look at each other
+export function warm(g, t, h, me) {
+  const w = smooth(3, 5, t % 21) * (1 - smooth(13, 15.5, t % 21)), i = me === 'M' ? 1 : -1, P = seat(g, t, h, { reach: me === 'M' ? 0.42 : 0.36, back: -0.16, wide: 0.13 }), k = g.k; P.spine[0] += 0.05 + 0.05 * w; P.hq = euler(-0.06, 0, 0);
+  for (const s of 'LR') { const q = SIDE[s], rest = lay(g, s, [q * 0.13, 0.30 * k, h + 0.215 * k], [-q * 0.45, 0.85, -0.25], [0, -0.1, -1], [q * 0.9, -0.4, 0.05], [0.3, 0.45, 0.5, 0.52, 0.55]), out = lay(g, s, [q * 0.13, 0.52 * k + 0.012 * wave(t, 2.7, g.seed + q), h + 0.33 * k + 0.012 * wave(t, 3.4, g.seed - q)], [-q * 0.12, 0.8, 0.5], [0, 0.55, -0.8], [q * 0.9, -0.5, -0.1], [0.12, 0.16, 0.18, 0.2, 0.24]); P[s] = w <= 0 ? rest : w >= 1 ? out : { ...out, p: mix(rest.p, out.p, w), q: slerp(rest.q, out.q, w), pole: mix(rest.pole, out.pole, w), grip: mix(rest.grip, out.grip, w) }; }
+  look(g, P, Math.sin(t * 0.21 + i) > 0.55 ? [i * -1.1, 0.75, 0.95] : [0.12 * wave(t, 9, g.seed), 1.35, 0.45 + 0.1 * wave(t, 7, g.seed)], 0.85); return P;
+}
 // ---- a cup of coffee on the deck
 export function coffee(g, t, me) {
   const P = idle(g, t, 0.9), u = t + (me === 'M' ? 0 : 4.3), c = u % 11, lift = smooth(4, 5.1, c) * (1 - smooth(6.6, 7.8, c)), k = g.k; const [m] = mouth(g, P), rest = [me === 'M' ? 0.16 : 0.05, 0.29, 1.08 * k], at = mix(rest, add(m, [0.01, 0.052, -0.088]), lift), q = axis([1, 0, 0], 0.55 * smooth(5, 5.5, c) * (1 - smooth(6.3, 6.8, c))); P.R = grasp(g, 'R', add(at, turn(q, [0.058, -0.005, 0.045])), turn(q, [0, 0, 1]), [-0.9, 0.25, 0], [0.7, -0.6, -0.6], [0.55, 0.75, 0.75, 0.75, 0.8]); if (me === 'W') P.L = lay(g, 'L', add(at, [-0.075, -0.085, 0.035]), [0.45, 0.85, 0.15], [0.85, 0.3, 0], [-0.7, -0.6, -0.6], [0.35, 0.4, 0.42, 0.45, 0.5]); else P.L = lay(g, 'L', [-0.235, 0.06, 0.90 * k], [0.3, 0.35, -0.95], [1, 0.2, 0.1], [-0.9, -0.7, 0.1], [0.4, 0.6, 0.6, 0.6, 0.6]);
