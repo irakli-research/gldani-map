@@ -16,8 +16,8 @@ export function runUp(root) {
 }
 /** Two numbers side by side, each with what it counts: [count(…), text] */
 export const duo = (...list) => el('div', { class: 'duo' }, list.filter(Boolean).map(([v, t]) => el('div', {}, v, el('span', {}, t))));
-/** One value among others of its kind: a line with a tick for each. ticks: [{at: per cent, on, tip, go}] */
-export const line = ({ label, value, place, of, tip }, ticks) => el('div', { class: 'among' }, el('div', { class: 'al' }, el('span', {}, label), el('b', {}, value), place ? el('em', { title: tip }, `${place}/${of}`) : null), el('div', { class: 'ax' }, ticks.filter(Boolean).map((q) => el('button', { type: 'button', class: q.on ? 'on' : '', style: `left:${q.at.toFixed(1)}%`, title: q.tip, 'aria-label': q.tip, onclick: q.go }))));
+/** One value among others of its kind: a line with a tick for each. place: its rank in words. ticks: [{at: per cent, on, tip, go}] */
+export const line = ({ label, value, place, tip }, ticks) => el('div', { class: 'among' }, el('div', { class: 'al' }, el('span', {}, label), value ? el('b', {}, value) : null, place ? el('em', { title: tip }, place) : null), el('div', { class: 'ax' }, ticks.filter(Boolean).map((q) => el('button', { type: 'button', class: q.on ? 'on' : '', style: `left:${q.at.toFixed(1)}%`, title: q.tip, 'aria-label': q.tip, onclick: q.go }))));
 /** Upright bars with their numbers. list: [[name, value, on]] */
 export const bars = (list, o = {}) => { const top = Math.max(...list.map((q) => q[1]), 1); return el('div', { class: `hbars${o.fine ? ' fine' : ''}` }, list.map(([n, v, tip], k) => el('div', { title: tip || null, style: `--h:${(v / top).toFixed(3)};--k:${k}` }, o.fine ? null : el('b', {}, num(v)), el('i', { class: v ? '' : 'nil' }), n != null ? el('span', {}, n) : null))); };
 /** Puts the cards of both columns in the order in which they rise */
