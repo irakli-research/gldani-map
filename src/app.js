@@ -126,7 +126,7 @@ export class App {
   async rain(on) { const sim = await this.hydro(); if (!sim) return; if (on && sim.t >= sim.end) this.resetStorm(); this.s.storm.on = on; this.applyTime(); this.ui.panel(); }
 
   // ---- years of building
-  setYear(y) { const s = this.s; s.year = clamp(y, Y0, Y1); const past = s.mode === 'build' && s.year < today() - 0.3; if (past !== !!this.past) { this.past = past; for (const q of this.w.props.parked) q.off = past; this.w.shops.off = this.w.sign.off = this.w.traffic.off = this.w.crowd.off = past; if (this.w.yard) this.w.yard.off = past; this.syncFleet(); if (s.mode === 'build') this.paint.apply(); } U.uPast.value = past ? clamp((2006 - s.year) / 26, 0, 1) : 0; this.w.city.year(past ? s.year : null); growthTick(this); this.need = true; }
+  setYear(y) { const s = this.s; s.year = clamp(y, Y0, Y1); const past = s.mode === 'build' && s.year < today() - 0.3; if (past !== !!this.past) { this.past = past; for (const q of this.w.props.parked) q.off = past; this.w.shops.off = this.w.sign.off = this.w.lane.off = this.w.traffic.off = this.w.crowd.off = past; if (this.w.yard) this.w.yard.off = past; this.syncFleet(); if (s.mode === 'build') this.paint.apply(); } U.uPast.value = past ? clamp((2006 - s.year) / 26, 0, 1) : 0; this.w.city.year(past ? s.year : null); growthTick(this); this.need = true; }
   playYears() { const s = this.s; if (s.yplay) { s.yplay = false; this.setYear(s.year); return; } if (s.year > today() - 0.5) { s.year = Y0; this.rig.to({ ...START, dist: 2500, el: 40, az: this.w.view.az }, 1500); } s.yplay = true; this.need = true; }
 
   home() { this.rig.to({ ...START }, 1300); }

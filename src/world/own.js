@@ -10,11 +10,12 @@ import { shell, SHELL_TOP } from '../bridge/shell.js';
 import { Art, FS as BRIDGE, DEPTH as BRIDGE_DEPTH } from '../bridge/bridge.js';
 import { MALLS, MALL_TOP } from '../mall/index.js';
 import { Sheet, FS as MALL, DEPTH as MALL_DEPTH } from '../mall/look.js';
+import { shed, SHED_TOP, TIN } from '../lane/shed.js';
 
 /** The stair, shared with the people who use it: steps, first and last, front and back */
 export const STAIR = { n: 13, x0: -1.1, x1: 1.6, y0: 3.05, y1: 3.95 }, FLOOR_AT = 0.46, LOFT_AT = 3.58;
 /** Surfaces, the last byte of the vertex colour */
-const S = { plain: 0, boards: 1, deck: 2, roof: 3, concrete: 4, metal: 5, room: 6, roomWood: 7, lamp: 8, leaf: 9, pane: 10, tv: 11 };
+const S = { plain: 0, boards: 1, deck: 2, roof: 3, concrete: 4, metal: 5, room: 6, roomWood: 7, lamp: 8, leaf: 9, pane: 10, tv: 11, tin: 12, rust: 13 };
 const H = 9, K = 0.7, T = 0.38, HI = H - (T * Math.hypot(1, K)) / K, F = 0.46, UP = 3.36, Y0 = -0.95, GL = 0.12, Y1 = 9, WX = 8.7, WY0 = 1, WY1 = 7, WZ = 3.95, TX = 5.7; // apex, slope, roof thickness, inner apex, floor, loft, front edge, glazing, back edge, wing: right side, front, back, terrace floor, terrace edge
 const out = (z) => (H - z) * K, inn = (z) => (HI - z) * K, eave = (x) => 7.56 - (x - 1) * 0.09;
 const DARK = '#2c2d2f', EDGE = '#222325', LINING = '#cbbba8', PLASTER = '#d8cfc2', WOOD = '#66605a', BLACK = '#101112', FLOOR = '#9b7446', CONC = '#a29f99';
@@ -77,7 +78,7 @@ export function aframe() {
 }
 /** Lamps and television of the house, set by the people who live there */
 export const HOME = { value: new THREE.Vector4(1, 1, 0, 0) };
-const FORM = { aframe, dkd: east, dkdwest: west, dkdramp: ramp, shell, ...MALLS }, TOP = { ...TOPS, ...MALL_TOP, shell: SHELL_TOP, aframe: (x) => Math.max(0.3, H - Math.abs(x) / K, x > 1 && x <= TX ? eave(x) + 0.2 : 0, x > TX && x <= WX ? 6.5 : 0) };
+const FORM = { aframe, dkd: east, dkdwest: west, dkdramp: ramp, shell, shed: () => shed(S), ...MALLS }, TOP = { ...TOPS, ...MALL_TOP, shell: SHELL_TOP, shed: SHED_TOP, aframe: (x) => Math.max(0.3, H - Math.abs(x) / K, x > 1 && x <= TX ? eave(x) + 0.2 : 0, x > TX && x <= WX ? 6.5 : 0) };
 /** Height of the model above a spot, for picking, shade and sight lines */
 export const over = ({ form, x, y, a }, z) => { const c = Math.cos(a), s = Math.sin(a); return (u, v) => z + TOP[form]((u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s); };
 /** Models with a way through: height of the opening above a spot, or null where the building stands on the ground */
@@ -91,7 +92,7 @@ vec3 roomLight(vec3 l, vec3 n, float sh, float on){
   vec3 q = vec3(-2.65,.62,.95)-l; float D = dot(q,q), tv = uHome.z*(.55+.45*uHome.w)/(1.+D*.9)*max(dot(n,normalize(q))*.6+.4,0.)*smoothstep(-.3,.6,-q.y+.35)*step(l.z,3.5);
   return day*4.2+sun+lamp*on*.52+vec3(.55,.74,1.)*tv*mix(.12,1.,on)*.55; }
 `;
-const FS = ROOM + /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uHov, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint;
+const FS = ROOM + TIN + /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uHov, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint;
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), em = vec3(0.); if (dot(n,v) > 0.) n = -n; float d = length(uCam-vP), rough = .85, metal = 0., on = smoothstep(.1,.4,uNight)*smoothstep(.05,.1,uLit), near = 1.-smoothstep(25.,120.,d);
   if (m == ${S.pane}) { vec3 r = reflect(v,n); float f = .06+.94*pow(1.-max(-dot(v,n),0.),5.); vec3 e = mix(uGroundCol*.6, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.12,r.z)), c = irradiance(n)*.012+vec3(1.,.70,.40)*.32*on*(.7+.3*vUv.y)+e*f; o = vec4(fog(c,vP),soft_); return; }
   if (m == ${S.boards} || m == ${S.deck} || m == ${S.roomWood}) { bool wl = m == ${S.boards}; vec2 q = wl ? vUv : m == ${S.deck} ? vL.xy : vUv; float row = q.y/(wl ? .165 : .14), r = floor(row), b = floor((q.x+hash1(r*1.7+3.)*3.)/2.7), t = hash2(vec2(b,r+7.)), fr = fract(row), w = fwidth(row); vec4 a = noise(vec2(q.x*.11+t*5.,q.y*1.9+r*.31)); float fine = noise(vec2(q.x*.5+t*3.,q.y*7.)).b;
@@ -99,6 +100,8 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == ${S.roof}) { float a = noise(vP.xy*.21+vL.z*.1).g, b = noise(vUv*.9).b; alb *= (.82+.36*a)*(.9+.2*b); rough = .62; }
   else if (m == ${S.concrete}) { vec2 q = abs(n.z) > .5 ? vP.xy : vec2(vL.x+vL.y,vL.z); alb *= (.78+.4*noise(q*.35).g)*(.9+.2*noise(q*1.7).b); rough = .92; }
   else if (m == ${S.metal}) { rough = .42; metal = .15; }
+  else if (m == ${S.tin}) { alb = tin(alb,vUv,rough); metal = .16; }
+  else if (m == ${S.rust}) { alb *= .6+.9*noise(vL.xy*3.+vL.z*2.3).g*(.6+.8*noise(vL.xz*11.).b); rough = .85; }
   if (m == ${S.tv}) { vec2 q = vec2(1.-vUv.x,vUv.y); float t = uTime*.37, k = floor(t), f = fract(t), a = hash1(k*7.3), hz = .35+.3*hash1(k*3.1), e = min(min(q.x,1.-q.x)*1.7,min(q.y,1.-q.y)); vec3 A = .5+.5*cos(vec3(0.,1.2,2.3)+a*6.28), B = .5+.5*cos(vec3(.6,1.7,3.1)+a*17.); float hill = hz+.12*sin(q.x*5.+a*9.+f*.4)+.05*sin(q.x*13.+a*5.); vec3 pic = mix(mix(A,vec3(.7,.85,1.),.55)*(.7+.5*q.y), B*.35, smoothstep(.01,-.01,q.y-hill)); vec2 w = (q-vec2(.35+.3*hash1(k)+.05*sin(uTime*.6),hz-.02))*vec2(1.7,1.); pic = mix(pic, A.zxy*.5, smoothstep(.01,-.005,min(length(w-vec2(0.,.20))-.065, max(abs(w.x)-.085+.05*(w.y),abs(w.y-.02)-.13)))); vec3 r = reflect(v,n); o = vec4(fog(mix(vec3(.004)+irradiance(vec3(r.xy,.2))*.02, pic*1.35, uHome.z*step(.014,e)),vP),1.); return; }
   if (m == ${S.lamp}) { o = vec4(fog(alb*irradiance(vec3(0,0,1))*.3+vec3(1.,.80,.52)*on*4.5*(vL.z > 4.5 ? uHome.y : uHome.x),vP),1.); return; }
   if (m == ${S.room} || m == ${S.roomWood}) { // light that comes in through the glass by day, lamps by night
@@ -117,7 +120,7 @@ export class Own {
     this.e = e; this.city = city; this.all = []; const HOUSE = 'precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vec4(1.); }';
     for (const b of list) {
       if (!b.model) continue; const { form, x, y, z, a } = b.model, ca = Math.cos(a), sa = Math.sin(a), { k, g } = FORM[form]((u, v) => ground(x + u * ca - v * sa, y + u * sa + v * ca) - z), A = new Float32Array([x, y, z, a]), B = new Float32Array([1, 1, 1, 0]), at = [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)];
-      const mall = form in MALLS, art = form === 'aframe' ? null : mall ? (this.sheet ??= new Sheet(e.level)) : (this.art ??= new Art(e.level)), [fs, ds] = mall ? [MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(art ? art.u : { uHome: HOME }) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, o);
+      const mall = form in MALLS, art = form === 'aframe' || form === 'shed' ? null : mall ? (this.sheet ??= new Sheet(e.level)) : (this.art ??= new Art(e.level)), [fs, ds] = mall ? [MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(art ? art.u : { uHome: form === 'aframe' ? HOME : { value: new THREE.Vector4() } }) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, o);
       this.all.push({ b, u, A, art, solid: e.add(k.geo(at, A, B), material(KIT_VS, fs, u, o), { depth: dep, order: 1 }), glass: g && e.add(g.geo(at, A, B), material(KIT_VS, GLASS_FS, {}, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 12 }) }); }
   }
   update(eye) {

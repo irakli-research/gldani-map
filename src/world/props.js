@@ -7,6 +7,7 @@ import { BODY, BUS } from '../cars/form.js'; import { drawCar, drawVan } from '.
 import { hang, festive } from './festive.js';
 import { Stops } from '../stops/stops.js';
 import { lights } from '../traffic/net.js';
+import { CARS, mine } from '../lane/place.js';
 import { hash } from '../util.js';
 
 const PAINT = [['#e9eaea', 24], ['#b9bdc0', 20], ['#191a1c', 19], ['#5a5e63', 11], ['#7d8286', 6], ['#24344f', 6], ['#6e1a1c', 5], ['#8f1f1f', 3], ['#2c4a3b', 2], ['#8a7a60', 2], ['#3d6ea0', 2]], SUM = PAINT.reduce((a, p) => a + p[1], 0);
@@ -29,11 +30,12 @@ export class Props {
   }
   cars(st, g) {
     const xy = st.c_xy, by = { sedan: [], hatch: [], suv: [], van: [] }; for (let i = 0; i < st.c_a.length; i++) { const h = hash(i * 11), k = h < 0.42 ? 'sedan' : h < 0.72 ? 'hatch' : h < 0.93 ? 'suv' : 'van', x = xy[i * 2], y = xy[i * 2 + 1]; by[k].push([x, y, g(x, y), st.c_a[i] + (hash(i * 3) < 0.5 ? Math.PI : 0), ...paint(k === 'van' ? hash(i * 17) * 0.42 : hash(i * 17)), hash(i * 23)]); }
+    for (const [kind, x, y, a, c] of CARS) by[kind].push([x, y, g(x, y), a, ...rgb(c), hash(x)]);
     const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Parked(this.e, new Model(this.e, BODY[k], drawCar), by[k])); this.sets.push(new Parked(this.e, new Model(this.e, BUS.van, drawVan, { cover: 9, see: 0.5 }), by.van, { cap: 16 })); this.parked = this.sets.slice(-4);
   }
   /** Plot walls and fences: block, concrete, sheet and railings in one mesh */
   walls(st, g) {
-    const B = st.bin, by = new Map(); let v = 0; for (let i = 0; i < B.w_k.length; i++) { const n = B.w_n[i], k = B.w_k[i], H = k === 3 ? 1.6 : 1.75 + hash(i * 5) * 0.55, p = Array.from({ length: n }, (_, j) => [st.w_xy[(v + j) * 2], st.w_xy[(v + j) * 2 + 1]]); v += n; const key = `${Math.floor(p[0][0] / 380)},${Math.floor(p[0][1] / 380)}`; by.has(key) || by.set(key, { P: [], N: [], X: [], I: [], b: [1e9, 1e9, -1e9, -1e9, 0] }); const m = by.get(key); let s = 0, t = k === 3 ? 0.03 : 0.1;
+    const B = st.bin, by = new Map(); let v = 0; for (let i = 0; i < B.w_k.length; i++) { const n = B.w_n[i], k = B.w_k[i], H = k === 3 ? 1.6 : 1.75 + hash(i * 5) * 0.55, p = Array.from({ length: n }, (_, j) => [st.w_xy[(v + j) * 2], st.w_xy[(v + j) * 2 + 1]]); v += n; if (mine(...[0, 1].map((e) => p.reduce((a, q) => a + q[e], 0) / n))) continue; const key = `${Math.floor(p[0][0] / 380)},${Math.floor(p[0][1] / 380)}`; by.has(key) || by.set(key, { P: [], N: [], X: [], I: [], b: [1e9, 1e9, -1e9, -1e9, 0] }); const m = by.get(key); let s = 0, t = k === 3 ? 0.03 : 0.1;
       for (let j = 0; j + 1 < n; j++) { const [ax, ay] = p[j], [bx, by_] = p[j + 1], L = Math.hypot(bx - ax, by_ - ay); if (L < 0.2) continue; const nx = -(by_ - ay) / L, ny = (bx - ax) / L, q = Math.max(1, Math.round(L / 9)); for (let e = 0; e < q; e++) { const f = e / q, h = (e + 1) / q, x0 = ax + (bx - ax) * f, y0 = ay + (by_ - ay) * f, x1 = ax + (bx - ax) * h, y1 = ay + (by_ - ay) * h, z0 = g(x0, y0), z1 = g(x1, y1), S0 = s + L * f, S1 = s + L * h; for (const [mat_, lo, hi, d_] of k === 4 ? [[1, -0.3, 0.42, 0.12], [3, 0.42, 1.4, 0.03]] : [[k, -0.3, H, t]]) { // a retaining wall: a low edge of concrete with a railing
         const face = (pts, nn) => { const o = m.P.length / 3; for (const [x, y, z, u, w] of pts) { m.P.push(x, y, z); m.N.push(...nn); m.X.push(u, w, mat_, hash(i * 3)); } m.I.push(o, o + 1, o + 2, o, o + 2, o + 3); };
         for (const d of [d_, -d_]) face([[x0 + nx * d, y0 + ny * d, z0 + lo, S0, lo], [x1 + nx * d, y1 + ny * d, z1 + lo, S1, lo], [x1 + nx * d, y1 + ny * d, z1 + hi, S1, hi], [x0 + nx * d, y0 + ny * d, z0 + hi, S0, hi]], [Math.sign(d) * nx, Math.sign(d) * ny, 0]);

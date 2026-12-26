@@ -5,6 +5,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { U, material, plain, HEAD, LIGHT, geometry } from '../gfx/common.js';
 import { hex, clamp } from '../util.js';
 import { EARTH } from '../yard/place.js';
+import { STRIP_FS, strip as lane } from '../lane/place.js';
 
 // surface colour (display values) and class: 0 asphalt, .33 concrete and slabs, .66 soil, 1 grass
 const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', 0.05], service: ['#6d6c6b', 0.06], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#5d5b5b', 0.01], cycle: ['#74524c', 0.03] };
@@ -60,6 +61,7 @@ export class Ground {
     const hard = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, `in vec4 vC; in vec2 vP; layout(location=0) out vec4 o; void main(){ float n = texture(uNoise,vP*.017).r, m = texture(uNoise,vP*.083+.3).g; vec3 c = vC.rgb*(.86+.28*n)*(.94+.12*m); if (vC.a < .1) { float q = texture(uNoise,vP*.006+.7).a; c *= .93+.12*smoothstep(.2,.5,q); } o = vec4(c, vC.a); }`, {}, { blending: THREE.NoBlending });
     for (const n of ['dirt', 'trail', 'walk', 'parking', 'service', 'sidewalk', 'road', 'buslane', 'cycle']) if (by[n].length) add(fill(by[n]), hard);
     { const h = Object.values(d.models || {}).find((m) => m.form === 'aframe'); if (h) for (const [ring, col, a] of EARTH) add(fill([{ rings: [ring.map(([x, y]) => [h.x + x * Math.cos(h.a) - y * Math.sin(h.a), h.y + x * Math.sin(h.a) + y * Math.cos(h.a)])], col: lin(col), a }]), hard); }
+    { const s = lane(); add(geometry({ position: [new Float32Array(s.P), 2], aT: [new Float32Array(s.T), 3] }, new Uint32Array(s.I)), M(`in vec2 position; in vec3 aT; out vec3 vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, STRIP_FS, {}, { blending: THREE.NoBlending })); }
     // paint and kerbs
     const L = [[], [], [], [], [], [], []]; { const B = st.bin; let v = 0; for (let i = 0; i < B.l_k.length; i++) { const o = []; for (let n = 0; n < B.l_n[i]; n++, v++) o.push([st.l_xy[v * 2], st.l_xy[v * 2 + 1]]); L[B.l_k[i]].push(o); } } this.kerbs = L[0]; const W = (l, w) => l.map((pts) => ({ pts, w }));
     strip(ribbon(W(L[0], 0.62), false), '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.13), false), '#d9a21c', 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), '#d9d9d4', 0.02, 'paint');

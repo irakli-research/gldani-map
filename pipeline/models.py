@@ -22,6 +22,7 @@ SPAN = dict(x=-6.0, y=-384.2, a=0.0, z=59.8)                                    
 ROW = dict(x=-40.0, y=-1500.0, a=0.0, z=20.0)
 OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors=2, year=2026),
        187776667: dict(SPAN, form='dkd', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']), 187776659: dict(SPAN, form='dkdwest', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']),
+       1344868314: dict(form='shed', x=829.45, y=761.9, a=.0328, z=85.6, h=3.4, floors=1, src=7),  # a tin shed, after a photograph
        1343570518: dict(form='shell', x=650.0, y=1015.95, a=.0091, z=98.7, h=7.0, floors=2, src=6),  # two bare storeys, unfinished, lived in: described by a resident
        # by the metro: the mall and the row north of it, one set of axes (src/mall), heights above z after street photographs
        **{way: dict(ROW, form=form, h=h, floors=floors, src=7) for way, form, h, floors in (
