@@ -79,7 +79,7 @@ export class Studio {
   /** The finished picture as a file, with the credit that the map's data ask for */
   async png() {
     const { W, H } = this, r = this.app.e.r, rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false }), a = new Uint8Array(W * H * 4); this.show(rt); r.readRenderTargetPixels(rt, 0, 0, W, H, a); rt.dispose(); const c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), I = g.createImageData(W, H), row = W * 4; for (let y = 0; y < H; y++) I.data.set(a.subarray((H - 1 - y) * row, (H - y) * row), y * row); for (let i = 3; i < I.data.length; i += 4) I.data[i] = 255; g.putImageData(I, 0, 0);
-    const s = Math.max(Math.round(H / 130), 11); g.font = `500 ${s}px 'Noto Sans Georgian', sans-serif`; g.textAlign = 'right'; g.shadowColor = 'rgb(0 0 0 / .6)'; g.shadowBlur = s / 3; g.fillStyle = 'rgb(255 255 255 / .85)'; g.fillText('© OpenStreetMap', W - s, H - s); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); if (!b) throw new Error('png'); return b;
+    const s = Math.max(Math.round(H / 130), 11); g.font = `500 ${s}px 'Google Sans', sans-serif`; g.textAlign = 'right'; g.shadowColor = 'rgb(0 0 0 / .6)'; g.shadowBlur = s / 3; g.fillStyle = 'rgb(255 255 255 / .85)'; g.fillText('© OpenStreetMap', W - s, H - s); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); if (!b) throw new Error('png'); return b;
   }
   save() { const d = new Date(this.app.s.time + 4 * 36e5).toISOString(), url = URL.createObjectURL(this.file), a = el('a', { href: url, download: `gldani-${d.slice(0, 10)}-${d.slice(11, 16).replace(':', '')}-${this.W}x${this.H}.png` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
 }

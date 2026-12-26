@@ -10,14 +10,17 @@ export const range = (label, value, min, max, step, text, set) => { const o = el
 /** Facts as rows: [label, value, note] */
 export const rows = (list) => el('dl', { class: 'rows' }, list.filter((r) => r && r[1] != null && r[1] !== '' && r[1] !== false).map(([k, v, n]) => el('div', {}, el('dt', {}, k), el('dd', {}, v, n ? el('small', {}, n) : null))));
 /** The three or four numbers that matter most */
-export const figures = (list) => el('div', { class: 'figs' }, list.filter((q) => q && q[0] != null).map(([v, l, approx]) => el('div', {}, el('b', {}, approx ? el('i', {}, '≈') : null, v), el('span', {}, l))));
+/** A value with its unit set small: "27 მ" */
+const unit = (v) => { const m = typeof v === 'string' && /^([\d\s\u00a0.,–-]*\d)[\s\u00a0]+(\D+)$/.exec(v); return m ? [m[1], el('small', {}, m[2])] : v; };
+export const figures = (list) => el('div', { class: 'figs' }, list.filter((q) => q && q[0] != null).map(([v, l, approx]) => el('div', {}, el('b', {}, approx ? el('i', {}, '≈') : null, unit(v)), el('span', {}, l))));
 export const h = (t, ...x) => el('h3', {}, el('span', {}, t), ...x);
-/** The enamel address plate that Gldani's blocks carry */
-export const plate = (big, title, sub, o = {}) => el('header', { class: `plate${o.wide ? ' wide' : ''}` }, el('div', { class: 'pt' }, el('h2', {}, title), sub ? el('p', {}, sub) : null), big ? el('b', { class: `pn${String(big).length > 3 ? ' long' : ''}` }, big) : null);
-/** The amber sign over a bus windscreen */
-export const led = (no, to, mini, sub) => el('header', { class: `led${mini ? ' mini' : ''}` }, el('div', { class: 'ls' }, el('b', {}, no), el('span', {}, el('i', {}, to))), sub ? el('p', {}, sub) : null);
-export const flag = (title, sub) => el('header', { class: 'flag' }, icon('bus', 26), el('div', {}, el('h2', {}, title), el('p', {}, sub)));
-export const shop = (cat, title, sub) => { const c = catOf(cat); const e = el('header', { class: 'shop' }, icon(c.i, 26), el('div', {}, el('h2', {}, title), el('p', {}, sub))); e.style.setProperty('--c', c.color); return e; };
+/** The head of a card: a large thin number or an icon, what it is, and where */
+const head = (lead, title, sub, cls = '') => el('header', { class: `hd ${cls}` }, lead, el('div', { class: 'ht' }, el('h2', {}, title), sub ? el('p', {}, sub) : null));
+export const plate = (big, title, sub, o = {}) => head(big ? el('b', { class: `hn${String(big).length > 3 ? ' long' : ''}` }, big) : null, title, sub, o.wide ? 'wide' : '');
+/** A route: its number, where it goes, and what the vehicle does now */
+export const led = (no, to, mini, sub) => head(el('b', { class: `hn${String(no).length > 3 ? ' long' : ''}` }, no), to, sub, mini ? 'way mini' : 'way');
+export const flag = (title, sub, i = 'bus', cls = '') => head(icon(i, 24), title, sub, `tile ${cls}`);
+export const shop = (cat, title, sub) => { const c = catOf(cat), e = head(icon(c.i, 24), title, sub, 'tile'); e.style.setProperty('--c', c.color); return e; };
 /** A row that leads somewhere */
 export const item = (o) => { const e = el(o.href ? 'a' : 'button', { class: `item${o.on ? ' on' : ''}`, type: o.href ? null : 'button', href: o.href, target: o.href ? '_blank' : null, rel: o.href ? 'noopener' : null, onclick: o.go }, o.lead, el('span', { class: 'im' }, el('b', {}, o.title), o.sub ? el('small', {}, o.sub) : null), o.end != null ? el('span', { class: 'ie' }, o.end) : null); return e; };
 export const badge = (cat, size = 18) => { const c = catOf(cat), e = el('span', { class: 'bd' }, icon(c.i, size)); e.style.setProperty('--c', c.color); return e; };

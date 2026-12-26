@@ -1,0 +1,23 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { board, json } from './node-data.js'; import { nearness, arrive, sizeOf, SIZES } from '../src/ui/marks.js'; import { heart, within } from '../src/ui/labels.js'; import { distances, frame, REACH } from '../src/gfx/zone.js'; import { tracks, spots, bend, along, RANKS } from '../src/world/names.js'; import { ORDER } from '../src/ui/hub.js'; import { T } from '../src/i18n.js';
+const d = await board(), D = json('names'), L = tracks(D, (x, y) => d.ground(x, y));
+
+test('marks: clear near the eye, gone far away, and they unfold from the ground up', () => {
+  assert.equal(nearness(10, 50, 100), 1); assert.equal(nearness(200, 50, 100), 0); let was = 1; for (let D = 50; D <= 100; D += 5) { const f = nearness(D, 50, 100); assert.ok(f <= was); was = f; }
+  assert.deepEqual(arrive(0), { foot: 0, pole: 0, flag: 0, text: 0 }); assert.deepEqual(arrive(1), { foot: 1, pole: 1, flag: 1, text: 1 }); for (let a = 0.05; a < 1; a += 0.05) { const q = arrive(a); assert.ok(q.foot >= q.pole && q.pole >= q.flag && q.flag >= q.text, a); }
+  assert.equal(sizeOf(1), 1); assert.equal(sizeOf(0), SIZES[0]); assert.ok(sizeOf(0.5) < 1);
+});
+test('a number stands inside its block, also when the block is bent', () => {
+  const bent = [[0, 0], [60, 0], [60, 12], [12, 12], [12, 60], [0, 60]], [x, y] = heart([bent]); assert.ok(within(bent, x, y)); assert.ok(!within(bent, 40, 40));
+});
+test('the focus knows the inside of every district from the outside, with room for the soft edge', () => {
+  for (const m of d.md) { const F = frame(m.ring), n = 48, q = distances(m.ring, F, n); let inside = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = F[0] + ((i + 0.5) / n) * F[2], y = F[1] + ((j + 0.5) / n) * F[2]; assert.equal(q[j * n + i] < 0, within(m.ring, x, y)); if (q[j * n + i] < 0) inside++; }
+    assert.ok(Math.abs((inside * (F[2] / n) ** 2) / 1e4 / m.ha - 1) < 0.12, m.ka); assert.ok(Math.min(...q.slice(0, n)) > 74 && REACH > 74); }
+});
+test('streets are named in both languages along lines on the map', () => {
+  assert.ok(D.names.length > 60 && D.names.every(([ka, en, r]) => ka && en && RANKS[r])); assert.ok(L.length >= D.names.length * 0.9);
+  for (const q of L) { assert.ok(q.p.every(Number.isFinite)); const [x, y] = along(q, q.len / 2); assert.ok(Math.abs(x) < 4000 && Math.abs(y) < 4000); assert.ok(bend(q, 0, q.len) >= 0); assert.ok(spots(q.len).every((s) => s.s > 0 && s.s < q.len)); }
+});
+test('the dashboard goes through all ten districts and has its words in both languages', () => {
+  assert.deepEqual([...ORDER].sort(), d.md.map((m) => m.ka).sort()); const keys = (o) => Object.keys(o).sort(); assert.deepEqual(keys(T.ka.hub), keys(T.en.hub)); for (const k in T.ka.hub) assert.equal(typeof T.ka.hub[k], typeof T.en.hub[k], k);
+});
