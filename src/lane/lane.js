@@ -1,9 +1,10 @@
-// ფოშის ჩიხი after a photograph: board fence, tin, netting, gate, pole, hedges and fruit trees with every twig, grass between two ruts.
+// ფოშის ჩიხი after a photograph and a film: fences, netting, gates, pole and switch box, hedges and fruit trees with every twig,
+// grass between two ruts, stones and dead leaves.
 import * as THREE from 'three';
 import { HEAD, material, plain, geometry } from '../gfx/common.js';
 import { addGrove } from './grove.js';
 import { GROUPS, ORIGIN, S, STEP, STRETCHES, form, grove, turf } from './form.js';
-import { PLANTS, TRACK } from './place.js';
+import { PLANTS, TRACK, rise } from './place.js';
 import { TIN } from './shed.js';
 
 const VS = /* glsl */ `in vec3 position; in vec4 aN, aCol; in vec2 aUv; uniform vec4 uAt; out vec3 vP, vN; out vec2 vU; flat out vec4 vC; void main(){ vP = uAt.xyz+position; vN = aN.xyz; vU = aUv; vC = vec4(aCol.rgb/255.,aCol.a); gl_Position = uVP*vec4(vP,1.); }`;
@@ -21,13 +22,15 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == ${S.zinc}) { float a = noise(vec2(vU.x*1.5,vP.z*.35)).g; alb *= .75+.42*a; metal = .5; rough = .46; alb = mix(alb, vec3(.24,.17,.12), smoothstep(.62,.8,a+.25*smoothstep(1.,.0,vP.z-83.))*.4); }
   else if (m == ${S.blade}) { float t = fract(vU.x), y = vU.y; alb *= (.72+.5*y)*(1.+.30*smoothstep(.12,.0,abs(t-.5)))*(.85+.3*noise(vec2(floor(vU.x)*.13,y)).g); alb = mix(alb, vec3(.36,.28,.14), smoothstep(.86,.98,y)); rough = .5; }
   else if (m == ${S.stone}) alb *= .55+.8*noise(vP.xy*2.3+vP.z*1.7).g*(.7+.6*noise(vP.xy*9.+vP.z*7.).b);
+  else if (m == ${S.enamel}) { vec2 q = vU; vec4 a = noise(q*.21+.17), b = noise(q*.47+.31), h = noise(q*3.1); float s = noise(vec2(q.x*1.9,q.y*.11)).r, e = smoothstep(.71,.83,b.g*.72+h.b*.28)*smoothstep(.42,.6,a.b); alb *= .92+.13*a.r; alb = mix(alb, alb*vec3(1.03,.92,.68), smoothstep(.48,.72,a.g)*.6); alb = mix(alb, alb*vec3(.93,.70,.42), smoothstep(.55,.8,s)*smoothstep(.35,.7,a.b)*.5); alb = mix(alb, vec3(.46,.27,.10), smoothstep(.60,.78,b.g)*smoothstep(.3,.6,a.b)*.45); alb = mix(alb, vec3(.24,.115,.045)*(.7+.6*h.g), e*.75); alb *= 1.-.35*smoothstep(.09,.0,vU.y)*(.4+.6*b.r); rough = .55; }
+  else if (m == ${S.soil}) { vec4 a = noise(vP.xy*.17), b = noise(vP.xy*.63+.3), f = noise(vP.xy*2.1), h = noise(vP.xy*7.3); vec3 dry = mix(vec3(.60,.53,.36),vec3(.67,.60,.42),b.g), green = mix(vec3(.36,.40,.22),vec3(.44,.47,.27),b.g); alb = srgb(mix(mix(dry,green,clamp(smoothstep(.45,.75,a.r+(b.g-.5)*.4)*uSummer,0.,1.)),vec3(.50,.45,.36),smoothstep(.5,.75,b.r)*.6)*(.72+.42*f.g)*(.80+.40*h.b)); alb = mix(alb,vec3(dot(alb,vec3(.33,.5,.17))),.30); rough = .95; }
   else if (m == ${S.cable}) rough = .6;
   float ao = groundAO(vP.xy+n.xy*.6)*mix(.8,1.,low), sun = sunShadow(vP,n); alb *= low*(1.-.28*uWet); alb = snowy(alb,m == ${S.cable} || m == ${S.link} ? n.z*.4 : n.z,vP.xy,rough); vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.blade}) c += alb*uSunCol*sun*max(-dot(n,uSunDir),0.)*.4; o = vec4(fog(c,vP),soft_); }`;
 const FAR = 430, NEAR = [17, 36, 62], TURF = [11, 20, 30], SHARE = [0.35, 0.65, 1], TWIGS = [0.45, 0.75, 1]; // metres to the eye by quality; share of the grass and of the twigs' cards
 
 export class Lane {
   /** gz: height of the ground on the board */
-  constructor(e, gz) { this.e = e; this.gz = gz; this.at = new THREE.Vector4(ORIGIN[0], ORIGIN[1], 0, 0); this.jobs = []; this.groups = GROUPS.map(([a, b]) => { const P = PLANTS.filter((p) => p[0] >= a && p[0] < b), c = [0, 1].map((i) => P.reduce((s, p) => s + p[i], 0) / P.length); return { x: c[0], y: c[1], r: Math.max(...P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))) }; }); this.runs = Array.from({ length: STRETCHES }, (_, i) => { const { p } = TRACK.at((i + 0.5) * STEP); return { x: p[0], y: p[1] }; }); }
+  constructor(e, gz) { this.e = e; this.gz = (x, y) => gz(x, y) + rise(x, y); this.at = new THREE.Vector4(ORIGIN[0], ORIGIN[1], 0, 0); this.jobs = []; this.groups = GROUPS.map(([a, b]) => { const P = PLANTS.filter((p) => p[0] >= a && p[0] < b), c = [0, 1].map((i) => P.reduce((s, p) => s + p[i], 0) / P.length); return { x: c[0], y: c[1], r: Math.max(...P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))) }; }); this.runs = Array.from({ length: STRETCHES }, (_, i) => { const { p } = TRACK.at((i + 0.5) * STEP); return { x: p[0], y: p[1] }; }); }
   add(k, mat, depth, order = 2) { const x = new Float32Array(k.p); return this.e.add(geometry({ position: [x, 3], aN: [new Int8Array(k.n), 4, true], aCol: [new Uint8Array(k.c), 4], aUv: [new Float32Array(k.u), 2] }, k.v > 65535 ? new Uint32Array(k.i) : new Uint16Array(k.i)), mat, { depth, maps: [true, true, false], order, cull: false }); }
   /** Fence, gate, poles and the rest, with the plants as they look from far away */
   load() {
@@ -35,8 +38,8 @@ export class Lane {
     this.solid = [this.add(r.solid, this.mat, this.dep), this.add(r.flat, this.mat, null)]; this.jobs.push(...this.groups.map((q, i) => () => { q.far = addGrove(e, grove(i, gz, 1, true), this.at); })); e.dirty = true;
   }
   update(w) {
-    const v = w.eye, e = this.e, L = Math.min(Math.max(e.level | 0, 0), 2), dist = (q) => Math.hypot(v[0] - q.x, v[1] - q.y, v[2] - this.gz(q.x, q.y)), D = Math.max(dist({ x: 829, y: 760 }) - 26, 0), on = !this.off && D < FAR; this.near = D; if (on && !this.solid) this.load(); if (!this.solid) return; for (const m of this.solid) e.show(m, on);
-    this.groups.forEach((q, i) => { const by = on && dist(q) - q.r < NEAR[L]; if (by && !q.near && !q.wait) { q.wait = true; this.jobs.unshift(() => { q.near = addGrove(e, grove(i, this.gz, TWIGS[L]), this.at, { shadow: L > 0 }); }); } if (q.near) e.show(q.near, by); if (q.far) e.show(q.far, on && !(by && q.near)); });
+    const v = w.eye, e = this.e, L = Math.min(Math.max(e.level | 0, 0), 2), dist = (q) => Math.hypot(v[0] - q.x, v[1] - q.y, v[2] - this.gz(q.x, q.y)), D = Math.max(dist({ x: 832, y: 760 }) - 30, 0), on = !this.off && D < FAR; this.near = D; if (on && !this.solid) this.load(); if (!this.solid) return; for (const m of this.solid) e.show(m, on);
+    this.groups.forEach((q, i) => { const by = on && dist(q) - q.r < NEAR[L]; if (by && !q.near && !q.wait) { q.wait = true; this.jobs.unshift(() => { q.near = addGrove(e, grove(i, this.gz, TWIGS[L] * (i > 2 ? 0.75 : 1)), this.at, { shadow: L > 0 }); }); } if (q.near) e.show(q.near, by); if (q.far) e.show(q.far, on && !(by && q.near)); });
     this.runs.forEach((q, i) => { const by = on && dist(q) - STEP / 2 < TURF[L]; if (by && !q.m && !q.wait) { q.wait = true; this.jobs.unshift(() => { const r = turf(i, this.gz, SHARE[L]); q.m = [addGrove(e, r.grass, this.at, { shadow: false }), this.add(r.stones, this.mat, null, 3)]; }); } if (q.m) for (const m of q.m) e.show(m, by); });
     if (on && this.jobs.length) { this.jobs.shift()(); e.dirty = true; } // one piece per picture, so that nothing stops
   }

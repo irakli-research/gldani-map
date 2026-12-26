@@ -1,5 +1,5 @@
 // What a bicycle cannot ride through, besides buildings and water: trunks, shrubs, posts, railings, garden walls, parked cars, and the cars and buses that pass by.
-import { mine } from '../lane/place.js';
+import { BARS, mine } from '../lane/place.js';
 
 const C = 6;
 export class Solids {
@@ -11,6 +11,7 @@ export class Solids {
     const line = (ax, ay, bx, by, w) => { const L = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax), n = Math.ceil(L / 4); for (let i = 0; i < n; i++) { const k = (i + 0.5) / n; this.put(car(ax + (bx - ax) * k, ay + (by - ay) * k, a, L / n, w)); } }, rail = st.furn.indexOf('rail');
     for (let i = 0; i < B.f_k.length; i++) if (B.f_k[i] === rail) { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1], a = st.f_a[i]; line(x, y, x + Math.cos(a) * 2, y + Math.sin(a) * 2, 0.06); }
     for (let i = 0, v = 0; i < B.w_k.length; v += B.w_n[i++]) { const p = Array.from({ length: B.w_n[i] }, (_, j) => [st.w_xy[(v + j) * 2], st.w_xy[(v + j) * 2 + 1]]); if (mine(...[0, 1].map((e) => p.reduce((s, q) => s + q[e], 0) / p.length))) continue; for (let j = 0; j + 1 < p.length; j++) line(...p[j], ...p[j + 1], 0.16); }
+    for (const P of BARS) for (let j = 0; j + 1 < P.length; j++) line(...P[j], ...P[j + 1], 0.16);
     for (let i = 0; i < st.c_a.length; i++) this.put(car(st.c_xy[i * 2], st.c_xy[i * 2 + 1], st.c_a[i], 4.3, 1.75));
   }
   put(o) { const r = o[2] + (o.length > 3 ? 0 : 0.3), [x, y] = o; for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((y - r) / C); j <= Math.floor((y + r) / C); j++) { const k = i * 65536 + j; this.g.has(k) ? this.g.get(k).push(o) : this.g.set(k, [o]); } }

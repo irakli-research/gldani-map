@@ -1,7 +1,7 @@
 // Where the cats go: the lane, the garden, the deck and the room behind it. What stands in the way, how high the ground is,
 // the ways from one spot to another, and the places a cat likes.
-import { clamp } from '../util.js';
-import { TRACK, BOARDS, SHEETS, BOARDS2, POLE, HEAP, CARS } from '../lane/place.js';
+import { clamp, smooth } from '../util.js';
+import { TRACK, BOARDS, PICKETS, MOUND, END, TRUNK, TROUGH, POLE, rise } from '../lane/place.js';
 import { TABLE, TOP, TREE, FIRE, STUMPS, BED, FENCE } from '../yard/place.js';
 import { floorAt } from '../people/walk.js';
 import { FLOOR_AT as F } from '../world/own.js';
@@ -12,7 +12,7 @@ const yAt = (L, x) => { let i = 1; while (i < L.length - 1 && L[i][0] < x) i++; 
 /** The climbing tree on the deck, the bowls beside it (house axes) and the ball in the garden */
 export const TREEHOUSE = { x: 4.55, y: -0.78, basket: [4.55, -0.98, 0.5], top: [4.55, -0.56, 1.04] }, BOWLS = [[3.45, -0.42, 'food'], [3.86, -0.42, 'water'], [3.05, -0.42, 'food']], BALL = [1.0, -8.9];
 /** Loose earth, where a hole is soon dug */
-export const EARTHY = [[-6.0, -12.6], [2.9, -13.6], [-2.4, -15.0], [5.4, -10.4], [4.3, -14.2]];
+export const EARTHY = [[-6.0, -12.6], [2.9, -13.6], [-4.6, -14.9], [5.4, -10.4], [4.3, -14.2]];
 
 /** Squares one can walk on, and the shortest way over them */
 export class Grid {
@@ -35,17 +35,17 @@ export class Grid {
 export class Place {
   /** m: where the house stands; gz: height of the ground */
   constructor(m, gz) {
-    this.m = m; this.gz = gz; const c = (this.c = Math.cos(m.a)), s = (this.s = Math.sin(m.a)), W = (x, y) => this.out(x, y); void c; void s; const [car] = CARS; this.car = { x: car[1], y: car[2], a: car[3] };
-    this.round = [[...W(...TREE), 0.3], [...W(...FIRE), 0.52], ...STUMPS.map(([x, y, , r]) => [...W(x, y), r + 0.1]), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => [...W(TABLE[0] + i * (TOP.x - 0.06), TABLE[1] + j * (TOP.y - 0.08)), 0.13]), ...[-1, 1].map((k) => [...W(TABLE[0] + k * 1.02, TABLE[1] + 0.2), 0.32]), [...W(0.2, -7.55), 0.55], [...W(5.2, -7.2), 0.55], [...W(-7.2, -7.1), 0.75], [...W(-1.2, -4.85), 0.3], [...W(-4.2, -13), 0.18], [...W(TREEHOUSE.x, TREEHOUSE.y), 0.36], ...BOWLS.map(([x, y]) => [...W(x, y), 0.13]), [...POLE, 0.25], [...HEAP, 1.35]];
+    this.m = m; this.gz = (x, y) => gz(x, y) + rise(x, y); const c = (this.c = Math.cos(m.a)), s = (this.s = Math.sin(m.a)), W = (x, y) => this.out(x, y); void c; void s;
+    this.round = [[...W(...TREE), 0.3], [...W(...FIRE), 0.52], ...STUMPS.map(([x, y, , r]) => [...W(x, y), r + 0.1]), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => [...W(TABLE[0] + i * (TOP.x - 0.06), TABLE[1] + j * (TOP.y - 0.08)), 0.13]), ...[-1, 1].map((k) => [...W(TABLE[0] + k * 1.02, TABLE[1] + 0.2), 0.32]), [...W(0.2, -7.55), 0.55], [...W(5.2, -7.2), 0.55], [...W(-7.2, -7.1), 0.75], [...W(-1.2, -4.85), 0.3], [...W(-4.2, -13), 0.18], [...W(TREEHOUSE.x, TREEHOUSE.y), 0.36], ...BOWLS.map(([x, y]) => [...W(x, y), 0.13]), [...POLE, 0.25], [839.1, 762.5, 0.62], [838.35, 762.4, 0.5], [...TROUGH, 0.55], ...[0, 0.25, 0.5, 0.75, 1].map((t) => [...[0, 1].map((e) => TRUNK[0][e] + (TRUNK[1][e] - TRUNK[0][e]) * t), TRUNK[2]])];
     this.out2 = new Grid(803.6, 754, 868.4, 781.6, 0.2, (x, y) => this.free(x, y)); const box = [[-3.72, 1.4, -1.62, 2.52], [-1.05, 1.05, 0.2, 1.8], [0.55, 1.5, 1.4, 2.3], [-1, 2.4, 0.07, 3], [-3.6, 0.3, -1.7, 0.75], [-1.15, 3, 1.65, 4]]; this.room = new Grid(-3.9, 0.42, 4.0, 5.3, 0.12, (x, y) => !box.some(([a, b, c2, d]) => x > a - 0.07 && x < c2 + 0.07 && y > b - 0.07 && y < d + 0.07));
     // the gap of the door, from the deck into the room
     this.gap = { out: W(0.2, -0.5), sill: W(0.19, 0.1), in: W(-0.02, 0.86) };
-    const L = (x, y, z, from, o) => ({ x: W(x, y)[0], y: W(x, y)[1], z: m.z + z, from: W(...from), a: m.a + (o?.a ?? 0), ...o }), k = this.car, cc = Math.cos(k.a), cs = Math.sin(k.a), C = (x, y) => [k.x + x * cc - y * cs, k.y + x * cs + y * cc], gc = gz(k.x, k.y), T = TREEHOUSE;
+    const L = (x, y, z, from, o) => ({ x: W(x, y)[0], y: W(x, y)[1], z: m.z + z, from: W(...from), a: m.a + (o?.a ?? 0), ...o }), T = TREEHOUSE, trunk = [0, 1].map((e) => (TRUNK[0][e] + TRUNK[1][e]) / 2);
     /** Places above the floor: how to get there, what they are good for */
-    this.perch = { sofa: L(-2.65, 1.86, F + 0.43, [-2.65, 1.2], { room: true, nap: 3, a: -0.3 }), pouf: L(0.97, 1.9, F + 0.42, [0.97, 1.3], { room: true, nap: 2, a: 1.2 }), basket: L(...T.basket.slice(0, 2), F + T.basket[2], [4.0, -1.35], { nap: 4, a: 2.4, snug: true }), top: L(...T.top.slice(0, 2), F + T.top[2], [4.55, -1.35], { nap: 1, sit: 3, a: -1.4 }), table: L(TABLE[0] + 0.05, TABLE[1] - 0.45, TOP.z + this.lawn(...TABLE), [TABLE[0] + 0.9, TABLE[1] - 1.0], { sit: 2, a: -0.4, meal: true }), stump: L(STUMPS[5][0], STUMPS[5][1], STUMPS[5][2] + this.lawn(STUMPS[5][0], STUMPS[5][1]), [STUMPS[5][0] + 0.3, STUMPS[5][1] + 0.75], { sit: 1, a: 1.4 }), hood: { x: C(1.42, 0.1)[0], y: C(1.42, 0.1)[1], z: gc + 0.955, from: C(2.55, 0.1), a: k.a - 1.2, nap: 2, sit: 2 }, roof: { x: C(-0.5, 0)[0], y: C(-0.5, 0)[1], z: gc + 1.502, via: 'hood', a: k.a - 1.5, sit: 1, nap: 1 } }; for (const n in this.perch) this.perch[n].id = n;
+    this.perch = { sofa: L(-2.65, 1.86, F + 0.43, [-2.65, 1.2], { room: true, nap: 3, a: -0.3 }), pouf: L(0.97, 1.9, F + 0.42, [0.97, 1.3], { room: true, nap: 2, a: 1.2 }), basket: L(...T.basket.slice(0, 2), F + T.basket[2], [4.0, -1.35], { nap: 4, a: 2.4, snug: true }), top: L(...T.top.slice(0, 2), F + T.top[2], [4.55, -1.35], { nap: 1, sit: 3, a: -1.4 }), table: L(TABLE[0] + 0.05, TABLE[1] - 0.45, TOP.z + this.lawn(...TABLE), [TABLE[0] + 0.9, TABLE[1] - 1.0], { sit: 2, a: -0.4, meal: true }), stump: L(STUMPS[5][0], STUMPS[5][1], STUMPS[5][2] + this.lawn(STUMPS[5][0], STUMPS[5][1]), [STUMPS[5][0] + 0.3, STUMPS[5][1] + 0.75], { sit: 1, a: 1.4 }), trunk: { x: trunk[0], y: trunk[1], z: this.gz(...trunk) + TRUNK[2] * 1.92, from: [trunk[0] - 0.9, trunk[1] + 0.7], a: -1.65, nap: 2, sit: 2 }, trough: { x: TROUGH[0], y: TROUGH[1] - 0.05, z: this.gz(...TROUGH) + 0.46, from: [TROUGH[0] - 0.95, TROUGH[1] - 0.25], a: 0.4, sit: 1, nap: 1 } }; for (const n in this.perch) this.perch[n].id = n;
     const N = (x, y, o) => ({ p: W(x, y), a: m.a + (o?.a ?? 0), ...o }), S = (s2, t = 0) => { const { p, u } = TRACK.at(s2); return { p: [p[0] - u[1] * t, p[1] + u[0] * t], a: 0.9 * s2 }; };
     this.naps = [N(-4.7, -1.3, { a: 0.6, dry: 1 }), N(2.2, -0.62, { a: 2.2, dry: 1 }), N(-1.6, -9.2), N(2.6, -11.0, { a: 1.9 }), N(4.0, -8.6, { a: 2.8 }), S(16, 0), S(33, 0.1), S(43, 2.0), N(0.35, 2.68, { room: true, a: 2.9 }), N(2.7, 1.2, { room: true, a: -0.6 }), N(-1.35, 1.25, { room: true, a: 0.8 })]; this.look = [N(-0.6, -1.9), N(1.6, -2.0), N(-3.0, -5.0), N(3.6, -6.0), S(6), S(12, 1.4), S(24, -1.2), S(29, 1.2), S(38, 0), N(3.0, 0.62, { room: true, a: -1.57 }), N(-0.9, 0.66, { room: true, a: -1.57 })];
-    this.soil = EARTHY.map((p) => W(...p)); this.soil.push(TRACK.at(27).p.map((v, i) => v + (i ? 2.0 : 0))); this.bowls = BOWLS.map(([x, y, kind]) => ({ kind, p: W(x, y), from: W(x, y - 0.235), a: m.a + Math.PI / 2 })); this.ball = W(...BALL); this.post = { from: W(T.x - 0.47, T.y + 0.02), a: m.a };
+    this.soil = EARTHY.map((p) => W(...p)); this.soil.push(TRACK.at(27).p.map((v, i) => v + (i ? 1.8 : 0))); this.bowls = BOWLS.map(([x, y, kind]) => ({ kind, p: W(x, y), from: W(x, y - 0.235), a: m.a + Math.PI / 2 })); this.ball = W(...BALL); this.post = { from: W(T.x - 0.47, T.y + 0.02), a: m.a };
   }
   out(x, y) { return [this.m.x + x * this.c - y * this.s, this.m.y + x * this.s + y * this.c]; }
   in(x, y) { x -= this.m.x; y -= this.m.y; return [x * this.c + y * this.s, -x * this.s + y * this.c]; }
@@ -55,8 +55,8 @@ export class Place {
   inside(x, y) { const [u, v] = this.in(x, y); return v > 0.12 && v < 8.4 && Math.abs(u) < 5.6; }
   /** May a cat be here? Out of doors */
   free(x, y) {
-    const [u, v] = this.in(x, y), deck = u > -6.5 && u < 6.3 && v > -2.42 && v < -0.24, garden = u > -6.95 && u < 6.9 && v > -16.3 && v < -2.3 && !(v > -4.5 && (u < -5.3 || u > 3.1)); let lane = false; if (x > 804.4 && x < 861) { const t = yAt(TRACK.L, Math.min(x, 851.4)), top = x < 819.4 ? t + 2.7 : x < 838.9 ? yAt(BOARDS.L, x) - 0.32 : x < 844.7 ? yAt(SHEETS.L, Math.max(x, 839.6)) - 0.3 : 767; lane = y > t - 1.75 && y < top; }
-    if (!(deck || garden || lane)) return false; if (seg(x, y, ...[BOARDS2.L[0], BOARDS2.L.at(-1)]) < 0.26) return false; for (let i = 1; i < FENCE.length; i++) if (seg(u, v, FENCE[i - 1], FENCE[i]) < 0.24) return false; if (u > BED.x0 - 0.14 && u < BED.x1 + 0.14 && v > BED.y0 - 0.14 && v < BED.y1 + 0.14) return false; const k = this.car, dx = x - k.x, dy = y - k.y, a = dx * Math.cos(k.a) + dy * Math.sin(k.a), b = -dx * Math.sin(k.a) + dy * Math.cos(k.a); if (Math.abs(a) < 2.24 && Math.abs(b) < 1.05) return false; return this.round.every(([p, q, r]) => Math.hypot(x - p, y - q) > r + 0.06);
+    const [u, v] = this.in(x, y), deck = u > -6.5 && u < 6.3 && v > -2.42 && v < -0.24, garden = u > -6.95 && u < 6.9 && v > -16.3 && v < -2.3 && !(v > -4.5 && (u < -5.3 || u > 3.1)); let lane = false; if (x > 804.4 && x < 857) { const t = yAt(TRACK.L, x), top = x < 819.4 ? t + 2.7 : x < 838.55 ? yAt(BOARDS.L, x) - 0.32 : x < 841.3 ? 761.6 : x < 854.4 ? yAt(PICKETS.L, x) - 0.3 : 767; lane = y > t - 1.75 - 0.9 * smooth(843.5, 848, x) && y < top; }
+    if (!(deck || garden || lane)) return false; if (seg(x, y, ...END) < 0.3 || seg(x, y, PICKETS.L[0], [848.5, 764.48]) < 0.3 || seg(x, y, [848.5, 764.48], PICKETS.L.at(-1)) < 0.3 || seg(x, y, MOUND.at(-2), PICKETS.L[0]) < 0.3) return false; for (let i = 1; i < FENCE.length; i++) if (seg(u, v, FENCE[i - 1], FENCE[i]) < 0.24) return false; if (u > BED.x0 - 0.14 && u < BED.x1 + 0.14 && v > BED.y0 - 0.14 && v < BED.y1 + 0.14) return false; return this.round.every(([p, q, r]) => Math.hypot(x - p, y - q) > r + 0.06);
   }
   /** The way from a to b, each on the floor out of doors or in the room: [[x, y, mark]] or null; 'wait' marks the door */
   way(a, b) {
