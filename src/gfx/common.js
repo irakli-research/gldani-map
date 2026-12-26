@@ -47,15 +47,18 @@ vec4 noise(vec2 p){ return texture(uNoise, p); }
 vec3 glint(vec3 r, float sun){ if (sun < .01 || uSunCol.g < 1e-4) return vec3(0.); float up = 1.-smoothstep(-.10,.02,r.z), dz = abs(r.z)-uSunDir.z; vec2 a = r.xy-uSunDir.xy*(length(r.xy)/max(length(uSunDir.xy),.05)); float t = dot(a,a)+dz*dz*mix(1.,.03,up); return uSunCol*sun*(exp(-t*380.)*7.+exp(-t*70.)*.55+exp(-t*12.)*.07)*mix(1.,.7,up); }
 float tap(sampler2DShadow m, vec3 s){ return texture(m, s); }
 float pcf(sampler2DShadow m, vec3 s, float r){ vec2 d = 1./vec2(textureSize(m,0)); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; vec2 u = vec2(cos(a), sin(a))*r*d, w = vec2(-u.y, u.x);
+#if TIER > 1
+  vec2 g = (u+w)*.42, h = (u-w)*.42; return (tap(m, s+vec3(u,0.))+tap(m, s-vec3(u,0.))+tap(m, s+vec3(w,0.))+tap(m, s-vec3(w,0.))+tap(m, s+vec3(g,0.))+tap(m, s-vec3(g,0.))+tap(m, s+vec3(h,0.))+tap(m, s-vec3(h,0.)))*.125;
+#endif
   return (tap(m, s+vec3(u,0.))+tap(m, s-vec3(u,0.))+tap(m, s+vec3(w,0.))+tap(m, s-vec3(w,0.))+tap(m, s+vec3((u+w)*.35,0.)))*.2; }
 /** The nearest map with edges that widen with the distance to what casts the shadow, as the sun is not a point */
 float soft(sampler2DShadow m, vec3 s){
 #if TIER > 1
   mat4 M = uShM[0]; float k = .5*length(vec3(M[0][2],M[1][2],M[2][2])), t = .9/uShT.x; vec2 d = 1./vec2(textureSize(m,0)); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; vec2 u = vec2(cos(a), sin(a))*d, w = vec2(-u.y, u.x);
-  float r1 = .10*t, r2 = .44*t, f1 = 2.*tap(m, s-vec3(u*r1,5.*k)), f2 = tap(m, s+vec3(w*r2,-20.*k))+tap(m, s-vec3(w*r2,20.*k)), r = max(mix(1.3, max(r1,1.3), clamp(2.-f1,0.,1.)), mix(1.3, max(r2,1.3), clamp(2.-f2,0.,1.)));
-  if (r > 1.8) { float v = 0.; for (int i = 0; i < 9; i++) { float g = a+float(i)*2.399963, q = sqrt((float(i)+.5)/9.)*r*1.35; v += tap(m, s+vec3(cos(g)*d.x*q, sin(g)*d.y*q, 0.)); } return v/9.; }
+  float r1 = .22*t, r2 = .95*t, f1 = 2.*tap(m, s-vec3(u*r1,5.*k)), f2 = tap(m, s+vec3(w*r2,-20.*k))+tap(m, s-vec3(w*r2,20.*k)), r = max(mix(1.3, max(r1,1.3), clamp(2.-f1,0.,1.)), mix(1.3, max(r2,1.3), clamp(2.-f2,0.,1.)));
+  if (r > 1.8) { float v = 0.; for (int i = 0; i < 16; i++) { float g = a+float(i)*2.399963, q = sqrt((float(i)+.5)/16.)*r*1.3; v += tap(m, s+vec3(cos(g)*d.x*q, sin(g)*d.y*q, 0.)); } return v/16.; }
 #endif
-  return pcf(m, s, 1.3); }
+  return pcf(m, s, TIER > 1 ? 1.3 : 1.6); }
 /** Sun visibility from three nested shadow maps; outside them everything is lit */
 float cloudShade(vec3 p){ if (uCloudS.x < .01) return 1.; vec2 c = (p.xy+uSunDir.xy/max(uSunDir.z,.12)*900.)*.00041+uCloudS.yz; vec4 t = noise(c); float n = t.r*.84+t.g*.16, k = mix(.84,.27,uCloudS.x); return 1.-.86*smoothstep(.1,.32,uCloudS.x)*smoothstep(k-.05,k+.13,n); }
 float mapShadow(vec3 p, vec3 n);
@@ -63,8 +66,8 @@ float sunShadow(vec3 p, vec3 n){ if (uSunCol.g < 1e-4) return 0.; float s = mapS
 float mapShadow(vec3 p, vec3 n){
   float nl = 1.-abs(dot(n, uSunDir)); vec3 q = (uShM[0]*vec4(p+n*uShT.x*(1.+2.*nl),1.)).xyz*.5+.5; vec3 e = abs(q-.5);
   if (max(e.x,e.y) < .49 && e.z < .5) return soft(uSh0, q-vec3(0,0,.00006));
-  q = (uShM[1]*vec4(p+n*uShT.y*(1.+2.*nl),1.)).xyz*.5+.5; e = abs(q-.5); if (max(e.x,e.y) < .49 && e.z < .5) return pcf(uSh1, q-vec3(0,0,.0001), 1.1);
-  q = (uShM[2]*vec4(p+n*uShT.z*(1.+2.*nl),1.)).xyz*.5+.5; e = abs(q-.5); if (max(e.x,e.y) < .49 && e.z < .5) return pcf(uSh2, q-vec3(0,0,.0002), 1.);
+  q = (uShM[1]*vec4(p+n*uShT.y*(1.+2.*nl),1.)).xyz*.5+.5; e = abs(q-.5); if (max(e.x,e.y) < .49 && e.z < .5) return pcf(uSh1, q-vec3(0,0,.0001), 1.7);
+  q = (uShM[2]*vec4(p+n*uShT.z*(1.+2.*nl),1.)).xyz*.5+.5; e = abs(q-.5); if (max(e.x,e.y) < .49 && e.z < .5) return pcf(uSh2, q-vec3(0,0,.0002), 1.5);
   return 1.; }
 float skyAO(vec2 p){ vec2 q = (p-uBoard.xy)/uBoard.zw; vec2 e = abs(q-.5); return max(e.x,e.y) > .5 ? 1. : mix(texture(uAO, q).r, .88, uPast); }
 /** Street lamps: L holds the sum of their light at a place, its direction and its warmth */
@@ -79,19 +82,19 @@ vec3 nearLight(vec3 p, vec3 n){ vec3 c = vec3(0.); for (int i = 0; i < 2; i++) {
 vec3 lampLight(vec3 p, vec3 n){ if (uNight < .02) return vec3(0.); vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); return max(e.x,e.y) > .5 ? vec3(0.) : lampOn(texture(uLampT,q), n, p.z-texture(uAO,q).b)+nearLight(p,n); }
 /** Light from the surroundings on a surface: sky as far as it is seen from this side, sunlit walls, the ground in front. open: share of the sky */
 vec3 around(vec3 p, vec3 n, float ao, out float open){ vec3 sky = irradiance(n); sky = mix(sky, vec3(dot(sky,vec3(.3,.5,.2))), .12); vec2 q = (p.xy+n.xy*uGiS.x*.55-uBoard.xy)/uBoard.zw, e = abs(q-.5); float dn = .5-.5*n.z; open = 1.; if (max(e.x,e.y) > .5) return sky*ao+uGroundCol*dn*(.35+.65*ao);
-  vec4 G = texture(uAO,q); float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,14.,h)); vec3 c = uNight < .02 ? vec3(0.) : lampOn(texture(uLampT,q),n,h)+nearLight(p,n);
+  vec4 G = texture(uAO,q); G.r *= sqrt(G.r); float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,14.,h)); vec3 c = uNight < .02 ? vec3(0.) : lampOn(texture(uLampT,q),n,h)+nearLight(p,n);
   if (n.z > .93) { if (h < 40.) c += texture(uGiA,vec2(q.x,y)).rgb*(.10+.45*(1.-au))*(1.-high)*(1.-uPast)*ao; s = au; } // level surfaces need neither the sides nor the ground
   else { if (high < 1.) { float t = clamp((h-GI0)/(GI1-GI0),0.,1.); vec4 A = texture(uGiA,vec2(q.x,y+(t > .5 ? .5 : 0.))), B = texture(uGiB,vec2(q.x,y+(t > .5 ? .5 : 0.)));
       if (t > .02 && t < .98) { float o = t > .5 ? 0. : .5, k = t > .5 ? 1.-t : t; A = mix(A,texture(uGiA,vec2(q.x,y+o)),k); B = mix(B,texture(uGiB,vec2(q.x,y+o)),k); }
       s = mix(mix(clamp(A.a*(1.+1.57*dot(B.zw,n.xy)),0.,1.25),1.,high), au, up*up); c += A.rgb*(max(.3183*length(n.xy)+.5*dot(B.xy,n.xy),0.)+up*(.10+.45*(1.-au)))*(1.-high)*(1.-uPast)*ao; }
     c += mix(textureLod(uGiG, q+n.xy*h*.7/uBoard.zw, log2(1.+h*.9/uGiS.x)).rgb,uGroundCol,uPast)*dn*(.35+.65*ao); }
-  s = mix(s, .9, uPast); open = min(s,1.); return c+sky*s*ao; }
+  s = mix(s*sqrt(s), .9, uPast); open = min(s,1.); return c+sky*s*ao; }
 float ggx(float nh, float a){ float a2 = a*a, d = nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
 vec3 envBRDF(vec3 f0, float r, float nv){ vec4 c = r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a = min(c.x*c.x, exp2(-9.28*nv))*c.x+c.y; vec2 k = vec2(-1.04,1.04)*a+c.zw; return f0*k.x+k.y; }
 /** Outgoing light of a surface. ao: sky visibility, sun: sun visibility (0-1) */
 vec3 shade(vec3 alb, vec3 n, vec3 p, float rough, float metal, float ao, float sun){
   vec3 vw = normalize(uCam-p); float nl = max(dot(n,uSunDir),0.), nv = max(dot(n,vw),.02); vec3 f0 = mix(vec3(.04), alb, metal), d = alb*(1.-metal);
-  float open; vec3 amb = around(p,n,ao,open), key = uSunCol*nl*sun; vec3 e = key+amb; soft_ = dot(amb,vec3(.3,.59,.11))/max(dot(e,vec3(.3,.59,.11)),1e-6);
+  float open; vec3 amb = around(p,n,ao,open), key = uSunCol*nl*sun*mix(1.,open*ao,.35); vec3 e = key+amb; soft_ = dot(amb,vec3(.3,.59,.11))/max(dot(e,vec3(.3,.59,.11)),1e-6);
   vec3 h = normalize(vw+uSunDir); float a = max(rough*rough,.004), D = ggx(max(dot(n,h),0.),a), vis = .25/mix(nl*nv, 1., .5+.5*a); vec3 F = f0+(1.-f0)*pow(1.-max(dot(vw,h),0.),5.);
   vec3 r = reflect(-vw,n); vec3 env = mix(uGroundCol*1.5, rough > .74 ? irradiance(vec3(r.xy,abs(r.z))) : skyAt(vec3(r.xy,abs(r.z)+.02), rough*6.), smoothstep(-.12,.1,r.z));
   return d*e+min(D*vis,40.)*F*uSunCol*nl*sun*PI*.32+env*envBRDF(f0,rough,nv)*ao*(.25+.75*open); }

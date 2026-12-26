@@ -33,6 +33,7 @@ export function daylight(L, w, bearing) {
 /** Under broken clouds the measured beam is an average: how much brighter the sun is in the gaps, 0 where the clouds throw no shadows of their own */
 export const gaps = (cover, beam, alt) => (alt > 2 && cover > 0.12 && cover < 0.93 ? Math.max(1, Math.min(1 / Math.max(beam, 0.05), 1 / (1 - 0.86 * cover * smooth(0.1, 0.32, cover)))) : 0);
 
+const VEIL = 0.32;
 export class Sky {
   constructor(renderer) {
     this.r = renderer; const opt = { type: THREE.HalfFloatType, depthBuffer: false, wrapS: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true };
@@ -61,12 +62,17 @@ void main(){ vec4 q = uInv*vec4(vP,1.,1.); vec3 d = normalize(q.xyz/q.w-uCam); v
     this.r.setRenderTarget(null); this.reading = true; this.r.readRenderTargetPixelsAsync(this.small, 0, 0, 32, 32, this.buf).then(go, go).then(() => { this.reading = false; this.changed?.(); if (this.want !== now) this.update(...this.want); }); return this;
   }
   finish({ m, sun, key, col, cover, night, moonUp, alt, beam }, L, w) {
-    this.harmonics();
+    this.harmonics(); col = this.veil(col, key);
     const gap = gaps(cover, beam, alt), wind = (w?.wind ?? 2) * 0.00041 * 2, ang = w?.windAng ?? 0.7, sec = ((L.ms ?? 0) / 1000) % 1e5; U.uCloudS.value.set(gap ? cover : 0, -Math.cos(ang) * wind * sec, -Math.sin(ang) * wind * sec); if (gap) col = col.map((v) => v * gap);
     U.uSunDir.value.set(...key); U.uSunCol.value.set(...col); U.uNight.value = night; this.du.uCover.value = cover; this.du.uSunDisc.value.set(...sun.map((v) => v * (alt > -1.5 ? 1 : 0))); this.du.uMoon.value.set(...m, moonUp); this.du.uAmb.value.copy(this.up).multiplyScalar(0.33);
     const g = this.up.clone().multiplyScalar(0.85).add(new THREE.Vector3(...col).multiplyScalar(Math.max(key[2], 0))); U.uGroundCol.value.set(g.x * 0.2, g.y * 0.19, g.z * 0.165).multiplyScalar(1 + 1.2 * U.uSnow.value);
     const vis = clamp(w?.vis ?? 26000, 250, 36000); U.uFog.value.set(1.15 / vis, 0, 0, 40);
     const lum = 0.32 * (0.3 * g.x + 0.59 * g.y + 0.11 * g.z); this.open = expose(lum); this.shade = inShade(this.up.toArray(), this.open); this.exposure ??= this.open; this.L = L; this.night = night; return this;
+  }
+  /** Thin haze takes part of the sun's beam and gives it back from the whole sky, more from the sun's side. Shadows stay open with it, and every plane has a tone of its own. Returns what is left of the beam */
+  veil(col, key) {
+    const c = U.uSH.value, l = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2], k = VEIL * (key[2] * 0.9 + 0.13), add = (q, w) => { q.x += (col[0] * 0.55 + l * 0.45) * k * w; q.y += (col[1] * 0.55 + l * 0.45) * k * w; q.z += (col[2] * 0.55 + l * 0.5) * k * w; }, one = 1 / 0.282095, dir = 1 / 0.488603;
+    add(c[0], 0.5 * one); add(c[1], 0.3 * key[1] * dir); add(c[2], (0.36 + 0.3 * key[2]) * dir); add(c[3], 0.3 * key[0] * dir); add(this.up, 0.86 + 0.3 * key[2]); return col.map((v) => v * (1 - VEIL));
   }
   harmonics() {
     const c = U.uSH.value, b = this.buf, n = 32; for (const q of c) q.set(0, 0, 0); const A = [3.141593, 2.094395, 2.094395, 2.094395, 0.785398, 0.785398, 0.785398, 0.785398, 0.785398], w = (4 * Math.PI) / (n * n);

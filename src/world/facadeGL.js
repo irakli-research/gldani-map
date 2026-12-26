@@ -1,10 +1,11 @@
 // Facade shader: windows set into the wall with real depth, rooms behind the glass, loggias, concrete screens, shopfronts,
 // panel joints, stains and light at night. Reads the plan made in facade.js from a texture, one texel per bay and floor.
+import { WINGS } from './nooks.js';
 /** How far a building is still under the ground in the year on show; it rises during its year of building */
 const GROW = /* glsl */ `uniform highp sampler2D uYr; uniform float uYear; float sink(int id){ if (uYear > 9000.) return 0.; vec2 y = texelFetch(uYr, ivec2(id&255, id>>8), 0).rg; float k = clamp((uYear-y.x)/.9,0.,1.); return k <= 0. ? 1e6 : (1.-k*k*(3.-2.*k))*(y.y+3.); }
 `;
-export const WALL_VS = GROW + /* glsl */ `out float vNw; in vec3 position; in vec4 aN, aU, aC; out vec3 vP, vN; out vec4 vU; flat out vec4 vC;
-void main(){ int id = int(aC.w+.5); vP = position; vN = aN.xyz; vU = aU; vC = aC; float s = sink(id); vNw = uYear > 9000. ? 0. : 1.-smoothstep(.6,2.6,uYear-texelFetch(uYr, ivec2(id&255, id>>8), 0).r); vP.z -= s; gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(vP,1.); }`;
+export const WALL_VS = GROW + /* glsl */ `out float vNw; flat out vec2 vEn; const float WING[11] = float[11](${WINGS.map((v) => v.toFixed(1)).join()}); in vec3 position; in vec4 aN, aU, aC; out vec3 vP, vN; out vec4 vU; flat out vec4 vC;
+void main(){ int id = int(aC.w+.5), en = int(aN.w*127.+.5); vEn = vec2(WING[en/11],WING[en%11]); vP = position; vN = aN.xyz; vU = aU; vC = aC; float s = sink(id); vNw = uYear > 9000. ? 0. : 1.-smoothstep(.6,2.6,uYear-texelFetch(uYr, ivec2(id&255, id>>8), 0).r); vP.z -= s; gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(vP,1.); }`;
 
 export const GLASS = /* glsl */ `
 /** Light seen through a window: reflected sky over a simple room with curtains. q: position in the pane (m), s: its size, d: view ray (tangent, inward, up) */
@@ -21,7 +22,7 @@ vec3 glass(vec3 p, vec3 n, vec3 v, vec2 q, vec2 s, vec3 T, vec3 id, float lit, f
   vec3 m = normalize(n+vec3((id.x-.5)*.03+(noise(p.xz*.6+p.y).r-.5)*.035, (id.y-.5)*.03, (id.z-.5)*.045)); vec3 r = reflect(v,m); float f = .05+.95*pow(1.-max(-dot(v,m),0.),5.); vec3 e = mix(uGroundCol*1.3+irradiance(vec3(r.xy,0.))*.09, skyAt(vec3(r.xy,abs(r.z)+.02),1.2), smoothstep(-.06,.12,r.z)); float hill = smoothstep(.0,.16,r.z+.04*noise(r.xy*.3).r); e = mix(e*.55, e, hill);
   return in_*(1.-f)*.82+e*(f+.10)*(.35+.65*ao)+glint(reflect(v,normalize(n+T*((id.x-.5)*abs(id.x-.5)*1.1+q.x/s.x*.07)+vec3(0.,0.,(id.z-.5)*.03+q.y/s.y*.05))),sun); }`;
 
-export const WALL_FS = /* glsl */ `in float vNw; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uCells, uPaint; uniform float uSel, uHov, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
+export const WALL_FS = /* glsl */ `in float vNw; flat in vec2 vEn; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uCells, uPaint; uniform float uSel, uHov, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
 ${GLASS}
 vec4 inf(int id, int k){ int i = id*4+k; return texelFetch(uInfo, ivec2(i&255, i>>8), 0); }
 float bx(float x, float a, float b, float w){ return clamp((min(x+w,b)-max(x-w,a))/(2.*w),0.,1.); }
@@ -35,6 +36,7 @@ void main(){
     alb *= mix(1., .90+.2*fi.b, near)*(.90+.2*gr.r); float streak = smoothstep(.42,.95,noise(vec2(u*.21+seed*3.,y*.013)).g*.7+st.g*.3); float bk = clamp(floor(u/bw),0.,nb-1.), fl = floor((y-pl)/fh); vec2 q = vec2((u/bw-bk)*bw-bw*.5, y-pl-fl*fh); float tone = hash2(vec2(bk+seed*91.,fl+float(id)*.37)); bool slab = style >= 1 && style <= 4 || style == 18;
     if (slab) { alb *= .955+.09*tone; float up = smoothstep(top-9.,top+1.5,y); alb *= 1.-(.30*up+.10)*streak*(style == 1 ? 1.25 : 1.); alb = mix(alb, alb*vec3(.80,.77,.72), smoothstep(.55,.9,st.r)*.4); vec2 w = pw+.012; float jt = max(line(q.x,-bw*.5,.02,w.x)+line(q.x,bw*.5,.02,w.x), line(q.y,0.,.02,w.y)+line(q.y,fh,.02,w.y)); jt = min(jt,1.); if (style == 2) { float j2 = max(max(line(q.x,-bw*.5,.055,w.x),line(q.x,bw*.5,.055,w.x)), max(line(q.y,0.,.055,w.y),line(q.y,fh,.055,w.y))); alb = mix(alb, base*1.24+.03, j2*.85); alb = mix(alb, alb*.6, jt*.5); } else alb *= 1.-jt*(style == 3 ? .58 : style == 1 ? .30 : style == 18 ? .55 : .42); if (style == 4) alb = mix(alb, base*1.28+.03, min(line(q.y,.05,.065,w.y)+line(q.y,fh+.05,.065,w.y),1.)*.75); }
     else { alb *= 1.-.16*streak*smoothstep(top-6.,top,y); alb = mix(alb, alb*vec3(.84,.80,.75), smoothstep(.6,.9,st.r)*.5); if (style == 17) { vec2 b = vec2(u/.4, y/.2); b.x += .5*mod(floor(b.y),2.); vec2 j = smoothstep(vec2(.0),vec2(.05,.09)+fwidth(b),fract(b)); alb *= mix(1.,(.72+.28*j.x*j.y)*(.92+.16*hash2(floor(b))),near); } }
+    vec2 nk = vec2(u,L-u); nk = 1.-.62*(1.-nk/sqrt(nk*nk+vEn*vEn+1e-3)); aoK = nk.x*nk.y*(1.-.42*exp(-max(y,0.)*.42)); // corners between wings and the foot of the wall see less sky
     alb *= 1.-.38*(1.-smoothstep(0.,1.1,y+gr.r*.9-.3))*(kind == 1 ? 1. : .7);
     if (y < pl) alb = mix(alb*.62, vec3(.16,.155,.15), .35);
     else if (y >= top-.001) { // parapet

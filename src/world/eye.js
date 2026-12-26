@@ -2,7 +2,7 @@
 import { U } from '../gfx/common.js';
 const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 /** Exposure for a mean luminance: bright days are held back, nights lifted, dusk in between */
-export const expose = (lum) => 0.36 / (lum ** 0.8 * 0.62 + 0.022);
+export const expose = (lum) => 0.395 / (lum ** 0.8 * 0.62 + 0.022);
 /** What a cloud leaves of the sun at a place: cloudShade() of the shaders, for the eye */
 export function cloudAt(x, y, S = U.uCloudS.value, s = U.uSunDir.value, noise = U.uNoise.value?.image) {
   if (S.x < 0.01 || !noise) return 1; const { data, width: n } = noise, u = ((x + (s.x / Math.max(s.z, 0.12)) * 900) * 0.00041 + S.y) * n - 0.5, v = ((y + (s.y / Math.max(s.z, 0.12)) * 900) * 0.00041 + S.z) * n - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
@@ -11,7 +11,7 @@ export function cloudAt(x, y, S = U.uCloudS.value, s = U.uSunDir.value, noise = 
 }
 const luma = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
 /** How far to open in full shade (1 = not at all), and the gains that take the sky's tint out. up: light of the sky, open: exposure in the open */
-export function inShade(up, open) { const l = luma(up); return { gain: Math.min(Math.max((expose(0.32 * 0.85 * l * 0.62) * 0.92) / open, 1), 2.7), tint: l > 1e-6 ? up.map((v) => Math.min(Math.max(1 + (l / Math.max(v, 1e-6) - 1) * 0.42, 0.7), 1.4)) : [1, 1, 1] }; }
+export function inShade(up, open) { const l = luma(up); return { gain: Math.min(Math.max((expose(0.32 * 0.85 * l * 0.62) * 0.92) / open, 1), 2.2), tint: l > 1e-6 ? up.map((v) => Math.min(Math.max(1 + (l / Math.max(v, 1e-6) - 1) * 0.42, 0.7), 1.4)) : [1, 1, 1] }; }
 
 const PTS = [[0.5, 0.5], [0.25, 0.55], [0.75, 0.55], [0.5, 0.7], [0.2, 0.78], [0.8, 0.78], [0.38, 0.38], [0.62, 0.38], [0.12, 0.42], [0.88, 0.42], [0.5, 0.88]], HIGH = [[0.5, 0.18], [0.3, 0.22], [0.7, 0.22], [0.5, 0.27], [0.15, 0.3], [0.85, 0.3]]; // the upper ones only matter where they meet a sunlit wall, which must not burn out
 export class Eye {
