@@ -8,7 +8,7 @@ import { PLACES } from './places.js';
 import { MONTHS } from './text.js';
 import * as F from './facts.js';
 
-const r1 = (v) => Math.round(v * 10) / 10, TABS = [['lake', 'drop'], ['why', 'sun'], ['back', 'plus'], ['water', 'glass'], ['life', 'leaf'], ['from', 'doc']];
+const r1 = (v) => Math.round(v * 10) / 10, TABS = [['lake', 'drop'], ['why', 'sun'], ['back', 'plus'], ['water', 'glass'], ['life', 'leaf'], ['from', 'doc'], ['folk', 'people']];
 /** A place in a sentence: it blinks on the map under the pointer, a press leads there */
 const place = (L, key, words) => el('button', { type: 'button', class: 'pl', 'data-place': key, onclick: () => L.go(key), onpointerenter: () => L.peek(key) }, words);
 /** Turns [key|words] into places */
@@ -19,6 +19,14 @@ const text = (L, s, cls = 'say') => el('p', { class: cls }, say(L, s));
 const cap = (L, title, how) => el('h3', { class: 'cap' }, el('span', {}, title), how ? el('i', { class: `how h-${how}`, title: L.t.how[how][1] }, L.t.how[how][0]) : null);
 /** Bars that run to the right. list: [{name, v, text, on, cls}] */
 const runs = (list, top = Math.max(...list.map((q) => q.v)), mark) => el('ul', { class: 'runs', style: mark ? `--mark:${((mark / top) * 100).toFixed(2)}%` : null }, list.map((q, k) => el('li', { class: q.cls || '', style: `--w:${clamp((q.v / top) * 100, 0.6, 100).toFixed(2)}%;--k:${k}` }, el('span', {}, q.name), el('b', {}, q.text), el('i', {}))));
+
+/** What happened, year by year. A year with a shore of its own shows it on the map. list: [[when, words, sources, year]] */
+const story = (L, list) => el('ol', { class: 'tl' }, list.map(([y, s, src, yr]) => el('li', {}, yr && L.data.sat.years[yr] ? el('button', { type: 'button', class: 'yb', onclick: () => { L.stop(); L.setYear(yr); } }, y) : el('b', {}, y), text(L, s, ''), srcLine(L.app, src))));
+/** The lake then and now, and who says so */
+function todayCard(L) {
+  const K = L.t.today, Y = L.data.sat.years, G = L.data.sat.green, last = L.year0, low = Object.entries(Y).filter((q) => +q[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), top = (y) => Math.max(...G[y].slice(5, 9).filter((v) => v != null)), V = [num(low[1].ha, 1), num(Y[last].ha, 1), low[0], last, top(low[0]), top(last)], w = (q) => (typeof q === 'function' ? q(...V) : q);
+  return card('today', cap(L, K.t), el('p', { class: 'out ok' }, K.s), el('ul', { class: 'then' }, K.list.map(([i, h, was, is, by]) => el('li', {}, el('div', {}, icon(i, 15), el('b', {}, h), [...by].map((k) => el('i', { class: `how h-${k}`, title: L.t.how[k][1] }, K.by[k]))), el('dl', {}, el('dt', { title: K.was }, say(L, w(was))), icon('chevron', 12), el('dd', { title: K.is }, say(L, w(is))))))), note(K.n), srcLine(L.app, ['tpost_lake', 'palitra25_lake', 'ibsu_lake', 'landsat_lake', 'sentinel_lake']));
+}
 
 // ---- pieces with a chart
 /** The area in every clear picture and the line through the years. The pointer picks a year, the map shows its shore */
@@ -57,12 +65,12 @@ function pointsCard(L) {
 const PART = {
   lake(L) {
     const { t, data } = L, { u } = t, Y = data.sat.years, last = L.year0, q = Y[last], P = data.sat.points.at(-1), K = Object.entries(Y), low = K.filter((o) => +o[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), top = K.reduce((a, b) => (b[1].ha > a[1].ha ? b : a)), day = new Date(Date.UTC(Math.floor(P[0]), 0, 1) + (P[0] % 1) * 365.25 * 864e5), wi = F.winters(Y), wm = Math.max(...wi.map((o) => o[1])), shots = L.app.photos.filter((f) => /დიდი ტბ|გლდანის ტბ/.test(f.ka || ''));
-    return [[
+    return [[todayCard(L),
       card('thisyear', cap(L, t.now.t, 'o'), count(q.ha, 1, { unit: u.ha }), el('p', { class: 'sub' }, t.now.s(last, L.app.when(+day).date, num(P[1], 1))), duo([el('b', { class: 'cu up' }, `+${num(q.ha - low[1].ha, 1)}`, el('small', {}, u.ha)), t.now.up(low[0])], [el('b', { class: 'cu' }, `−${num(top[1].ha - q.ha, 1)}`, el('small', {}, u.ha)), t.now.top(top[0])])),
       card('span', cap(L, t.area.t, 'o'), areaChart(L), note(t.area.hint), el('details', { class: 'more' }, el('summary', {}, L.app.t.b.known), note(t.area.acc)), srcLine(L.app, ['landsat_lake'])),
-      card('winter', cap(L, t.winter.t, 'o'), el('div', { class: 'wbars' }, wi.map(([y, v], k) => el('div', { class: y >= 2024 ? 'on' : '', title: `${t.winter.of(y, y + 1)}: +${num(v, 1)} ${u.ha}`, style: `--h:${(v / wm).toFixed(3)};--k:${k}` }, el('b', {}, num(v, 1)), el('i', {}), el('span', {}, `${String(y).slice(2)}/${String(y + 1).slice(2)}`)))), el('p', { class: 'say' }, t.winter.s), note(t.winter.n)),
+      card('winter', cap(L, t.winter.t, 'o'), el('div', { class: 'wbars' }, wi.map(([y, v], k) => el('div', { class: y >= 2024 ? 'on' : '', title: `${t.winter.of(y, y + 1)}: +${num(v, 1)} ${u.ha}`, style: `--h:${(v / wm).toFixed(3)};--k:${k}` }, el('b', {}, num(v, 1)), el('i', {}), el('span', {}, `${String(y).slice(2)}/${String(y + 1).slice(2)}`)))), el('p', { class: 'say' }, t.winter.s), note(t.winter.n), srcLine(L.app, ['landsat_lake', 'tpost_lake'])),
     ], [
-      card('story', cap(L, t.story.t), el('ol', { class: 'tl' }, t.story.list.map(([y, s, src, yr]) => el('li', {}, yr && Y[yr] ? el('button', { type: 'button', class: 'yb', onclick: () => { L.stop(); if (L.tab === 'lake') L.setYear(yr); } }, y) : el('b', {}, y), text(L, s, ''), srcLine(L.app, src))))),
+      card('story', cap(L, t.story.t), story(L, t.story.list), el('div', { class: 'pre' }, btn(t.story.more, () => L.open('folk'), { icon: 'people', text: 1, size: 16 }))),
       card('survey', cap(L, t.survey.t, 'm'), el('p', { class: 'sub' }, t.survey.day), rows([[t.survey.level, `548.8 ${u.m}`], [t.survey.area, `28.6 ${u.ha}`], [t.survey.shore, `${num(2581)} ${u.m}`], [t.survey.size, t.survey.sizeV], [t.survey.basin, L.app.ka ? '0.77 კმ²' : '0.77 km²']])),
       card('land', cap(L, t.land.t, 'd'), el('p', { class: 'sub' }, t.land.s), el('div', { class: 'stack' }, F.LAND.map(([k, v, n]) => el('i', { class: `l-${k}`, style: `flex-grow:${v}`, title: `${t.land[k]}: ${num(v / 1e4, 1)} ${u.ha}, ${n}` }))), el('ul', { class: 'keys' }, F.LAND.slice(0, 3).map(([k, v]) => el('li', { class: `l-${k}` }, el('span', {}, t.land[k]), el('b', {}, `${num((v / F.LAND.reduce((a, b) => a + b[1], 0)) * 100)}%`)))), note(t.land.bed(num(F.BED / 1e4, 1)))),
       shots.length ? card('shots', cap(L, L.app.t.d.photos), el('div', { class: 'strip' }, shots.map((f) => photoFigure(L.app, f)))) : null,
@@ -106,14 +114,25 @@ const PART = {
       card('birds', cap(L, t.birds.t, 'm'), duo([count(B.seen.length), t.birds.seen], [count(B.all), t.birds.all]), el('div', { class: 'flock', role: 'img', 'aria-label': `${B.seen.length} / ${B.all}` }, Array.from({ length: B.all }, (_, i) => el('i', { class: i < B.seen.length ? 'on' : '', style: `--k:${i}` }))), el('ul', { class: 'keys two' }, B.kinds.map(([k, v]) => el('li', {}, el('span', {}, t.birds.kinds[k]), el('b', {}, num(v)))))),
       card('seen', cap(L, t.birds.list), el('div', { class: 'chips' }, B.seen.map((b) => el('span', { title: b[2] }, b[app.ka ? 0 : 1]))), note(t.birds.s), birds.length ? note(t.birds.open(num(birds.length), both)) : null, srcLine(app, ['gamma_lake', 'gbif'])),
     ], [
-      card('reeds', cap(L, t.reeds.t, 'r'), text(L, t.reeds.s), el('div', { class: 'pre' }, btn(t.reeds.go, () => L.go('reeds'), { icon: 'leaf', text: 1, size: 15 }))),
-      card('fish', cap(L, t.fish.t, 'd'), el('p', { class: 'sm' }, t.fish.have), el('div', { class: 'chips' }, t.fish.list.map((f) => el('span', {}, f))), el('p', { class: 'sm' }, t.fish.add), el('div', { class: 'chips' }, t.fish.more.map((f) => el('span', {}, f))), note(t.fish.s)),
+      card('reeds', cap(L, t.reeds.t, 'r'), text(L, t.reeds.now), text(L, t.reeds.s), el('div', { class: 'pre' }, btn(t.reeds.go, () => L.go('reeds'), { icon: 'leaf', text: 1, size: 15 }))),
+      card('fish', cap(L, t.fish.t, 'd'), el('p', { class: 'sm' }, t.fish.did), el('div', { class: 'chips new' }, t.fish.new.map((f) => el('span', {}, f))), note(t.fish.now), srcLine(app, ['palitra25_lake']), el('p', { class: 'sm' }, t.fish.have), el('div', { class: 'chips' }, t.fish.list.map((f) => el('span', {}, f))), el('p', { class: 'sm' }, t.fish.add), el('div', { class: 'chips' }, t.fish.more.map((f) => el('span', {}, f))), note(t.fish.s)),
       card('beasts', cap(L, t.beasts.t, 'd'), el('p', { class: 'sub' }, t.beasts.s), rows(t.beasts.list)),
       card('harm', cap(L, t.harm.t, 'd'), el('ul', { class: 'dots' }, t.harm.list.map((s) => el('li', {}, say(L, s))))),
     ]];
   },
+  folk(L) {
+    const { t, app } = L, K = t.folk, P = K.press;
+    return [[
+      card('group', cap(L, K.t, 'l'), text(L, K.s), note(K.n)),
+      card('deeds', cap(L, K.did.t, 'n'), el('ol', { class: 'why' }, K.did.list.map(([i, h, s, src]) => el('li', {}, icon(i, 18), el('div', {}, el('b', {}, say(L, h)), text(L, s, ''), srcLine(app, src)))))),
+      card('left', cap(L, K.left.t, 'n'), el('ul', { class: 'dots' }, K.left.list.map((s) => el('li', {}, say(L, s)))), srcLine(app, K.left.src)),
+    ], [
+      card('path', cap(L, K.path.t, 'n'), story(L, K.path.list)),
+      card('press', cap(L, P.t), el('p', { class: 'sub' }, P.s(P.list.length)), el('ul', { class: 'air' }, P.list.map(([i, day, who, title, k]) => el('li', {}, el('a', { href: app.sources[k].url, target: '_blank', rel: 'noopener', title: P.kinds[i] }, icon(i, 15), el('span', {}, el('b', {}, title), el('small', {}, `${who}, ${day}`))))))),
+    ]];
+  },
   from(L) {
-    const { t, app } = L, S = ['1tv_lake', 'bm_lake', 'rferl_lake', 'rferl_lake2', 'pajig_lake', 'ibsu_lake', 'ambebi_lake', 'commersant_lake', 'landsat_lake', 'sentinel_lake'].map((k) => app.sources[k]).filter(Boolean);
+    const { t, app } = L, S = [...new Set([...t.story.list, ...t.done.list, ...t.folk.path.list, ...t.folk.did.list.map((q) => q.slice(1)), ['', '', ['rferl_lake', 'sentinel_lake']]].flatMap((q) => q[2]))].filter((k) => k !== 'gamma_lake').map((k) => app.sources[k]).filter(Boolean);
     return [[
       card('cite', cap(L, t.cite.t), el('p', { class: 'ti' }, t.cite.title), el('p', { class: 'sub' }, t.cite.by), note(t.cite.s)),
       card('method', cap(L, t.method.t, 'o'), el('ul', { class: 'dots' }, t.method.list.map((s) => el('li', {}, s)))),
@@ -124,7 +143,7 @@ const PART = {
     ]];
   },
 };
-const hero = (L) => { const { t, app } = L, all = btn(t.all, () => { L.go('lake'); L.pulse.set(null); L.focus(); }, { icon: 'drop', text: 1, class: 'allb', size: 14 }), nav = el('div', { class: 'tabs', role: 'group', 'aria-label': t.parts }, TABS.map(([k, i]) => el('button', { type: 'button', 'data-tab': k, 'aria-pressed': String(k === L.tab), onclick: () => L.open(k) }, icon(i, 17), el('span', {}, t.tabs[k])))); all.hidden = !L.place; L.onhero = () => { all.hidden = !L.place; }; return card('hero lake', el('div', { class: 'hh' }, el('span', {}), all, btn(app.t.close, () => app.select(null), { icon: 'close', class: 'rb shut', size: 17 })), el('div', { class: 'ln' }, el('h2', {}, t.name), el('p', {}, t.other)), el('p', { class: 'sub' }, t.lead), nav); };
+const hero = (L) => { const { t, app } = L, all = btn(t.all, () => { L.go('lake'); L.pulse.set(null); L.focus(); }, { icon: 'drop', text: 1, class: 'allb', size: 14 }), nav = el('div', { class: 'tabs', role: 'group', 'aria-label': t.parts }, TABS.map(([k, i]) => el('button', { type: 'button', 'data-tab': k, 'aria-pressed': String(k === L.tab), onclick: () => L.open(k) }, icon(i, 17), el('span', {}, t.tabs[k], k === 'folk' ? el('small', {}, t.folk.sub) : null)))); all.hidden = !L.place; L.onhero = () => { all.hidden = !L.place; }; return card('hero lake', el('div', { class: 'hh' }, el('span', {}), all, btn(app.t.close, () => app.select(null), { icon: 'close', class: 'rb shut', size: 17 })), el('div', { class: 'ln' }, el('h2', {}, t.name), el('p', {}, t.other)), el('p', { class: 'sub' }, t.lead), nav); };
 /** Both columns for the part that is open */
 export function columns(L) { L.onplace = L.onyear = L.onplay = null; const [a, b] = PART[L.tab](L); return order([hero(L), ...a], b); }
 /** Another part: the head stays where it is, the other cards make way and the new ones rise */

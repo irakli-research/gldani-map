@@ -9,9 +9,11 @@ import { TEXT } from './text.js';
 import { atLevel, LOW } from './facts.js';
 import { columns, refresh } from './board.js';
 
-export const TABS = ['lake', 'why', 'back', 'water', 'life', 'from'];
+export const TABS = ['lake', 'why', 'back', 'water', 'life', 'from', 'folk'];
 /** Which places carry a mark in each part */
-const MARKS = { lake: ['mouth', 'small'], why: ['rail', 'bypass', 'c1', 'c2', 'c3', 'c4', 'n1', 'n3', 'portal', 'mouth'], back: ['intake', 'tunnel', 'culvert', 'tank', 'c1', 'c2', 'c3', 'mouth', 'dry'], water: ['p1', 'p2', 'p3', 'mouth', 'n1', 'n2'], life: ['reeds', 'shops'], from: [] };
+const MARKS = { lake: ['mouth', 'small'], why: ['rail', 'bypass', 'c1', 'c2', 'c3', 'c4', 'n1', 'n3', 'portal', 'mouth'], back: ['intake', 'tunnel', 'culvert', 'tank', 'c1', 'c2', 'c3', 'mouth', 'dry'], water: ['p1', 'p2', 'p3', 'mouth', 'n1', 'n2'], life: ['reeds', 'shops'], from: [], folk: ['mouth', 'small'] };
+/** Parts in which the shore of a year can be seen */
+const YEARS = ['lake', 'folk'];
 /** The ground each part needs in the picture besides the lake */
 const WIDE = { why: [[-560, 1760], [-330, 2520], [120, 2570], [560, 2630], [1060, 2660], [960, 1900]], back: [[-230, 2500], [130, 2560], [560, 2620], [1040, 2660], [1010, 1500]], water: [[470, 2440], [330, 2540]] };
 
@@ -60,7 +62,7 @@ export class Lake {
 
   /** Lines and shore of the part that is open */
   paint() {
-    const { lines: R, data, on, tab } = this, P = data.places, Q = data.pipes, off = new Set(Object.keys(R)), put = (k, l, o) => { off.delete(k); R[k].set(l, o); }; this.pulse.set(null); if (on && tab === 'lake') this.setYear(this.year ?? this.year0); else if (!on || tab !== 'back') this.shore.set(null);
+    const { lines: R, data, on, tab } = this, P = data.places, Q = data.pipes, off = new Set(Object.keys(R)), put = (k, l, o) => { off.delete(k); R[k].set(l, o); }; this.pulse.set(null); if (on && YEARS.includes(tab)) this.setYear(this.year ?? this.year0); else if (!on || tab !== 'back') this.shore.set(null);
     if (on && tab === 'why') { put('cut', [...P.rail.lines, ...P.bypass.lines], { color: '#ff5a3c', width: 4, px: 4.5, alpha: 0.95 }); const rail = P.rail.lines[0], i = rail.findIndex((p) => p[0] < 100); put('lost', [[[494, 2558], [470, 2380], [440, 2203], ...rail.slice(i), ...P.railtunnel.lines[0].slice(1), [-1260, 1440]], [[100, 2494], [80, 2330], [60, 2198]], [[-155, 2442], [-150, 2300], [-141, 2171]]], { color: '#ff9d57', width: 2.4, px: 5.5, flow: 1, alpha: 0.95 }); put('flow', Q.channel, { color: '#2f93e0', width: 2.4, px: 5.5, flow: 1, alpha: 0.95 }); }
     if (on && tab === 'back') { this.setLevel(this.level ?? LOW); put('soft', Q.tunnel, { color: '#cfe6ff', width: 2.6, px: 3.4, flow: 2, alpha: 0.9 }); put('flow', [...Q.feed, ...Q.storm], { color: '#2f93e0', width: 2.4, px: 5.5, flow: 1, alpha: 0.95 }); }
     if (on && tab === 'water') put('flow', [...Q.channel, ...Q.spring], { color: '#2f93e0', width: 2, px: 4.5, flow: 1, alpha: 0.9 }); if (on && tab === 'life') put('reed', this.at('reeds').lines, { color: '#8fd18f', width: 9, px: 5, alpha: 0.85 });
@@ -75,7 +77,7 @@ export class Lake {
   marks() {
     if (!this.on || this.app.rig.walk) return null; const { w } = this.app, L = [], z = (x, y) => Math.max(w.gz(x, y), within(this.app.d.lakes[0].ring, x, y) ? this.app.d.lakes[0].level - this.app.d.datum + 0.3 : -1e9) + 0.3, seen = new Set(), { t } = this;
     const add = (key, hot) => { if (seen.has(key)) return; seen.add(key); const g = this.at(key), p = PLACES[key]; if (!g) return; const at = key === 'reeds' ? g.lines.slice().sort((a, b) => b.length - a.length)[0].at(8) : key === 'rail' ? [-20, 2190] : key === 'bypass' ? [300, 2517] : g.at; L.push({ id: `lk-${key}`, x: at[0], y: at[1], z: z(...at), f: hot ? 1 : 0.92, text: this.nm(key), icon: p[2], color: p[3] === '#e9e6dc' ? '#50585d' : p[3], up: hot ? 48 : 30, px: 12.5, h: 24, max: 210, gap: 4, hot, force: hot, hit: { water: key }, more: this.told(key), open: hot && !!this.told(key) }); };
-    if (this.place) add(this.place, true); if (this.tab === 'lake' && this.year != null) { const q = this.data.sat.years[this.year], [x, y] = this.mid(); L.push({ id: 'lk-year', x, y, z: z(x, y), f: 1, text: String(this.year), px: 15, h: 28, up: 56, hot: true, force: true, more: [{ label: t.now.t.split(' ')[0], value: `${num(q.ha, 1)} ${t.u.ha}` }], open: true, gap: 6 }); }
+    if (this.place) add(this.place, true); if (YEARS.includes(this.tab) && this.year != null) { const q = this.data.sat.years[this.year], [x, y] = this.mid(); L.push({ id: 'lk-year', x, y, z: z(x, y), f: 1, text: String(this.year), px: 15, h: 28, up: 56, hot: true, force: true, more: [{ label: t.now.t.split(' ')[0], value: `${num(q.ha, 1)} ${t.u.ha}` }], open: true, gap: 6 }); }
     if (this.tab === 'back' && !this.place) { const [x, y] = this.mid(), q = atLevel(this.data.levels, this.level ?? LOW); L.push({ id: 'lk-level', x, y, z: z(x, y), f: 1, text: `${num(this.level ?? LOW, 1)} ${t.u.m}`, px: 15, h: 28, up: 56, hot: true, force: true, more: [{ value: `${num(q.ha, 1)} ${t.u.ha}` }], open: true, gap: 6 }); }
     for (const k of MARKS[this.tab]) add(k); return L;
   }
