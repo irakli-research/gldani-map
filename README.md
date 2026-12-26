@@ -30,6 +30,13 @@ npm run dev
 
 Plain WebGL 2 through three.js with its own shaders: nested ground maps painted from vector streets, fitted to the view so that their pixels are about as fine as the screen's (5 cm close by), windows, loggias and balconies planned per wall from the building's series, instanced trees and street furniture, three sun shadow maps with edges that widen with distance, light bounced between buildings, a physical sky, ambient occlusion and bloom. A view costs 1 to 2 million triangles in about 300 draw calls. Small things are drawn until they are about three pixels large (`reach()` in `src/gfx/common.js`, shorter on phones), and what replaces a model farther away keeps its colours. Resolution adapts to keep the frame rate, and there are four quality steps in the settings.
 
+## Interface and marks
+
+- **Focus and dashboard.** Choosing a microdistrict keeps it sharp and blurs what is around it with a soft edge (`src/gfx/zone.js`, last pass in `src/gfx/post.js`), while its dashboard rises card by card beside it. `src/ui/board.js` holds the parts, `src/ui/hub.js` is the district's, `src/ui/boards.js` says which kinds of things have one. The focus takes any outline.
+- **Marks.** Block numbers, stops and places stand on poles in the scene: `src/ui/labels.js` decides what is shown and how near it counts, `src/ui/marks.js` draws and moves it. Near marks are clear and tell more, far ones shrink and fade; hidden ones do not show.
+- **Street names** lie on the ground along the real streets in Georgian and English (`src/world/names.js`, data from `pipeline/names.py`, letters as distance fields). Their size, spacing and choice follow the zoom.
+- **Look.** Colours, glass and type are the variables at the top of `src/style.css`; frosted glass is off on phones, at the lowest quality and on computers that cannot keep up. Typefaces: Google Sans and Google Sans Flex, cut down by `pipeline/fonts.py` (SIL Open Font License); the signs in the 3D scene use Noto Sans Georgian.
+
 ## Live buses
 
 The map reads vehicles from a small relay in `proxy/`, which asks TTC on behalf of all visitors together and keeps the access key out of the browser. It asks for 12 routes at a time, two requests at once and at most about 90 a minute, so each route comes round about every 30 seconds. It gives its own name (`gldani-buses-relay`), leaves TTC alone for 15 minutes after a refusal and twice as long after each further one, and says in its answer which firewall rule refused it. While it gives no answer, or when another time is chosen, the map shows no vehicles and says why. It never draws made-up ones.
