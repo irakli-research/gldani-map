@@ -15,7 +15,7 @@ export class Shadows {
   /** focus: [x, y, z] looked at, r: radius that matters for the nearest map, moving: the view is on the move */
   update(renderer, focus, r, moving, whole) {
     const S = U.uSunDir.value, sun = U.uSunCol.value.y > 1e-4; if (!sun && this.drawn) return; const L = [S.x, S.y, S.z], h = Math.hypot(L[0], L[1]) || 1e-6, a = h < 0.02 ? [1, 0, 0] : [-L[1] / h, L[0] / h, 0], b = [L[1] * a[2] - L[2] * a[1], L[2] * a[0] - L[0] * a[2], L[0] * a[1] - L[1] * a[0]], sk = L.map((v) => v.toFixed(3)).join();
-    const step = (v) => 1.3 ** Math.ceil(Math.log(v) / Math.log(1.3)), R = [step(r), step(Math.min(r * 4, whole.r)), whole.r];
+    const step = (v) => 1.3 ** Math.ceil(Math.log(v) / Math.log(1.3)), R = [step(r), step(Math.min(Math.max(r * 4, 240), whole.r)), whole.r];
     for (const c of this.c) {
       const cen = c.i === 2 ? whole : { x: focus[0], y: focus[1], z: focus[2] }, rad = R[c.i], key = `${sk}|${rad.toFixed(1)}`, off = Math.hypot(cen.x - c.x, cen.y - c.y, (cen.z - c.z) * 0.5); if (c.i === 1 && rad >= whole.r * 0.95 && c.key === key + 'w') continue;
       const old = key !== c.key || off >= rad * (moving ? 0.07 : 0.14), live = c.i < 2 ? this.scene.children.filter((o) => o.userData.live && o.userData.on !== false && o.userData.maps[c.i]) : []; if (!old && !live.length && !c.had) continue; if (old) { c.x = cen.x; c.y = cen.y; c.z = cen.z; } c.key = key; c.had = live.length > 0; const w = rad * (c.i === 2 ? 1 : 1.16), texel = (2 * w) / this.size, D = rad + (c.i === 2 ? 900 : 620);

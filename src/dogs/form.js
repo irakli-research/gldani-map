@@ -3,7 +3,8 @@
 
 /** Joints in the order the shader reads them */
 export const BONES = ['pelvis', 'belly', 'chest', 'neckA', 'neckB', 'head', 'jaw', 'earL', 'tipL', 'earR', 'tipR', 't0', 't1', 't2', 't3', 't4', 'scapL', 'humL', 'radL', 'metL', 'toeL', 'scapR', 'humR', 'radR', 'metR', 'toeR', 'femL', 'tibL', 'tarL', 'phaL', 'femR', 'tibR', 'tarR', 'phaR'];
-const ID = Object.fromEntries(BONES.map((b, i) => [b, i])), add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = (a) => Math.hypot(a[0], a[1], a[2]), unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), step = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ID = Object.fromEntries(BONES.map((b, i) => [b, i]));
+export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = (a) => Math.hypot(a[0], a[1], a[2]), unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), step = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const GAPE = 0.42; // how far the mouth is open in the modelled pose
 
 /** Four dogs. s: size; leg, long, bulk, head, muz: proportions; fur: coat length; ear: up, fold or drop; tail: how it is carried */
@@ -29,11 +30,11 @@ export function skeleton(b) {
 }
 
 // ---- volumes
-const capsule = (a, b, ra, rb, o = {}) => { const d = sub(b, a), L = dot(d, d) || 1e-9; return { ...o, f: (x, y, z) => { const px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * d[0] + py * d[1] + pz * d[2]) / L), q = Math.hypot(px - d[0] * t, py - d[1] * t, pz - d[2] * t); return q - (ra + (rb - ra) * t); }, c: mix(a, b, 0.5), r: Math.sqrt(L) / 2 + Math.max(ra, rb) }; };
-const ball = (c, r, o = {}, X = [1, 0, 0], Z = [0, 0, 1]) => { const Y = cross(Z, X), [a, b, e] = Array.isArray(r) ? r : [r, r, r]; return { ...o, f: (x, y, z) => { const px = x - c[0], py = y - c[1], pz = z - c[2], u = (px * X[0] + py * X[1] + pz * X[2]) / a, v = (px * Y[0] + py * Y[1] + pz * Y[2]) / b, w = (px * Z[0] + py * Z[1] + pz * Z[2]) / e, k = Math.hypot(u, v, w), m = Math.hypot(u / a, v / b, w / e); return m < 1e-9 ? -Math.min(a, b, e) : (k * (k - 1)) / m; }, c, r: Math.max(a, b, e) }; };
+export const capsule = (a, b, ra, rb, o = {}) => { const d = sub(b, a), L = dot(d, d) || 1e-9; return { ...o, f: (x, y, z) => { const px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * d[0] + py * d[1] + pz * d[2]) / L), q = Math.hypot(px - d[0] * t, py - d[1] * t, pz - d[2] * t); return q - (ra + (rb - ra) * t); }, c: mix(a, b, 0.5), r: Math.sqrt(L) / 2 + Math.max(ra, rb) }; };
+export const ball = (c, r, o = {}, X = [1, 0, 0], Z = [0, 0, 1]) => { const Y = cross(Z, X), [a, b, e] = Array.isArray(r) ? r : [r, r, r]; return { ...o, f: (x, y, z) => { const px = x - c[0], py = y - c[1], pz = z - c[2], u = (px * X[0] + py * X[1] + pz * X[2]) / a, v = (px * Y[0] + py * Y[1] + pz * Y[2]) / b, w = (px * Z[0] + py * Z[1] + pz * Z[2]) / e, k = Math.hypot(u, v, w), m = Math.hypot(u / a, v / b, w / e); return m < 1e-9 ? -Math.min(a, b, e) : (k * (k - 1)) / m; }, c, r: Math.max(a, b, e) }; };
 /** A capsule pressed flat along `n` */
-const blade = (a, b, ra, rb, n0, flat, o = {}) => { const ax = unit(sub(b, a)), n = unit(add(n0, ax, -dot(n0, ax))), q = capsule(a, b, ra, rb), c = a; return { ...o, f: (x, y, z) => { const h = (x - c[0]) * n[0] + (y - c[1]) * n[1] + (z - c[2]) * n[2], e = h * (1 / flat - 1); return q.f(x + n[0] * e, y + n[1] * e, z + n[2] * e) * (0.5 + 0.5 * flat); }, c: q.c, r: q.r }; };
-const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+export const blade = (a, b, ra, rb, n0, flat, o = {}) => { const ax = unit(sub(b, a)), n = unit(add(n0, ax, -dot(n0, ax))), q = capsule(a, b, ra, rb), c = a; return { ...o, f: (x, y, z) => { const h = (x - c[0]) * n[0] + (y - c[1]) * n[1] + (z - c[2]) * n[2], e = h * (1 / flat - 1); return q.f(x + n[0] * e, y + n[1] * e, z + n[2] * e) * (0.5 + 0.5 * flat); }, c: q.c, r: q.r }; };
+export const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
 
 /** Muscles and head of a breed: groups of volumes; each knows its bone, coat length (m) and blend radius */
 export function volumes(b, J) {
@@ -62,12 +63,12 @@ export function volumes(b, J) {
 }
 
 /** Distance to the body; also tells which limb is nearest */
-function field(G) {
-  const tor = G.torso, L = G.limbs, C = G.cut; const f = (x, y, z) => { let t = 1e3; for (const q of tor) { const d = q.f(x, y, z); t = t > 900 ? d : smin(t, d, q.k); } for (const q of C) { const d = q.f(x, y, z), h = Math.max(q.k - Math.abs(t + d), 0) / q.k; t = Math.max(t, -d) + h * h * q.k * 0.25; } let best = t; f.limb = null; for (const l of L) { if (Math.hypot(x - l.c[0], y - l.c[1], z - l.c[2]) - l.r > best + l.k) continue; let d = 1e3; for (const q of l.v) { const e = q.f(x, y, z); d = d > 900 ? e : smin(d, e, q.k); } if (l.ear) { const E = l.ear, h = (x - E.a[0]) * E.n[0] + (y - E.a[1]) * E.n[1] + (z - E.a[2]) * E.n[2]; void h; } const m = smin(t, d, l.k); if (m < best) { best = m; if (d < t + l.k) f.limb = l; } } return best; }; return f;
+export function field(G) {
+  const tor = G.torso, L = G.limbs, C = G.cut; const f = (x, y, z) => { let t = 1e3; for (const q of tor) { const d = q.f(x, y, z); t = t > 900 ? d : smin(t, d, q.k); } for (const q of C) { const d = q.f(x, y, z), h = Math.max(q.k - Math.abs(t + d), 0) / q.k; t = Math.max(t, -d) + h * h * q.k * 0.25; } let best = t; f.limb = null; for (const l of L) { if (Math.hypot(x - l.c[0], y - l.c[1], z - l.c[2]) - l.r > best + l.k) continue; let d = 1e3; for (const q of l.v) { const e = q.f(x, y, z); d = d > 900 ? e : smin(d, e, q.k); } if (l.cut) for (const q of l.cut) d = Math.max(d, -q.f(x, y, z)); const m = smin(t, d, l.k); if (m < best) { best = m; if (d < t + l.k) f.limb = l; } } return best; }; return f;
 }
 
 /** Surface nets over a box, kept where `keep` says; the points are then drawn onto the true surface */
-function net(F, lo, hi, h, keep) {
+export function net(F, lo, hi, h, keep) {
   const nx = Math.ceil((hi[0] - lo[0]) / h) + 2, ny = Math.ceil((hi[1] - lo[1]) / h) + 2, nz = Math.ceil((hi[2] - lo[2]) / h) + 2, V = new Float32Array(nx * ny * nz).fill(1), at = (i, j, k) => i + nx * (j + ny * k), X = (i) => lo[0] + (i - 0.5) * h, Y = (j) => lo[1] + (j - 0.5) * h, Z = (k) => lo[2] + (k - 0.5) * h, Q = 5, reach = Q * h * 0.87 * 1.45 + h;
   for (let k = 0; k < nz; k += Q) for (let j = 0; j < ny; j += Q) for (let i = 0; i < nx; i += Q) { const c = F(X(i + Q / 2), Y(j + Q / 2), Z(k + Q / 2)), far = Math.abs(c) > reach; for (let c3 = k; c3 < Math.min(k + Q, nz); c3++) for (let c2 = j; c2 < Math.min(j + Q, ny); c2++) for (let c1 = i; c1 < Math.min(i + Q, nx); c1++) V[at(c1, c2, c3)] = far ? c : F(X(c1), Y(c2), Z(c3)); }
   const id = new Int32Array(nx * ny * nz).fill(-1), P = [], I = [], E = []; for (const [a, b, c] of [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]]) void a, void b, void c; const O = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], ED = []; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) if (O[a].filter((q, i) => q !== O[b][i]).length === 1) ED.push([a, b]); void E;
@@ -78,7 +79,7 @@ function net(F, lo, hi, h, keep) {
   const N = R.map((p) => { for (let q = 0; q < 2; q++) { const g = grad(p), l = Math.max(dot(g, g), 0.2), d = clamp(F(...p) / l, -h * 0.6, h * 0.6); for (let a = 0; a < 3; a++) p[a] -= g[a] * d; } return unit(grad(p)); }); return { P: R, N, I };
 }
 
-const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), noise3 = (x, y, z) => { const h = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); }, i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = (t) => t * t * (3 - 2 * t), u = f(x - i), v = f(y - j), w = f(z - k), l = (a, b, t) => a + (b - a) * t; return l(l(l(h(i, j, k), h(i + 1, j, k), u), l(h(i, j + 1, k), h(i + 1, j + 1, k), u), v), l(l(h(i, j, k + 1), h(i + 1, j, k + 1), u), l(h(i, j + 1, k + 1), h(i + 1, j + 1, k + 1), u), v), w); };
+export const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), noise3 = (x, y, z) => { const h = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); }, i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = (t) => t * t * (3 - 2 * t), u = f(x - i), v = f(y - j), w = f(z - k), l = (a, b, t) => a + (b - a) * t; return l(l(l(h(i, j, k), h(i + 1, j, k), u), l(h(i, j + 1, k), h(i + 1, j + 1, k), u), v), l(l(h(i, j, k + 1), h(i + 1, j, k + 1), u), l(h(i, j + 1, k + 1), h(i + 1, j + 1, k + 1), u), v), w); };
 
 /** Coat colour at a place of the standing dog. q: x, y, z in units of the breed's size; part: weights by bone */
 const COAT = {

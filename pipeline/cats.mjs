@@ -1,0 +1,6 @@
+// Writes public/data/cats.bin.gz from src/cats/form.js: node pipeline/cats.mjs
+import { gzipSync } from 'node:zlib'; import { writeFileSync } from 'node:fs'; import { CATS, buildCats } from '../src/cats/form.js';
+const head = [], blob = []; let off = 0; const put = (n, a, t) => { const b = Buffer.from(a.buffer, a.byteOffset, a.byteLength), pad = Buffer.alloc((4 - (b.length % 4)) % 4); head.push([n, t, off, a.length]); blob.push(b, pad); off += b.length + pad.length; };
+const m = buildCats(), q = new Uint16Array(m.n * 3); for (let i = 0; i < q.length; i++) q[i] = Math.round((m.pos[i] + 0.5) * 65535); // -0.5 to 0.5 metre
+put('pos', q, 'u2'); for (const [k, t] of [['nor', 'i1'], ['fur', 'u1'], ['bi', 'u1'], ['bw', 'u1'], ['comb', 'i1'], ['kind', 'u1'], ['idx', 'u4']]) put(k, m[k], t); put('solid', new Uint32Array([m.solid]), 'u4'); CATS.forEach((c, i) => put('rgb_' + c.id, m.rgb[i], 'u1'));
+let h = Buffer.from(JSON.stringify(head)); h = Buffer.concat([h, Buffer.alloc((4 - (h.length % 4)) % 4, 32)]); const n = Buffer.alloc(4); n.writeUInt32LE(h.length); const out = gzipSync(Buffer.concat([n, h, ...blob]), { level: 9 }); writeFileSync(new URL('../public/data/cats.bin.gz', import.meta.url), out); console.log(m.n, 'points', m.idx.length / 3, 'triangles', Math.round(out.length / 1024), 'KB');

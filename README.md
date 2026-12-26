@@ -116,6 +116,8 @@ Four dogs live on the lawn beside block 49. `node pipeline/dogs.mjs` shapes them
 
 Two figures spend their day at the wooden house at the end of the lane. They follow the clock and the weather of the map: coffee on the deck, reading, chopping wood, planing a board, watering, dinner in the yard, television in the evening, bed at 23:00; in rain, frost or darkness they stay in. They are drawn figures and show nobody in particular. `pipeline/people.py` builds their meshes from MakeHuman community parts (CC0) and grows the curls; `src/people/life.js` holds the timetable, `moves.js` what each doing looks like, `walk.js` the footsteps on lawn, steps and stair.
 
+Five cats live around the wooden house and along the lane. `node pipeline/cats.mjs` shapes them from `src/cats/form.js` (one mesh, five coats) into `public/data/cats.bin.gz`; run it after any change there. `place.js` maps where a cat can go: lawn, lane, deck, the room, and the things it can climb. `mind.js` decides what each of them does (nap, eat, dig and cover, play with the ball of wool, chase, greet, quarrel, wait at the door), `body.js` turns that into steps, leaps and curled sleep, and `coat.js` draws fur that opens up close by. A tap shows a cat's name. Their voices are recordings by Joseph Sardin (BigSoundBank, CC0), cut together in `public/data/cats.mp3`; `sound.js` lists the pieces.
+
 ## Construction watch
 
 Every Monday a GitHub Action (`.github/workflows/watch.yml`) looks for new building sites and writes `watch.json` to the branch `data`; `main` and the site stay untouched. `pipeline/watch/watch.py` reads three open sources:

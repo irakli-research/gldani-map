@@ -41,6 +41,8 @@ function shore(z, R, w, { nx, ny, x0, y0, D }) {
 }
 /** Meshes of the dogs (pipeline/dogs.mjs) */
 export async function loadDogs(breeds, base = './data/') { const b = unpack(await gunzip(await get(base + 'dogs.bin.gz'))); return Object.fromEntries(breeds.map(({ id }) => [id, Object.fromEntries(['pos', 'nor', 'col', 'bi', 'bw', 'comb', 'kind', 'idx', 'solid'].map((k) => [k, k === 'solid' ? b[`${id}_solid`][0] : b[`${id}_${k}`]]))])); }
+/** The cats (pipeline/cats.mjs): one mesh, and for each of them a coat of colour with the length of the hair in its fourth channel */
+export async function loadCats(cats, base = './data/') { const b = unpack(await gunzip(await get(base + 'cats.bin.gz'))), n = b.fur.length, { pos, nor, bi, bw, comb, kind, idx } = b; return { pos, nor, bi, bw, comb, kind, idx, solid: b.solid[0], col: Object.fromEntries(cats.map(({ id }) => { const c = b['rgb_' + id], o = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { o[i * 4] = c[i * 3]; o[i * 4 + 1] = c[i * 3 + 1]; o[i * 4 + 2] = c[i * 3 + 2]; o[i * 4 + 3] = b.fur[i]; } return [id, o]; })) }; }
 /** The two people at the wooden house: meshes, bones and curls (pipeline/people.py) */
 export async function loadPeople(base = './data/') { const b = unpack(await gunzip(await get(base + 'people.bin.gz'))), o = { w: {}, m: {} }; for (const k in b) o[k[0]][k.slice(2)] = b[k]; return o; }
 /** Passers-by in clothes for the cold or the warm half of the year (pipeline/crowd.py), and the recorded movements (pipeline/motion.py) */

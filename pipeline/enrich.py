@@ -67,7 +67,7 @@ for q in PH:
     if q.get('file'):
         im = ImageOps.exif_transpose(Image.open(f"{SRC}/{q['file']}")).convert('RGB'); im.thumbnail((1280, 1280)); q['file'] = os.path.basename(q['file']).replace('.jpg', '.webp'); im.save(f"{OUT}/../photos/{q['file']}", quality=74, method=6); q['size'] = im.size
     q.pop('original', None); q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]; keep.append(q)
-BARK = {'bark': {'title': 'BigSoundBank, barking dogs (sounds 0916 and 2954), Joseph Sardin', 'url': 'https://bigsoundbank.com/barking-dog-s0916.html', 'licence': 'CC0 1.0', 'attribution': 'Joseph Sardin, BigSoundBank.com'}}
+BARK = {'bark': {'title': 'BigSoundBank, barking dogs (sounds 0916 and 2954), Joseph Sardin', 'url': 'https://bigsoundbank.com/barking-dog-s0916.html', 'licence': 'CC0 1.0', 'attribution': 'Joseph Sardin, BigSoundBank.com'}, 'meow': {'title': 'BigSoundBank, cats (sounds 0436, 0494, 0817, 1473, 1881, 1885, 1886, 1887, 1889, 1890 and 1901), Joseph Sardin', 'url': 'https://bigsoundbank.com/meow-cat-1-s1889.html', 'licence': 'CC0 1.0', 'attribution': 'Joseph Sardin, BigSoundBank.com'}}
 dump('photos', keep); dump('sources', {k: v for k, v in reword(json.load(open(f'{SRC}/sources.json'))).items() if k != 'user_photos'} | BARK)
 def ring(o): return [r1(q) for q in (o[:-1] if len(o) > 2 and o[0] == o[-1] else o)]
 # What is being built, and where the city plan leaves room for more
