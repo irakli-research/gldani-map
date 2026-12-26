@@ -27,6 +27,22 @@ export class Ring {
   set(p, color = '#ffb22e', r = 6) { this.e.show(this.m, !!p); this.on = !!p; if (p) { this.u.uAt.value.set(p[0], p[1], p[2] ?? this.g(p[0], p[1]), r); this.u.uC.value.set(...lin(color)); } this.e.dirty = true; }
 }
 
+/** Borders as thin walls of light that rise from the ground and fade upwards. rings: [[x,y],…] for each area; one of them can stand out */
+export class Walls {
+  constructor(e, ground, rings, step = 11) {
+    const P = [], A = [], I = []; rings.forEach((r, id) => { let s = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / step)); for (let k = 0; k < n; k++) { const o = P.length / 3; for (const t of [k / n, (k + 1) / n]) { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, z = ground(x, y); for (const up of [0, 1]) { P.push(x, y, z); A.push(up, id, s + L * t); } } I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } s += L; } });
+    this.e = e; this.u = { uOne: { value: new THREE.Vector4(-1, 0, 0, 0) }, uK: { value: 0 }, uTone: { value: new THREE.Vector3(...lin('#ff9a52')) } }; this.k = this.one = 0; this.id = -1; this.want = 0;
+    this.m = e.add(geometry({ position: [new Float32Array(P), 3], aW: [new Float32Array(A), 3] }, new Uint32Array(I)), material(WALL_VS, WALL_FS, this.u, { transparent: true, depthWrite: false, side: THREE.DoubleSide }), { order: 20, cull: false }); e.show(this.m, false);
+  }
+  /** all: how clearly every border shows, 0 to 1; id: the area that stands out, or -1 */
+  set(all, id) { this.want = all; if (id !== this.id) { if (id >= 0) { this.id = id; this.one = 0; } else this.off = true; if (id >= 0) this.off = false; } this.e.dirty = true; }
+  get live() { return Math.abs(this.k - this.want) > 0.004 || (this.off ? this.one > 0 : this.id >= 0 && this.one < 1); }
+  tick(dt, still) { this.k = still || !this.live ? this.want : this.k + (this.want - this.k) * (1 - Math.exp(-dt / 220)); this.one = this.off ? (still ? 0 : Math.max(this.one - dt / 420, 0)) : this.id >= 0 ? (still ? 1 : Math.min(this.one + dt / 1500, 1)) : 0; if (this.off && !this.one) this.id = -1; const q = 1 - (1 - this.one) ** 3; this.u.uK.value = this.k; this.u.uOne.value.set(this.id, q, this.one, 0); this.e.show(this.m, this.k > 0.01 || this.one > 0.01); }
+}
+const WALL_VS = `in vec3 position, aW; out vec3 vP; out vec2 vS; flat out float vI; uniform vec4 uOne; uniform float uK; void main(){ vI = 1.-step(.5,abs(aW.y-uOne.x)); float d = length(uCam-position), H = mix(clamp(d*.022,12.,44.), clamp(d*.045,16.,64.)*uOne.y, vI); vec3 p = position+vec3(0.,0.,.3+d*.0011+aW.x*H); vP = p; vS = vec2(aW.x*H, H); gl_Position = uVP*vec4(p,1.); }`;
+const WALL_FS = `in vec3 vP; in vec2 vS; flat in float vI; out vec4 o; uniform vec4 uOne; uniform float uK; uniform vec3 uTone; void main(){ float h = vS.x, H = max(vS.y,.01), t = h/H, px = max(fwidth(h),1e-3), foot = 1.-smoothstep(px*1.1,px*2.6,h), second = (1.-smoothstep(px*.7,px*1.9,abs(h-px*6.5)))*.45, veil = pow(1.-t,2.2);
+  float scan = vI*(1.-smoothstep(0.,.16,abs(t-uOne.z*1.35+.1)))*step(uOne.z,.999)*.5, one = 1.-smoothstep(px*1.8,px*3.4,h), a = mix(uK*(foot*.95+second+veil*.27), uOne.y*(one+veil*.46+scan*(1.-t)), vI); vec3 c = mix(vec3(1.), mix(vec3(1.),uTone,.72), vI)*flat_()*1.35; o = vec4(fog(c,vP), clamp(a,0.,.96)); }`;
+
 /** See-through volumes for what is planned or being built. list: [{ring, z, h, color}] */
 export class Ghosts {
   constructor(e) { this.e = e; this.m = []; this.mat = material(`in vec3 position; in vec4 aU; in vec3 aCol; out vec3 vP; out vec4 vU; flat out vec3 vC; void main(){ vP = position; vU = aU; vC = aCol; gl_Position = uVP*vec4(position,1.); }`, `in vec3 vP; in vec4 vU; flat in vec3 vC; out vec4 o; void main(){ float px = max(fwidth(vU.x),.001), py = max(fwidth(vU.y),.001), e, a; if (vU.w > .5) { e = 0.; a = .42; } else { float f = abs(fract(vU.y/3.+.5)-.5)*3.; e = max(1.-smoothstep(.10,.10+py*1.5,f)*1., 0.)*(1.-smoothstep(.5,1.6,py))*.55; e = max(e, 1.-smoothstep(.22,.22+px*1.5,min(vU.x,vU.z-vU.x))); a = .30; } vec3 c = vC*flat_()*1.3; o = vec4(fog(mix(c, vec3(1.)*flat_()*1.5, e*.45),vP), clamp(a+e*.6,0.,.95)); }`, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide }); }
