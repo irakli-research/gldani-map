@@ -2,7 +2,7 @@
 // and a board on two ropes with the name carved in and painted red. Local axes: x to the right as read from the street,
 // y away from the reader, z up from the ground. Metres.
 import * as THREE from 'three';
-import { material, plain, HEAD, once, tier } from '../gfx/common.js';
+import { material, plain, HEAD, once, reach, tier } from '../gfx/common.js';
 import { Kit, KIT_VS } from './kit.js';
 import { hash } from '../util.js';
 
@@ -107,6 +107,6 @@ export class LaneSign {
     this.m = e.add(k.geo([x, y, z + 1.1, 1.8], new Float32Array([x, y, z, a]), new Float32Array(4)), material(VS, FS, this.u, o), { depth: plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', e.depthUniforms(), o), maps: [true, true, false], order: 2 });
   }
   /** off: in past years. The carving is drawn when somebody first comes near */
-  update(w) { const D = Math.hypot(...this.at.map((v, i) => v - w.eye[i])), on = !this.off && D < 320; this.e.show(this.m, on); if (on && D < 90 && !this.cut) { this.cut = true; this.u.uCarve.value.dispose(); this.u.uCarve.value = carving(tier.fine ? 1024 : 640); } }
+  update(w) { const D = Math.hypot(...this.at.map((v, i) => v - w.eye[i])), on = !this.off && D < reach(320, 700); this.e.show(this.m, on); if (on && D < 90 && !this.cut) { this.cut = true; this.u.uCarve.value.dispose(); this.u.uCarve.value = carving(tier.fine ? 1024 : 640); } }
 }
 

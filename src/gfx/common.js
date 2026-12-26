@@ -17,6 +17,8 @@ export const U = {
 
 /** Quality step the materials are made for; set by the engine before any of them exist */
 export const tier = { level: 2, lean: !!globalThis.matchMedia?.('(pointer: coarse)').matches, get fine() { return this.level > 0 && !this.lean; } }; // lean: a phone or tablet, whose browser closes a page that takes too much memory, however fast the chip
+/** How far a thing is drawn, in metres: on a phone only as far as it matters, elsewhere until it is about three pixels large, so that nothing is seen to vanish */
+export const reach = (phone, far) => (tier.lean ? phone : far);
 export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ defines: { TIER: tier.level }, glslVersion: THREE.GLSL3, vertexShader: HEAD + vs, fragmentShader: HEAD + LIGHT + fs, uniforms: { ...U, ...uniforms }, ...o });
 export const plain = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms, ...o });
 
@@ -111,8 +113,8 @@ const quad = new THREE.Mesh(tri); quad.frustumCulled = false; const qscene = new
 /** Runs a full-screen pass into `target` */
 export function pass(renderer, mat, target) { quad.material = mat; renderer.setRenderTarget(target); renderer.render(qscene, qcam); }
 
-/** Copies a picture to a target of the same size, all four channels as they are */
-let mCopy; export function copy(renderer, texture, target) { mCopy ??= plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; void main(){ o = texelFetch(uTex,ivec2(gl_FragCoord.xy),0); }`, { uTex: { value: null } }, { depthTest: false, depthWrite: false, blending: THREE.NoBlending }); mCopy.uniforms.uTex.value = texture; pass(renderer, mCopy, target); }
+/** Copies a picture to a target, all four channels as they are; x, y: where its corner goes */
+let mCopy; export function copy(renderer, texture, target, x = 0, y = 0) { mCopy ??= plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform ivec2 uAt; void main(){ o = texelFetch(uTex,ivec2(gl_FragCoord.xy)-uAt,0); }`, { uTex: { value: null }, uAt: { value: new THREE.Vector2() } }, { depthTest: false, depthWrite: false, blending: THREE.NoBlending }); mCopy.uniforms.uTex.value = texture; mCopy.uniforms.uAt.value.set(x, y); pass(renderer, mCopy, target); }
 
 /** Tileable noise: r soft clouds, g medium grain, b fine grain, a cells (cracks and patches) */
 export function makeNoise(n = 256) {

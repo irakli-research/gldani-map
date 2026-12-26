@@ -2,7 +2,7 @@
 // draped over the terrain, with the grain of asphalt, slabs, soil and grass added in the shader.
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
-import { U, material, plain, HEAD, LIGHT, geometry, copy } from '../gfx/common.js';
+import { U, material, plain, HEAD, LIGHT, geometry, copy, tier } from '../gfx/common.js';
 import { mirrored } from '../gfx/mirror.js';
 import { hex, clamp } from '../util.js';
 import { EARTH } from '../yard/place.js';
@@ -36,16 +36,35 @@ const fill = (polys) => { // [{rings: [[x, y]...], col, a}]
   return geometry({ position: [new Float32Array(p), 2], aCol: [new Float32Array(c), 4] }, new Uint32Array(ix));
 };
 
+/** Where the three nested maps lie: [centre as metres from the eye along the view, side in metres], or null where the picture of the whole board is as sharp.
+ *  high: height of the eye, low: angle below the horizon of the lowest line of sight, px: size of a pixel at one metre, n: pixels of a map, whole: metres per pixel of the board's picture.
+ *  Each map starts where the ground comes into view. It is as large as it can be while one of its pixels is no larger than one on the screen, so that the change from one map to the next is not seen */
+export const SIDES = [100, 360, 1250], STEP = [1, 2.1, 4.6];
+export function nest(high, low, px, n, whole) {
+  high = Math.max(high, 0.5); const a = Math.max(low, 0.05), r = high / Math.tan(a), D = a > Math.PI / 2 ? high : high / Math.sin(a), s0 = 1.05 * n * px * D;
+  return SIDES.map((m, i) => { const s = Math.max(m, s0 * STEP[i]); return s / n > whole * 0.85 ? null : [s > m ? r + s * 0.42 : Math.min(Math.max(r + s * 0.42, s * 0.36), Math.max(high * 1.5, s * 0.36)), s]; });
+}
+
+/** The land with the beds of the lakes no deeper than 6 m: along the shore they are dug to more than 10, and the steep walls of that shone through the water as dots from afar */
+function shallow({ z, D, lakes = [], datum, meta: { nx, ny, x0, y0 } }) {
+  const o = z.slice(); for (const l of lakes) { const low = l.level - datum - 6, xs = l.ring.map((p) => p[0]), ys = l.ring.map((p) => p[1]), u = (v, a, n) => clamp(Math.round((v - a) / D), 0, n - 1); for (let j = u(Math.min(...ys), y0, ny); j <= u(Math.max(...ys), y0, ny); j++) for (let i = u(Math.min(...xs), x0, nx); i <= u(Math.max(...xs), x0, nx); i++) if (o[j * nx + i] < low) o[j * nx + i] = low; } return o;
+}
+
+/** The same for one tile of a render: where the maps lie so that the ground in the tile is as sharp as the picture. hits: where the tile's corners meet the ground, [x, y, metres from the eye]; the first two are the nearer ones */
+export function under(hits, px, n, whole) {
+  const D = Math.min(...hits.map((h) => h[2])), [a, b, c, d] = hits, p = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], v = [(c[0] + d[0]) / 2 - p[0], (c[1] + d[1]) / 2 - p[1]], L = Math.hypot(...v) || 1; return STEP.map((k) => { const s = Math.max(1.05 * n * px * D * k, 20), t = Math.min(s * 0.42, L / 2) / L; return s / n > whole * 0.85 ? null : [p[0] + v[0] * t, p[1] + v[1] * t, s]; });
+}
+
 export class Ground {
   constructor(engine, d, st, ctx, tex) {
     this.e = engine; this.d = d; this.st = st; const { meta } = d, u = (this.u = { uVP: { value: new THREE.Matrix4() }, uNdvi: { value: null }, uCtx: { value: tex.near }, uCtxR: { value: new THREE.Vector4(ctx.tex.c[0] - ctx.tex.near, ctx.tex.c[1] - ctx.tex.near, ctx.tex.near * 2, ctx.tex.near * 2) }, uBoard: U.uBoard, uNoise: U.uNoise, uSummer: U.uSummer, uTint: { value: 0 }, uPxm: { value: 1 } }); this.tex = tex;
     U.uBoard.value.set(meta.x0, meta.y0, meta.x1 - meta.x0, meta.y1 - meta.y0); const nd = new THREE.DataTexture(d.bin.ndvi, meta.nx, meta.ny, THREE.RedFormat); nd.minFilter = nd.magFilter = THREE.LinearFilter; nd.unpackAlignment = 1; nd.needsUpdate = true; u.uNdvi.value = nd;
     this.scene = new THREE.Scene(); this.paint(); const n = engine.q.map, opt = (w, h, samples = 0) => new THREE.WebGLRenderTarget(w, h, { samples, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(8, engine.r.capabilities.getMaxAnisotropy()) });
-    this.lv = [100, 360, 1250].map((s) => ({ s, x: 1e9, y: 1e9, rt: opt(n, n), rect: new THREE.Vector4() })); const W = meta.x1 - meta.x0, H = meta.y1 - meta.y0; this.lv.push({ s: 0, x: 1e9, y: 0, rt: opt(Math.round((n * 0.75 * W) / H) * 2, Math.round(n * 1.5)), rect: new THREE.Vector4(meta.x0, meta.y0, W, H) }); this.cam = new THREE.Camera(); this.version = 0; if (engine.q.msaa) this.fine = new THREE.WebGLRenderTarget(n, n, { samples: engine.q.msaa, depthBuffer: false }); /* one sheet with smooth edges on which the three maps are painted in turn */ this.build(ctx);
+    this.lv = SIDES.map((s) => ({ s, x: 1e9, y: 1e9, rt: opt(n, n), rect: new THREE.Vector4() })); const W = meta.x1 - meta.x0, H = meta.y1 - meta.y0, tall = tier.lean || engine.level < 2 ? Math.round(n * 1.5) : 5120; this.whole = H / tall; this.lv.push({ s: 0, x: 1e9, y: 0, rt: opt(Math.round((tall * W) / H), tall), rect: new THREE.Vector4(meta.x0, meta.y0, W, H) }); this.cam = new THREE.Camera(); this.version = 0; if (engine.q.msaa) this.fine = new THREE.WebGLRenderTarget(n, n, { samples: engine.q.msaa, depthBuffer: false }); /* one sheet with smooth edges on which all maps are painted in turn */ this.build(ctx);
   }
 
   paint() {
-    const { d, st, u, scene } = this, N = { depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, transparent: true }, lin = (h) => hex(h);
+    this.thin = []; const { d, st, u, scene } = this, N = { depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, transparent: true }, lin = (h) => hex(h);
     const add = (g, m) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.matrixAutoUpdate = false; q.renderOrder = scene.children.length; scene.add(q); return q; }, M = (vs, fs, uni, o = {}) => plain(`precision highp float; uniform mat4 uVP; ${vs}`, `precision highp float; uniform sampler2D uNoise; ${fs}`, { ...u, ...uni }, { ...N, ...o });
     const { x0, y0, x1, y1 } = d.meta, board = geometry({ position: [new Float32Array([x0, y0, x1, y0, x1, y1, x0, y1]), 2] }, new Uint32Array([0, 1, 2, 0, 2, 3]));
     // open land: satellite colour and greenness, broken up by noise
@@ -56,8 +75,9 @@ export class Ground {
     add(fill(polys), area);
     // worn soil and shade along walls
     const skirts = []; let k = 0, r = 0; for (let i = 0; i < b.b_rings.length; i++) for (let j = 0; j < b.b_rings[i]; j++, r++) { const o = []; for (let n = 0; n < b.b_rn[r]; n++, k++) o.push([b.b_xy[k * 2] / 10, b.b_xy[k * 2 + 1] / 10]); if (b.b_kind[i] !== 11) skirts.push({ pts: [...o, o[0]], w: b.b_kind[i] === 1 ? 3.2 : 2 }); }
-    const strip = (g, col, a, extra = '', uni = {}) => add(g, M(`in vec2 position, aDir, aInfo; uniform float uPxm; out vec3 vI; out vec2 vP; void main(){ float h = max(aInfo.x, ${extra === 'soft' ? '0.' : 'uPxm*.55'}); vI = vec3(sign(aDir.x+aDir.y*.001)*0.+length(aDir) > 0. ? 1. : 0., aInfo.y, h); vP = position+aDir*h; gl_Position = uVP*vec4(vP,0.,1.); }`, `in vec3 vI; in vec2 vP; layout(location=0) out vec4 o; uniform vec4 uC; uniform vec2 uDash; void main(){ float n = texture(uNoise,vP*.31).g; ${extra === 'dash' ? 'if (mod(vI.y,uDash.x+uDash.y) > uDash.x) discard;' : ''} ${extra === 'paint' || extra === 'dash' ? 'if (n > .80) discard;' : ''} o = vec4(uC.rgb*(.92+.16*n), uC.a); }`, { uC: { value: new THREE.Vector4(...lin(col), a) }, uDash: { value: new THREE.Vector2(3, 5) }, ...uni }, { blending: THREE.NoBlending }));
-    strip(ribbon(skirts, false), '#8d8576', 0.6);
+    /** Lines never get narrower than a pixel of the map; what they are wider than in truth (w), they are painted fainter, so that from afar they do not swell */
+    const strip = (g, w, col, a, extra = '', uni = {}) => { const q = add(g, M(`in vec2 position, aDir, aInfo; uniform float uPxm; out vec3 vI; out vec2 vP; void main(){ float h = max(aInfo.x, ${extra === 'soft' ? '0.' : 'uPxm*.55'}); vI = vec3(sign(aDir.x+aDir.y*.001)*0.+length(aDir) > 0. ? 1. : 0., aInfo.y, h); vP = position+aDir*h; gl_Position = uVP*vec4(vP,0.,1.); }`, `in vec3 vI; in vec2 vP; layout(location=0) out vec4 o; uniform vec4 uC; uniform vec2 uDash; void main(){ float n = texture(uNoise,vP*.31).g; ${extra === 'dash' ? 'if (mod(vI.y,uDash.x+uDash.y) > uDash.x) discard;' : ''} ${extra === 'paint' || extra === 'dash' ? 'if (n > .80) discard;' : ''} o = vec4(uC.rgb*(.92+.16*n), uC.a); }`, { uC: { value: new THREE.Vector4(...lin(col), a) }, uDash: { value: new THREE.Vector2(3, 5) }, ...uni }, { blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor, blendSrcAlpha: THREE.ConstantAlphaFactor, blendDstAlpha: THREE.OneMinusConstantAlphaFactor })); this.thin.push([q.material, w]); return q; };
+    strip(ribbon(skirts, false), 2, '#8d8576', 0.6);
     // surfaces
     const by = Object.fromEntries(st.surf.map((n) => [n, []])); { const B = st.bin; let q = 0, v = 0; for (let i = 0; i < B.s_c.length; i++) { const name = st.surf[B.s_c[i]], rings = []; for (let j = 0; j < B.s_r[i]; j++, q++) { const o = []; for (let n = 0; n < B.s_rn[q]; n++, v++) o.push([st.s_xy[v * 2], st.s_xy[v * 2 + 1]]); rings.push(o); } by[name].push({ rings, col: lin(SURF[name][0]), a: SURF[name][1] }); } }
     const hard = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, `in vec4 vC; in vec2 vP; layout(location=0) out vec4 o; void main(){ float n = texture(uNoise,vP*.017).r, m = texture(uNoise,vP*.083+.3).g; vec3 c = vC.rgb*(.86+.28*n)*(.94+.12*m); if (vC.a < .1) { float q = texture(uNoise,vP*.006+.7).a; c *= .93+.12*smoothstep(.2,.5,q); } o = vec4(c, vC.a); }`, {}, { blending: THREE.NoBlending });
@@ -66,12 +86,12 @@ export class Ground {
     { const f = field(); add(geometry({ position: [new Float32Array(f.P), 2], aT: [new Float32Array(f.T), 1] }, new Uint32Array(f.I)), M(`in vec2 position; in float aT; out float vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, FIELD_FS, {}, { blending: THREE.NoBlending })); }
     { const s = lane(); add(geometry({ position: [new Float32Array(s.P), 2], aT: [new Float32Array(s.T), 3] }, new Uint32Array(s.I)), M(`in vec2 position; in vec3 aT; out vec3 vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, STRIP_FS, {}, { blending: THREE.NoBlending })); }
     // the corner at the Public Service Hall: lawns, poured concrete, the bus parking with its yellow marks
-    { const cast = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, CAST_FS, {}, { blending: THREE.NoBlending }); for (const { ring, col, kind } of SURFACES) add(fill([{ rings: [ring], col: lin(col), a: kind || 0.95 }]), kind ? cast : area); strip(ribbon(marks()), '#f0b023', 0.465); }
+    { const cast = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, CAST_FS, {}, { blending: THREE.NoBlending }); for (const { ring, col, kind } of SURFACES) add(fill([{ rings: [ring], col: lin(col), a: kind || 0.95 }]), kind ? cast : area); strip(ribbon(marks()), 0.18, '#f0b023', 0.465); }
     // paint and kerbs
     const L = [[], [], [], [], [], [], []]; { const B = st.bin; let v = 0; for (let i = 0; i < B.l_k.length; i++) { const o = []; for (let n = 0; n < B.l_n[i]; n++, v++) o.push([st.l_xy[v * 2], st.l_xy[v * 2 + 1]]); L[B.l_k[i]].push(o); } } this.kerbs = L[0]; const W = (l, w) => l.map((pts) => ({ pts, w }));
-    strip(ribbon(W(L[0], 0.62), false), '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.13), false), '#d9a21c', 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), '#d9d9d4', 0.02, 'paint');
-    const zebra = []; for (const [x, y, a, w] of d.cross) { const c = Math.cos(a), s = Math.sin(a), n = Math.max(3, Math.round(w / 1.0)); for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n - 0.5) * (w - 0.6), q = [x - s * t, y + c * t]; zebra.push({ pts: [[q[0] - c * 1.6, q[1] - s * 1.6], [q[0] + c * 1.6, q[1] + s * 1.6]], w: 0.48 }); } } strip(ribbon(zebra, false), '#d6d6d1', 0.02, 'paint');
-    strip(ribbon(edge.pitch, false), '#d8dcd4', 0.28); strip(ribbon(d.streams.map((s) => ({ pts: Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2] / 10, s[i * 2 + 1] / 10]), w: 2.2 }))), '#5a6256', 0.4);
+    strip(ribbon(W(L[0], 0.62), false), 0.62, '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), 0.2, '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), 0.14, '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), 0.14, '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.13), false), 0.13, '#d9a21c', 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), 0.4, '#d9d9d4', 0.02, 'paint');
+    const zebra = []; for (const [x, y, a, w] of d.cross) { const c = Math.cos(a), s = Math.sin(a), n = Math.max(3, Math.round(w / 1.0)); for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n - 0.5) * (w - 0.6), q = [x - s * t, y + c * t]; zebra.push({ pts: [[q[0] - c * 1.6, q[1] - s * 1.6], [q[0] + c * 1.6, q[1] + s * 1.6]], w: 0.48 }); } } strip(ribbon(zebra, false), 0.48, '#d6d6d1', 0.02, 'paint');
+    strip(ribbon(edge.pitch, false), 0.12, '#d8dcd4', 0.28); strip(ribbon(d.streams.map((s) => ({ pts: Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2] / 10, s[i * 2 + 1] / 10]), w: 2.2 }))), 2.2, '#5a6256', 0.4);
     // microdistrict colours, shown on demand
     this.tints = d.md.map((m, i) => { const q = add(fill([{ rings: [m.ring], col: [1, 1, 1], a: 0 }]), M(`in vec2 position; void main(){ gl_Position = uVP*vec4(position,0.,1.); }`, `out vec4 o; uniform vec3 uC; uniform float uTint; void main(){ o = vec4(uC, uTint); }`, { uC: { value: new THREE.Vector3(0.5, 0.5, 0.5) } }, { blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })); q.visible = false; return q; });
   }
@@ -79,7 +99,7 @@ export class Ground {
   refresh() { for (const l of this.lv) l.x = 1e9; this.e.dirty = true; }
 
   build(ctx) {
-    const { d, e } = this, { nx, ny, x0, y0 } = d.meta, D = d.D, z = d.z, at = (i, j) => z[clamp(j, 0, ny - 1) * nx + clamp(i, 0, nx - 1)], T = 26, tex = (this.gu = { uL0: { value: this.lv[0].rt.texture }, uL1: { value: this.lv[1].rt.texture }, uL2: { value: this.lv[2].rt.texture }, uL3: { value: this.lv[3].rt.texture }, uR: { value: this.lv.map((l) => l.rect) }, uContour: { value: 0 }, uHeat: { value: null }, uHeatK: { value: 0 }, uHeatP: { value: 0 }, uWaterM: { value: 0 }, uWater: { value: null }, uWaterK: { value: 0 }, uWaterR: { value: new THREE.Vector4() }, uCut: { value: new THREE.Vector4(0, 0, 0, 0) } });
+    const { d, e } = this, { nx, ny, x0, y0 } = d.meta, D = d.D, z = shallow(d), at = (i, j) => z[clamp(j, 0, ny - 1) * nx + clamp(i, 0, nx - 1)], T = 26, tex = (this.gu = { uL0: { value: this.lv[0].rt.texture }, uL1: { value: this.lv[1].rt.texture }, uL2: { value: this.lv[2].rt.texture }, uL3: { value: this.lv[3].rt.texture }, uR: { value: this.lv.map((l) => l.rect) }, uContour: { value: 0 }, uHeat: { value: null }, uHeatK: { value: 0 }, uHeatP: { value: 0 }, uWaterM: { value: 0 }, uWater: { value: null }, uWaterK: { value: 0 }, uWaterR: { value: new THREE.Vector4() }, uCut: { value: new THREE.Vector4(0, 0, 0, 0) } });
     const mat = material(`in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`, GROUND_FS, tex), dep = plain(`${HEAD} in vec3 position; void main(){ gl_Position = uVP*vec4(position-vec3(0.,0.,.25),1.); }`, `precision mediump float; out vec4 o; void main(){ o = vec4(1.); }`, e.depthUniforms(), { side: THREE.DoubleSide });
     for (let tj = 0; tj < ny - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) { // tiles, so that only what is in view is drawn
       const w = Math.min(T, nx - 1 - ti) + 1, h = Math.min(T, ny - 1 - tj) + 1, p = new Float32Array(w * h * 3), n = new Float32Array(w * h * 3), ix = []; let lo = 1e9, hi = -1e9;
@@ -87,12 +107,21 @@ export class Ground {
       const cx = x0 + (ti + w / 2) * D, cy = y0 + (tj + h / 2) * D; mirrored(e.add(geometry({ position: [p, 3], normal: [n, 3] }, new Uint32Array(ix), [cx, cy, (lo + hi) / 2, Math.hypot(w * D, h * D, hi - lo) / 2 + 5]), mat, { depth: dep, maps: [true, true, true], order: 5 }));
     } this.mat = mat; void ctx;
   }
-  /** Repaints the maps whose window no longer fits: `dir` is where the camera looks, `far` how far the target is on the ground. One per frame while moving, all when `force` */
-  update(eye, dir, far, high, force) {
-    const r = this.e.r; let done = 0; for (let i = this.lv.length - 1; i >= 0; i--) {
-      const l = this.lv[i], n = l.rt.width, k = high > l.s * 0.6 ? far : Math.min(far, l.s * 0.36), x = eye[0] + dir[0] * k, y = eye[1] + dir[1] * k; if (i === 3) { if (l.x < 1e8) continue; l.x = 0; } else { if (high > l.s * 5 && !force && l.x < 1e8) continue; if (Math.max(Math.abs(x - l.x), Math.abs(y - l.y)) < l.s * 0.11) continue; if (!force && done && l.x < 1e8) continue; const t = (l.s / n) * 16; l.x = Math.round(x / t) * t; l.y = Math.round(y / t) * t; l.rect.set(l.x - l.s / 2, l.y - l.s / 2, l.s, l.s); }
-      const R = l.rect; this.u.uVP.value.set(2 / R.z, 0, 0, (-2 * R.x) / R.z - 1, 0, 2 / R.w, 0, (-2 * R.y) / R.w - 1, 0, 0, 0, 0, 0, 0, 0, 1); this.u.uPxm.value = R.z / n; const to = i < 3 && this.fine; r.setRenderTarget(to || l.rt); r.render(this.scene, this.cam); if (to) copy(r, to.texture, l.rt); done++;
-    } if (done) { r.setRenderTarget(null); this.version++; } return done;
+  /** Repaints the maps whose window no longer fits: `dir` is where the camera looks, the rest see nest(). One per frame while moving, all when `force` */
+  update(eye, dir, high, low, px, force) { return this.lay(nest(high, low, px, this.lv[0].rt.width, this.whole).map((f) => f && [eye[0] + dir[0] * f[0], eye[1] + dir[1] * f[0], f[1]]), force); }
+  /** fit: middle and side of each map, or null for one that is not needed. While fingers move the map on a phone the old maps serve longer; `more` says that something is still to be painted */
+  lay(fit, force) {
+    let done = 0; this.more = false; const slack = tier.lean && !force && !this.e.quiet ? 2.6 : 1; for (let i = this.lv.length - 1; i >= 0; i--) {
+      const l = this.lv[i], n = l.rt.width; if (i === 3) { if (l.x < 1e8) continue; l.x = 0; }
+      else { const f = fit[i]; if (!f) { l.x = 1e9; l.rect.set(1e7, 1e7, 1, 1); continue; } const k = f[2] / l.s, s = k > 1 + 0.3 * slack || k < 1 / (1 + 0.25 * slack) || force ? f[2] : l.s, [x, y] = f; const off = Math.max(Math.abs(x - l.x), Math.abs(y - l.y)) / l.s; if (Math.abs(s / l.s - 1) < 0.02 && off < 0.07 * slack) { this.more ||= slack > 1 && (off > 0.07 || k > 1.3 || k < 0.8); continue; } if (!force && done) { this.more = true; continue; } l.s = s; const t = (s / n) * 16; l.x = Math.round(x / t) * t; l.y = Math.round(y / t) * t; l.rect.set(l.x - s / 2, l.y - s / 2, s, s); }
+      this.draw(l); done++;
+    } if (done) { this.e.r.setRenderTarget(null); this.version++; } return done;
+  }
+  /** Paints one map; a large one piece by piece on the sheet with smooth edges */
+  draw(l) {
+    const r = this.e.r, R = l.rect, { width: w, height: h } = l.rt, to = this.fine, n = to ? to.width : 0, m = (this.u.uPxm.value = R.z / w); for (const [q, wide] of this.thin) q.blendAlpha = Math.min(wide / (m * 1.1), 1);
+    for (let y = 0; y < h; y += n || h) for (let x = 0; x < w; x += n || w) { const [a, b, c, d] = to ? [x / w, y / h, n / w, n / h] : [0, 0, 1, 1], X = R.x + a * R.z, Y = R.y + b * R.w, W = c * R.z, H = d * R.w; this.u.uVP.value.set(2 / W, 0, 0, (-2 * X) / W - 1, 0, 2 / H, 0, (-2 * Y) / H - 1, 0, 0, 0, 0, 0, 0, 0, 1); r.setRenderTarget(to || l.rt); r.render(this.scene, this.cam); if (to) { l.rt.viewport.set(x, y, n, n); copy(r, to.texture, l.rt, x, y); } }
+    l.rt.viewport.set(0, 0, w, h);
   }
 }
 
@@ -114,7 +143,7 @@ void main(){ if (!inside(vP.xy)) discard; vec4 m = layer(vP.xy); vec3 alb = srgb
     vec3 t = vec3(1.); t *= mix(1., .80+.42*f.b, asph*.9); float crack = 1.-smoothstep(.0035,.0085, abs(noise(vP.xy*.0137+.2).r+(b.r-.5)*.09+(a.g-.5)*.012-.47)); t *= 1.-.32*crack*asph; float patch_ = step(.74, noise(vP.xy*.011+.4).r); t *= 1.-.10*patch_*asph;
     if (slab > .01) { vec2 q = fract(vP.xy/vec2(.5)), w = fwidth(vP.xy/vec2(.5))+.02; vec2 j = smoothstep(vec2(0.),w,q)*smoothstep(vec2(0.),w,1.-q); float id = hash2(floor(vP.xy/.5)); t *= mix(1., (.90+.18*id)*(.74+.26*min(j.x,j.y)), slab*.75); }
     if (pour > .01) { float br = noise(vec2(vP.x*.7,vP.y*9.)).b, gr = noise(vP.xy*2.3).g; t *= mix(1., (.90+.20*br)*(.91+.18*gr)*(1.-.18*smoothstep(.72,.80,f.g)), pour); }
-    t *= mix(1., .55+.62*a.g+.35*(f.b-.5), grass); t *= mix(1., .74+.52*a.g, soil); alb *= mix(vec3(1.), t, nearK); n = normalize(n+vec3(g*(1.1*grass+.55*asph+.7*soil+.3*slab)*nearK, 0.)); }
+    t *= mix(1., .60+.67*a.g+.38*(f.b-.5), grass); t *= mix(1., .74+.52*a.g, soil); alb *= mix(vec3(1.-.08*grass), t, nearK); /* from afar the mean of what the grain does */ n = normalize(n+vec3(g*(1.1*grass+.55*asph+.7*soil+.3*slab)*nearK, 0.)); }
   { vec4 b = noise(vP.xy*.0061+.13); float w = (b.r-.5)*.34+(b.g-.5)*.46+(b.b-.5)*.36; alb *= 1.+w*(.95*soil+.85*grass+.42*asph+.40*slab); alb = mix(alb, alb*vec3(1.10,.98,.80), clamp((b.g-.45)*1.6,0.,1.)*grass*.8); alb = mix(alb, alb*vec3(.80,.82,.78), smoothstep(.52,.80,b.g)*soil*.8); } // worn, dry and damp patches
   if (grass > .01 && uSeason.y > 0.) alb = mix(alb, alb*vec3(.80,1.16,.50), grass*uSeason.y*.62);
   { vec4 T = texture(uAO,(vP.xy-uBoard.xy)/uBoard.zw); float dn = uSeason.w, open_ = 1.-asph*.55; if (dn > 0. && T.g > .02) { float far = smoothstep(14.,60.,dist), m = clamp(T.g*1.3,0.,1.)*dn*open_*(.45+.75*noise(vP.xy*.13).g); vec3 L = vec3(0.); float a = 0.; if (far < 1.) L = strewn(vP.xy, m*.92, 1., a); vec3 mean = mix(vec3(.36,.20,.055),vec3(.24,.14,.06),step(uSeason.z,.5)); alb = mix(alb, mix(L,mean*(.8+.4*noise(vP.xy*.6).g),far), mix(a,m*.62,far)); rough = mix(rough,.9,m); }

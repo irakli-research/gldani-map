@@ -22,14 +22,22 @@ vec3 glass(vec3 p, vec3 n, vec3 v, vec2 q, vec2 s, vec3 T, vec3 id, float lit, f
   vec3 m = normalize(n+vec3((id.x-.5)*.03+(noise(p.xz*.6+p.y).r-.5)*.035, (id.y-.5)*.03, (id.z-.5)*.045)); vec3 r = reflect(v,m); float f = .05+.95*pow(1.-max(-dot(v,m),0.),5.); vec3 e = mix(uGroundCol*1.3+irradiance(vec3(r.xy,0.))*.09, skyAt(vec3(r.xy,abs(r.z)+.02),1.2), smoothstep(-.06,.12,r.z)); float hill = smoothstep(.0,.16,r.z+.04*noise(r.xy*.3).r); e = mix(e*.55, e, hill);
   return in_*(1.-f)*.82+e*(f+.10)*(.35+.65*ao)+glint(reflect(v,normalize(n+T*((id.x-.5)*abs(id.x-.5)*1.1+q.x/s.x*.07)+vec3(0.,0.,(id.z-.5)*.03+q.y/s.y*.05))),sun); }`;
 
+/** What a balcony is like. st: style of the block, v and t: its own two numbers, the same in the plan of the wall and in the model */
+const BALCONY = /* glsl */ `
+#define PANES(k) (k == 4 ? .20 : .34) // share of the frames in a glazed front, for when they are too thin to be drawn one by one
+/** 0 solid parapet, 1 bars, 2 white frames, 3 brown frames, 4 clad in sheet */
+int kind_(float v, float st){ if (st > 5.5) return v < .55 ? 1 : v < .8 ? 0 : 2; if (st > 1.5 && st < 2.5) return v < .62 ? 0 : v < .84 ? 2 : v < .92 ? 3 : 4; return v < .40 ? 0 : v < .50 ? 1 : v < .78 ? 2 : v < .90 ? 3 : 4; }
+vec3 shell(float st, float t){ vec3 base = st < 1.5 ? vec3(.62,.60,.56) : st < 2.5 ? vec3(.56,.525,.44) : st < 3.5 ? vec3(.40,.33,.25) : st < 4.5 ? vec3(.45,.41,.35) : vec3(.58,.54,.47); return t > .72 ? t < .8 ? vec3(.20,.27,.33) : t < .88 ? vec3(.26,.32,.24) : t < .95 ? vec3(.42,.25,.18) : vec3(.55,.50,.33) : base*(st > 5.5 ? 1. : 1.06); }
+vec3 sheet(float t){ return t < .4 ? vec3(.42,.43,.44) : t < .7 ? vec3(.17,.25,.22) : vec3(.35,.30,.24); }
+vec3 frame_(int k){ return k == 2 ? vec3(.74,.74,.72) : k == 3 ? vec3(.27,.165,.10) : vec3(.40,.41,.42); }`;
 export const WALL_FS = /* glsl */ `in float vNw; flat in vec2 vEn; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uCells, uPaint; uniform float uSel, uHov, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
-${GLASS}
+${GLASS}${BALCONY}
 vec4 inf(int id, int k){ int i = id*4+k; return texelFetch(uInfo, ivec2(i&255, i>>8), 0); }
 float bx(float x, float a, float b, float w){ return clamp((min(x+w,b)-max(x-w,a))/(2.*w),0.,1.); }
 float rect(vec2 p, vec4 r, vec2 w){ return bx(p.x,r.x,r.z,w.x)*bx(p.y,r.y,r.w,w.y); }
 float line(float x, float c, float h, float w){ return bx(x,c-h,c+h,w); }
 void main(){
-  int id = int(vC.w+.5), face = int(vC.z+.5); vec4 I0 = inf(id,0), I1 = inf(id,1), I2 = inf(id,2), I3 = inf(id,3); int style = int(I1.w+.5), kind = int(I2.w+.5); float seed = I3.x, dist = length(uCam-vP), near = 1.-smoothstep(40.,190.,dist); vec3 n = normalize(vN), v = normalize(vP-uCam), alb, emit = vec3(0.); float rough = .88, metal = 0., aoK = 1.; vec3 gl = vec3(0.); float gk = 0.;
+  int id = int(vC.w+.5), face = int(vC.z+.5); vec4 I0 = inf(id,0), I1 = inf(id,1), I2 = inf(id,2), I3 = inf(id,3); int style = int(I1.w+.5), kind = int(I2.w+.5); float seed = I3.x, dist = length(uCam-vP), near = 1.-smoothstep(40.,190.,dist); vec3 n = normalize(vN), v = normalize(vP-uCam), alb, emit = vec3(0.); float rough = .88, metal = 0., aoK = 1.; vec3 gl = vec3(0.); float gk = 0.; vec4 bal = vec4(0.);
   float ao = mix(groundAO(vP.xy+n.xy*1.6), 1., smoothstep(0.,16.,vP.z-I0.x)*.85), sun = sunShadow(vP,n); vec4 tn = noise(vP.xy*.05+vP.z*.03);
   if (face == 0) {
     vec3 T = vec3(-n.y,n.x,0.); float u = vU.x, y = vU.y, L = vU.z, nb = max(vU.w,1.), bw = L/nb, fh = I0.y, pl = I0.z, F = I0.w, top = pl+F*fh; vec2 pw = max(vec2(fwidth(u),fwidth(y)), .004)*.5; vec3 base = srgb(I1.rgb); alb = base; vec4 st = noise(vec2(u*.045+seed*9.,y*.012+seed*5.)), gr = noise(vec2(u,y)*.33+seed*3.), fi = noise(vec2(u,y)*1.9);
@@ -44,8 +52,7 @@ void main(){
     else if (fl < F) {
       vec4 cell = texelFetch(uCells, ivec2(int(vC.x+bk), int(vC.y+fl)), 0); int t = int(cell.r*255.+.5); vec3 hid = cell.gba; float dn = max(-dot(v,n),.12); vec2 par = vec2(dot(v,T),v.z)/dn, sp = vec2(dot(uSunDir,T),uSunDir.z)/max(dot(uSunDir,n),.08);
       float lit = step(1.-uLit,hid.y)*uNight, shop = 0.; vec4 r = vec4(0.), r2 = vec4(0.); float dep = .16, open = 0., cas = 2., bot = 0.; vec3 fr = hid.z < .62 ? vec3(.74,.74,.72) : hid.z < .84 ? vec3(.30,.19,.12) : hid.z < .93 ? vec3(.62,.63,.60) : vec3(.11,.11,.12); float fw = .055;
-      if (t == 3 && uBalcR < dist) { float par_ = rect(q,vec4(-min(bw*.5-.06,1.5),0.,min(bw*.5-.06,1.5),1.05),pw); r = vec4(-min(bw*.5-.1,1.45),1.05,min(bw*.5-.1,1.45),fh-.25); dep = .5; cas = 4.; alb = mix(alb, base*(hid.x < .5 ? 1.12 : .8), par_); }
-      else if (t == 1) r = vec4(-min(.725,bw*.5-.22),.86,min(.725,bw*.5-.22),2.28); else if (t == 2) { r = vec4(-.45,.86,.45,2.28); cas = hid.x < .5 ? 1. : 2.; } else if (t == 3) { r = vec4(-min(1.15,bw*.5-.2),.86,.18,2.28); r2 = vec4(.18,.05,.92,2.28); }
+      if (t == 1) r = vec4(-min(.725,bw*.5-.22),.86,min(.725,bw*.5-.22),2.28); else if (t == 2) { r = vec4(-.45,.86,.45,2.28); cas = hid.x < .5 ? 1. : 2.; } else if (t == 3) { r = vec4(-min(1.15,bw*.5-.2),.86,.18,2.28); r2 = vec4(.18,.05,.92,2.28); }
       else if (t == 4) { r = vec4(-bw*.5+.28,1.05,bw*.5-.28,fh-.32); dep = 1.15; open = 1.; } else if (t == 5) { r = vec4(-bw*.5+.28,1.02,bw*.5-.28,fh-.32); dep = .07; cas = 4.; } else if (t == 6) { r = vec4(-.55,1.,.55,2.1); dep = .06; vec4 ir = vec4(-bw*.5+.3,.1,bw*.5-.3,fh-.3); bool red = hid.y < (style == 2 || style == 4 ? .6 : .35); vec3 ic = red ? vec3(.36,.17,.11) : hid.y < .7 ? vec3(.5,.47,.42) : vec3(.62,.6,.55); float bj = red ? .8+.2*step(.12,fract(q.y/.075))*step(.06,fract(q.x/.25+.5*mod(floor(q.y/.075),2.))) : 1.; alb = mix(alb, ic*mix(1.,bj,near), rect(q,ir,pw)); }
       else if (t == 8) { r = vec4(-.62,1.45,.62,2.45); cas = 2.; lit = uNight*step(.35,hid.y)*.55; dep = .2; } else if (t == 10) { r = vec4(-bw*.5+.14,.35,bw*.5-.14,min(2.55,fh-.3)); r2 = vec4(0.); dep = .1; cas = 2.; fr = hid.z < .5 ? vec3(.10,.10,.11) : vec3(.66); shop = 1.; lit = uNight*step(.25,hid.y); }
       else if (t == 11) { r = vec4(-bw*.5+.03,.12,bw*.5-.03,fh-.12); dep = .03; cas = 3.; fr = vec3(.16,.17,.18); shop = .0; lit = uNight*step(.6,hid.y)*.8; } else if (t == 13) { r = vec4(-min(1.2,bw*.5-.2),.8,min(1.2,bw*.5-.2),min(2.5,fh-.35)); cas = 3.; if (kind == 1) cas = 2.; else lit *= step(.6,hid.x); }
@@ -76,6 +83,12 @@ void main(){
           gl = wc; gk = W; float sill = rect(q,vec4(r.x-.06,r.y-.09,r.z+.06,r.y),pw)*step(.5,float(t))*(t < 4 ? 1. : 0.); alb = mix(alb, vec3(.42,.42,.41), sill*.8*fine); alb *= 1.-.22*rect(q,vec4(r.x+.05,r.y-.75,r.z-.05,r.y-.09),pw)*smoothstep(.4,.8,gr.g)*(slab ? 1. : .4); } }
       if (t == 3) aoK *= 1.-.5*smoothstep(fh*.45,fh,q.y);
     }
+    if (uBalcR < dist) { // balconies too far away for a model: their fronts, in the same colours, where they stand before the wall
+      float dn = max(-dot(v,n),.12); vec3 P = vP-v*1.1/dn; vec2 h = vec2(u,y)-vec2(dot(v,T),v.z)/dn*1.1; float b = floor(h.x/bw), f = floor((h.y-pl)/fh);
+      if (b >= 0. && b < nb && f >= 0. && f < F) { vec4 e = texelFetch(uCells, ivec2(int(vC.x+b), int(vC.y+f)), 0); if (int(e.r*255.+.5) == 3) {
+        float s = float(style), w = min(bw-.12,3.1)*.5, a2 = mix(groundAO(vP.xy+n.xy*2.),1.,.7), sn = sunShadow(P,n); int k = kind_(e.g,s); float pr = k == 4 ? 1.35 : 1.02; vec2 p = vec2((h.x/bw-b)*bw-bw*.5, h.y-pl-f*fh); float low = rect(p,vec4(-w,0.,w,pr),pw), high = k < 2 ? 0. : rect(p,vec4(-w,pr,w,fh-.15),pw), slab_ = rect(p,vec4(-w,fh-.15,w,fh),pw);
+        vec3 a = shade(k == 1 ? vec3(.09,.075,.065) : k == 4 ? sheet(e.b)*.9 : shell(s,e.b)*.93, n, P, .85, 0., a2*.95, sn), c = shade(vec3(.36,.35,.33), n, P, .9, 0., a2*.8, sn), g = high > 0. ? mix(glass(P,n,v,vec2(p.x,p.y-1.7),vec2(w*2.,1.5),T,vec3(e.b,fract(e.g*37.),fract(e.b*17.))*vec3(.8,.6,1.),step(1.-uLit*.8,fract(e.g*91.))*uNight*.7,0.,sn,a2), shade(frame_(k),n,P,.45,0.,a2,sn), PANES(k)) : vec3(0.);
+        if (k == 1) low *= .45; float A = low+high+slab_; bal = vec4((a*low+g*high+c*slab_)/max(A,1e-3), min(A,1.)); } } }
   } else if (face == 1) { alb = srgb(I2.rgb); vec4 a = noise(vP.xy*.031+seed), b = noise(vP.xy*.41); if (style == 15 || style == 8) alb = mix(alb, vec3(.42,.43,.43), .6); alb *= .78+.44*a.r; alb = mix(alb, alb*1.45+.03, step(.66,noise(floor(vP.xy/vec2(5.,3.)+seed*9.)*.137).g)*.5); vec2 g = vP.xy*mat2(.84,-.54,.54,.84); alb *= 1.-.3*near*line(fract(g.x)*1.,0.,.02,.02+fwidth(g.x)); alb *= mix(1.,.8+.4*b.b,near); rough = .9; float pd = smoothstep(.6,.75,a.g)*uWet; rough = mix(rough,.08,pd); alb *= 1.-.35*uWet; }
   else if (face == 2) { alb = srgb(I2.rgb)*.92; vec3 s = normalize(cross(vec3(0,0,1),n)); float a = dot(vP,s); if (seed > .22) { float rb = abs(fract(a/.24)-.5)*2., w = fwidth(a/.24); alb *= mix(1.,.72+.42*smoothstep(.1,.5,rb),1.-smoothstep(.25,.7,w)); n = normalize(n+s*(rb-.5)*.22*(1.-smoothstep(.2,.6,w))); rough = .42; metal = .25; } else { vec2 b = vec2(a/.22, dot(vP,cross(n,s))/.32); vec2 w = fwidth(b); alb = mix(alb, vec3(.30,.13,.08), .6)*mix(1.,.72+.4*fract(b.y),1.-smoothstep(.3,.8,w.y))*(.92+.16*hash2(floor(b))); rough = .85; } alb *= .82+.36*tn.r; alb = mix(alb, vec3(.22,.11,.06), smoothstep(.72,.95,tn.g)*.5); }
   else if (face == 3) { alb = mix(srgb(I1.rgb), vec3(.5), .35)*(.85+.3*tn.g); }
@@ -83,7 +96,7 @@ void main(){
   else if (face == 5) { alb = vec3(.20,.20,.205)*(.8+.4*tn.r); }
   else { alb = vec3(.30,.26,.20)*(.8+.4*tn.r); rough = .35; metal = .5; }
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
-  alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
+  alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); c = mix(c, bal.rgb, bal.a*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
   if (vNw > 0.) c = mix(c, vec3(1.25,.62,.10)*(dot(c,vec3(.33))*1.25+.03), vNw*.62);
   float hi = float(id) == uSel ? .34 : float(id) == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
   if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*length(uCam-vP)*1.6,.16); c = mix(c, vec3(1.,.09,.04)*flat_()*1.25, 1.-smoothstep(w*.6,w*1.2,l)); }
@@ -97,18 +110,17 @@ const PLACE = GROW + /* glsl */ `in vec3 position; in vec3 normal; in float aPar
 vec3 put(vec3 p){ float c = cos(iA.w), s = sin(iA.w); return vec3(iA.x+p.x*c+p.y*s, iA.y+p.x*s-p.y*c, iA.z+p.z); } vec3 turn(vec3 p){ float c = cos(iA.w), s = sin(iA.w); return vec3(p.x*c+p.y*s, p.x*s-p.y*c, p.z); }`;
 export const BALC_VS = PLACE + /* glsl */ `void main(){ vec3 p = position*vec3(iB.x,iB.y,iB.z); if (aPart < .5) p.z = position.z*.15-.15; else if (aPart > 1.5) { p.z = iB.z-.15+position.z*.12; if (iD.z < .5) p = vec3(0.); } else p.z = position.z*(iB.z-.15); vL = p; vB = iB; vD = iD.xyz; vK = aPart; vP = put(p); vN = turn(normal); float s = sink(int(iD.w+.5)); vP.z -= s; gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(vP,1.); }`;
 export const BALC_FS = /* glsl */ `in vec3 vP, vN, vL; flat in vec4 vB; flat in vec3 vD; flat in float vK; out vec4 o; uniform vec4 uCut; ${GLASS}
-/** 0 solid parapet, 1 bars, 2 white frames, 3 brown frames, 4 clad in sheet */
-int kind_(float v, float st){ if (st > 5.5) return v < .55 ? 1 : v < .8 ? 0 : 2; if (st > 1.5 && st < 2.5) return v < .62 ? 0 : v < .84 ? 2 : v < .92 ? 3 : 4; return v < .40 ? 0 : v < .50 ? 1 : v < .78 ? 2 : v < .90 ? 3 : 4; }
-void main(){ int k = kind_(vB.w,vD.y); vec3 n = normalize(vN), v = normalize(vP-uCam); bool front = dot(v,n) < 0.; if (!front) n = -n; float st = vD.y, h = vL.z, H = vB.z-.15, ao = mix(groundAO(vP.xy), 1., .7), sun = sunShadow(vP,n); vec3 alb, base = st < 1.5 ? vec3(.62,.60,.56) : st < 2.5 ? vec3(.56,.525,.44) : st < 3.5 ? vec3(.40,.33,.25) : st < 4.5 ? vec3(.45,.41,.35) : vec3(.58,.54,.47); float t = vD.x, rough = .85; vec4 nz = noise(vP.xz*.21+vP.y*.17);
+${BALCONY}
+void main(){ int k = kind_(vB.w,vD.y); vec3 n = normalize(vN), v = normalize(vP-uCam); bool front = dot(v,n) < 0.; if (!front) n = -n; float st = vD.y, h = vL.z, H = vB.z-.15, ao = mix(groundAO(vP.xy), 1., .7), sun = sunShadow(vP,n); vec3 alb; float t = vD.x, rough = .85; vec4 nz = noise(vP.xz*.21+vP.y*.17);
   if (vK < .5 || vK > 1.5) { alb = vec3(.36,.35,.33)*(.8+.4*nz.g); vec3 c = shade(alb,n,vP,.9,0.,n.z < -.5 ? .42*ao : ao*.8,sun); o = vec4(fog(c,vP),soft_); return; }
   float x = abs(vN.y) > .99 || true ? (abs(normalize(vN).x*normalize(vN).x+0.) >= 0. ? 0. : 0.) : 0.; bool side = abs(abs(vL.x)-vB.x*.5) < .002; float X = side ? vL.y : vL.x, W = side ? vB.y : vB.x, px = max(fwidth(X),.003), py = max(fwidth(h),.003); float pr = k == 4 ? 1.35 : 1.02;
   if (h < pr) {
     if (k == 1) { float b = abs(fract(X/.11)-.5)*.11, m = max(max(1.-smoothstep(.008-px,.008+px,b), step(pr-.05,h)), step(abs(h-.1),.02)); if (px < .09 && m < .4) discard; alb = mix(vec3(.05),vec3(.14,.10,.08),t); if (px >= .09 && hash2(gl_FragCoord.xy) > .4) discard; rough = .5; }
-    else if (k == 4) { float rb = abs(fract(X/.12)-.5)*2.; alb = (t < .4 ? vec3(.42,.43,.44) : t < .7 ? vec3(.17,.25,.22) : vec3(.35,.30,.24))*mix(1.,.75+.4*rb,1.-smoothstep(.02,.08,px)); rough = .55; }
-    else { alb = base*(st > 5.5 ? 1. : 1.06)*(.86+.28*nz.r); if (t > .72) alb = t < .8 ? vec3(.20,.27,.33) : t < .88 ? vec3(.26,.32,.24) : t < .95 ? vec3(.42,.25,.18) : vec3(.55,.50,.33); if (st > 2.5 && st < 3.5) alb *= 1.-.25*step(.5,fract(X/.3))*(1.-smoothstep(.05,.2,px)); alb *= 1.-.22*smoothstep(.45,.95,noise(vec2(X*.31+t*9.,h*.1)).g); alb = mix(alb, alb*.55, step(pr-.07,h)*.0+smoothstep(.02,.0,abs(h-pr+.09))*.6); }
+    else if (k == 4) { float rb = abs(fract(X/.12)-.5)*2.; alb = sheet(t)*mix(1.,.75+.4*rb,1.-smoothstep(.02,.08,px)); rough = .55; }
+    else { alb = shell(st,t); if (t <= .72) alb *= .86+.28*nz.r; if (st > 2.5 && st < 3.5) alb *= 1.-.25*step(.5,fract(X/.3))*(1.-smoothstep(.05,.2,px)); alb *= 1.-.22*smoothstep(.45,.95,noise(vec2(X*.31+t*9.,h*.1)).g); alb = mix(alb, alb*.55, step(pr-.07,h)*.0+smoothstep(.02,.0,abs(h-pr+.09))*.6); }
     alb = snowy(alb,0.,vP.xy,rough); o = vec4(fog(shade(alb,n,vP,rough,0.,front ? ao*.95 : ao*.55,sun),vP),soft_); return; }
   if (k < 2) discard;
-  float mw = k == 4 ? W : W/max(floor(W/.72+.5),1.), m = abs(fract((X+W*.5)/mw+.5)-.5)*mw, fw = k == 3 ? .045 : .04; float e = max(1.-smoothstep(fw-px,fw+px,m), max(1.-smoothstep(.06,.06+py,h-pr), smoothstep(H-.09-py,H-.09,h))); if (hash1(t*5.) < .5) e = max(e, 1.-smoothstep(.025,.025+py,abs(h-H+.5))); if (side && k == 4) e = 1.; vec3 fr = k == 2 ? vec3(.74,.74,.72) : k == 3 ? vec3(.27,.165,.10) : vec3(.40,.41,.42);
+  float mw = k == 4 ? W : W/max(floor(W/.72+.5),1.), m = abs(fract((X+W*.5)/mw+.5)-.5)*mw, fw = k == 3 ? .045 : .04; float e = max(1.-smoothstep(fw-px,fw+px,m), max(1.-smoothstep(.06,.06+py,h-pr), smoothstep(H-.09-py,H-.09,h))); if (hash1(t*5.) < .5) e = max(e, 1.-smoothstep(.025,.025+py,abs(h-H+.5))); e = mix(clamp(e,0.,1.), PANES(k), smoothstep(.12,.4,max(px,py))); if (side && k == 4) e = 1.; vec3 fr = frame_(k);
   vec3 T = normalize(cross(vec3(0,0,1),n)); vec3 id = vec3(t, fract(vB.w*37.), fract(t*17.)); float lit = step(1.-uLit*.8,fract(vB.w*91.))*uNight*.7;
   vec3 g = glass(vP,n,v,vec2(X,h-1.7),vec2(W,1.5),T,id*vec3(.8,.6,1.),lit,0.,sun,ao); o = vec4(fog(mix(g, shade(fr,n,vP,.45,0.,ao,sun), clamp(e,0.,1.)),vP),1.); }`;
 /** Christmas lights on a balcony: 72 small lamps on a string. position: corner x, corner y, number; iD: colours, how it hangs, how it blinks */

@@ -1,6 +1,6 @@
 // Shop fronts on screen: solids in squares near the camera, rooms and goods drawn behind the glass, signs with real names.
 import * as THREE from 'three';
-import { U, material, plain, HEAD, MIRROR, geometry, once, tier } from '../gfx/common.js';
+import { U, material, plain, HEAD, MIRROR, geometry, once, reach, tier } from '../gfx/common.js';
 import { openAt } from '../ui/hours.js';
 import { T as TEXT } from '../i18n.js';
 import { build, measure, S } from './form.js';
@@ -51,7 +51,7 @@ void main(){
 /** Light that falls through the glass on the pavement */
 const SPILL_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC; flat in int vF; out vec4 o; ${DATA} void main(){ vec4 A = fr(vF,1), B = fr(vF,2), I = fr(vF,4); float w = A.x*.5; float k = smoothstep(.12,.45,uNight)*B.x*smoothstep(w+1.3,w-.7,abs(vUv.x))*exp(-vUv.y*.62)*smoothstep(4.2,2.6,vUv.y); if (k < .004) discard; vec4 g = noise(vP.xy*.4); vec3 c = vec3(1.,.86,.62)*k*.046*(.8+.4*g.r); o = vec4(c*exp(-length(vP-uCam)*.0012),0.); }`;
 
-const SIZE = 100, FAR = 330, NAMES = 210, KEEP = [3, 5, 8, 10];
+const SIZE = 100, FAR = reach(330, 1300), NAMES = 210, KEEP = [3, 5, 8, 10];
 export class Shops {
   constructor(e, d, places, model, u) {
     this.e = e; const F = (this.list = placeShops(places || [], model, d.ground)); clear(F, model.inst); this.squares = []; this.level = Math.min(e.level | 0, 3); if (!F.length) return; const data = (this.data = new Float32Array(COLS * F.length * 4)), by = new Map(); this.big = this.level > 1; const [cw, ch] = this.big ? [1024, 128] : [512, 64]; this.cell = [cw, ch]; const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);

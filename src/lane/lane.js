@@ -1,7 +1,7 @@
 // ფოშის ჩიხი after a photograph and a film: fences, netting, gates, pole and switch box, hedges and fruit trees with every twig,
 // grass between two ruts, stones and dead leaves.
 import * as THREE from 'three';
-import { HEAD, material, plain, geometry } from '../gfx/common.js';
+import { HEAD, material, plain, geometry, reach } from '../gfx/common.js';
 import { addGrove } from './grove.js';
 import { GROUPS, ORIGIN, S, STEP, STRETCHES, form, grove, turf } from './form.js';
 import { PLANTS, TRACK, rise } from './place.js';
@@ -26,7 +26,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == ${S.soil}) { vec4 a = noise(vP.xy*.17), b = noise(vP.xy*.63+.3), f = noise(vP.xy*2.1), h = noise(vP.xy*7.3); vec3 dry = mix(vec3(.60,.53,.36),vec3(.67,.60,.42),b.g), green = mix(vec3(.36,.40,.22),vec3(.44,.47,.27),b.g); alb = srgb(mix(mix(dry,green,clamp(smoothstep(.45,.75,a.r+(b.g-.5)*.4)*uSummer,0.,1.)),vec3(.50,.45,.36),smoothstep(.5,.75,b.r)*.6)*(.72+.42*f.g)*(.80+.40*h.b)); alb = mix(alb,vec3(dot(alb,vec3(.33,.5,.17))),.30); rough = .95; }
   else if (m == ${S.cable}) rough = .6;
   float ao = groundAO(vP.xy+n.xy*.6)*mix(.8,1.,low), sun = sunShadow(vP,n); alb *= low*(1.-.28*uWet); alb = snowy(alb,m == ${S.cable} || m == ${S.link} ? n.z*.4 : n.z,vP.xy,rough); vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.blade}) c += alb*uSunCol*sun*max(-dot(n,uSunDir),0.)*.4; o = vec4(fog(c,vP),soft_); }`;
-const FAR = 430, NEAR = [17, 36, 62], TURF = [11, 20, 30], SHARE = [0.35, 0.65, 1], TWIGS = [0.45, 0.75, 1]; // metres to the eye by quality; share of the grass and of the twigs' cards
+const FAR = reach(430, 800), NEAR = [17, 36, 62], TURF = [11, 20, 30], SHARE = [0.35, 0.65, 1], TWIGS = [0.45, 0.75, 1]; // metres to the eye by quality; share of the grass and of the twigs' cards
 
 export class Lane {
   /** gz: height of the ground on the board */

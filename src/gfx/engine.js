@@ -11,7 +11,7 @@ export const QUALITY = [
   { name: 'low', px: 1.0e6, dpr: 1, shadow: 1024, msaa: 0, map: 1024, ao: false, near: 0.55, trees: 0.45 },
   { name: 'medium', px: 1.9e6, dpr: 1.35, shadow: 2048, msaa: 2, map: 1536, ao: true, near: 0.8, trees: 0.75 },
   { name: 'high', px: 3.6e6, dpr: 2, shadow: 2048, msaa: 4, map: 2048, ao: true, near: 1, trees: 1 },
-  { name: 'ultra', px: 7.5e6, dpr: 2, shadow: 4096, msaa: 4, map: 2048, ao: true, near: 1.5, trees: 1 },
+  { name: 'ultra', px: 7.5e6, dpr: 2, shadow: 4096, msaa: 4, map: 3072, ao: true, near: 1.5, trees: 1 },
 ];
 /** Most that a phone or a tablet is given of each: there the browser closes a page that takes too much memory, however fast the chip is */
 export const LEAN = { px: 1.5e6, shadow: 1024, msaa: 2, map: 1024, near: 0.7, trees: 0.65 };

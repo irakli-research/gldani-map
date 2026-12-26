@@ -5,11 +5,14 @@ import { U, pass, plain } from '../gfx/common.js';
 import { Post } from '../gfx/post.js';
 import { el } from '../util.js';
 import { btn, seg } from '../ui/bits.js';
+import { under } from '../world/ground.js';
 import { Path, DONE, able } from './path.js';
 import { FULL, EYE, LAY, SPREAD } from './shaders.js';
 
 /** Longer side of a 4K picture; pixels that one tile may have; pixels by which tiles overlap; passes of the first look at the whole */
 const LONG = 3840, TILE = 2.6e6, LAP = 48, LOOK = 20;
+/** In a picture small things are drawn so many times farther than on the map, and trees with all their leaves up to so many metres */
+const MORE = 2.5, LEAVES = 240;
 /** Size of the picture for a view of w by h pixels; large: 4K, but never smaller than the screen shows it */
 export const sized = (w, h, large) => { const k = large ? Math.max(LONG / Math.max(w, h), 1) : 1; return [Math.round(w * k), Math.round(h * k)]; };
 /** Cuts a picture into tiles. x, y, w, h: what a tile covers with its overlap; X, Y, W, H: the part that is its own */
@@ -40,7 +43,7 @@ export class Studio {
   halt() { this.leave(); this.state = 'view'; this.draw(); this.app.need = true; }
   /** Lets go of everything the picture needed, and lets the map move again */
   leave() {
-    this.run = (this.run || 0) + 1; this.clock?.terminate(); this.clock = null; const { app } = this, { e } = app; if (this.kept) { e.scale = this.kept.scale; U.uSel.value = this.kept.sel; U.uPx.value = this.kept.px; if (e.mirror) e.mirror.share = this.kept.share; this.kept = null; e.sh.invalidate(); }
+    this.run = (this.run || 0) + 1; this.clock?.terminate(); this.clock = null; const { app } = this, { e } = app; if (this.kept) { e.scale = this.kept.scale; U.uSel.value = this.kept.sel; U.uPx.value = this.kept.px; if (e.mirror) e.mirror.share = this.kept.share; e.q = this.kept.q; app.w.trees.upTo(this.kept.near); app.w.ground.refresh(); this.kept = null; e.sh.invalidate(); }
     if (this.out) { for (const x of [this.out.col, this.out.ao, this.out.ao2, ...this.out.chain]) x.dispose(); for (const k of ['mAO', 'mBlur', 'mDown', 'mUp', 'mFinal']) this.out[k].dispose(); this.out = null; } for (const m of Object.values(this.m || {})) m.dispose(); this.m = null; this.x?.dispose(); this.x = null; this.path?.free(); this.file = null; e.dirty = true; if (this.late) { this.late = false; this.state = null; app.applyTime(); }
   }
   async work() {
@@ -48,7 +51,7 @@ export class Studio {
     try {
       if (!able(r)) throw new Error('float'); this.path ??= new Path(app.w); await this.path.start(); if (gone()) return;
       // the ordinary picture first: it lies under the traced one until that has settled
-      this.kept = { scale: e.scale, sel: U.uSel.value, px: U.uPx.value, share: e.mirror?.share }; e.scale = 1; e.resize(); const w = e.post.col.width, h = e.post.col.height; [this.W, this.H] = sized(w, h, this.large); const { W, H } = this; if (e.mirror) { e.mirror.share = Math.min((W / w) * 0.6, 1.2); e.mirror.n = 0; } app.ptr = null; U.uSel.value = U.uHov.value = -1; e.quiet = true; e.dirty = true; app.draw(performance.now()); this.kept.px = U.uPx.value;
+      const { trees } = app.w; this.kept = { scale: e.scale, sel: U.uSel.value, px: U.uPx.value, share: e.mirror?.share, q: e.q, near: trees.near }; e.q = { ...e.q, near: e.q.near * MORE }; trees.upTo(Math.max(trees.near, LEAVES)); e.scale = 1; e.resize(); const w = e.post.col.width, h = e.post.col.height; [this.W, this.H] = sized(w, h, this.large); const { W, H } = this; if (e.mirror) { e.mirror.share = Math.min((W / w) * 0.6, 1.2); e.mirror.n = 0; } app.ptr = null; U.uSel.value = U.uHov.value = -1; e.quiet = true; e.dirty = true; app.draw(performance.now()); this.kept.px = U.uPx.value;
       const v = (value) => ({ value }), F = { depthTest: false, depthWrite: false }, N = { ...F, blending: THREE.NoBlending }; this.x = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
       this.m = { eye: plain(FULL, EYE, { uA: v(null), uB: v(e.post.col.texture), uD: v(null) }, N), lay: plain(FULL, LAY, { uA: v(null), uX: v(this.x.texture), uK: v(1), uRamp: v(new THREE.Vector2()) }, { ...F, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), spread: plain(FULL, SPREAD, { uA: v(e.post.col.texture) }, N) };
       this.out = new Post(r); this.out.size(W, H, 0); this.base = e.cam.projectionMatrix.clone(); pass(r, this.m.spread, this.out.col); const all = { x: 0, y: 0, w, h, X: 0, Y: 0, W: w, H: h, look: true, n: this.large && W > w ? LOOK : DONE }, list = all.n === DONE ? [all] : [all, ...tiles(W, H).map((q) => ({ ...q, n: DONE }))]; this.whole = [w, h]; this.total = list.reduce((s, q) => s + q.w * q.h * q.n, 0); this.past = 0; this.paced = performance.now();
@@ -58,8 +61,12 @@ export class Studio {
   /** A clock of its own: the page's frames stop when another tab is in front, the render should not */
   async beat(f, gone) { const url = URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 6)'], { type: 'text/javascript' })), c = (this.clock = new Worker(url)); this.next = () => new Promise((ok) => (c.onmessage = ok)); try { await Promise.race([f(), new Promise((_, no) => (c.onerror = () => no(new Error('clock'))))]); } finally { c.terminate(); URL.revokeObjectURL(url); if (!gone()) this.clock = null; } }
   async tile(q, gone) {
-    const { path: p, app } = this, { e } = app, [w, h] = q.look ? this.whole : [this.W, this.H]; U.uPx.value = this.kept.px * (this.whole[1] / h); p.begin(q.w, q.h, q.look ? this.base : through(this.base, q, w, h)); let n = 0;
+    const { path: p, app } = this, { e } = app, [w, h] = q.look ? this.whole : [this.W, this.H]; U.uPx.value = this.kept.px * (this.whole[1] / h); const P = q.look ? this.base : through(this.base, q, w, h); if (!q.look || w === this.W) this.sharpen(P); p.begin(q.w, q.h, P); let n = 0;
     for (;;) { for (;;) { await Promise.race([this.next(), new Promise((r) => setTimeout(r, 2000))]); if (gone()) return; if (e.lost) throw new Error('lost'); p.step(performance.now()); if (p.n !== n) break; } n = p.n; const end = n >= q.n; if (end || q.look || n % 4 === 0) this.lay(q, n, end); this.tell((this.past + n * q.w * q.h) / this.total); if (end) break; } this.past += q.n * q.w * q.h;
+  }
+  /** Paints the ground as sharp as this tile shows it */
+  sharpen(P) {
+    const { w, e } = this.app, m = P.elements, o = w.eye, hits = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => { const d = new THREE.Vector3((x + m[8]) / m[0], (y + m[9]) / m[5], -1).transformDirection(e.cam.matrixWorld), t = d.z < -1e-3 ? Math.min((o[2] - w.view.z) / -d.z, 6000) : 6000; return [o[0] + d.x * t, o[1] + d.y * t, t]; }); if (Math.min(...hits.map((h) => h[2])) < 6000) w.ground.lay(under(hits, U.uPx.value, w.ground.lv[0].rt.width, w.ground.whole), true);
   }
   /** Puts what a tile shows so far into the picture, and the picture on the screen */
   lay(q, n, end) {

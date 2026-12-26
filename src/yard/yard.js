@@ -1,13 +1,13 @@
 // The garden behind the wooden house: a table under a cherry tree, cold white bulbs on their cords, an iron bowl with a fire in the evening.
 import * as THREE from 'three';
-import { U, HEAD, material, plain, geometry } from '../gfx/common.js';
+import { U, HEAD, material, plain, geometry, reach } from '../gfx/common.js';
 import { smooth } from '../util.js';
 import { addGrove, SWAY } from '../lane/grove.js';
 import { AIR } from '../world/breeze.js';
 import { BULBS, FIRE, TABLE, TOP, TREE, fire } from './place.js';
 import { form } from './form.js';
 
-const FAR = 280, F = { uAt: { value: new THREE.Vector4() }, uGlow: { value: new THREE.Vector3() }, uFire: { value: new THREE.Vector4() } }; // uGlow: bulbs, embers, flames; uFire: the middle of the bowl
+const FAR = reach(280, 520), F = { uAt: { value: new THREE.Vector4() }, uGlow: { value: new THREE.Vector3() }, uFire: { value: new THREE.Vector4() } }; // uGlow: bulbs, embers, flames; uFire: the middle of the bowl
 const VS = /* glsl */ `${SWAY}uniform vec4 uAt; in vec3 position; in vec4 aN, aCol; in vec2 aUv, aHang; out vec3 vP, vN, vL; out vec2 vU; flat out vec4 vC;
 void main(){ float C = cos(uAt.w), S = sin(uAt.w); vec3 p = position, n = aN.xyz; vec3 w = uAt.xyz+vec3(p.x*C-p.y*S, p.x*S+p.y*C, p.z);
   if (aHang.x > 0.) { float g = blown(airTime(w.xy)).z*uAir.z*.012+length(uWind)*.006; w.xy += sway(w,aHang.x)+aHang.y*g*(vec2(.6,.35)*uAir.xy+vec2(sin(uTime*2.1+w.x*.5),cos(uTime*1.7+w.y*.5))*.8); }

@@ -1,9 +1,9 @@
 // Street furniture, parked cars, kerbs, plot walls and playgrounds, placed from the street data.
 import * as THREE from 'three';
-import { U, material, plain, HEAD, geometry } from '../gfx/common.js';
+import { U, material, plain, HEAD, geometry, reach, tier } from '../gfx/common.js';
 import { Scatter } from './kit.js';
 import { FURNITURE, farLamp } from './models.js';
-import { BODY, BUS } from '../cars/form.js'; import { drawCar, drawVan } from '../cars/sheet.js'; import { Model, Parked } from '../cars/cars.js';
+import { BODY, BUS } from '../cars/form.js'; import { drawCar, drawVan } from '../cars/sheet.js'; import { Model, Parked, Specks } from '../cars/cars.js';
 import { hang, festive, onMain } from './festive.js';
 import { Stops } from '../stops/stops.js';
 import { lights } from '../traffic/net.js';
@@ -18,20 +18,20 @@ export const paint = (h) => { let v = h * SUM; for (const [c, w] of PAINT) if ((
 export class Props {
   constructor(e, d, st, model, places, objects) {
     this.e = e; this.sets = []; const g = d.ground, B = st.bin, F = (n) => { const k = st.furn.indexOf(n), o = []; for (let i = 0; i < B.f_k.length; i++) if (B.f_k[i] === k) o.push([st.f_xy[i * 2], st.f_xy[i * 2 + 1], st.f_a[i], B.f_h[i] / 10]); return o; }, at = ([x, y, a], w = 0) => [x, y, g(x, y), a, 1, 1, 1, w], put = (n, rows, far, o) => { if (rows.length) this.sets.push(new Scatter(e, [[FURNITURE[n](), far]], rows, o)); };
-    const L = F('lamp'); for (const [h, n, arm] of [[9.5, 'lamp95', 1.9], [8, 'lamp8', 1.6], [6.5, 'lamp65', 1.1]]) { const r = L.filter((l) => Math.abs(l[3] - h) < 0.6).map((l) => at(l)); if (r.length) this.sets.push(new Scatter(e, [[FURNITURE[n](), 190], [farLamp(h, arm), 750]], r, { size: 260 })); const M = h > 9 ? r.filter((l) => onMain(l[0], l[1])) : []; if (M.length) this.sets.push((this.angels = hang(e, M.filter((_, i) => i % 2 === 0).map((l, i) => [...l.slice(0, 7), hash(i * 5 + 1)])))); } put('lamp36', L.filter((l) => l[3] < 5).map((l) => at(l)), 420);
-    put('bollard', F('bollard').map((l) => at(l)), 170, { shadow: false }); put('rail', F('rail').map((l) => at(l)), 260); for (const [n, far] of [['bin', 160], ['dumpster', 260], ['gate', 220], ['gym', 260], ['liftgate', 220], ['swing', 260], ['tap', 140], ['terminal', 200]]) put(n, F(n).map((l) => at(l)), far);
+    const L = F('lamp'); for (const [h, n, arm] of [[9.5, 'lamp95', 1.9], [8, 'lamp8', 1.6], [6.5, 'lamp65', 1.1]]) { const r = L.filter((l) => Math.abs(l[3] - h) < 0.6).map((l) => at(l)); if (r.length) this.sets.push(new Scatter(e, [[FURNITURE[n](), 190], [farLamp(h, arm), reach(750, 1300)]], r, { size: 260 })); const M = h > 9 ? r.filter((l) => onMain(l[0], l[1])) : []; if (M.length) this.sets.push((this.angels = hang(e, M.filter((_, i) => i % 2 === 0).map((l, i) => [...l.slice(0, 7), hash(i * 5 + 1)])))); } put('lamp36', L.filter((l) => l[3] < 5).map((l) => at(l)), reach(420, 750));
+    put('bollard', F('bollard').map((l) => at(l)), reach(170, 450), { shadow: false }); put('rail', F('rail').map((l) => at(l)), reach(260, 600)); for (const [n, far] of [['bin', reach(160, 450)], ['dumpster', reach(260, 800)], ['gate', reach(220, 700)], ['gym', reach(260, 650)], ['liftgate', reach(220, 700)], ['swing', reach(260, 700)], ['tap', reach(140, 320)], ['terminal', reach(200, 550)]]) put(n, F(n).map((l) => at(l)), far);
     this.halts = new Stops(e, d, places?.stops); this.stops = this.halts.list;
     // traffic lights stand on the right before the crossing and face the traffic
-    const sg = [], phase = lights(d.signals); d.signals.forEach(([x, y, a, w], i) => { for (const k of [0, 1]) { const q = a + k * Math.PI, c = Math.cos(q), s = Math.sin(q), r = w / 2 + 0.7, px = x + s * r - c * 2.4, py = y - c * r - s * 2.4; sg.push([px, py, g(px, py), q + Math.PI, 1, 1, 1, phase[i] / 7]); } }); put('signal', sg, 420);
-    put('kiosk', (objects?.kiosk || []).map((p) => at(p)), 420);
+    const sg = [], phase = lights(d.signals); d.signals.forEach(([x, y, a, w], i) => { for (const k of [0, 1]) { const q = a + k * Math.PI, c = Math.cos(q), s = Math.sin(q), r = w / 2 + 0.7, px = x + s * r - c * 2.4, py = y - c * r - s * 2.4; sg.push([px, py, g(px, py), q + Math.PI, 1, 1, 1, phase[i] / 7]); } }); put('signal', sg, reach(420, 950));
+    put('kiosk', (objects?.kiosk || []).map((p) => at(p)), reach(420, 1600));
     // benches by the entrances, playgrounds where they are mapped
-    const be = []; for (const p of model.inst.porch) if (hash(p[0] * 13 + p[1]) < 0.55) for (const s of [1, -1]) { const c = Math.cos(p[3]), n = Math.sin(p[3]), x = p[0] + n * 2.9 + c * 2.3 * s, y = p[1] - c * 2.9 + n * 2.3 * s; be.push([x, y, g(x, y), p[3] + (s > 0 ? Math.PI : 0), 1, 1, 1, 0]); } put('bench', be, 170); this.benches = be; const pg = d.poi.filter((p) => p[0] === 'playground'); put('slide', pg.map((p) => at([p[1], p[2], hash(p[1]) * 6])), 420); put('swing', pg.map((p) => at([p[1] + 5, p[2] + 1.5, hash(p[1]) * 6])), 420);
+    const be = []; for (const p of model.inst.porch) if (hash(p[0] * 13 + p[1]) < 0.55) for (const s of [1, -1]) { const c = Math.cos(p[3]), n = Math.sin(p[3]), x = p[0] + n * 2.9 + c * 2.3 * s, y = p[1] - c * 2.9 + n * 2.3 * s; be.push([x, y, g(x, y), p[3] + (s > 0 ? Math.PI : 0), 1, 1, 1, 0]); } put('bench', be, reach(170, 520)); this.benches = be; const pg = d.poi.filter((p) => p[0] === 'playground'); put('slide', pg.map((p) => at([p[1], p[2], hash(p[1]) * 6])), reach(420, 900)); put('swing', pg.map((p) => at([p[1] + 5, p[2] + 1.5, hash(p[1]) * 6])), reach(420, 900));
     this.cars(st, g); this.walls(st, g); this.kerbs(st, g);
   }
   cars(st, g) {
     const xy = st.c_xy, by = { sedan: [], hatch: [], suv: [], van: [] }; for (let i = 0; i < st.c_a.length; i++) { const h = hash(i * 11), k = h < 0.42 ? 'sedan' : h < 0.72 ? 'hatch' : h < 0.93 ? 'suv' : 'van', x = xy[i * 2], y = xy[i * 2 + 1]; by[k].push([x, y, g(x, y), st.c_a[i] + (hash(i * 3) < 0.5 ? Math.PI : 0), ...paint(k === 'van' ? hash(i * 17) * 0.42 : hash(i * 17)), hash(i * 23)]); }
     for (const [kind, x, y, a, c] of CARS) by[kind].push([x, y, g(x, y), a, ...rgb(c), hash(x)]);
-    const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Parked(this.e, new Model(this.e, BODY[k], drawCar), by[k])); this.sets.push(new Parked(this.e, new Model(this.e, BUS.van, drawVan, { cover: 9, see: 0.5 }), by.van, { cap: 16 })); this.parked = this.sets.slice(-4);
+    const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Parked(this.e, new Model(this.e, BODY[k], drawCar), by[k])); this.sets.push(new Parked(this.e, new Model(this.e, BUS.van, drawVan, { cover: 9, see: 0.5 }), by.van, { cap: 16 })); if (!tier.lean) this.sets.push(new Specks(this.e, by)); this.parked = this.sets.slice(from);
   }
   /** Plot walls and fences: block, concrete, sheet and railings in one mesh */
   walls(st, g) {
@@ -50,7 +50,7 @@ export class Props {
     const mat = material(`in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`, `in vec3 vP, vN; out vec4 o; void main(){ vec3 n = normalize(vN); float a = vP.x*.8+vP.y*.6, j = abs(fract(a)-.5); vec3 alb = vec3(.46,.455,.44)*(.78+.4*noise(vP.xy*.7).g)*(1.-.45*smoothstep(.485,.5,j)); float rough = .9; alb = snowy(alb,n.z,vP.xy,rough); o = vec4(fog(shade(alb,n,vP,rough,0.,groundAO(vP.xy)*.95,sunShadow(vP,n)),vP),soft_); }`, {}, { side: THREE.DoubleSide }); this.kerb = this.e.add(geometry({ position: [new Float32Array(P), 3], normal: [new Float32Array(N), 3] }, new Uint32Array(I)), mat, { order: 4, cull: false });
   }
   setDate(date) { if (this.angels) this.angels.off = !festive(date); this.halts.setDate(date); }
-  update(w, t) { this.halts.update(w, t); const eye = w.eye, k = w.e.q.near, h = eye[2] - w.gz(eye[0], eye[1]); for (const s of this.sets) s.update(eye, k); w.e.show(this.kerb, h < 260); for (const m of this.wallMeshes) w.e.show(m.m, Math.hypot(eye[0] - m.c[0], eye[1] - m.c[1], h) - m.R < 900 * k); }
+  update(w, t) { this.halts.update(w, t); const eye = w.eye, k = w.e.q.near, h = eye[2] - w.gz(eye[0], eye[1]); for (const s of this.sets) s.update(eye, k); w.e.show(this.kerb, h < reach(260, 420)); for (const m of this.wallMeshes) w.e.show(m.m, Math.hypot(eye[0] - m.c[0], eye[1] - m.c[1], h) - m.R < reach(900, 2000) * k); }
 }
 const WALL = /* glsl */ `in vec3 vP, vN; in vec4 vX; out vec4 o; void main(){ int k = int(vX.z+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb; if (dot(v,n) > 0.) n = -n; float rough = .9, u = vX.x, y = vX.y, near = 1.-smoothstep(20.,90.,length(uCam-vP)); vec4 a = noise(vec2(u*.11,y*.13)+vX.w*7.);
   if (k == 3) { float px = fwidth(u), b = abs(fract(u/.12)-.5)*.12, c = abs(dot(v,n)), g = 1.+.35*sqrt(max(1.-c*c,0.))/max(c,.02), f = min(.2*g,1.); /* seen along the fence the square bars stand closer and closer until they cover everything */ if (abs(y-1.45) > .03 && abs(y-.15) > .03 && fract(u/2.4)*2.4 > .06 && (px > .05 ? fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))) > max(f,.3) : b > .012*min(g,5.)+px*.25)) discard; alb = mix(vec3(.05,.10,.08), vec3(.10), step(.5,vX.w)); rough = .5; }
