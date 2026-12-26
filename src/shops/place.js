@@ -19,7 +19,7 @@ const REACH = 9, MIN = 2.3, GAP = 0.22;
 export function placeShops(places, model, ground) {
   const walls = new Map(), out = [], around = (x, y) => new Set([-REACH, REACH].flatMap((i) => [-REACH, REACH].flatMap((j) => model.grid.near(x + i, y + j))));
   for (const p of places) {
-    const T = TRADE[p.cat]; if (!T || (p.level && Number(p.level) !== 0)) continue; let best = null;
+    const T = TRADE[p.cat]; if (!T || p.pos_c === 'mall' || (p.level && Number(p.level) !== 0)) continue; let best = null;
     for (const b of around(p.x, p.y)) {
       if (b.model || b.kind === 11 || b.kind === 12 || b.kind === 6) continue; const R = b.rings[0];
       for (let i = 0; i < R.length; i++) {

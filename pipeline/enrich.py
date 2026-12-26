@@ -39,6 +39,8 @@ for q in json.load(open(f'{SRC}/places.json'))['places']:
     e.update(id=q['id'], x=x, y=y); src = q.get('src') or []
     if src and src != ['osm']: e['src'] = src
     if q.get('pos_c'): e['pos_c'] = q['pos_c']
+    if q.get('in'): e['in'] = q['in']                       # a shop in a shopping centre: the centre's id
+    if q.get('hours') and q.get('hours_src', 'osm') != 'osm': e['hs'], e['hc'] = q['hours_src'], q['hours_checked']  # who says the hours, and when they were read
     m = name(q.get('md')) if q.get('md') else next((m['ka'] for m in S['md'] if pip(m['ring'], x, y)), None)
     if m: e['md'] = m
     P.append(e)
@@ -68,7 +70,7 @@ for q in PH:
         im = ImageOps.exif_transpose(Image.open(f"{SRC}/{q['file']}")).convert('RGB'); im.thumbnail((1280, 1280)); q['file'] = os.path.basename(q['file']).replace('.jpg', '.webp'); im.save(f"{OUT}/../photos/{q['file']}", quality=74, method=6); q['size'] = im.size
     q.pop('original', None); q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]; keep.append(q)
 BARK = {'bark': {'title': 'BigSoundBank, barking dogs (sounds 0916 and 2954), Joseph Sardin', 'url': 'https://bigsoundbank.com/barking-dog-s0916.html', 'licence': 'CC0 1.0', 'attribution': 'Joseph Sardin, BigSoundBank.com'}, 'meow': {'title': 'BigSoundBank, cats (sounds 0436, 0494, 0817, 1473, 1881, 1885, 1886, 1887, 1889, 1890 and 1901), Joseph Sardin', 'url': 'https://bigsoundbank.com/meow-cat-1-s1889.html', 'licence': 'CC0 1.0', 'attribution': 'Joseph Sardin, BigSoundBank.com'}}
-dump('photos', keep); dump('sources', {k: v for k, v in reword(json.load(open(f'{SRC}/sources.json'))).items() if k != 'user_photos'} | BARK)
+dump('photos', keep); dump('sources', {k: v for k, v in reword(json.load(open(f'{SRC}/sources.json'))).items() if k not in ('user_photos', 'msmap', 'nsdi_heritage')} | BARK)  # the two city sets are not in the app
 def ring(o): return [r1(q) for q in (o[:-1] if len(o) > 2 and o[0] == o[-1] else o)]
 # What is being built, and where the city plan leaves room for more
 import layers
