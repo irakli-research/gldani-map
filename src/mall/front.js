@@ -8,7 +8,7 @@ export const ORIGIN = [-40, -1500], BASE = 20;
 /** A spot of the board in the axes of these models */
 export const at = (x, y) => [x - ORIGIN[0], y - ORIGIN[1]];
 /** Surfaces, the last byte of the vertex colour; 64 is added for every step of shade */
-export const S = { plain: 0, long: 1, tall: 2, wood: 3, stone: 4, tile: 5, brick: 6, roof: 7, metal: 8, letter: 9, picture: 10, lamp: 11, pave: 12, hedge: 13, slat: 14, stripe: 15, glass: 16, glassDark: 17, shop: 18, concrete: 19, coated: 20 };
+export const S = { plain: 0, long: 1, tall: 2, wood: 3, stone: 4, tile: 5, brick: 6, roof: 7, metal: 8, letter: 9, picture: 10, lamp: 11, pave: 12, hedge: 13, slat: 14, stripe: 15, glass: 16, glassDark: 17, shop: 18, concrete: 19, coated: 20, sand: 21 };
 export const len = (a, b) => Math.hypot(...a.map((v, i) => b[i] - v)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export const inside = (R, x, y) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if (R[i][1] > y !== R[j][1] > y && x < ((R[j][0] - R[i][0]) * (y - R[i][1])) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };
 /** Ring moved inwards by d (counter-clockwise rings) */
@@ -39,7 +39,8 @@ export class Front extends Kit {
   /** Curved or straight run of panes along a line of points, n panes in each piece */
   sweep(P, z0, z1, n, nz, col, m) { let u = 16 * ++this.no; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1]; this.quad([...a, z0], [...b, z0], [...b, z1], [...a, z1], col, m, [[u, 0], [u + n, 0], [u + n, nz], [u, nz]]); u += n; } return this; }
   /** Letters or a drawing from the sheet, lower left corner at x, z; letters get some thickness */
-  sign(name, x, z, y, col = '#ffffff', { k = 1, m = S.letter, thick = 0.16 } = {}) { const [w, h] = size(name).map((v) => v * k), uv = tile(name), q = (d, c) => this.quad([x, y - d, z], [x + w, y - d, z], [x + w, y - d, z + h], [x, y - d, z + h], c, m, uv); if (m === S.letter && thick) { const dark = '#' + [1, 3, 5].map((i) => Math.round(parseInt(col.slice(i, i + 2), 16) * 0.45).toString(16).padStart(2, '0')).join(''); for (const t of [0, 0.35, 0.7]) q(thick * t, dark); } return q(thick, col); }
+  sign(name, x, z, y, col = '#ffffff', { k = 1, m = S.letter, thick = 0.16, dim = 0 } = {}) { const [w, h] = size(name).map((v) => v * k), uv = tile(name), q = (d, c) => this.quad([x, y - d, z], [x + w, y - d, z], [x + w, y - d, z + h], [x, y - d, z + h], c, m + 64 * dim, uv); if (m === S.letter && thick) { const dark = '#' + [1, 3, 5].map((i) => Math.round(parseInt(col.slice(i, i + 2), 16) * 0.45).toString(16).padStart(2, '0')).join(''); for (const t of [0, 0.35, 0.7]) q(thick * t, dark); } return q(thick, col); }
+  tile(name) { return tile(name); }
   /** Steel frame behind letters on a roof */
   rack(x0, x1, z, h, y) { const c = '#4a4c4f', n = Math.max(2, Math.round((x1 - x0) / 1.8)); for (const t of [0.3, 0.72]) this.tube([[x0, y, z + h * t], [x1, y, z + h * t]], 0.035, 4, c, S.metal); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; this.tube([[x, y, z - 0.6], [x, y, z + h * 0.8]], 0.035, 4, c, S.metal); this.tube([[x, y, z + h * 0.55], [x, y + 0.9, z - 0.5]], 0.025, 4, c, S.metal); } return this; }
   /** Cooling unit on a roof, with its fans */

@@ -11,7 +11,7 @@ ${GLASS}
 float grid(vec2 q, vec2 s, float w){ vec2 b = s*.5-abs(fract(q/s)-.5)*s, e = fwidth(q)+1e-4; vec2 j = (1.-smoothstep(vec2(w),w+e,b))*min(vec2(1.),2.*w/e+.12); return max(j.x,j.y); }
 vec3 mark(vec3 c, vec3 v, vec3 n){ if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-uTint.a)); float hi = uMe == uSel ? .34 : uMe == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(clamp(1.-abs(dot(v,n)),0.,1.),2.), am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; } return c; }
 void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb); if (dot(n,v) > 0.) n = -n; float d = length(vP-uCam), near = 1.-smoothstep(30.,140.,d), rough = .85, metal = 0., on = smoothstep(.1,.4,uNight); vec2 q = vUv;
-  if (m == ${S.letter}) { float a = texture(uSheet,q).a; if (a < mix(.5,.3,smoothstep(60.,300.,d))) discard; float sun = sunShadow(vP,n); vec3 c = shade(alb,n,vP,.5,0.,1.,sun)+(alb*1.5+.03)*on*1.15; o = vec4(fog(mark(c,v,n),vP),soft_); return; }
+  if (m == ${S.letter}) { float a = texture(uSheet,q).a; if (a < mix(.5,.3,smoothstep(60.,300.,d))) discard; float sun = sunShadow(vP,n); vec3 c = shade(alb,n,vP,.5,0.,1.,sun)+(alb*1.5+.03)*on*1.15*ao; o = vec4(fog(mark(c,v,n),vP),soft_); return; }
   if (m == ${S.lamp}) { o = vec4(fog(alb*(uSunCol*.10+irradiance(vec3(0,0,1))*.9)*ao+vec3(1.,.86,.66)*on*4.,vP),1.); return; }
   float sun = sunShadow(vP,n); float base = mix(groundAO(vP.xy+n.xy*1.6),1.,smoothstep(0.,14.,vL.z)*.8); ao *= base;
   if (m == ${S.glass} || m == ${S.glassDark} || m == ${S.shop} || m == ${S.coated}) {
@@ -34,6 +34,9 @@ void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); ve
   else if (m == ${S.slat}) { float p = abs(fract(q.y/.16)-.5)*2.; alb *= mix(mix(.35,1.,smoothstep(.0,.25,p)),.85,smoothstep(.3,.9,fwidth(q.y/.16))); rough = .6; }
   else if (m == ${S.stripe}) { alb = mix(alb,vec3(.62,.61,.55),smoothstep(.45,.55,abs(fract(q.x/.34)-.5)*2.)); }
   else if (m == ${S.concrete}) { alb *= (.72+.45*noise(q*.11).g)*(.88+.24*noise(q*.9).b)*(1.-.35*grid(q,vec2(2.4,1.2),.012)); }
+  else if (m == ${S.sand}) { // slabs of sandstone in courses, each with its own veins
+    vec2 s = vec2(1.18,.59), p = q; float r = floor(q.y/s.y); p.x += s.x*(.5*mod(r,2.)+.31*hash1(r*3.1)); vec2 c = floor(p/s); float h = hash2(c+2.7), t = hash2(c+9.4), j = grid(p,s,.004), a = (h-.5)*2.4, far = smoothstep(25.,120.,d); vec2 w = mat2(cos(a),sin(a),-sin(a),cos(a))*(q+t*7.); float v = noise(vec2(w.x*.3,w.y*1.25)+(noise(w*.4).rg-.5)*.9).g, f = noise(vec2(w.x*.9,w.y*6.)).b;
+    vec3 st = mix(vec3(1.05,.97,.90), vec3(.97,1.0,1.02), h)*mix(.86,1.10,t); st *= mix(1., .80+.34*v+.14*(f-.5), 1.-far*.6); st = mix(st, st*vec3(1.10,.93,.78), smoothstep(.62,.85,noise(w*.31+3.).g)*.7); alb *= st*(1.-.27*j)*(.90+.18*noise(q*.07).g); alb *= 1.-.10*smoothstep(.55,.9,noise(vec2(q.x*.6,q.y*.06)).g); n = normalize(n+(vec3(h,t,fract(h*7.))-.5)*.02*near); rough = .88; }
   else alb *= .93+.14*noise(q*.37).g;
   alb *= 1.-.18*uWet; if (ao > .5) alb = snowy(alb,n.z,vP.xy,rough); if (uTint.a > 0.) alb = mix(alb, srgb(uTint.rgb)*(.75+dot(alb,vec3(.5))), uTint.a);
   vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.picture}) c += alb*on*.55; o = vec4(fog(mark(c,v,n),vP),soft_); }`;

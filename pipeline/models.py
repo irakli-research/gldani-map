@@ -26,7 +26,7 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
        # by the metro: the mall and the row north of it, one set of axes (src/mall), heights above z after street photographs
        **{way: dict(ROW, form=form, h=h, floors=floors, src=7) for way, form, h, floors in (
            (587717099, 'mall', 15.0, 2), (1071336223, 'annex', 7.1, 1), (1073373811, 'store', 10.2, 2), (79880116, 'restaurant', 12.7, 2), (1064553116, 'discA', 10.9, 1), (1346027563, 'discB', 12.3, 1),
-           (1064558560, 'shops', 9.0, 1), (1064558561, 'tall', 37.1, 9), (878894508, 'drum', 24.3, 6))},
+           (1064558560, 'shops', 9.0, 1), (1064558561, 'tall', 37.1, 9), (878894508, 'drum', 24.3, 6), (64218542, 'mega', 24.4, 4), (187777191, 'megawest', 24.4, 3))},  # the last two: sandstone at the metro, after a photograph
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Height of a building: metres per floor and what the roof adds, by kind (1 apartment block, 2 house, ...)
 def height(kind, floors):
