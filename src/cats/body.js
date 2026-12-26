@@ -13,6 +13,7 @@ const F0 = atan2(J.metL[0] - J.toeL[0], J.metL[2] - J.toeL[2]), H0 = atan2(J.tar
 export const HOLD = {
   stand: { az: 0.214, cz: 0.222, arch: 0.12, fx: 0, hx: 0, hy: 0, ff: 0, hf: 0, neck: 0.72, head: 0, tail: -0.5, hook: 0.1, wrap: 0, ears: 0.3 },
   sit: { az: 0.064, cz: 0.246, arch: 0.8, fx: -0.004, hx: 0.172, hy: 0.008, ff: 0, hf: 1, neck: 1.12, head: 0.02, tail: -0.7, hook: 0.05, wrap: 0.46, ears: 0.4 },
+  wash: { az: 0.066, cz: 0.2, arch: 0.95, fx: -0.004, hx: 0.172, hy: 0.008, ff: 0, hf: 1, neck: 0.5, head: -0.35, tail: -0.7, hook: 0.05, wrap: 0.46, ears: 0.1 },
   loaf: { az: 0.08, cz: 0.108, arch: 0.5, fx: 0.022, hx: 0.088, hy: 0.016, ff: 1, hf: 1, neck: 0.95, head: 0.02, tail: -0.6, hook: 0.05, wrap: 0.36, ears: 0.2 },
   rest: { az: 0.078, cz: 0.112, arch: 0.3, fx: 0.085, hx: 0.088, hy: 0.018, ff: 1, hf: 1, neck: 0.85, head: 0, tail: -0.6, hook: 0.04, wrap: 0.12, ears: 0.3 },
   crouch: { az: 0.142, cz: 0.128, arch: 0.25, fx: 0.012, hx: 0.036, hy: 0.004, ff: 0.12, hf: 0.05, neck: 0.12, head: 0.04, tail: -0.55, hook: 0.12, wrap: 0, ears: 0.9 },
