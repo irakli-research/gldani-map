@@ -15,3 +15,9 @@ test('painted light has a switch in the settings, in both languages, and changes
   assert.match(read('ui/interface.js'), /app\.painted\(on\)/); assert.match(read('app.js'), /store\.set\('gldani-painted'/);
   assert.match(read('gfx/common.js'), /if \(uBrush > \.004\) painted\(/); assert.match(read('gfx/post.js'), /if \(uBrush > 0\.\) \{/);
 });
+
+test('painted edges follow the shadows of things only: half shade under a cloud is not brushed over', () => {
+  const s = fs.readFileSync(new URL('../src/gfx/common.js', import.meta.url), 'utf8'), body = s.slice(s.indexOf('void painted('), s.indexOf('vec3 shade('));
+  assert.match(s, /float s = cast_ = mapShadow\(p,n\); return s > 0\. \? s\*cloudShade\(p\)/);
+  assert.match(body, /s = cast_, .*edge = 4\.\*s\*\(1\.-s\)/); assert.doesNotMatch(body, /sun\*\(1\.-sun\)/);
+});

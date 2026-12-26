@@ -59,7 +59,8 @@ float soft(sampler2DShadow m, vec3 s){
 /** Sun visibility from three nested shadow maps; outside them everything is lit */
 float cloudShade(vec3 p){ if (uCloudS.x < .01) return 1.; vec2 c = (p.xy+uSunDir.xy/max(uSunDir.z,.12)*900.)*.00041+uCloudS.yz; vec4 t = noise(c); float n = t.r*.84+t.g*.16, k = mix(.84,.27,uCloudS.x); return 1.-.86*smoothstep(.1,.32,uCloudS.x)*smoothstep(k-.05,k+.13,n); }
 float mapShadow(vec3 p, vec3 n);
-float sunShadow(vec3 p, vec3 n){ if (uSunCol.g < 1e-4) return 0.; float s = mapShadow(p,n); return s > 0. ? s*cloudShade(p) : 0.; }
+float cast_ = 1.; // what things alone leave of the sun, without the clouds: painted() looks for the edges of shadows in it
+float sunShadow(vec3 p, vec3 n){ cast_ = 0.; if (uSunCol.g < 1e-4) return 0.; float s = cast_ = mapShadow(p,n); return s > 0. ? s*cloudShade(p) : 0.; }
 float mapShadow(vec3 p, vec3 n){
   float nl = 1.-abs(dot(n, uSunDir)); vec3 q = (uShM[0]*vec4(p+n*uShT.x*(1.+2.*nl),1.)).xyz*.5+.5; vec3 e = abs(q-.5);
   if (max(e.x,e.y) < .49 && e.z < .5) return soft(uSh0, q-vec3(0,0,.00006));
@@ -91,8 +92,9 @@ vec3 envBRDF(vec3 f0, float r, float nv){ vec4 c = r*vec4(-1.,-.0275,-.572,.022)
 /** Light laid on in separate layers, as painters of the film Klaus do it: brushed shadow edges with warmth in them, shadows with a colour of their own
     (cool from above, warm from below, warm in corners), and a rim against the light. uBrush fades it in; at 0 nothing changes */
 void painted(vec3 p, vec3 n, float nl, float nv, float back, float ao, inout float sun, inout vec3 key, inout vec3 amb, out vec3 rim){
-  float flatk = smoothstep(.06,.28,nl), edge = 4.*sun*(1.-sun)*flatk; if (edge > .02) { float g = noise(p.xy*.55+p.z*vec2(.41,.33)).g+.5*noise(p.yx*.17+p.z*.23).b-.75; sun = clamp(sun+g*edge*.55*uBrush,0.,1.); edge = 4.*sun*(1.-sun)*flatk; }
-  float band = smoothstep(0.,.08,nl)*(1.-smoothstep(.08,.40,nl)); key = uSunCol*nl*sun; key *= mix(vec3(1.), vec3(1.15,.98,.80), uBrush*clamp(edge*.95+band*.55*sun,0.,1.)); key += uSunCol*vec3(.060,.024,.008)*edge*nl*uBrush;
+  // the edge is looked for without the clouds: under them the whole street is in half shade, which is no edge
+  float flatk = smoothstep(.06,.28,nl), s = cast_, veil = min(sun/max(s,1e-3),1.), edge = 4.*s*(1.-s)*flatk; if (edge > .02) { float g = noise(p.xy*.55+p.z*vec2(.41,.33)).g+.5*noise(p.yx*.17+p.z*.23).b-.75; float q = clamp(s+g*edge*.28*uBrush,0.,1.); sun = veil*q; edge = 4.*q*(1.-q)*flatk; }
+  float band = smoothstep(0.,.08,nl)*(1.-smoothstep(.08,.40,nl)); key = uSunCol*nl*sun; key *= mix(vec3(1.), vec3(1.15,.98,.80), uBrush*clamp(edge*.95+band*.55*sun,0.,1.)); key += uSunCol*vec3(.060,.024,.008)*edge*nl*veil*uBrush;
   float dark = 1.-clamp(nl*sun*1.6,0.,1.), day = 1.-uNight; amb = max(mix(vec3(dot(amb,vec3(.3,.59,.11))), amb, 1.+mix(.40,.10,smoothstep(.2,.8,n.z))*uBrush*dark), 0.); vec3 up = mix(vec3(1.13,1.,.86), vec3(.90,.97,1.15), smoothstep(-.6,.5,n.z)); amb *= mix(vec3(1.), up, uBrush*dark*mix(.55,.85,day)); amb *= mix(vec3(1.), vec3(1.13,.99,.90), uBrush*(1.-ao)*.8); amb += vec3(.0011,.0010,.0023)*(.35+.65*ao)*uNight*uBrush;
   float r = 1.-nv; r *= r; rim = uSunCol*r*r*smoothstep(-.1,.75,back)*(.25+.75*sun)*.55*uBrush; }
 /** Outgoing light of a surface. ao: sky visibility, sun: sun visibility (0-1) */

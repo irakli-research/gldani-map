@@ -3,13 +3,19 @@ import { U } from '../gfx/common.js';
 const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 /** Exposure for a mean luminance: bright days are held back, nights lifted, dusk in between */
 export const expose = (lum) => 0.36 / (lum ** 0.8 * 0.62 + 0.022);
+/** What a cloud leaves of the sun at a place: cloudShade() of the shaders, for the eye */
+export function cloudAt(x, y, S = U.uCloudS.value, s = U.uSunDir.value, noise = U.uNoise.value?.image) {
+  if (S.x < 0.01 || !noise) return 1; const { data, width: n } = noise, u = ((x + (s.x / Math.max(s.z, 0.12)) * 900) * 0.00041 + S.y) * n - 0.5, v = ((y + (s.y / Math.max(s.z, 0.12)) * 900) * 0.00041 + S.z) * n - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+  const at = (p, q) => { const k = ((((q % n) + n) % n) * n + (((p % n) + n) % n)) * 4; return (data[k] * 0.84 + data[k + 1] * 0.16) / 255; }, t = (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b, k = 0.84 + (0.27 - 0.84) * S.x;
+  return 1 - 0.86 * smooth(0.1, 0.32, S.x) * smooth(k - 0.05, k + 0.13, t);
+}
 const luma = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
 /** How far to open in full shade (1 = not at all), and the gains that take the sky's tint out. up: light of the sky, open: exposure in the open */
 export function inShade(up, open) { const l = luma(up); return { gain: Math.min(Math.max((expose(0.32 * 0.85 * l * 0.62) * 0.92) / open, 1), 2.7), tint: l > 1e-6 ? up.map((v) => Math.min(Math.max(1 + (l / Math.max(v, 1e-6) - 1) * 0.42, 0.7), 1.4)) : [1, 1, 1] }; }
 
 const PTS = [[0.5, 0.5], [0.25, 0.55], [0.75, 0.55], [0.5, 0.7], [0.2, 0.78], [0.8, 0.78], [0.38, 0.38], [0.62, 0.38], [0.12, 0.42], [0.88, 0.42], [0.5, 0.88]], HIGH = [[0.5, 0.18], [0.3, 0.22], [0.7, 0.22], [0.5, 0.27], [0.15, 0.3], [0.85, 0.3]]; // the upper ones only matter where they meet a sunlit wall, which must not burn out
 export class Eye {
-  constructor(w) { this.w = w; this.k = null; this.goal = 0; this.at = -1e9; this.key = ''; }
+  constructor(w) { this.w = w; this.k = null; this.goal = this.share = 0; this.at = -1e9; this.key = ''; }
   /** Share of the picture that no sun reaches, 0 to 1; the sky counts as light. From a wall the look towards the sun starts beyond the cells of the height map that hold the wall itself */
   shade() {
     const { w } = this, { e } = w, s = U.uSunDir.value; if (s.z < 0.02 || U.uSunCol.value.y < 1e-3) return 1; if (U.uNight.value > 0.5) return 0; let n = 0;
@@ -18,7 +24,7 @@ export class Eye {
   /** now: without the slow adjustment. Returns true while the eye is still adjusting */
   update(t, now) {
     const { w } = this, { sky, post } = w.e, v = w.view, near = 1 - smooth(110, 420, v.dist), s = U.uSunDir.value;
-    if (now || t - this.at > 240) { const key = near ? [v.x, v.y, v.z, v.dist, v.az, v.el, s.x * 50, s.y * 50, s.z * 50].map((q) => q.toFixed(1)).join() : ''; if (key !== this.key) { this.key = key; this.goal = near ? near * smooth(0.3, 0.95, this.shade()) : 0; this.dark = near && U.uNight.value > 0.5 ? near * (1 - 0.5 * w.fields.lampAt(v.x, v.y) - 0.5 * w.fields.lampAt(w.eye[0], w.eye[1])) * (1 - (w.yard?.lightAt(v.x, v.y) || 0)) : 0; } this.dt = 0; this.at = t; }
+    if (now || t - this.at > 240) { const key = near ? [v.x, v.y, v.z, v.dist, v.az, v.el, s.x * 50, s.y * 50, s.z * 50].map((q) => q.toFixed(1)).join() : ''; if (key !== this.key) { this.key = key; this.share = near ? near * smooth(0.3, 0.95, this.shade()) : 0; this.dark = near && U.uNight.value > 0.5 ? near * (1 - 0.5 * w.fields.lampAt(v.x, v.y) - 0.5 * w.fields.lampAt(w.eye[0], w.eye[1])) * (1 - (w.yard?.lightAt(v.x, v.y) || 0)) : 0; } this.goal = Math.max(this.share, U.uNight.value > 0.5 ? 0 : near * 0.85 * (1 - cloudAt(v.x, v.y))); this.at = t; } // a cloud drifting over is shade too
     const d = Math.min(Math.max(t - (this.t ?? t), 0), 100); this.t = t; this.k = this.k == null || now ? this.goal : this.k + (this.goal - this.k) * (1 - Math.exp(-d / 420)); if (Math.abs(this.goal - this.k) < 0.004) this.k = this.goal;
     const { gain, tint } = sky.shade, k = this.k; this.dk = this.dk == null || now ? this.dark || 0 : this.dk + ((this.dark || 0) - this.dk) * (1 - Math.exp(-d / 900)); if (Math.abs(this.dk - (this.dark || 0)) < 0.004) this.dk = this.dark || 0; // away from lamps the eye gets used to the dark
     sky.exposure = U.uExpo.value = sky.open * (1 + (gain - 1) * k) * (1 + 0.6 * this.dk * U.uNight.value); post.f.uTint.value.set(...tint.map((q) => 1 + (q - 1) * k)); return this.k !== this.goal || this.dk !== (this.dark || 0);
