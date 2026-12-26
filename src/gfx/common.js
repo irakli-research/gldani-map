@@ -74,7 +74,7 @@ vec3 lampOn(vec4 L, vec3 n, float h){ if (uNight < .02 || L.r < 1e-4) return vec
 uniform vec4 uNear[2], uTab; uniform vec3 uNearC[2], uTabH;
 vec3 nearLight(vec3 p, vec3 n){ vec3 c = vec3(0.); for (int i = 0; i < 2; i++) { float R = uNear[i].w; vec3 d = uNear[i].xyz-p; float q = dot(d,d); if (q >= R*R) continue; float k = max((dot(n,d)/sqrt(q+1e-4)+.12)/1.12,0.), f = 1.-q/(R*R);
   if (i == 0 && p.z < uTabH.z-.004 && d.z > .05) { float t = (uTabH.z-p.z)/d.z; vec2 h = p.xy+d.xy*t-uTab.xy; h = abs(vec2(h.x*uTab.z+h.y*uTab.w, h.y*uTab.z-h.x*uTab.w)); float w = .015+.16*t; vec2 a = 1.-smoothstep(uTabH.xy-w, uTabH.xy+w, h); k *= 1.-.97*a.x*a.y; }
-  if (i == 1 && d.z > .43) k *= smoothstep(.22,1.05,length(d.xy)); // the bowl's own shadow
+  if (i == 1 && R > 9. && d.z > .43) k *= smoothstep(.22,1.05,length(d.xy)); // the bowl's own shadow
   c += uNearC[i]*k*f*f/(q+.3); } return c; }
 vec3 lampLight(vec3 p, vec3 n){ if (uNight < .02) return vec3(0.); vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); return max(e.x,e.y) > .5 ? vec3(0.) : lampOn(texture(uLampT,q), n, p.z-texture(uAO,q).b)+nearLight(p,n); }
 /** Light from the surroundings on a surface: sky as far as it is seen from this side, sunlit walls, the ground in front. open: share of the sky */

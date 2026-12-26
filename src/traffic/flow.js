@@ -49,8 +49,8 @@ export class Flow {
   buses(list) {
     for (const s of this.haunted || []) s.ghosts.length = 0; this.haunted = new Set(); this.was ??= new Map(); const now = new Map();
     for (const b of list) { const w = this.was.get(b.id), dt = w ? this.t - w.t : 0, v = w ? (dt > 0.05 ? Math.min(Math.hypot(b.x - w.x, b.y - w.y) / dt, 16) : w.v) : 0; now.set(b.id, dt > 0.05 || !w ? { x: b.x, y: b.y, v, t: this.t } : w); const best = new Map(); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [s, q, x, y, a] of this.grid.get((Math.floor(b.x / 12) + i) * 4096 + Math.floor(b.y / 12) + j) || []) { const c = Math.cos(a), n = Math.sin(a), u = (b.x - x) * c + (b.y - y) * n, l = Math.abs((b.y - y) * c - (b.x - x) * n); if (Math.abs(u) > 2.6 || l > 2.1 || Math.cos(b.a - a) < 0.75) continue; if (!best.has(s) || l < best.get(s)[1]) best.set(s, [q + u, l]); }
-      for (const [s, [q]] of best) { s.ghosts.push({ s: q + b.L / 2, L: b.L, v }); this.haunted.add(s); } } this.was = now;
-    for (const c of [...this.cars]) for (const g of c.seg.ghosts) if (c.s > g.s - g.L + 0.5 && c.s - c.L < g.s - 0.5) { this.drop(c); break; }
+      for (const [s, [q]] of best) { s.ghosts.push({ s: q + b.L / 2, L: b.L, v, soft: b.soft }); this.haunted.add(s); } } this.was = now;
+    for (const c of [...this.cars]) for (const g of c.seg.ghosts) if (!g.soft && c.s > g.s - g.L + 0.5 && c.s - c.L < g.s - 0.5) { this.drop(c); break; }
   }
   step(dt) {
     this.t += dt; const T = this.t; if (this.cars.length < this.want && this.gates.length) { const d = this.pick(this.gates, (g) => FLOW[g.c]), s = d.lanes[Math.floor(this.rnd() * d.lanes.length)], l = s.cars.at(-1), kind = this.kind(d.c); if ((!l || l.s - l.L > 9) && !(d.one && d.twin?.busy) && s.len > 12) { const c = this.put(s, 0.1, Math.min(s.v * 0.8, l ? l.v + 2 : 99), kind); c.s = 0.1; } }
