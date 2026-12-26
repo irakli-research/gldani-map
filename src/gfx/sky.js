@@ -33,7 +33,7 @@ export function daylight(L, w, bearing) {
 /** Under broken clouds the measured beam is an average: how much brighter the sun is in the gaps, 0 where the clouds throw no shadows of their own */
 export const gaps = (cover, beam, alt) => (alt > 2 && cover > 0.12 && cover < 0.93 ? Math.max(1, Math.min(1 / Math.max(beam, 0.05), 1 / (1 - 0.86 * cover * smooth(0.1, 0.32, cover)))) : 0);
 
-const VEIL = 0.32;
+export const VEIL = 0.32;
 export class Sky {
   constructor(renderer) {
     this.r = renderer; const opt = { type: THREE.HalfFloatType, depthBuffer: false, wrapS: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true };

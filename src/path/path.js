@@ -3,6 +3,7 @@
 // Nothing here is loaded, and nothing is held on the graphics card, until the switch in the settings is turned on; phones have no switch.
 import * as THREE from 'three';
 import { U, pass, plain, tier } from '../gfx/common.js';
+import { VEIL } from '../gfx/sky.js';
 import { WIDE } from './scene.js';
 import { relight, TRACE, FULL, MEAN2, MEAN, CALM, EYE, BLEND } from './shaders.js';
 import { season } from '../world/season.js';
@@ -26,7 +27,7 @@ export class Path {
   free() { for (const t of this.targets || []) t.dispose(); this.depth?.dispose(); this.targets = null; this.size = ''; }
   make(s) {
     const T = (a) => { const t = new THREE.DataTexture(a, WIDE, a.length / 4 / WIDE, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; t.image.data = null; }; return t; }, v = (value) => ({ value }), w = this.w; this.tex = [T(s.nodes), T(s.shapes), T(s.walls)]; this.shapes = s.n;
-    this.u = { ...U, uNodes: v(this.tex[0]), uShapes: v(this.tex[1]), uWalls: v(this.tex[2]), uCells: w.city.u.uCells, uMapG: v(w.ground.lv[3].rt.texture), uG: v(null), uD: v(null), uSeen: v(null), uInv: v(new THREE.Matrix4()), uView: v(new THREE.Matrix4()), uPass: v(0), uBounces: v(3), uLeaf: v(new THREE.Vector4()), uLeafC: v(new THREE.Vector3()) };
+    this.u = { ...U, uNodes: v(this.tex[0]), uShapes: v(this.tex[1]), uWalls: v(this.tex[2]), uCells: w.city.u.uCells, uMapG: v(w.ground.lv[3].rt.texture), uG: v(null), uD: v(null), uSeen: v(null), uInv: v(new THREE.Matrix4()), uView: v(new THREE.Matrix4()), uPass: v(0), uBounces: v(3), uLeaf: v(new THREE.Vector4()), uLeafC: v(new THREE.Vector3()), uVeil: v(new THREE.Vector3()) };
     this.pt = { uPtMode: v(0), uPtE: v(null), uPtR: v(null) }; const q = (fs, u) => plain(FULL, fs, u, FLAT);
     this.m = { trace: q(TRACE, this.u), mean2: q(MEAN2, { uA: v(null), uB: v(null), uA0: v(null), uB0: v(null), uK: v(1) }), mean: q(MEAN, { uA: v(null), uA0: v(null), uK: v(1) }), calm: q(CALM, { uA: v(null), uG: this.u.uG, uD: this.u.uD, uInv: this.u.uInv, uStep: v(1), uSharp: v(1) }), eye: q(EYE, { uA: v(null), uB: v(null), uD: this.u.uD }), blend: q(BLEND, { uA: v(null), uB: v(null), uX: v(null), uK: v(0) }) };
   }
@@ -44,7 +45,7 @@ export class Path {
   /** Puts the twins in place; returns what brings the old materials back. only: hides everything that has no twin */
   swap(only) { const L = []; for (const o of this.e.scene.children) { if (!o.isMesh) continue; const m = o.material, t = this.twin(m); if (t) { L.push([o, m, o.visible]); o.material = t; } else if (only) { L.push([o, m, o.visible]); o.visible = false; } } return () => { for (const [o, m, v] of L) { o.material = m; o.visible = v; } }; }
   /** Begins a new picture; the view, the clock and everything that moves stay as they are from here on */
-  begin() { this.fit(); this.n = 0; this.sun = U.uSunDir.value.clone(); const y = season(this.w.date), leaf = Math.max(y.leaf, 0); this.u.uLeaf.value.set(0.07, 0.85, leaf, 0); this.u.uLeafC.value.set(0.082, 0.112, 0.052).lerp(new THREE.Vector3(0.3, 0.17, 0.045), y.turn * 0.8).lerp(new THREE.Vector3(0.11, 0.16, 0.05), y.young); this.strip = -1; this.slow = false; this.easy = true; }
+  begin() { this.fit(); this.n = 0; this.sun = U.uSunDir.value.clone(); { const c = U.uSunCol.value, k = (VEIL / (1 - VEIL)) * (this.sun.z * 0.9 + 0.13), l = 0.3 * c.x + 0.59 * c.y + 0.11 * c.z; this.u.uVeil.value.set(c.x * 0.55 + l * 0.45, c.y * 0.55 + l * 0.45, c.z * 0.55 + l * 0.5).multiplyScalar(k); } const y = season(this.w.date), leaf = Math.max(y.leaf, 0); this.u.uLeaf.value.set(0.07, 0.85, leaf, 0); this.u.uLeafC.value.set(0.082, 0.112, 0.052).lerp(new THREE.Vector3(0.3, 0.17, 0.045), y.turn * 0.8).lerp(new THREE.Vector3(0.11, 0.16, 0.05), y.young); this.strip = -1; this.slow = false; this.easy = true; }
   /** One share of the work. Returns false when the picture is done. A pass is cut into shares (what lies in the pixels, the tracing strip by strip, the
    *  gathering), and the next one is sent only when the graphics card has done the last, so that the page stays quick to the touch on slower cards too */
   step(t) {
