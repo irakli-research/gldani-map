@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter as gf, maximum_filter, map_coordinates
 from common import *
 import heights as H, terrain as T
 from match import CARS, follow, graph
-from models import BLOCKS, BUILT, KNOWN, OWN, SHAPE, entry, footprint, height
+from models import BLOCKS, BUILT, KNOWN, OWN, RING, SHAPE, entry, footprint, height
 
 t0 = time.time(); OUT = os.path.join(HERE, '..', 'public', 'data')
 allj, relj = load('all'), load('rel'); STAMP = allj['osm3s']['timestamp_osm_base']
@@ -28,7 +28,7 @@ mdp = [prep(p) for p in md]; blocks = unary_union(md); bertu = max((poly(e) for 
 B = []
 for e in osm:
     if 'building' not in e['tags'] or e['tags']['building'] in ('no', 'ruins'): continue
-    for p in [Polygon(footprint(OWN[e['id']]))] if e['id'] in OWN and OWN[e['id']]['form'] in SHAPE else parts(poly(e)):
+    for p in [Polygon(footprint(OWN[e['id']]))] if e['id'] in OWN and OWN[e['id']]['form'] in SHAPE else [Polygon(RING[e['id']])] if e['id'] in RING else parts(poly(e)):
         c = p.centroid
         if not bp.contains(c): continue  # also what lies in a neighbouring quarter but inside the frame, such as the mall by the metro
         if not bp.contains(p): p = max(parts(p.intersection(BOARD)) or [Polygon()], key=lambda q: q.area)

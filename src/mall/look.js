@@ -5,14 +5,16 @@ import { S } from './front.js';
 import { paint } from './sheet.js';
 
 export const DEPTH = /* glsl */ `precision mediump float; flat in vec4 vC; out vec4 o; void main(){ if (mod(floor(vC.a+.5),64.) == ${S.letter}.) discard; o = vec4(1.); }`;
-export const FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uHov, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint; uniform sampler2D uSheet;
-${GLASS}
+/** The shader of these surfaces. A building may bring its own: head (functions), first (surfaces with light of their own), more (surfaces lit like the rest), glow (light added at the end) */
+export const surfaces = ({ head = '', first = '', more = '', glow = '', lit = '1.15', shown = '.55' } = {}) => /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uHov, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint; uniform sampler2D uSheet;
+${GLASS}${head}
 /** 1 on the joints of a grid with cells s and joints 2w wide; far away it fades to their share of the surface */
 float grid(vec2 q, vec2 s, float w){ vec2 b = s*.5-abs(fract(q/s)-.5)*s, e = fwidth(q)+1e-4; vec2 j = (1.-smoothstep(vec2(w),w+e,b))*min(vec2(1.),2.*w/e+.12); return max(j.x,j.y); }
 vec3 mark(vec3 c, vec3 v, vec3 n){ if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-uTint.a)); float hi = uMe == uSel ? .34 : uMe == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(clamp(1.-abs(dot(v,n)),0.,1.),2.), am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; } return c; }
 void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb); if (dot(n,v) > 0.) n = -n; float d = length(vP-uCam), near = 1.-smoothstep(30.,140.,d), rough = .85, metal = 0., on = smoothstep(.1,.4,uNight); vec2 q = vUv;
-  if (m == ${S.letter}) { float a = texture(uSheet,q).a; if (a < mix(.5,.3,smoothstep(60.,300.,d))) discard; float sun = sunShadow(vP,n); vec3 c = shade(alb,n,vP,.5,0.,1.,sun)+(alb*1.5+.03)*on*1.15*ao; o = vec4(fog(mark(c,v,n),vP),soft_); return; }
+  if (m == ${S.letter}) { float a = texture(uSheet,q).a; if (a < mix(.5,.3,smoothstep(60.,300.,d))) discard; float sun = sunShadow(vP,n); vec3 c = shade(alb,n,vP,.5,0.,1.,sun)+(alb*1.5+.03)*on*${lit}*ao; o = vec4(fog(mark(c,v,n),vP),soft_); return; }
   if (m == ${S.lamp}) { o = vec4(fog(alb*(uSunCol*.10+irradiance(vec3(0,0,1))*.9)*ao+vec3(1.,.86,.66)*on*4.,vP),1.); return; }
+  ${first}
   float sun = sunShadow(vP,n); float base = mix(groundAO(vP.xy+n.xy*1.6),1.,smoothstep(0.,14.,vL.z)*.8); ao *= base;
   if (m == ${S.glass} || m == ${S.glassDark} || m == ${S.shop} || m == ${S.coated}) {
     bool shop = m == ${S.shop}; vec2 s = m == ${S.glass} ? vec2(1.1,1.95) : shop ? vec2(1.6,2.7) : vec2(1.5,2.2), c = floor(q), f = fract(q), fw = fwidth(q), w = vec2(shop ? .05 : .035)/s; vec3 id = vec3(hash2(c+uMe*.37),hash2(c+5.3),hash2(c+9.1)), T = vec3(-n.y,n.x,0.), tint = srgb(vC.rgb);
@@ -37,12 +39,14 @@ void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); ve
   else if (m == ${S.sand}) { // slabs of sandstone in courses, each with its own veins
     vec2 s = vec2(1.18,.59), p = q; float r = floor(q.y/s.y); p.x += s.x*(.5*mod(r,2.)+.31*hash1(r*3.1)); vec2 c = floor(p/s); float h = hash2(c+2.7), t = hash2(c+9.4), j = grid(p,s,.004), a = (h-.5)*2.4, far = smoothstep(25.,120.,d); vec2 w = mat2(cos(a),sin(a),-sin(a),cos(a))*(q+t*7.); float v = noise(vec2(w.x*.3,w.y*1.25)+(noise(w*.4).rg-.5)*.9).g, f = noise(vec2(w.x*.9,w.y*6.)).b;
     vec3 st = mix(vec3(1.05,.97,.90), vec3(.97,1.0,1.02), h)*mix(.86,1.10,t); st *= mix(1., .80+.34*v+.14*(f-.5), 1.-far*.6); st = mix(st, st*vec3(1.10,.93,.78), smoothstep(.62,.85,noise(w*.31+3.).g)*.7); alb *= st*(1.-.27*j)*(.90+.18*noise(q*.07).g); alb *= 1.-.10*smoothstep(.55,.9,noise(vec2(q.x*.6,q.y*.06)).g); n = normalize(n+(vec3(h,t,fract(h*7.))-.5)*.02*near); rough = .88; }
+  ${more}
   else alb *= .93+.14*noise(q*.37).g;
   alb *= 1.-.18*uWet; if (ao > .5) alb = snowy(alb,n.z,vP.xy,rough); if (uTint.a > 0.) alb = mix(alb, srgb(uTint.rgb)*(.75+dot(alb,vec3(.5))), uTint.a);
-  vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.picture}) c += alb*on*.55; o = vec4(fog(mark(c,v,n),vP),soft_); }`;
+  vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.picture}) c += alb*on*${shown}; ${glow} o = vec4(fog(mark(c,v,n),vP),soft_); }`;
+export const FS = surfaces();
 
 /** The sheet of names and drawings, painted when someone comes near */
 export class Sheet {
-  constructor(level) { this.k = level ? 1 : 0.5; const t = new THREE.DataTexture(new Uint8Array([120, 110, 100, 0]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; this.u = { uSheet: { value: t } }; this.ready = !globalThis.document?.fonts?.load; globalThis.document?.fonts?.load?.('800 40px "Noto Sans Georgian"', 'დAa').catch(() => 0).then(() => { this.ready = true; }); }
-  near(d) { if (this.done || !this.ready || d > 1600) return; this.done = true; const t = new THREE.CanvasTexture(paint((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), this.k)); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; const old = this.u.uSheet.value; this.u.uSheet.value = t; old.dispose(); }
+  constructor(level, draw = paint) { this.draw = draw; this.k = level ? 1 : 0.5; const t = new THREE.DataTexture(new Uint8Array([120, 110, 100, 0]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; this.u = { uSheet: { value: t } }; this.ready = !globalThis.document?.fonts?.load; globalThis.document?.fonts?.load?.('800 40px "Noto Sans Georgian"', 'დAa').catch(() => 0).then(() => { this.ready = true; }); }
+  near(d) { if (this.done || !this.ready || d > 1600) return; this.done = true; const t = new THREE.CanvasTexture(this.draw((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), this.k)); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; const old = this.u.uSheet.value; this.u.uSheet.value = t; old.dispose(); }
 }

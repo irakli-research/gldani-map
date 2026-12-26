@@ -6,6 +6,7 @@ import { U, material, plain, HEAD, LIGHT, geometry } from '../gfx/common.js';
 import { hex, clamp } from '../util.js';
 import { EARTH } from '../yard/place.js';
 import { STRIP_FS, strip as lane } from '../lane/place.js';
+import { CAST_FS, SURFACES, marks } from '../hall/place.js';
 
 // surface colour (display values) and class: 0 asphalt, .33 concrete and slabs, .66 soil, 1 grass
 const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', 0.05], service: ['#6d6c6b', 0.06], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#5d5b5b', 0.01], cycle: ['#74524c', 0.03] };
@@ -62,6 +63,8 @@ export class Ground {
     for (const n of ['dirt', 'trail', 'walk', 'parking', 'service', 'sidewalk', 'road', 'buslane', 'cycle']) if (by[n].length) add(fill(by[n]), hard);
     { const h = Object.values(d.models || {}).find((m) => m.form === 'aframe'); if (h) for (const [ring, col, a] of EARTH) add(fill([{ rings: [ring.map(([x, y]) => [h.x + x * Math.cos(h.a) - y * Math.sin(h.a), h.y + x * Math.sin(h.a) + y * Math.cos(h.a)])], col: lin(col), a }]), hard); }
     { const s = lane(); add(geometry({ position: [new Float32Array(s.P), 2], aT: [new Float32Array(s.T), 3] }, new Uint32Array(s.I)), M(`in vec2 position; in vec3 aT; out vec3 vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, STRIP_FS, {}, { blending: THREE.NoBlending })); }
+    // the corner at the Public Service Hall: lawns, poured concrete, the bus parking with its yellow marks
+    { const cast = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, CAST_FS, {}, { blending: THREE.NoBlending }); for (const { ring, col, kind } of SURFACES) add(fill([{ rings: [ring], col: lin(col), a: kind || 0.95 }]), kind ? cast : area); strip(ribbon(marks()), '#f0b023', 0.465); }
     // paint and kerbs
     const L = [[], [], [], [], [], [], []]; { const B = st.bin; let v = 0; for (let i = 0; i < B.l_k.length; i++) { const o = []; for (let n = 0; n < B.l_n[i]; n++, v++) o.push([st.l_xy[v * 2], st.l_xy[v * 2 + 1]]); L[B.l_k[i]].push(o); } } this.kerbs = L[0]; const W = (l, w) => l.map((pts) => ({ pts, w }));
     strip(ribbon(W(L[0], 0.62), false), '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.13), false), '#d9a21c', 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), '#d9d9d4', 0.02, 'paint');
@@ -104,10 +107,11 @@ vec3 leaf(float t){ t = clamp(t,0.,1.); vec3 a = vec3(.62,.52,.42), b = vec3(.86
 vec3 deep_(float d){ vec3 a = vec3(.52,.76,.86), b = vec3(.19,.55,.76), c = vec3(.06,.30,.58), e = vec3(.015,.10,.30); return d < .15 ? mix(a,b,d/.15) : d < .5 ? mix(b,c,(d-.15)/.35) : mix(c,e,clamp((d-.5)/.8,0.,1.)); }
 vec3 heat(float t){ t = clamp(t,0.,1.); vec3 a = vec3(.10,.09,.22), b = vec3(.45,.16,.42), c = vec3(.90,.42,.28), d = vec3(1.,.86,.47); return t < .33 ? mix(a,b,t*3.) : t < .66 ? mix(b,c,(t-.33)*3.) : mix(c,d,(t-.66)*2.95); }
 void main(){ if (!inside(vP.xy)) discard; vec4 m = layer(vP.xy); vec3 alb = srgb(m.rgb); float k = m.a, dist = length(uCam-vP), nearK = 1.-smoothstep(25.,160.,dist), rough = .93; vec3 n = normalize(vN);
-  float grass = smoothstep(.72,.95,k), slab = smoothstep(.15,.27,k)*(1.-smoothstep(.36,.45,k)), asph = 1.-smoothstep(.06,.2,k), soil = clamp(1.-grass-slab-asph,0.,1.);
+  float grass = smoothstep(.72,.95,k), slab = smoothstep(.15,.27,k)*(1.-smoothstep(.36,.45,k)), asph = 1.-smoothstep(.06,.2,k), pour = 1.-smoothstep(.008,.022,abs(k-.465)), soil = clamp(1.-grass-slab-asph-pour,0.,1.);
   if (nearK > .001) { vec4 a = noise(vP.xy*.9), b = noise(vP.xy*.21), f = noise(vP.xy*3.7); vec2 g = vec2(f.g-noise(vP.xy*3.7+vec2(.012,0.)).g, f.g-noise(vP.xy*3.7+vec2(0.,.012)).g);
     vec3 t = vec3(1.); t *= mix(1., .80+.42*f.b, asph*.9); float crack = 1.-smoothstep(.0035,.0085, abs(noise(vP.xy*.0137+.2).r+(b.r-.5)*.09+(a.g-.5)*.012-.47)); t *= 1.-.32*crack*asph; float patch_ = step(.74, noise(vP.xy*.011+.4).r); t *= 1.-.10*patch_*asph;
     if (slab > .01) { vec2 q = fract(vP.xy/vec2(.5)), w = fwidth(vP.xy/vec2(.5))+.02; vec2 j = smoothstep(vec2(0.),w,q)*smoothstep(vec2(0.),w,1.-q); float id = hash2(floor(vP.xy/.5)); t *= mix(1., (.90+.18*id)*(.74+.26*min(j.x,j.y)), slab*.75); }
+    if (pour > .01) { float br = noise(vec2(vP.x*.7,vP.y*9.)).b, gr = noise(vP.xy*2.3).g; t *= mix(1., (.90+.20*br)*(.91+.18*gr)*(1.-.18*smoothstep(.72,.80,f.g)), pour); }
     t *= mix(1., .55+.62*a.g+.35*(f.b-.5), grass); t *= mix(1., .74+.52*a.g, soil); alb *= mix(vec3(1.), t, nearK); n = normalize(n+vec3(g*(1.1*grass+.55*asph+.7*soil+.3*slab)*nearK, 0.)); }
   { vec4 b = noise(vP.xy*.0061+.13); float w = (b.r-.5)*.34+(b.g-.5)*.46+(b.b-.5)*.36; alb *= 1.+w*(.95*soil+.85*grass+.42*asph+.40*slab); alb = mix(alb, alb*vec3(1.10,.98,.80), clamp((b.g-.45)*1.6,0.,1.)*grass*.8); alb = mix(alb, alb*vec3(.80,.82,.78), smoothstep(.52,.80,b.g)*soil*.8); } // worn, dry and damp patches
   if (grass > .01 && uSeason.y > 0.) alb = mix(alb, alb*vec3(.80,1.16,.50), grass*uSeason.y*.62);

@@ -28,7 +28,10 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
        **{way: dict(ROW, form=form, h=h, floors=floors, src=7) for way, form, h, floors in (
            (587717099, 'mall', 15.0, 2), (1071336223, 'annex', 7.1, 1), (1073373811, 'store', 10.2, 2), (79880116, 'restaurant', 12.7, 2), (1064553116, 'discA', 10.9, 1), (1346027563, 'discB', 12.3, 1),
            (1064558560, 'shops', 9.0, 1), (1064558561, 'tall', 37.1, 9), (878894508, 'drum', 24.3, 6), (64218542, 'mega', 24.4, 4), (187777191, 'megawest', 24.4, 3))},  # the last two: sandstone at the metro, after a photograph
+       1343882037: dict(form='hall', x=198.8, y=1057.9, a=0.0, z=100.28, h=19.3, floors=3, src=7),  # the Public Service Hall: axes and heights after two photographs and its shadow in a satellite picture (src/hall)
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
+# Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
+RING = {1343882037: [(205.4, 1042.2), (220.5, 1060.6), (211.8, 1068.8), (198.8, 1057.9), (160.1, 1056.9), (160.2, 1040.8)]}
 # Height of a building: metres per floor and what the roof adds, by kind (1 apartment block, 2 house, ...)
 def height(kind, floors):
     per, add = {1: (2.8 if floors in (5, 8, 9, 14, 16, 17) else 3.0, 1.5), 2: (2.8, .3), 3: (2.4, .2), 4: (3.4, .8), 5: (3.3, .6), 6: (4.2, 0), 7: (3.6, .6), 8: (4.6, .5), 9: (3.4, .8), 10: (4.0, .6), 11: (4.0, .3), 12: (3.0, .5), 13: (2.8, .2)}.get(kind, (3.1, .5))

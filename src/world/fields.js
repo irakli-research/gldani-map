@@ -6,8 +6,9 @@ import { isPlum } from './trees.js';
 import { hash } from '../util.js';
 import { LAMPS as BRIDGE_LAMPS, GAPS } from '../bridge/form.js';
 import { MALL_LAMPS } from '../mall/index.js';
+import { HALL_LAMPS } from '../hall/index.js';
 
-const LAMPS = { ...BRIDGE_LAMPS, ...MALL_LAMPS };
+const LAMPS = { ...BRIDGE_LAMPS, ...MALL_LAMPS, ...HALL_LAMPS };
 export class Fields {
   constructor(e, d, list, st, porches = [], shops = []) {
     this.e = e; this.d = d; const { x0, y0, x1, y1 } = d.meta, S = (this.S = e.level ? 2 : 3), W = (this.W = Math.ceil((x1 - x0) / S)), H = (this.H = Math.ceil((y1 - y0) / S)), g = (this.g = new Float32Array(W * H)), t = (this.t = new Float32Array(W * H)), px = new Uint16Array(W * H * 2), hf = THREE.DataUtils.toHalfFloat;

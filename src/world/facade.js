@@ -7,10 +7,12 @@ export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5,
 export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mono: 5, modern: 6, house: 7, shop: 8, works: 9, school: 10, garage: 11, church: 12, site: 13, plaza: 14, mall: 15, kiosk: 16, unfinished: 17, frame16: 18 };
 const C = CELL, S = STYLE;
 
+/** Blocks whose front was seen on a photograph, by OpenStreetMap way: style and wall colour */
+export const SEEN = { 127758204: [S.castle, '#a49b8c'], 127758101: [S.lattice, '#aaa092'] };
 /** Style of a building from its researched series, its type and age */
 export function styleOf(b, info, kind) {
   const s = info?.series, h = hash(b.id * 7 + 3), nm = b.name?.[1] || '';
-  if (/Gldani Plaza/i.test(nm)) return S.plaza; if (/City Mall/i.test(nm)) return S.mall;
+  if (SEEN[b.osm]) return SEEN[b.osm][0]; if (/Gldani Plaza/i.test(nm)) return S.plaza; if (/City Mall/i.test(nm)) return S.mall;
   if (kind === 1) { if (s === 'P9-slab') return hash(Math.round(b.cx / 260) * 31 + Math.round(b.cy / 260)) < 0.55 ? S.white : S.lattice; if (s === 'P9-stepped') return h < 0.72 ? S.castle : S.lattice; if (s === 'P9-angled') return h < 0.5 ? S.lattice : S.white; if (s === 'P9-point') return h < 0.6 ? S.castle : S.white; if (s === 'T16-96') return S.frame16; if (/^T16/.test(s || '')) return S.tower; if (s === 'Monolit-1') return S.mono; return b.floors >= 10 || info?.era === 'post-Soviet' || (info?.y0 || 0) > 1995 ? S.modern : h < 0.5 ? S.white : S.lattice; }
   return { 0: b.area > 260 ? S.plaster : S.kiosk, 2: h < 0.1 ? S.unfinished : S.house, 3: S.garage, 4: S.school, 5: S.school, 6: S.church, 7: S.shop, 8: S.works, 9: S.school, 10: S.school, 11: S.kiosk, 12: S.site, 13: S.works }[kind] ?? S.plaster;
 }

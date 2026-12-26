@@ -3,7 +3,7 @@ import gzip, json, sys
 from pathlib import Path
 import numpy as np
 from common import pack, shapes
-from models import BLOCKS, KNOWN, OWN, SHAPE, TOLD, block, entry, height, told
+from models import BLOCKS, KNOWN, OWN, RING, SHAPE, TOLD, block, entry, height, told
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'public/data')
 
@@ -15,6 +15,9 @@ for way, m in OWN.items():
     S['models'][str(i)] = entry(m)
     if 'name' in m: S['bname'][str(i)] = m['name']
     print(way, i, m['form'])
+first, start = (np.concatenate([[0], np.cumsum(G[k].astype(int))]) for k in ('b_rings', 'b_rn'))
+for way, r in RING.items():
+    i = int(np.flatnonzero(G['b_osm'] == way)[0]); j = first[i]; assert G['b_rings'][i] == 1 and G['b_rn'][j] == len(r); G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(r) * 10).astype(int).ravel()
 B = json.loads((OUT / 'blocks.json').read_text()); ring, roads = shapes(G)
 for way, F in BLOCKS.items():
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_top'][i] = round(int(G['b_top'][i]) + (height(1, F) - height(int(G['b_kind'][i]), int(G['b_floors'][i]))) * 10)
