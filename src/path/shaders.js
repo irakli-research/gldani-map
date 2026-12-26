@@ -13,7 +13,7 @@ const SOFT = 'float soft(sampler2DShadow m, vec3 s)', AROUND = 'vec3 around(vec3
 export function relight(fs) {
   if (!fs.includes(AROUND) || !fs.includes('out vec4 o;')) return null;
   let s = rebody(fs, SOFT, 'return pcf(m, s, 1.3);'); s = rebody(s, AROUND, 'if (uPtMode == 0) { open = 1.; return vec3(0.); } vec4 t = texelFetch(uPtE, ivec2(gl_FragCoord.xy), 0); open = clamp(t.a,0.,1.); vec3 c = uNight < .02 ? vec3(0.) : lampLight(p,n); return (t.rgb+c)*mix(ao,1.,.35);');
-  s = s.replace('#define GI0', `uniform int uPtMode; uniform sampler2D uPtE, uPtR; vec3 ptN = vec3(0.,0.,1.); vec4 ptRay = vec4(0.);\n${OCT}
+  s = s.replace('#define GI0', `uniform int uPtMode; uniform vec2 uPtJ; uniform sampler2D uPtE, uPtR; vec3 ptN = vec3(0.,0.,1.); vec4 ptRay = vec4(0.);\n${OCT}
 /** What a mirror shows here, where a ray was sent; the old guess elsewhere */
 vec3 ptMirror(vec3 r, vec3 old){ ptRay = vec4(r,1.); if (uPtMode == 0) return old; vec4 t = texelFetch(uPtR, ivec2(gl_FragCoord.xy), 0); return t.a > .5 ? t.rgb : old; }\n#define GI0`);
   s = s.replace('vec3 vw = normalize(uCam-p); float nl', 'ptN = n; vec3 vw = normalize(uCam-p); float nl');
@@ -23,6 +23,8 @@ vec3 ptMirror(vec3 r, vec3 old){ ptRay = vec4(r,1.); if (uPtMode == 0) return ol
   s = s.replace('vec3 v = normalize(uCam-p); float nl = dot(n,uSunDir), w =', 'ptN = n; vec3 v = normalize(uCam-p); float nl = dot(n,uSunDir), w =').replace('1.25*irradiance(normalize(n+vec3(0,0,.35)))*ao+uGroundCol*.35*ao', '1.35*(uPtMode == 0 ? vec3(0.) : texelFetch(uPtE, ivec2(gl_FragCoord.xy), 0).rgb)'); // leaves
   // shade that the app paints on by rule is found by the rays themselves
   s = s.replace('uSunCol*nl*sun*mix(1.,open*ao,.45)', 'uSunCol*nl*sun').replace(/aoK = nk\.x[^;]*;/, 'aoK = 1.;').replace('*ao*(.25+.75*open); }', '*(ptRay.w > .5 ? 1. : ao*(.25+.75*open)); }');
+  // what the map thins out by a fixed pattern of dots (far railings, fences, leaves that end) gets another pattern each pass, so that the mean is even
+  s = s.replace(/\b(hash2|ign)\(gl_FragCoord\.xy\)/g, '$1(gl_FragCoord.xy+uPtJ)').replace('dot(gl_FragCoord.xy, vec2(.06711056', 'dot(gl_FragCoord.xy+uPtJ, vec2(.06711056');
   const i = s.lastIndexOf('void main(){'); return `${s.slice(0, i)}void main_(){${s.slice(i + 12)}\nvoid main(){ main_(); if (uPtMode == 0) o = vec4(octE(normalize(ptN+1e-6)), ptRay.w > .5 ? octE(ptRay.xyz) : vec2(4.)); }`;
 }
 /** mirror() keeps its guess and is asked for the traced picture first */
@@ -91,4 +93,6 @@ void main(){ ivec2 p = ivec2(gl_FragCoord.xy), size = textureSize(uD,0); vec4 c 
   o = s/w; }`;
 /** The eye grows used to the traced light: how much darker or lighter it is than the ordinary picture on the whole (sky left out) */
 export const EYE = `${N} out vec4 o; uniform highp sampler2D uA, uB, uD; void main(){ vec2 s = vec2(textureSize(uD,0)); float d = 0., w = 1.; for (int y = 0; y < 24; y++) for (int x = 0; x < 32; x++) { ivec2 p = ivec2((vec2(x,y)+.5)/vec2(32.,24.)*s); if (texelFetch(uD,p,0).r >= 1.) continue; const vec3 L = vec3(.3,.59,.11); d += clamp(log((dot(texelFetch(uB,p,0).rgb,L)+.002)/(dot(texelFetch(uA,p,0).rgb,L)+.002)),-2.,2.); w += 1.; } o = vec4(exp(clamp(d/w*.75,-.35,.8))); }`;
-export const BLEND = `${N} out vec4 o; uniform highp sampler2D uA, uB, uX; uniform float uK; void main(){ vec2 p = vUv; o = vec4(mix(texture(uB,p).rgb,texture(uA,p).rgb*texelFetch(uX,ivec2(0),0).r,uK),0.); }`;
+/** Lays the traced tile into the picture. uK: how much of it shows over what was there; uRamp: width of the soft seam on the left and below, where a finished tile already lies */
+export const LAY = `${N} out vec4 o; uniform highp sampler2D uA, uX; uniform float uK; uniform vec2 uRamp; void main(){ vec2 s = vUv*vec2(textureSize(uA,0)); vec2 r = mix(vec2(1.), clamp(s/max(uRamp,1.),0.,1.), step(.5,uRamp)); o = vec4(texelFetch(uA,ivec2(s),0).rgb*texelFetch(uX,ivec2(0),0).r, uK*r.x*r.y); }`;
+export const SPREAD = `${N} out vec4 o; uniform sampler2D uA; void main(){ o = vec4(textureLod(uA,vUv,0.).rgb,0.); }`;

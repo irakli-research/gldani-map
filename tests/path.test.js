@@ -1,4 +1,6 @@
 // Path tracing: the tree of boxes finds what a plain search finds, the materials take their light from the tracer, and nothing of it is there until asked for.
+import { Matrix4, Vector3 } from 'three';
+import { sized, through, tiles } from '../src/path/studio.js';
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { build } from '../src/path/bvh.js'; import { relight, rebody, TRACE, DEEP } from '../src/path/shaders.js'; import { makeScene, K, WIDE } from '../src/path/scene.js'; import { LIGHT } from '../src/gfx/common.js'; import { LEAF } from '../src/world/trees.js'; import { board, streets, json } from './node-data.js';
 
@@ -24,10 +26,17 @@ test('the district: every house, tree and car is there, and the way down the tre
 
 test('materials: the light comes from the tracer, and shade painted on by rule is left out so that it does not count twice', () => {
   assert.equal(rebody('int a(){ if (x) { y(); } } int b(){}', 'int a()', 'z();'), 'int a(){ z(); } int b(){}'); assert.equal(relight('void main(){}'), null);
-  const s = relight(`${LIGHT}${LEAF} out vec4 o; void main(){ o = vec4(1.); }`), body = s.slice(s.indexOf('vec3 around('), s.indexOf('float ggx')); assert.ok(body.includes('texelFetch(uPtE') && !body.includes('uGiA')); assert.ok(!s.includes('open*ao,.45')); assert.ok(s.includes('ptMirror(r,env)') && s.includes('ptRay.w > .5 ? 1. : ao*')); assert.ok(!/foliage[^}]*1\.25\*irradiance/.test(s)); assert.equal(s.split('ptN = n;').length, 3, 'shade() and foliage() both tell their normal'); assert.ok(/void main_\(\)/.test(s) && s.trimEnd().endsWith('}'));
+  const s = relight(`${LIGHT}${LEAF} out vec4 o; void main(){ o = vec4(1.); }`), body = s.slice(s.indexOf('vec3 around('), s.indexOf('float ggx')); assert.ok(body.includes('texelFetch(uPtE') && !body.includes('uGiA')); assert.ok(!s.includes('open*ao,.45')); assert.ok(s.includes('ptMirror(r,env)') && s.includes('ptRay.w > .5 ? 1. : ao*')); assert.ok(!/foliage[^}]*1\.25\*irradiance/.test(s)); assert.equal(s.split('ptN = n;').length, 3, 'shade() and foliage() both tell their normal'); assert.ok(!/(hash2|ign)\(gl_FragCoord\.xy\)/.test(relight(`${LIGHT} out vec4 o; void main(){ if (hash2(gl_FragCoord.xy) > .4) discard; o = vec4(1.); }`))); assert.ok(/void main_\(\)/.test(s) && s.trimEnd().endsWith('}'));
   const wall = readFileSync(new URL('../src/world/facadeGL.js', import.meta.url), 'utf8'); assert.ok(/aoK = nk\.x[^;]*;/.test(wall)); assert.ok(wall.includes('float hill = smoothstep(.0,.16,r.z+.04*noise(r.xy*.3).r); e = mix(e*.55, e, hill);'), 'window glass is where relight() looks for it');
 });
 
-test('nothing of it is loaded until the switch is turned on, and phones have no switch', () => {
-  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui/interface.js', import.meta.url), 'utf8'); assert.ok(!/^import[^\n]*path\/path/m.test(app)); assert.equal(app.split("import('./path/path.js')").length, 2); assert.ok(/if \(tier\.lean\) return;\s*try \{ const \{ Path, able \}/.test(app)); assert.ok(ui.includes("tier.lean ? '' : check(t.set.path,"));
+test('a large picture is cut into tiles that meet without a gap, and each tile sees its own part of the view', () => {
+  for (const [w, h] of [[3840, 2160], [3840, 2880], [2160, 3840], [1280, 720], [5120, 1440]]) { const L = tiles(w, h), own = L.reduce((s, q) => s + q.W * q.H, 0); assert.equal(own, w * h); for (const q of L) assert.ok(q.w * q.h <= 2.65e6 && q.x >= 0 && q.y >= 0 && q.x + q.w <= w && q.y + q.h <= h && q.x <= q.X && q.y <= q.Y && q.x + q.w >= q.X + q.W && q.y + q.h >= q.Y + q.H, JSON.stringify(q)); }
+  assert.deepEqual(sized(1920, 1080, true), [3840, 2160]); assert.deepEqual(sized(1000, 700, false), [1000, 700]); assert.deepEqual(sized(5120, 1440, true), [5120, 1440]);
+  // the same point of the world lands on the same pixel of the picture, seen through the whole or through a tile
+  const P = new Matrix4().makePerspective(-0.7, 0.5, 0.4, -0.45, 1, 1000), at = (M, v) => new Vector3(...v).applyMatrix4(M); for (const q of tiles(3840, 2880)) for (const v of [[0, 0, -10], [3, -2, -9], [-5, 4, -30]]) { const a = at(P, v), b = at(through(P, q, 3840, 2880), v); assert.ok(Math.abs(((a.x + 1) / 2) * 3840 - (q.x + ((b.x + 1) / 2) * q.w)) < 1e-3); assert.ok(Math.abs(((a.y + 1) / 2) * 2880 - (q.y + ((b.y + 1) / 2) * q.h)) < 1e-3); assert.ok(Math.abs(a.z - b.z) < 1e-9); }
+});
+
+test('nothing of it is loaded until a render is asked for, and phones have no button', () => {
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui/interface.js', import.meta.url), 'utf8'); assert.ok(!/^import[^\n]*path\//m.test(app + ui)); assert.equal(app.split("import('./path/studio.js')").length, 2); assert.ok(/if \(tier\.lean\) return;\s*try \{ const \{ Studio \}/.test(app)); assert.ok(ui.includes('tier.lean ? null : btn(t.shot.open,'));
 });
