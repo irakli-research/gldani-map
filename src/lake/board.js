@@ -2,7 +2,7 @@
 import { el, clamp } from '../util.js';
 import { btn, icon, num, range, link, rows, note } from '../ui/bits.js';
 import { card, count, duo, runUp, columns as order } from '../ui/board.js';
-import { srcLine } from '../ui/cards.js';
+import { srcLine, photoFigure } from '../ui/cards.js';
 import { svg } from '../ui/icons.js';
 import { PLACES } from './places.js';
 import { MONTHS } from './text.js';
@@ -23,8 +23,8 @@ const runs = (list, top = Math.max(...list.map((q) => q.v)), mark) => el('ul', {
 // ---- pieces with a chart
 /** The area in every clear picture and the line through the years. The pointer picks a year, the map shows its shore */
 function areaChart(L) {
-  const { sat } = L.data, t = L.t, W = 302, H = 148, x0 = 1971.5, x1 = 2027, x = (y) => ((y - x0) / (x1 - x0)) * W, y = (v) => 122 - (v / 46) * 112, Y = Object.entries(sat.years).map(([k, q]) => [+k, q]), at = (k) => k + 0.65, path = Y.map(([k, q], i) => `${i ? 'L' : 'M'}${r1(x(at(k)))} ${r1(y(q.ha))}`).join(''), top = Y.reduce((a, b) => (b[1].ha > a[1].ha ? b : a)), low = Y.filter((q) => q[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), first = Y.reduce((a, b) => (b[1].ha < a[1].ha ? b : a));
-  const say1 = (q, dy, mid = 'middle') => `<text class="val" x="${r1(x(at(q[0])))}" y="${r1(y(q[1].ha) + dy)}" text-anchor="${mid}">${num(q[1].ha, 0)}</text>`, grid = [10, 20, 30, 40].map((v) => `<line class="gl" x1="0" x2="${W}" y1="${r1(y(v))}" y2="${r1(y(v))}"/><text class="tick" x="${W}" y="${r1(y(v) - 3)}" text-anchor="end">${v === 40 ? `${v} ${t.u.ha}` : v}</text>`).join(''), years = [1972, 1980, 1990, 2000, 2010, 2020].map((v) => `<text class="tick" x="${r1(x(v + 0.5))}" y="140" text-anchor="${v === 1972 ? 'start' : 'middle'}">${v}</text>`).join('');
+  const { sat } = L.data, t = L.t, W = 302, H = 148, x0 = 1967.6, x1 = 2027, x = (y) => ((y - x0) / (x1 - x0)) * W, y = (v) => 122 - (v / 46) * 112, Y = Object.entries(sat.years).map(([k, q]) => [+k, q]), at = (k) => k + 0.65, path = Y.map(([k, q], i) => `${i ? 'L' : 'M'}${r1(x(at(k)))} ${r1(y(q.ha))}`).join(''), top = Y.reduce((a, b) => (b[1].ha > a[1].ha ? b : a)), low = Y.filter((q) => q[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), first = Y.reduce((a, b) => (b[1].ha < a[1].ha ? b : a));
+  const say1 = (q, dy, mid = 'middle') => `<text class="val" x="${r1(x(at(q[0])))}" y="${r1(y(q[1].ha) + dy)}" text-anchor="${mid}">${num(q[1].ha, 0)}</text>`, grid = [10, 20, 30, 40].map((v) => `<line class="gl" x1="0" x2="${W}" y1="${r1(y(v))}" y2="${r1(y(v))}"/><text class="tick" x="0" y="${r1(y(v) - 3)}">${v === 40 ? `${v} ${t.u.ha}` : v}</text>`).join(''), years = [1972, 1980, 1990, 2000, 2010, 2020].map((v) => `<text class="tick" x="${r1(x(v + 0.5))}" y="140" text-anchor="${v === 1972 ? 'start' : 'middle'}">${v}</text>`).join('');
   const box = el('div', { class: 'area', tabindex: '0', role: 'slider', 'aria-label': t.area.year, 'aria-valuemin': String(Y[0][0]), 'aria-valuemax': String(Y.at(-1)[0]), html: `<svg viewBox="0 0 ${W} ${H}" class="chart" aria-hidden="true">${grid}<g class="pts">${sat.points.map(([a, v]) => `<circle cx="${r1(x(a))}" cy="${r1(y(v))}" r="1.5"/>`).join('')}</g><path class="yl" pathLength="1" d="${path}"/>${say1(top, -9)}${say1(first, 16)}${say1(low, 17)}${years}<g class="cur"><line y1="6" y2="124"/><circle r="4.6"/></g></svg>` });
   const cur = box.querySelector('.cur'), big = el('b', { class: 'cu' }), sm = el('span', { class: 'sub' }), show = (k) => { const q = sat.years[k]; cur.style.transform = `translateX(${r1(x(at(k)))}px)`; cur.lastElementChild.setAttribute('cy', r1(y(q.ha))); big.replaceChildren(num(q.ha, 1), el('small', {}, t.u.ha)); sm.textContent = `${k}, ${q.late ? t.area.late : t.area.some}`; box.setAttribute('aria-valuenow', String(k)); box.setAttribute('aria-valuetext', `${k}: ${num(q.ha, 1)} ${t.u.ha}`); };
   const pick = (e) => { const r = box.firstElementChild.getBoundingClientRect(), a = x0 + ((e.clientX - r.left) / r.width) * (x1 - x0); L.stop(); L.setYear(Y.reduce((b, q) => (Math.abs(at(q[0]) - a) < Math.abs(at(b[0]) - a) ? q : b))[0]); }; let back; box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) { clearTimeout(back); pick(e); } }); box.addEventListener('pointerdown', pick); box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') back = setTimeout(() => !L.timer && box.isConnected && L.setYear(L.year0), 900); });
@@ -56,15 +56,16 @@ function pointsCard(L) {
 // ---- the parts
 const PART = {
   lake(L) {
-    const { t, data } = L, { u } = t, Y = data.sat.years, last = L.year0, q = Y[last], P = data.sat.points.at(-1), K = Object.entries(Y), low = K.filter((o) => +o[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), top = K.reduce((a, b) => (b[1].ha > a[1].ha ? b : a)), day = new Date(Date.UTC(Math.floor(P[0]), 0, 1) + (P[0] % 1) * 365.25 * 864e5), wi = F.winters(Y), wm = Math.max(...wi.map((o) => o[1]));
+    const { t, data } = L, { u } = t, Y = data.sat.years, last = L.year0, q = Y[last], P = data.sat.points.at(-1), K = Object.entries(Y), low = K.filter((o) => +o[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), top = K.reduce((a, b) => (b[1].ha > a[1].ha ? b : a)), day = new Date(Date.UTC(Math.floor(P[0]), 0, 1) + (P[0] % 1) * 365.25 * 864e5), wi = F.winters(Y), wm = Math.max(...wi.map((o) => o[1])), shots = L.app.photos.filter((f) => /დიდი ტბ|გლდანის ტბ/.test(f.ka || ''));
     return [[
-      card('now', cap(L, t.now.t, 'o'), count(q.ha, 1, { unit: u.ha }), el('p', { class: 'sub' }, t.now.s(last, L.app.when(+day).date, num(P[1], 1))), duo([el('b', { class: 'cu up' }, `+${num(q.ha - low[1].ha, 1)}`, el('small', {}, u.ha)), t.now.up(low[0])], [el('b', { class: 'cu' }, `−${num(top[1].ha - q.ha, 1)}`, el('small', {}, u.ha)), t.now.top(top[0])])),
+      card('thisyear', cap(L, t.now.t, 'o'), count(q.ha, 1, { unit: u.ha }), el('p', { class: 'sub' }, t.now.s(last, L.app.when(+day).date, num(P[1], 1))), duo([el('b', { class: 'cu up' }, `+${num(q.ha - low[1].ha, 1)}`, el('small', {}, u.ha)), t.now.up(low[0])], [el('b', { class: 'cu' }, `−${num(top[1].ha - q.ha, 1)}`, el('small', {}, u.ha)), t.now.top(top[0])])),
       card('span', cap(L, t.area.t, 'o'), areaChart(L), note(t.area.hint), el('details', { class: 'more' }, el('summary', {}, L.app.t.b.known), note(t.area.acc)), srcLine(L.app, ['landsat_lake'])),
       card('winter', cap(L, t.winter.t, 'o'), el('div', { class: 'wbars' }, wi.map(([y, v], k) => el('div', { class: y >= 2024 ? 'on' : '', title: `${t.winter.of(y, y + 1)}: +${num(v, 1)} ${u.ha}`, style: `--h:${(v / wm).toFixed(3)};--k:${k}` }, el('b', {}, num(v, 1)), el('i', {}), el('span', {}, `${String(y).slice(2)}/${String(y + 1).slice(2)}`)))), el('p', { class: 'say' }, t.winter.s), note(t.winter.n)),
     ], [
       card('story', cap(L, t.story.t), el('ol', { class: 'tl' }, t.story.list.map(([y, s, src, yr]) => el('li', {}, yr && Y[yr] ? el('button', { type: 'button', class: 'yb', onclick: () => { L.stop(); if (L.tab === 'lake') L.setYear(yr); } }, y) : el('b', {}, y), text(L, s, ''), srcLine(L.app, src))))),
       card('survey', cap(L, t.survey.t, 'm'), el('p', { class: 'sub' }, t.survey.day), rows([[t.survey.level, `548.8 ${u.m}`], [t.survey.area, `28.6 ${u.ha}`], [t.survey.shore, `${num(2581)} ${u.m}`], [t.survey.size, t.survey.sizeV], [t.survey.basin, L.app.ka ? '0.77 კმ²' : '0.77 km²']])),
       card('land', cap(L, t.land.t, 'd'), el('p', { class: 'sub' }, t.land.s), el('div', { class: 'stack' }, F.LAND.map(([k, v, n]) => el('i', { class: `l-${k}`, style: `flex-grow:${v}`, title: `${t.land[k]}: ${num(v / 1e4, 1)} ${u.ha}, ${n}` }))), el('ul', { class: 'keys' }, F.LAND.slice(0, 3).map(([k, v]) => el('li', { class: `l-${k}` }, el('span', {}, t.land[k]), el('b', {}, `${num((v / F.LAND.reduce((a, b) => a + b[1], 0)) * 100)}%`)))), note(t.land.bed(num(F.BED / 1e4, 1)))),
+      shots.length ? card('shots', cap(L, L.app.t.d.photos), el('div', { class: 'strip' }, shots.map((f) => photoFigure(L.app, f)))) : null,
     ]];
   },
   why(L) {
@@ -84,7 +85,7 @@ const PART = {
     return [[levelCard(L), fillCard(L),
       card('advice', cap(L, t.advice.t, 'r'), el('ul', { class: 'dots' }, t.advice.list.map((s) => el('li', {}, say(L, s))))),
     ], [
-      card('ways2', cap(L, t.ways.t, 'd'), t.ways.list.map(([k, h, s], i) => el('details', { class: `way w-${k}`, name: 'way', open: k === 'best' }, el('summary', {}, el('em', {}, String(i + 1)), el('b', {}, h), el('span', {}, icon(V[k], 13), t.ways[k])), text(L, s)))),
+      card('ways2', cap(L, t.ways.t, 'd'), t.ways.list.map(([k, h, s], i) => el('details', { class: `opt w-${k}`, name: 'opt', open: k === 'best' }, el('summary', {}, el('em', {}, String(i + 1)), el('b', {}, h), el('span', {}, icon(V[k], 13), t.ways[k])), text(L, s)))),
       card('plan', cap(L, t.plan.t, 'r'), el('ol', { class: 'steps' }, t.plan.list.map((s) => el('li', {}, say(L, s)))), note(t.plan.n)),
       card('done', cap(L, t.done.t, 'n'), el('ol', { class: 'tl' }, t.done.list.map(([y, s, src]) => el('li', {}, el('b', {}, y), text(L, s, ''), srcLine(L.app, src)))), el('p', { class: 'say open' }, t.done.no)),
     ]];
@@ -129,5 +130,5 @@ export function columns(L) { L.onplace = L.onyear = L.onplay = null; const [a, b
 /** Another part: the head stays where it is, the other cards make way and the new ones rise */
 export function refresh(L) {
   const { ui } = L.app, two = !ui.hub.hidden && ui.hub.querySelector('.col.a .hero.lake') && ui.hub, root = two || ui.body.querySelector('.hub.one'); if (!root) return; L.onplace = L.onyear = L.onplay = null; const [a, b] = PART[L.tab](L), H = root.querySelector('.hero'); for (const q of H.querySelectorAll('[data-tab]')) q.setAttribute('aria-pressed', String(q.dataset.tab === L.tab)); order(a, b); while (H.nextSibling) H.nextSibling.remove();
-  if (two) { H.parentNode.append(...a); H.parentNode.scrollTo({ top: 0 }); const c = root.querySelector('.col.b'); c.replaceChildren(...b); c.scrollTop = 0; } else { root.append(...a, ...b); ui.body.scrollTop = Math.min(ui.body.scrollTop, H.offsetHeight - 60); } runUp(root);
+  if (two) { H.parentNode.append(...a); H.parentNode.scrollTo({ top: 0 }); const c = root.querySelector('.col.b'); c.replaceChildren(...b); c.scrollTop = 0; } else { root.append(...a, ...b); const y = H.querySelector('.tabs').getBoundingClientRect().top - ui.body.getBoundingClientRect().top + ui.body.scrollTop - 12; ui.body.scrollTop = Math.min(ui.body.scrollTop, y); } runUp(root);
 }

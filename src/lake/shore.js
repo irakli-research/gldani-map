@@ -45,17 +45,17 @@ export function frameOf(g, edge = 150) { const P = g.ring || g.lines?.flat() || 
 
 /** A place that answers: waves run outward from it, first strong, then calm for as long as it stays chosen */
 export class Pulse {
-  constructor(e, z) { this.e = e; this.z = z; this.t = this.k = this.want = 0; this.u = { uD: { value: null }, uC: { value: new THREE.Vector3(1, 1, 1) }, uKind: V4(0, 0, 0, 0.6) }; this.mat = material(VS, PULSE_FS, this.u, { transparent: true, depthWrite: false }); }
+  constructor(e, z) { this.e = e; this.z = z; this.t = this.k = this.want = 0; this.u = { uD: { value: null }, uC: { value: new THREE.Vector3(1, 1, 1) }, uKind: V4(0, 0, 0, 0.6), uR: { value: 1 } }; this.mat = material(VS, PULSE_FS, this.u, { transparent: true, depthWrite: false }); }
   /** g: see reachTo; calm: a short answer to the pointer, without staying */
   set(id, g, color = '#ff9a52', brief = false) {
     if (id == null) { this.want = 0; this.e.dirty = true; return; } if (id !== this.id || !this.mesh) { this.drop(); const f = frameOf(g), span = Math.max(f[2], f[3]), N = tier.lean ? 112 : 176, n = Math.max(Math.round((N * f[2]) / span), 8), m = Math.max(Math.round((N * f[3]) / span), 8), far = reachTo(g), D = new Uint16Array(n * m); for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) D[k] = half(clamp(far(f[0] + ((i + 0.5) / n) * f[2], f[1] + ((j + 0.5) / m) * f[3]), -400, 400)); this.u.uD.value = picture(D, n, m); this.mesh = this.e.add(sheet(f, clamp(span / 90, 5, 16), this.z), this.mat, { order: 21, cull: false }); this.k = 0; this.id = id; }
-    this.u.uC.value.copy(lin(color)); this.t = 0; this.want = 1; this.brief = brief; this.e.dirty = true;
+    this.u.uC.value.copy(lin(color)); this.u.uR.value = g.lines ? 0.4 : g.ring ? 0.6 : 1; this.t = 0; this.want = 1; this.brief = brief; this.e.dirty = true;
   }
   drop() { if (!this.mesh) return; this.e.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.u.uD.value?.dispose(); this.mesh = null; }
   get on() { return !!this.mesh && (this.k > 0 || this.want > 0); }
   tick(dt, still) { if (!this.mesh) return; this.t += dt; if (this.brief && this.t > 1700) this.want = 0; this.k = still ? this.want : clamp(this.k + (this.want ? dt / 260 : -dt / 420)); this.u.uKind.value.set(this.k, still ? 1.35 : this.t / 1000, Math.exp(-Math.max(this.t - 1500, 0) / 1600), 0.6); if (!this.k && !this.want) { this.drop(); this.id = null; this.e.dirty = true; } }
 }
-const PULSE_FS = `in vec3 vP; in vec2 vT; out vec4 o; uniform sampler2D uD; uniform vec3 uC; uniform vec4 uKind; void main(){
+const PULSE_FS = `in vec3 vP; in vec2 vT; out vec4 o; uniform sampler2D uD; uniform vec3 uC; uniform vec4 uKind; uniform float uR; void main(){
   float d = texture(uD,vT).r, px = max(fwidth(d),.05), t = uKind.y, hot = uKind.z, w = max(1.3,px*1.5), out_ = max(d,0.); vec2 e = min(vT,1.-vT); float rim = smoothstep(0.,.07,min(e.x,e.y));
-  float line = 1.-smoothstep(w,w+px*1.4,abs(d)), body = d < 0. ? .16+.20*hot*(.5+.5*sin(t*6.5)) : 0., L = 62., q = fract(t*.62-out_/L), wave = d > 0. ? pow(q,7.)*smoothstep(1.,.96,q)*exp(-out_/(34.+48.*hot))*(.42+.58*hot) : 0., glow = exp(-abs(d)/max(5.,px*5.))*.4;
+  float line = 1.-smoothstep(w,w+px*1.4,abs(d)), body = d < 0. ? .16+.20*hot*(.5+.5*sin(t*6.5)) : 0., L = 62.*uR, q = fract(t*.62-out_/L), wave = d > 0. ? pow(q,7.)*smoothstep(1.,.96,q)*exp(-out_/((34.+48.*hot)*uR))*(.42+.58*hot)*(1.-smoothstep(2.,4.5,out_/L)) : 0., glow = exp(-abs(d)/max(5.,px*5.))*.4;
   float a = max(max(line*(.8+.2*hot),wave),max(body,glow)); o = vec4(fog(mix(uC,vec3(1.),line*.35)*flat_()*1.5,vP), a*uKind.x*rim); }`;

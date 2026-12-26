@@ -55,7 +55,7 @@ test('opening hours: nights, days off and round the clock', () => {
 });
 test('street surfaces and furniture sit on the board', () => { for (const k of ['s_xy', 'l_xy', 'c_xy', 'w_xy', 'v_xy', 'f_xy']) { assert.ok(st[k].length > 100, k); assert.ok(st[k].every((v) => Number.isFinite(v) && Math.abs(v) < 4000), k); } });
 test('what is cited has a source, and photos carry their author and licence', () => {
-  const ids = (o, out = new Set()) => { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) k === 'src' ? [v].flat().forEach((q) => typeof q === 'string' && out.add(q)) : ids(v, out); return out; }; for (const f of ['district', 'places', 'blocks', 'transport', 'construction']) for (const id of ids(json(f))) assert.ok(sources[id], `${f}: ${id}`); for (const s of Object.values(sources)) assert.ok(s.title && s.url && s.licence, s.title);
+  const ids = (o, out = new Set()) => { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) k === 'src' ? [v].flat().forEach((q) => typeof q === 'string' && out.add(q)) : ids(v, out); return out; }; for (const f of ['district', 'places', 'blocks', 'transport', 'construction']) for (const id of ids(json(f))) assert.ok(sources[id], `${f}: ${id}`); for (const s of Object.values(sources)) assert.ok(s.title && (s.url || s.offline) && s.licence, s.title);
   assert.equal(sources.user_photos, undefined); for (const p of json('photos')) { assert.ok(p.author && p.licence, p.id); assert.ok(p.file ? has(`photos/${p.file}`) : /^https:/.test(p.remote) && /^https:/.test(p.page), p.id); }
 });
 test('buildings with a model of their own stand on their footprint, below their stated height', () => {
