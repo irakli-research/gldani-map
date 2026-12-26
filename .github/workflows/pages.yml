@@ -18,5 +18,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
+      - run: sleep 20 # GitHub can take a moment to list a new artifact, and the next step looks only once
       - id: deploy
         uses: actions/deploy-pages@v4
