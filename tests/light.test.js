@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { daylight, gaps } from '../src/gfx/sky.js';
+import fs from 'node:fs'; import { daylight, gaps } from '../src/gfx/sky.js'; import { U } from '../src/gfx/common.js'; import { T } from '../src/i18n.js';
 const L = (alt) => ({ sun: { alt, az: 180 }, moon: { alt: -30, az: 0, lit: 0.5 } });
 
 test('the sun in the gaps between clouds is brighter than the average, but never brighter than a clear sky', () => {
@@ -8,4 +8,10 @@ test('the sun in the gaps between clouds is brighter than the average, but never
 });
 test('a low sun is weaker and redder than a high one', () => {
   const hi = daylight(L(60), { cloud: 0 }, 0).sun, lo = daylight(L(5), { cloud: 0 }, 0).sun; assert.ok(lo[0] < hi[0]); assert.ok(lo[2] / lo[0] < 0.6 * (hi[2] / hi[0]));
+});
+test('painted light has a switch in the settings, in both languages, and changes nothing when it is off', () => {
+  const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
+  assert.equal(U.uBrush.value, 0); for (const l of ['ka', 'en']) { assert.ok(T[l].set.painted); assert.ok(T[l].set.paintedNote); }
+  assert.match(read('ui/interface.js'), /app\.painted\(on\)/); assert.match(read('app.js'), /store\.set\('gldani-painted'/);
+  assert.match(read('gfx/common.js'), /if \(uBrush > \.004\) painted\(/); assert.match(read('gfx/post.js'), /if \(uBrush > 0\.\) \{/);
 });

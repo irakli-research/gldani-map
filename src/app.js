@@ -44,7 +44,7 @@ export class App {
     this.fall = new Fall(w.e, w.e.level ? 9000 : 3500); w.parts.push(this.fall); this.ring = new Ring(w.e, d.ground); this.lineBus = new Ribbon(w.e, d.ground); this.lineBack = new Ribbon(w.e, d.ground); this.border = new Ribbon(w.e, d.ground); this.planLine = { next: new Ribbon(w.e, d.ground), centre: new Ribbon(w.e, d.ground), reserve: new Ribbon(w.e, d.ground) }; this.labels = new Labels($('#text'), w); this.labels.lang = this.s.lang; this.maps = new Maps(this); this.paint = new Paint(this); this.s.year = today(); this.ghost = new Ghosts(w.e); prepareGrowth(this);
     this.rig = new Rig($('#gl'), w, { tap: (p) => this.tap(p), hover: (p) => (this.ptr = p), move: () => (this.viewed = performance.now()), grab: (on, b) => { $('#gl').style.cursor = on ? (b ? 'move' : 'grabbing') : ''; this.held = on; }, unfollow: () => this.follow(null), walk: (on) => this.walking(on) });
     const q = this.q, v = q.get('v')?.split(',').map(Number); Object.assign(w.view, START); w.view.z = d.ground(START.x, START.y); if (v?.length === 5 && v.every(Number.isFinite)) { this.rig.set({ x: v[0], y: v[1], dist: v[2], az: v[3], el: v[4] }, true); this.given = true; }
-    w.dogs.voice.on = store.get('gldani-sound') !== '0'; w.traffic.on = store.get('gldani-traffic') !== '0'; w.crowd.on = store.get('gldani-people') !== '0'; this.ui = new Interface(this); this.applyTime(true); this.syncFleet(); this.ui.all(); this.mode(this.s.mode, true); return this;
+    w.dogs.voice.on = store.get('gldani-sound') !== '0'; w.traffic.on = store.get('gldani-traffic') !== '0'; w.crowd.on = store.get('gldani-people') !== '0'; w.art = store.get('gldani-painted') !== '0'; this.ui = new Interface(this); this.applyTime(true); this.syncFleet(); this.ui.all(); this.mode(this.s.mode, true); return this;
   }
   /** Places get a height, the building they are in, and a spot on the outside of its wall */
   prepare() {
@@ -58,6 +58,7 @@ export class App {
 
   sound(on) { this.w.dogs.voice.on = on; store.set('gldani-sound', on ? '1' : '0'); }
   traffic(on) { this.w.traffic.on = on; store.set('gldani-traffic', on ? '1' : '0'); this.need = true; }
+  painted(on) { this.w.art = on; store.set('gldani-painted', on ? '1' : '0'); this.need = true; }
   passers(on) { this.w.crowd.on = on; store.set('gldani-people', on ? '1' : '0'); this.need = true; }
 
   // ---- time and weather
