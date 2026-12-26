@@ -38,9 +38,9 @@ export class Lane {
     this.solid = [this.add(r.solid, this.mat, this.dep), this.add(r.flat, this.mat, null)]; this.jobs.push(...this.groups.map((q, i) => () => { q.far = addGrove(e, grove(i, gz, 1, true), this.at); })); e.dirty = true;
   }
   update(w) {
-    const v = w.eye, e = this.e, L = Math.min(Math.max(e.level | 0, 0), 2), dist = (q) => Math.hypot(v[0] - q.x, v[1] - q.y, v[2] - this.gz(q.x, q.y)), D = Math.max(dist({ x: 832, y: 760 }) - 30, 0), on = !this.off && D < FAR; this.near = D; if (on && !this.solid) this.load(); if (!this.solid) return; for (const m of this.solid) e.show(m, on);
+    const v = w.eye, e = this.e, L = Math.min(Math.max(e.level | 0, 0), 2), dist = (q) => Math.hypot(v[0] - q.x, v[1] - q.y, v[2] - this.gz(q.x, q.y)), D = Math.max(dist({ x: 832, y: 760 }) - 30, 0), on = !this.off && D < FAR; this.near = D; if (on && !this.solid && e.quiet) this.load(); if (!this.solid) return; for (const m of this.solid) e.show(m, on);
     this.groups.forEach((q, i) => { const by = on && dist(q) - q.r < NEAR[L]; if (by && !q.near && !q.wait) { q.wait = true; this.jobs.unshift(() => { q.near = addGrove(e, grove(i, this.gz, TWIGS[L] * (i > 2 ? 0.75 : 1)), this.at, { shadow: L > 0 }); }); } if (q.near) e.show(q.near, by); if (q.far) e.show(q.far, on && !(by && q.near)); });
     this.runs.forEach((q, i) => { const by = on && dist(q) - STEP / 2 < TURF[L]; if (by && !q.m && !q.wait) { q.wait = true; this.jobs.unshift(() => { const r = turf(i, this.gz, SHARE[L]); q.m = [addGrove(e, r.grass, this.at, { shadow: false }), this.add(r.stones, this.mat, null, 3)]; }); } if (q.m) for (const m of q.m) e.show(m, by); });
-    if (on && this.jobs.length) { this.jobs.shift()(); e.dirty = true; } // one piece per picture, so that nothing stops
+    if (on && this.jobs.length && e.quiet) { this.jobs.shift()(); e.dirty = true; } // one piece per picture, so that nothing stops
   }
 }

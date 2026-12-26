@@ -1,6 +1,6 @@
 // Board-wide maps made at start: how much sky each spot sees, where street lamps shine, and (on demand) hours of direct sun.
 import * as THREE from 'three';
-import { U, geometry, pass, plain, QUAD } from '../gfx/common.js';
+import { U, geometry, pass, plain, QUAD, once, tier } from '../gfx/common.js';
 import { sunAt, sunTimes } from '../sky.js';
 import { isPlum } from './trees.js';
 import { hash } from '../util.js';
@@ -11,11 +11,11 @@ import { HALL_LAMPS } from '../hall/index.js';
 const LAMPS = { ...BRIDGE_LAMPS, ...MALL_LAMPS, ...HALL_LAMPS };
 export class Fields {
   constructor(e, d, list, st, porches = [], shops = []) {
-    this.e = e; this.d = d; const { x0, y0, x1, y1 } = d.meta, S = (this.S = e.level ? 2 : 3), W = (this.W = Math.ceil((x1 - x0) / S)), H = (this.H = Math.ceil((y1 - y0) / S)), g = (this.g = new Float32Array(W * H)), t = (this.t = new Float32Array(W * H)), px = new Uint16Array(W * H * 2), hf = THREE.DataUtils.toHalfFloat;
+    this.e = e; this.d = d; const { x0, y0, x1, y1 } = d.meta, S = (this.S = tier.fine ? 2 : 3), W = (this.W = Math.ceil((x1 - x0) / S)), H = (this.H = Math.ceil((y1 - y0) / S)), g = (this.g = new Float32Array(W * H)), t = (this.t = new Float32Array(W * H)), px = new Uint16Array(W * H * 2), hf = THREE.DataUtils.toHalfFloat;
     for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) g[k] = t[k] = d.ground(x0 + (i + 0.5) * S, y0 + (j + 0.5) * S);
     for (const b of list) { if (b.kind === 11) continue; const j0 = Math.max(0, Math.ceil((b.bb[1] - y0) / S - 0.5)), j1 = Math.min(H - 1, Math.floor((b.bb[3] - y0) / S - 0.5)); for (let j = j0; j <= j1; j++) { const y = y0 + (j + 0.5) * S, xs = []; for (const r of b.rings) for (let i = 0, q = r.length - 1; i < r.length; q = i++) if (r[i][1] > y !== r[q][1] > y) xs.push(((r[q][0] - r[i][0]) * (y - r[i][1])) / (r[q][1] - r[i][1]) + r[i][0]); xs.sort((a, c) => a - c); for (let q = 0; q + 1 < xs.length; q += 2) for (let i = Math.max(0, Math.ceil((xs[q] - x0) / S - 0.5)), i1 = Math.min(W - 1, Math.floor((xs[q + 1] - x0) / S - 0.5)); i <= i1; i++) t[j * W + i] = Math.max(t[j * W + i], b.over ? b.over(x0 + (i + 0.5) * S, y) : b.zt); } }
     for (let k = 0; k < W * H; k++) { px[k * 2] = hf(g[k]); px[k * 2 + 1] = hf(t[k]); }
-    const T = (this.height = new THREE.DataTexture(px, W, H, THREE.RGFormat, THREE.HalfFloatType)); T.minFilter = T.magFilter = THREE.LinearFilter; T.needsUpdate = true; U.uHgt.value = T;
+    const T = (this.height = new THREE.DataTexture(px, W, H, THREE.RGFormat, THREE.HalfFloatType)); T.minFilter = T.magFilter = THREE.LinearFilter; T.needsUpdate = true; U.uHgt.value = once(T);
     this.rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.lamps(st, porches, shops, list);
     const tree = this.crowns(st); const mat = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uH, uT; uniform float uS; uniform vec4 uB, uG[2]; void main(){ vec2 px = 1./vec2(textureSize(uH,0)); vec2 c = texture(uH,vUv).rg; float vis = 0.; for (int i = 0; i < 16; i++) { float a = float(i)*.392699+.13; vec2 d = vec2(cos(a),sin(a)); float m = 0.; for (int k = 0; k < 9; k++) { float r = 1.6*pow(1.55,float(k)); m = max(m, (textureLod(uH, vUv+d*r*px/uS*1.5, 0.).g-c.r)/(r*1.5)); } vis += 1./(1.+m*m); } vec2 w = uB.xy+vUv*uB.zw; for (int i = 0; i < 2; i++) if (all(greaterThan(w,uG[i].xy)) && all(lessThan(w,uG[i].zw))) vis = max(vis,2.4); o = vec4(clamp(vis/16.*.92+.08,0.,1.), texture(uT,vUv).r, c.r, texture(uT,vUv).g); } // sky, crowns of trees that drop their leaves, ground height, crowns that flower`, { uH: { value: T }, uT: { value: tree }, uS: { value: S }, uB: U.uBoard, uG: { value: GAPS.map((g) => new THREE.Vector4(...g)) } }, { depthTest: false, depthWrite: false }); pass(e.r, mat, this.rt); e.r.setRenderTarget(null); U.uAO.value = this.rt.texture; mat.dispose(); tree.dispose();
   }

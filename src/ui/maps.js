@@ -1,6 +1,7 @@
 // Maps laid over the ground: city plan, land use, land cover, hazards, slope, soil, residents, and the plots of the construction panel.
 // Each is drawn once on a canvas that covers the board and then lies on the terrain as a texture.
 import * as THREE from 'three';
+import { tier } from '../gfx/common.js';
 import { clamp } from '../util.js';
 
 export const MAPS = ['zoning', 'landuse', 'cover', 'hazard', 'slope', 'soil', 'people'];
@@ -9,7 +10,7 @@ export const PLOT = { room: '#2f9e6e', reserve: '#d2603a', next: '#3b7fa3', cent
 const inRing = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const b = r[i + 1], q = r[j + 1]; if (b > y !== q > y && x < ((r[j] - r[i]) * (y - b)) / (q - b) + r[i]) c = !c; } return c; };
 
 export class Maps {
-  constructor(app) { this.app = app; this.m = app.d.meta; this.D = {}; this.k = app.e.level ? 0.5 : 0.34; this.view = 0; this.only = null; }
+  constructor(app) { this.app = app; this.m = app.d.meta; this.D = {}; this.k = tier.fine ? 0.5 : 0.34; this.view = 0; this.only = null; }
   /** Fetches a map the first time it is asked for */
   async load(k) { if (this.D[k]) return this.D[k]; if (k === 'people') return (this.D[k] = this.people()); const r = await fetch(`./data/layers/${k}.json`); if (!r.ok) throw new Error(`${k}: ${r.status}`); const o = await r.json(); for (const s of o.shapes || []) { const R = s[1]; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < R.length; i += 2) { a = Math.min(a, R[i]); c = Math.max(c, R[i]); b = Math.min(b, R[i + 1]); d = Math.max(d, R[i + 1]); } s.box = [a, b, c, d]; } return (this.D[k] = o); }
   people() { const g = this.app.facts.grids, q = g.people, v = q.data.flat().filter((x) => x > 0).sort((a, b) => a - b); return { people: q, rows: g.rows, cols: g.cols, step: g.step_m, hi: v[Math.floor(v.length * 0.98)], classes: [], src: q.src }; }

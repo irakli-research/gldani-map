@@ -46,7 +46,7 @@ export class Traffic {
       const T = c.turn, soon = c.link || (!c.seg.conn && c.next && c.seg.len - c.s < 38) || c.seg.conn, ind = soon && Math.abs(c.seg.conn ? c.seg.turn : T) > 0.55 ? ((c.seg.conn ? c.seg.turn : T) > 0 ? 2 : 3) : c.lat > 0.6 ? 2 : c.lat < -0.6 ? 3 : 1, brake = c.acc < -0.7 || c.v < 0.15 ? 1 : 0, G = [c.roll, c.turnBy, clamp((c.v - 3) / 9), ind], kind = K.tow ? 'rig' : c.look ?? (c.look = c.kind === 'sedan' && hash(c.id * 3 + 1) < 0.17 ? 'taxi' : c.kind === 'suv' && hash(c.id * 3 + 1) < 0.14 ? 'pickup' : c.kind); MADE[kind].forEach(([m, col], j) => this.put(m, l, p.x, p.y, z, p.a, tilt, (c[`c${j}`] ??= col(hash(c.id * 7.3 + j * 3.1))), hash(c.id * 1.7), brake, G));
       if (p.tow) { const q = p.tow, k = 5.5, a1 = g(q.x + Math.cos(q.a) * k, q.y + Math.sin(q.a) * k), a2 = g(q.x - Math.cos(q.a) * 2.2, q.y - Math.sin(q.a) * 2.2), s = Math.atan2(a1 - a2, 7.7); this.put('tilt', l, q.x, q.y, a2 + Math.sin(s) * 2.2 + 0.02, q.a, s, (c.t1 ??= TARP(hash(c.id * 5.1))), hash(c.id * 1.7), brake, G); }
     }
-    this.near = near; for (const k in this.m) { const m = this.m[k]; m.g.instanceCount = m.n; if (m.n) for (const a of m.L) send(m.g.attributes[a], m.n); this.e.show(m.mesh, m.n > 0); } this.gg.instanceCount = n; for (const a of ['iA', 'iB']) send(this.gg.attributes[a], n); this.e.show(this.glow, n > 0 && U.uNight.value > 0.2); this.e.dirty = true;
+    this.near = near; for (const k in this.m) { const m = this.m[k]; m.g.instanceCount = m.n; if (m.n) for (const a of m.L) send(m.g.attributes[a], m.n); this.e.show(m.mesh, m.n > 0); } this.gg.instanceCount = n; for (const a of ['iA', 'iB']) send(this.gg.attributes[a], n); this.e.show(this.glow, n > 0 && U.uNight.value > 0.2);
   }
 }
 export { KINDS };

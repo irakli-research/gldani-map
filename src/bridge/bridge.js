@@ -1,5 +1,6 @@
 // Surfaces and light of the bridge building: painted plaster, bare concrete, windows, the gallery's lamps, the letters on the roof.
 import * as THREE from 'three';
+import { once, tier } from '../gfx/common.js';
 import { S } from './form.js';
 import { SHEET, paint } from './mural.js';
 
@@ -35,7 +36,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
 
 /** The sheet of drawings: plain at first, painted when someone comes near */
 export class Art {
-  constructor(level) { this.k = level ? 1 : 0.5; const t = new THREE.DataTexture(new Uint8Array([150, 190, 170, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; this.u = { uArt: { value: t } }; this.ready = !globalThis.document?.fonts?.load; globalThis.document?.fonts?.load?.('700 40px "Noto Sans Georgian"', 'დAa').catch(() => 0).then(() => { this.ready = true; }); }
-  near(d) { if (this.done || !this.ready || d > 1500) return false; this.draw(); return true; }
-  draw() { this.done = true; const c = paint((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), this.k), t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; const old = this.u.uArt.value; this.u.uArt.value = t; old.dispose(); }
+  constructor(fine) { this.k = fine ? 1 : 0.5; const t = new THREE.DataTexture(new Uint8Array([150, 190, 170, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; this.u = { uArt: { value: t } }; this.ready = !globalThis.document?.fonts?.load; globalThis.document?.fonts?.load?.('700 40px "Noto Sans Georgian"', 'დAa').catch(() => 0).then(() => { this.ready = true; }); }
+  near(d) { if (this.done || !this.ready || d > (tier.lean ? 500 : 1500)) return false; this.draw(); return true; }
+  draw() { this.done = true; const c = paint((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), this.k), t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; once(t); const old = this.u.uArt.value; this.u.uArt.value = t; old.dispose(); }
 }

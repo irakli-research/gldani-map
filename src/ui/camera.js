@@ -33,7 +33,7 @@ export class Rig {
   turn(da, de) { this.set({ az: this.view.az + da, el: this.view.el + de }); }
 
   down(e, [x, y]) {
-    this.el.setPointerCapture?.(e.pointerId); this.el.focus({ preventScroll: true }); this.stop(); this.wheel = null; const b = e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey || e.altKey ? 2 : 0; this.p.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), b, touch: e.pointerType === 'touch' }); this.w.place();
+    this.el.setPointerCapture?.(e.pointerId); this.el.focus({ preventScroll: true }); this.stop(); this.wheel = null; const b = e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey || e.altKey ? 2 : 0; if (this.p.size > 1) return; /* a third finger is resting on the glass */ this.p.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), b, touch: e.pointerType === 'touch' }); this.w.place();
     if (this.p.size === 1 && !this.walk) { this.g = this.grab(x, y); } else if (this.p.size === 2) { this.pr = this.pair(); this.g = null; this.mode = null; } this.cb.grab?.(true, b);
   }
   pair() { const [a, b] = [...this.p.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; }

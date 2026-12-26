@@ -1,7 +1,7 @@
 // The 3D district: loads the data, builds every part and keeps them in step with the camera, the clock and the weather.
 import * as THREE from 'three';
 import { Engine } from '../gfx/engine.js';
-import { U } from '../gfx/common.js';
+import { U, once, pic } from '../gfx/common.js';
 import { Eye } from './eye.js';
 import { Ground } from './ground.js';
 import { buildContext } from './context.js';
@@ -31,14 +31,17 @@ import { Traffic } from '../traffic/traffic.js';
 import { Crowd } from '../crowd/crowd.js';
 import { clamp, lerp, smooth } from '../util.js';
 
-const texture = async (url) => { const img = await createImageBitmap(await (await fetch(url)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(img); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
+const texture = async (url) => { const img = await createImageBitmap(await (await fetch(url)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(img); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return once(t); };
 /** Day of the year to "how green is it": 0 bare winter, 1 full summer (Tbilisi) */
 export const greenness = (d) => season(d).leaf;
 
+/** The land around the district from above, bare and green, near and far */
+export const pictures = () => Promise.all(['near-summer', 'far-summer', 'near-winter', 'far-winter'].map((n) => texture(pic(`ctx-${n}`))));
+
 export class World {
-  constructor(canvas, { d, st, ctx, blocks, transport, objects, places }, opt = {}) { this.e = new Engine(canvas, opt); Object.assign(this, { d, st, ctx, blocks, transport, objects, places: places?.p }); this.view = { x: 145, y: 60, z: 40, dist: 2600, az: 200, el: 38 }; this.date = new Date(); this.wx = null; this.eye = [0, 0, 0]; }
+  constructor(canvas, { d, st, ctx, art, blocks, transport, objects, places }, opt = {}) { this.e = new Engine(canvas, opt); Object.assign(this, { d, st, ctx, art, blocks, transport, objects, places: places?.p }); this.view = { x: 145, y: 60, z: 40, dist: 2600, az: 200, el: 38 }; this.date = new Date(); this.wx = null; this.eye = [0, 0, 0]; }
   async build(step = () => {}) {
-    const { d, st, ctx, e } = this; settle(tidy(st)); const pause = () => new Promise((r) => setTimeout(r)); step(0.05); const [near, far, nearW, farW] = await Promise.all(['near-summer', 'far-summer', 'near-winter', 'far-winter'].map((n) => texture(`./data/ctx-${n}.webp`))); step(0.25); this.around = buildContext(e, d, ctx, { near, far, nearW, farW }); await pause(); step(0.35);
+    const { d, st, ctx, e } = this; settle(tidy(st)); const pause = () => new Promise((r) => setTimeout(r)); step(0.05); const [near, far, nearW, farW] = this.art || (await pictures()); step(0.25); this.around = buildContext(e, d, ctx, { near, far, nearW, farW }); await pause(); step(0.35);
     this.ground = new Ground(e, d, st, ctx, { near }); await pause(); step(0.55); const D = d.streetDist || (() => 99); this.model = buildBuildings(d, this.blocks, D); await pause(); step(0.75); const dim = { uDim: { value: 0 } }; this.shops = new Shops(e, d, this.places, this.model, dim); await pause(); this.city = new City(e, this.model, dim); this.own = new Own(e, this.city, this.model.list, d.ground); await pause(); step(0.82); this.trees = new Trees(e, d, st); this.leaves = new Leaves(e, this.trees); await pause(); step(0.88); this.fields = new Fields(e, d, this.model.list, st, this.model.inst.porch, this.shops.list || []); this.bounce = new Bounce(e, this.fields, this.ground.lv[3].rt.texture); this.props = new Props(e, d, st, this.model, this.transport, this.objects); await pause(); step(0.94); this.water = new Water(e, d); this.dogs = new Dogs(e, d, st); this.bike = new Bike(e, this); this.sign = new LaneSign(e, (x, y) => this.gz(x, y)); this.lane = new Lane(e, (x, y) => this.gz(x, y)); this.traffic = new Traffic(e, d, st.ways, (x, y) => this.gz(x, y)); this.crowd = new Crowd(this); { const h = this.model.list.find((b) => b.model?.form === 'aframe'); if (h) { this.people = new People(e, h.model, (x, y) => this.gz(x, y)); this.yard = new Yard(e, h.model, (x, y) => this.gz(x, y)); this.cats = new Cats(e, h.model, (x, y) => this.gz(x, y), (x, y, z) => this.sees(x, y, z, 6)); } } this.parts = [this.trees, this.leaves, this.props, this.shops, this.water, this.dogs, this.people, this.yard, this.cats, this.sign, this.lane, this.traffic, this.crowd, this.bike].filter(Boolean); await pause(); return this;
   }
   /** Everything that follows from the moment and the weather */
@@ -62,6 +65,6 @@ export class World {
   fleetFor(routes) { this.fleet = new Fleet(this.e, this.d, routes, this.transport); this.props.halts.setRoutes(routes); return this.fleet; }
   gz(x, y) { const m = this.d.meta; return x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1 ? this.d.ground(x, y) : this.ctx.ground ? this.ctx.ground(x, y) : 40; }
   frame(t, force) {
-    const { e, view: v } = this; { const a = U.uBrush, k = this.art ? 1 : 0; if (a.value !== k) { const d = Math.min(t - (this.artT ?? t), 60) / 700; a.value = force || this.artT === undefined ? k : k > a.value ? Math.min(k, a.value + d) : Math.max(k, a.value - d); e.dirty = true; } this.artT = t; } e.dist = v.dist; e.resize(); this.place(); const dx = v.x - this.eye[0], dy = v.y - this.eye[1], L = Math.hypot(dx, dy) || 1, high = this.eye[2] - v.z; this.ground.update(this.eye, [dx / L, dy / L], L, high, force); this.city.update(this.eye, e.q.near); this.own.update(this.eye); const f = Math.min(L, 40 + high * 1.6); e.focus = [this.eye[0] + (dx / L) * f, this.eye[1] + (dy / L) * f, v.z]; e.fr = v.fr ?? lerp(15, clamp(high * 0.75 + 45, 60, 1100), smooth(4, 14, v.dist)); /* close by, small things cast sharp shadows too */ for (const p of this.parts || []) p.update?.(this, t); if (this.bounce.update(force)) e.dirty = true; this.seen ??= new Eye(this); const adjusting = this.seen.update(t, force); e.render(t); if (adjusting) e.dirty = true;
+    const { e, view: v } = this; e.resize(); this.place(); const dx = v.x - this.eye[0], dy = v.y - this.eye[1], L = Math.hypot(dx, dy) || 1, high = this.eye[2] - v.z; this.ground.update(this.eye, [dx / L, dy / L], L, high, force); this.city.update(this.eye, e.q.near); this.own.update(this.eye); const f = Math.min(L, 40 + high * 1.6); e.focus = [this.eye[0] + (dx / L) * f, this.eye[1] + (dy / L) * f, v.z]; e.fr = v.fr ?? lerp(15, clamp(high * 0.75 + 45, 60, 1100), smooth(4, 14, v.dist)); /* close by, small things cast sharp shadows too */ for (const p of this.parts || []) p.update?.(this, t); if (this.bounce.update(force)) e.dirty = true; this.seen ??= new Eye(this); const adjusting = this.seen.update(t, force); e.render(t); if (adjusting) e.dirty = true;
   }
 }

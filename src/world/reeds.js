@@ -3,7 +3,7 @@
 import { material, geometry, tier } from '../gfx/common.js';
 import { mirrored } from '../gfx/mirror.js';
 import { hash, clamp, smooth } from '../util.js';
-import { pip } from '../data.js';
+import { outline } from './outline.js';
 
 /** Outlines in board metres. h: height; red: share of the rusty kind; sw: the south-western shores, sown closest */
 export const BEDS = [
@@ -16,11 +16,12 @@ export const BEDS = [
   { red: 0.2, h: 2.4, ring: [[455, 1672], [470, 1671], [505, 1656], [530, 1641], [546, 1613], [554, 1590], [547, 1584], [535, 1600], [529, 1620], [514, 1640], [490, 1645], [465, 1655]] },
   { red: 0.3, h: 2.4, ring: [[404, 1348], [418, 1350], [438, 1361], [453, 1379], [468, 1394], [483, 1404], [503, 1414], [522, 1430], [537, 1445], [543, 1466], [547, 1500], [535, 1502], [528, 1470], [513, 1442], [499, 1429], [479, 1417], [454, 1402], [430, 1378], [409, 1361]] },
 ];
-/** Nearest edge of a ring, metres; negative outside */
-export function depthIn(R, x, y) { let q = 1e9; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [ax, ay] = R[j], u = R[i][0] - ax, v = R[i][1] - ay, t = clamp(((x - ax) * u + (y - ay) * v) / (u * u + v * v || 1)); q = Math.min(q, Math.hypot(x - ax - u * t, y - ay - v * t)); } return pip(R, x, y) ? q : -q; }
+const known = new WeakMap();
+/** Metres to the nearest edge of a ring; negative outside */
+export const depthIn = (R, x, y) => (known.get(R) || known.set(R, outline(R)).get(R))(x, y);
 const vnoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(0, 1, x - i), v = smooth(0, 1, y - j), h = (a, b) => hash(a * 127 + b * 311 + 17); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
 /** How far inside a bed with a frayed edge */
-export const inBed = (b, x, y) => depthIn(b.ring, x, y) + (vnoise(x * 0.16, y * 0.16) - 0.45) * 5 + (vnoise(x * 0.6 + 40, y * 0.6) - 0.5) * 1.6;
+export const inBed = (b, x, y) => { const f = depthIn(b.ring, x, y); return f < -5 || f > 7 ? f : f + (vnoise(x * 0.16, y * 0.16) - 0.45) * 5 + (vnoise(x * 0.6 + 40, y * 0.6) - 0.5) * 1.6; }; // the fray is some three metres wide
 
 const STRAW = /* glsl */ `vec3 straw(float h, float red){ vec3 a = mix(vec3(.255,.190,.105), vec3(.375,.300,.185), h), b = mix(vec3(.225,.118,.060), vec3(.300,.175,.092), h); a = mix(a, b, red); return mix(a, mix(vec3(.135,.160,.055), vec3(.215,.215,.090), h), uSummer*.45*(1.-.55*red)); }`;
 
@@ -28,7 +29,7 @@ export class Reeds {
   constructor(e, d) {
     this.e = e; this.beds = []; const step = [1.9, 1.5, 1.15, 1][tier.level], cell = [2.4, 1.8, 1.5, 1.5][tier.level], levels = d.lakes.map((l) => ({ ring: l.ring, z: l.level - d.datum + 0.22 }));
     /** What a stalk stands on: the bed under the water, or the bank */
-    const foot = (x, y) => { const g = d.ground(x, y); for (const l of levels) if (pip(l.ring, x, y)) return Math.max(g, l.z - 0.5); return g; };
+    const foot = (x, y) => { const g = d.ground(x, y); for (const l of levels) if (depthIn(l.ring, x, y) > 0) return Math.max(g, l.z - 0.5); return g; };
     const top = this.top(), stalk = this.stalk(), q = [], uv = [], qi = []; for (let c = 0; c < 2; c++) { const x = Math.cos(c * 1.57 + 0.3), y = Math.sin(c * 1.57 + 0.3), o = q.length / 3; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { q.push(x * u, y * u, v); uv.push(u * 0.5 + 0.5, v); } qi.push(o, o + 1, o + 2, o, o + 2, o + 3); }
     BEDS.forEach((b, n) => {
       const xs = b.ring.map((p) => p[0]), ys = b.ring.map((p) => p[1]), x0 = Math.min(...xs) - 3, x1 = Math.max(...xs) + 3, y0 = Math.min(...ys) - 3, y1 = Math.max(...ys) + 3, dense = b.sw ? 0.86 : 1.12, S = step * dense, A = [], H = [];

@@ -1,6 +1,6 @@
 // The bicycle one rides through the streets on: its parts, the person on it, its small screen and its lamp.
 import * as THREE from 'three';
-import { HEAD, U, geometry, material, plain } from '../gfx/common.js';
+import { HEAD, U, geometry, material, plain, ints, once, pic as file, tier } from '../gfx/common.js';
 import { HOME } from '../world/own.js';
 import { BONES } from '../people/rig.js';
 import { loadRider } from '../data.js';
@@ -24,12 +24,12 @@ class Screen {
 
 export class Bike {
   constructor(e, w = {}) { this.e = e; this.w = w; this.on = false; this.ride = null; this.unit = ['km/h', 'km']; this.P = new Float32Array(PARTS.length * 12); this.B = new Float32Array(BONES.length * 12); this.base = new M4(); this.warm = null; }
-  load() { return (this.p ??= Promise.all([loadRider(), this.picture('./data/rider.webp', true), this.picture('./data/rider-n.webp')]).then((a) => this.make(...a)).catch((x) => { console.warn('bike', x); this.p = null; throw x; })); }
-  async picture(url, colour) { const b = await fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }), k = this.e.level < 2 && colour ? 0.5 : 1, i = await createImageBitmap(b, k < 1 ? { resizeWidth: 1536, resizeHeight: 1024, resizeQuality: 'high', colorSpaceConversion: 'none' } : { colorSpaceConversion: 'none' }), t = new THREE.Texture(i); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = this.e.level ? 8 : 2; t.needsUpdate = true; return t; }
+  load() { return (this.p ??= Promise.all([loadRider(), this.picture(file('rider'), true), this.picture(file('rider-n'))]).then((a) => this.make(...a)).catch((x) => { console.warn('bike', x); this.p = null; throw x; })); }
+  async picture(url, colour) { const b = await fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }), k = this.e.level < 2 && colour && !tier.lean ? 0.5 : 1, i = await createImageBitmap(b, k < 1 ? { resizeWidth: 1536, resizeHeight: 1024, resizeQuality: 'high', colorSpaceConversion: 'none' } : { colorSpaceConversion: 'none' }), t = new THREE.Texture(i); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = this.e.level ? 8 : 2; t.needsUpdate = true; return once(t); }
   make(m, pic, rel) {
     const { e } = this, near = { value: new M4() }, dbl = { side: THREE.DoubleSide }; this.near = near; this.screen = new Screen(); const u = (this.u = { uP: { value: this.P }, uEyeP: near, uGo: { value: new THREE.Vector4(0, 0, 0, 1) }, uScreen: { value: this.screen.t }, uHold: { value: [new THREE.Vector4(), new THREE.Vector4()] } }), q = build(e.level > 1);
     this.frame = e.add(geometry({ position: [q.pos, 3], aN: [q.nor, 4, true], aCol: [q.col, 4], aUv: [q.uv, 2], aPart: [q.part, 1] }, q.idx), material(BIKE_VS(false), BIKE_FS, u, dbl), { depth: plain(HEAD + BIKE_VS(true), BIKE_DEPTH, { ...e.depthUniforms(), ...u }, dbl), maps: [true, false, false], order: -5, cull: false, live: true });
-    const r = (this.r = { uB: { value: this.B }, uEyeP: near, uPic: { value: pic }, uRel: { value: rel }, uCutZ: (this.cutZ = { value: 1.12 }), uIn: { value: 0 }, uHouse: { value: new THREE.Vector4(0, 0, -1e4, 0) }, uHome: HOME }), g = geometry({ position: [m.pos, 3, true], aN: [m.nor, 4, true], aU: [m.uv, 2, true], aW: [m.bw, 4, true], aK: [m.kind, 4] }, m.idx); g.setAttribute('aB', Object.assign(new THREE.BufferAttribute(m.bi, 4), { gpuType: THREE.IntType }));
+    const r = (this.r = { uB: { value: this.B }, uEyeP: near, uPic: { value: pic }, uRel: { value: rel }, uCutZ: (this.cutZ = { value: 1.12 }), uIn: { value: 0 }, uHouse: { value: new THREE.Vector4(0, 0, -1e4, 0) }, uHome: HOME }), g = geometry({ position: [m.pos, 3, true], aN: [m.nor, 4, true], aU: [m.uv, 2, true], aW: [m.bw, 4, true], aK: [m.kind, 4] }, m.idx); g.setAttribute('aB', ints(m.bi));
     this.idx = m.idx; this.cut = m.cut; this.body = e.add(g, material(RIDER_VS(false), RIDER_FS, r, dbl), { depth: plain(HEAD + RIDER_VS(true), RIDER_DEPTH, { ...e.depthUniforms(), ...r }, dbl), maps: [true, false, false], order: -5, cull: false, live: true }); this.rider = new Rider(m.joint, m.tail); this.dress(this.warm ?? false); this.show(this.on);
   }
   /** Jacket or T-shirt */

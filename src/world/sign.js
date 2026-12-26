@@ -2,7 +2,7 @@
 // and a board on two ropes with the name carved in and painted red. Local axes: x to the right as read from the street,
 // y away from the reader, z up from the ground. Metres.
 import * as THREE from 'three';
-import { material, plain, HEAD } from '../gfx/common.js';
+import { material, plain, HEAD, once, tier } from '../gfx/common.js';
 import { Kit, KIT_VS } from './kit.js';
 import { hash } from '../util.js';
 
@@ -77,7 +77,7 @@ function carving(w) {
   const blur = (a, r) => { for (let k = 0; k < 2; k++) for (const [N, M, sx, sy] of [[h, w, 1, w], [w, h, w, 1]]) { const o = new Float32Array(n); for (let j = 0; j < N; j++) { let s = 0; const at = (i) => a[j * sy + Math.min(Math.max(i, 0), M - 1) * sx]; for (let i = -r; i <= r; i++) s += at(i); for (let i = 0; i < M; i++) { o[j * sy + i * sx] = s / (2 * r + 1); s += at(i + r + 1) - at(i - r); } } a = o; } return a; };
   clear(); for (const l of LETTERS) { trace(l); g.fill('evenodd'); } const paint = read(); for (const l of LETTERS) { trace(l); g.lineWidth = 3.4 * q; g.stroke(); } const cut = blur(read(), Math.max(1, Math.round(w / 420)));
   clear(); g.lineWidth = 0.55 * q; LETTERS.forEach((l, j) => { const X = l[0].map((p) => p[0]), Y = l[0].map((p) => p[1]), b = [Math.min(...X) - 4, Math.min(...Y) - 4, Math.max(...X) + 4, Math.max(...Y) + 4], r = (i) => (hash(j * 41 + i * 7) - 0.5) * 3.2; [[0, 1, 2, 1], [2, 1, 2, 3], [2, 3, 0, 3], [0, 3, 0, 1]].forEach(([a, c, d, e], i) => { g.globalAlpha = 0.35 + 0.5 * hash(j * 3 + i); g.beginPath(); g.moveTo((b[a] + r(i)) * q, (b[c] + r(i + 4)) * q); g.lineTo((b[d] + r(i + 8)) * q, (b[e] + r(i + 12)) * q); g.stroke(); }); }); g.globalAlpha = 1; const marks = blur(read(), 1), d = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { d[i * 4] = paint[i]; d[i * 4 + 1] = cut[i]; d[i * 4 + 2] = marks[i]; d[i * 4 + 3] = 255; } c.width = c.height = 1;
-  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return once(t);
 }
 
 const VS = KIT_VS.replace('vec3 p = position,', `vec3 p = position; if (int(aCol.a+.5) >= ${S.rope}) { float h = ${BEAM.z0}-p.z, g = min(.010+.011*length(uWind),.15), r = (.6+.4*sin(uTime*.41))*g; p.y += h*r*(.65*sin(uTime*5.2)+.35*sin(uTime*6.3+1.)); p.x += h*r*.25*sin(uTime*4.4+2.); } vec3`);
@@ -107,6 +107,6 @@ export class LaneSign {
     this.m = e.add(k.geo([x, y, z + 1.1, 1.8], new Float32Array([x, y, z, a]), new Float32Array(4)), material(VS, FS, this.u, o), { depth: plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', e.depthUniforms(), o), maps: [true, true, false], order: 2 });
   }
   /** off: in past years. The carving is drawn when somebody first comes near */
-  update(w) { const D = Math.hypot(...this.at.map((v, i) => v - w.eye[i])), on = !this.off && D < 320; this.e.show(this.m, on); if (on && D < 90 && !this.cut) { this.cut = true; this.u.uCarve.value.dispose(); this.u.uCarve.value = carving(this.e.level ? 1024 : 640); } }
+  update(w) { const D = Math.hypot(...this.at.map((v, i) => v - w.eye[i])), on = !this.off && D < 320; this.e.show(this.m, on); if (on && D < 90 && !this.cut) { this.cut = true; this.u.uCarve.value.dispose(); this.u.uCarve.value = carving(tier.fine ? 1024 : 640); } }
 }
 

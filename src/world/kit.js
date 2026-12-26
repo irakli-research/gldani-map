@@ -1,6 +1,6 @@
 // A small modelling kit: boxes, tubes and lofted shells with a material code per vertex, and the one material they share.
 import * as THREE from 'three';
-import { material, plain, HEAD, geometry } from '../gfx/common.js';
+import { material, plain, HEAD, geometry, attribute } from '../gfx/common.js';
 
 /** Material codes (alpha of the vertex colour) */
 export const M = { matte: 0, paint: 1, glass: 2, lamp: 3, metal: 5, rubber: 6, red: 11, amber: 12, green: 13, ad: 14, pole: 16, rope: 19, spark: 20, wire: 21 };
@@ -27,7 +27,7 @@ export class Kit {
     if (caps) for (const [i, d] of [[0, -1], [xs.length - 1, 1]]) for (let j = 0; j + 1 < K; j++) { const c = paint(i, j, 0, d); if (!c) continue; const a = pt(i, j, 1), b = pt(i, j + 1, 1), e = pt(i, j + 1, -1), f = pt(i, j, -1); if (b[2] - a[2] < 1e-3) continue; const uv = [[-a[1], a[2]], [-b[1], b[2]], [b[1], b[2]], [a[1], a[2]]].map(([u, v]) => [u * -d, v]); d > 0 ? this.quad(f, a, b, e, c[0], c[1], [uv[3], uv[0], uv[1], uv[2]], [1, 0, 0]) : this.quad(a, f, e, b, c[0], c[1], [uv[0], uv[3], uv[2], uv[1]], [-1, 0, 0]); } return this;
   }
   /** Plain attributes; `inst` = { iA, iB } arrays or a count */
-  geo(sphere, iA, iB, iE) { const a = { position: [(this.P ??= new Float32Array(this.p)), 3], aN: [(this.N ??= new Int8Array(this.n)), 4, true], aCol: [(this.C ??= new Uint8Array(this.c)), 4], aUv: [(this.UV ??= new Float32Array(this.u)), 2], iA: [iA, 4, false, true], iB: [iB, 4, false, true] }; if (iE) a.iE = [iE, 4, false, true]; return geometry(a, (this.IX ??= this.v > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i)), sphere, iA.length / 4); }
+  geo(sphere, iA, iB, iE) { const s = (this.sent ??= { a: { position: [attribute(new Float32Array(this.p), 3)], aN: [attribute(new Int8Array(this.n), 4, true)], aCol: [attribute(new Uint8Array(this.c), 4)], aUv: [attribute(new Float32Array(this.u), 2)] }, ix: attribute(this.v > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i), 1) }), a = { ...s.a, iA: [iA, 4, false, true], iB: [iB, 4, false, true] }; if (iE) a.iE = [iE, 4, false, true]; return geometry(a, s.ix, sphere, iA.length / 4); }
 }
 
 export const KIT_VS = /* glsl */ `in vec3 position; in vec4 aN, iA, iB, iE; in vec4 aCol; in vec2 aUv; out vec3 vP, vN, vL; out vec2 vUv; flat out vec4 vC, vB, vE; void main(){ float c = cos(iA.w), s = sin(iA.w), k = iE.x; vec3 p = position, n = aN.xyz; p = vec3(p.x-p.z*k, p.y, p.z+p.x*k); n = normalize(vec3(n.x-n.z*k, n.y, n.z+n.x*k)); vL = position; vP = iA.xyz+vec3(p.x*c-p.y*s, p.x*s+p.y*c, p.z); vN = vec3(n.x*c-n.y*s, n.x*s+n.y*c, n.z); vUv = aUv; vC = vec4(aCol.rgb/255., aCol.a); vB = iB; vE = iE; gl_Position = uVP*vec4(vP,1.); }`;

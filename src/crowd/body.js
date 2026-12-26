@@ -1,6 +1,6 @@
 // How passers-by are drawn: many people from one body, each with colours of their own, bent by the graphics card. Three levels of detail.
 import * as THREE from 'three';
-import { HEAD, material, plain, geometry } from '../gfx/common.js';
+import { HEAD, material, plain, geometry, ints } from '../gfx/common.js';
 import { N, WIDE, Frame, bake } from './motion.js';
 
 export const CAP = [24, 110, 420];
@@ -25,9 +25,10 @@ export class Body {
   /** m: arrays of one body (pipeline/crowd.py), pic: its picture, moves: { name: [recording, options] } */
   constructor(e, m, pic, motion, moves) {
     this.e = e; this.frame = new Frame(m.joint, m.tail); const { map, list, F } = bake(motion, this.frame, moves); this.moves = list; this.map = map; this.F = F; this.grip = Array.from(m.grip.subarray(3, 6)); const grip = (i) => new THREE.Vector3(...m.grip.subarray(i * 3, i * 3 + 3)), u = (this.u = { uPose: { value: map }, uPic: { value: pic }, uGrip: { value: [grip(0), grip(1)] } });
-    this.lod = [0, 1, 2].map((l) => { const at = {}, A = {}; for (const k in INST) { const [n, T] = INST[k]; at[k] = [(A[k] = new T(CAP[l] * n)), n, T === Uint8Array, true]; } const g = geometry({ position: [m.pos, 3, true], aN: [m.nor, 4, true], aU: [m.uv, 2, true], aW: [m.bw, 4, true], aK: [m.kind, 2], ...at }, m['idx' + l], null, 1); g.setAttribute('aB', Object.assign(new THREE.BufferAttribute(m.bi, 4), { gpuType: THREE.IntType })); for (const k in INST) g.attributes[k].usage = THREE.DynamicDrawUsage; g.instanceCount = 0;
+    this.lod = [0, 1, 2].map((l) => { const at = {}, A = {}; for (const k in INST) { const [n, T] = INST[k]; at[k] = [(A[k] = new T(CAP[l] * n)), n, T === Uint8Array, true]; } const g = geometry({ position: [m.pos, 3, true], aN: [m.nor, 4, true], aU: [m.uv, 2, true], aW: [m.bw, 4, true], aK: [m.kind, 2], ...at }, m['idx' + l], null, 1); g.setAttribute('aB', ints(m.bi)); for (const k in INST) g.attributes[k].usage = THREE.DynamicDrawUsage; g.instanceCount = 0;
       const vs = VS([4, 3, 1][l], l < 2), o = { side: THREE.DoubleSide }; return { A, g, n: 0, mesh: e.add(g, material(vs, FS, u, o), { depth: plain(HEAD + vs, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms(), ...u }, o), maps: [true, l < 2, false], order: 3, cull: false, live: true }) }; });
   }
+  dispose() { const { scene, sh } = this.e; for (const { mesh: m } of this.lod) { const s = m.userData.shadow; scene.remove(m); if (s) { sh.scene.remove(s); s.material.dispose(); } m.material.dispose(); m.geometry.dispose(); } this.map.dispose(); this.u.uPic.value.dispose(); }
   clear() { for (const l of this.lod) l.n = 0; }
   /** look: 20 bytes of colours; a, b: two moments and how far between them */
   put(l, x, y, z, turn, a, b, mix, size, look) { const L = this.lod[l]; if (L.n >= CAP[l]) return false; const i = L.n++, k = i * 4, { iA, iB } = L.A; iA[k] = x; iA[k + 1] = y; iA[k + 2] = z; iA[k + 3] = turn; iB[k] = a; iB[k + 1] = b; iB[k + 2] = mix; iB[k + 3] = size; for (let j = 0; j < 5; j++) L.A[LOOK[j]].set(look.subarray(j * 4, j * 4 + 4), k); return true; }

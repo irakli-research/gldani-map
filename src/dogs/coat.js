@@ -1,6 +1,6 @@
 // How a dog is drawn: a bending body, and on top of it thin layers of hair that open up as the camera comes close.
 import * as THREE from 'three';
-import { HEAD, material, plain, geometry } from '../gfx/common.js';
+import { HEAD, material, plain, geometry, ints } from '../gfx/common.js';
 import { BONES } from './form.js';
 
 const N = BONES.length;
@@ -27,7 +27,7 @@ void main(){ vec3 v = normalize(vP-uCam), n = normalize(vN); float t = vS.x, ao 
 /** Meshes of one dog: the body with its shadow, and hair in up to `layers` layers */
 export class Coat {
   constructor(e, m, layers) {
-    this.e = e; this.layers = layers; this.B = new Float32Array(N * 12); const u = (this.u = { uB: { value: this.B }, uAt: { value: new THREE.Vector4() }, uLife: { value: new THREE.Vector4() }, uHair: { value: new THREE.Vector4(0.5, 0, 0, 0) } }), at = (S, n) => ({ position: [m.pos, 3, true], aN: [m.nor, 4, true], aCol: [m.col, 4, true], aB: [m.bi, 4], aW: [m.bw, 4, true], aG: [m.comb, 4, true], aK: [m.kind, 1], aS: [S, 1, false, true], n }); const whole = at(new Float32Array([0]), 1), hairs = at(Float32Array.from({ length: layers }, (_, i) => (i + 1) / layers), layers), pack = ({ n, ...a }, ix) => { const g = geometry(a, ix, null, n); g.setAttribute('aB', Object.assign(new THREE.BufferAttribute(m.bi, 4), { gpuType: THREE.IntType })); return g; };
+    this.e = e; this.layers = layers; this.B = new Float32Array(N * 12); const u = (this.u = { uB: { value: this.B }, uAt: { value: new THREE.Vector4() }, uLife: { value: new THREE.Vector4() }, uHair: { value: new THREE.Vector4(0.5, 0, 0, 0) } }), at = (S, n) => ({ position: [m.pos, 3, true], aN: [m.nor, 4, true], aCol: [m.col, 4, true], aW: [m.bw, 4, true], aG: [m.comb, 4, true], aK: [m.kind, 1], aS: [S, 1, false, true], n }); const whole = at(new Float32Array([0]), 1), hairs = at(Float32Array.from({ length: layers }, (_, i) => (i + 1) / layers), layers), pack = ({ n, ...a }, ix) => { const g = geometry(a, ix, null, n); g.setAttribute('aB', ints(m.bi)); return g; };
     this.body = e.add(pack(whole, m.idx), material(VS, FS, u), { depth: plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms(), ...u }), maps: [true, true, false], order: 3, cull: false, live: true }); this.gh = pack(hairs, m.idx.subarray(0, m.solid)); this.hair = e.add(this.gh, material(VS, FS, u), { order: 4, cull: false });
   }
   /** D: metres to the camera; a dog far away is only its body */

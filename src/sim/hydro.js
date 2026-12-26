@@ -40,6 +40,7 @@ export class Hydro {
     const s = (this.storm = { tail: 1, amc: 2, drain: 10, ...storm }), d = this.d, km2 = d.inflow.reduce((a, o) => a + o.km2, 0); this.t = 0; this.P = s.rainAt || ((h) => chicago(h, s.hours, s.mm)); this.cn = d.classes.map((c) => wetness(c[1], s.amc)); const up = wetness(82, s.amc), n = Math.ceil((s.hours + s.tail) * 60) + 1, k = arf(km2, s.hours), exc = []; for (let i = 0, p = 0; i < n; i++) { const e = scs(this.P((i + 1) / 60) * k, up); exc.push(e - p); p = e; }
     this.Q = d.inflow.map((o) => hydrograph(exc, o.km2, o.tc)); this.vin = 0; this.prev = this.cn.map(() => 0); this.us.uDrain.value = (s.drain / 3.6e6) * d.lift * DT; this.end = (s.hours + s.tail) * 3600; this.bal = null; const r = this.r, c = r.getClearColor(new THREE.Color()), a = r.getClearAlpha(); r.setClearColor(0, 0); for (const t of [...this.h, ...this.f]) { r.setRenderTarget(t); r.clear(true, false, false); } r.setRenderTarget(null); r.setClearColor(c, a);
   }
+  dispose() { for (const t of [this.bed, ...this.h, ...this.f, ...this.levels, this.mf, this.ms, this.m0, this.mn, this.q.geometry]) t.dispose(); }
   pass(m, to) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.s, this.c); }
   step(n = 1) {
     for (let i = 0; i < n && this.t < this.end; i++) {

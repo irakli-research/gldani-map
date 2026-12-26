@@ -7,12 +7,12 @@ import { COLD, WARM, moves } from './who.js';
 import { Walks } from './walks.js';
 import { Town } from './town.js';
 import { Umbrellas } from './umbrella.js';
-import { U } from '../gfx/common.js';
+import { U, once, pic as file, tier } from '../gfx/common.js';
 import { clamp, hash } from '../util.js';
 
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), MOST = [150, 280, 420], FAR = 760;
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), MOST = [150, 280, 420], FAR = tier.lean ? 300 : 760, KEEP = tier.lean ? 2e4 : 12e4; // people at once by quality; metres from which they can be seen; ms that clothes nobody wears are kept
 export function looks(w, id) { const o = new Uint8Array(20), pick = (L, k) => rgb(L[Math.floor(hash(id * 7.31 + k * 13.7) * L.length) % L.length]), g = 90 + hash(id * 3.7) * 110; o.set([...pick(w.top, 1), g], 0); o.set([...pick(w.low, 2), 60 + hash(id * 5.3) * 190], 4); o.set([...pick(w.hair, 3), 255], 8); o.set([...pick(w.gear, 4), 255], 12); o.set([...pick(w.bag, 5), 255], 16); return o; }
-const picture = (url) => new Promise((ok, no) => new THREE.TextureLoader().load(url, (t) => { t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(t); }, undefined, no));
+const picture = (url) => new Promise((ok, no) => new THREE.TextureLoader().load(url, (t) => { t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(once(t)); }, undefined, no));
 /** Clothes for the day: below 13 degrees (as it feels) for the cold, above 16 for the warm, between them as before */
 export const season = (feels, was) => (feels < 13 ? 'cold' : feels > 16 ? 'warm' : was || (feels < 14.5 ? 'cold' : 'warm'));
 
@@ -35,24 +35,28 @@ export function steps(w) {
 function lanes(net) { const S = new Map(), k = (x, y) => Math.floor(x / 4) * 8192 + Math.floor(y / 4), o = {}; for (const s of net.segs) for (let d = 0; d <= s.len; d += 1.5) { s.at(d, o); const q = k(o.x, o.y); S.has(q) || S.set(q, []); S.get(q).push([o.x, o.y]); } return (x, y, r = 2.3) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const p of S.get(k(x + i * 4, y + j * 4)) || []) if (Math.hypot(p[0] - x, p[1] - y) < r) return false; return true; }; }
 
 export class Crowd {
-  constructor(w) { this.w = w; this.e = w.e; this.sets = {}; this.on = true; this.near = 1e9; this.hour = 12; this.feels = 8; this.wet = 0; this.most = MOST[clamp(w.e.level | 0, 0, 2)]; }
+  constructor(w) { this.w = w; this.e = w.e; this.sets = {}; this.on = true; this.near = 1e9; this.hour = 12; this.feels = 8; this.wet = 0; this.most = MOST[clamp(w.e.level | 0, 0, 2)] * (tier.lean ? 0.6 : 1); }
   get bodies() { return this.sets[this.set]?.bodies || {}; }
   /** Fetches one wardrobe, and with the first the ways and the movements */
   async load(name = this.set || 'cold') {
     if (this.sets[name]) return this.sets[name].ready; const W = name === 'cold' ? COLD : WARM, S = (this.sets[name] = { bodies: {}, W });
     S.ready = (async () => {
-      const [M, m, b] = await Promise.all([loadCrowd(name), (this.motion ??= loadMotion().then((x) => new Motion(x))), (this.ways ??= loadWalks())]);
-      for (const [id, pic] of await Promise.all(Object.keys(M).map(async (id) => [id, await picture(`./data/crowd-${id}.webp`)]))) { const w = W[id], B = (S.bodies[id] = new Body(this.e, M[id], pic, m, moves(w))); B.w = w; B.clear(); B.send(); await new Promise((r) => setTimeout(r)); }
+      const [M, m, b] = await Promise.all([loadCrowd(name), (this.motion ??= loadMotion().then((x) => new Motion(x)).catch((x) => { this.motion = null; throw x; })), (this.ways ??= loadWalks().catch((x) => { this.ways = null; throw x; }))]);
+      for (const id of Object.keys(M)) { const pic = await picture(file(`crowd-${id}`)), w = W[id], B = (S.bodies[id] = new Body(this.e, M[id], pic, m, moves(w))); B.w = w; B.clear(); B.send(); do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
       if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(new Walks(b, w.d.meta), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
       S.cast = Object.fromEntries(Object.entries(S.bodies).map(([id, B]) => [id, { n: B.w.n, walk: B.w.walk, old: B.w.old, kid: B.w.kid, hang: B.w.hang, moves: B.moves }])); this.e.dirty = true; return S;
-    })(); S.ready.catch(() => { delete this.sets[name]; this.wait = performance.now() + 20000; }); return S.ready;
+    })(); S.ready.catch(() => { this.drop(name); this.wait = performance.now() + 20000; }); return S.ready;
   }
+  /** Lets a wardrobe go */
+  drop(name) { const S = this.sets[name]; if (!S) return; delete this.sets[name]; for (const id in S.bodies) S.bodies[id].dispose(); if (this.shown === name) this.shown = null; if (this.town?.cast === S.cast) this.town.fresh = true; }
+  /** Clothes that nobody has worn for a while are let go */
+  tidy(now) { for (const n in this.sets) { const S = this.sets[n]; if (n === this.shown || !S.cast) S.seen = now; else if (now - (S.seen ??= now) > KEEP) this.drop(n); } }
   /** The hour sets how many there are, the weather what they wear and whether they carry an umbrella */
   setTime(date, wx) { this.hour = (date.getTime() / 36e5 + 4) % 24; this.feels = wx?.feels ?? wx?.temp ?? 8 + 18 * U.uSummer.value; this.wet = wx?.rain || 0; this.set = season(this.feels, this.set); }
   hide() { if (!this.shown) return; this.shown = null; for (const S of Object.values(this.sets)) for (const id in S.bodies) { S.bodies[id].clear(); S.bodies[id].send(); } this.shade?.send(0); this.near = 1e9; this.e.dirty = true; }
   update(w, t) {
-    if (this.line) return this.parade(t); const v = w.view, e = w.eye, h = e[2] - w.gz(e[0], e[1]), dt = clamp((t - (this.t ?? t)) / 1000, 0, 0.25); this.t = t; if (!this.on || this.off || v.dist > FAR || h > FAR * 0.8) return this.hide();
-    const S = this.sets[this.set]; if (!S?.cast) { if (!S && t > (this.wait || 0) && performance.now() > (this.wait || 0)) this.load(this.set).catch(() => 0); if (this.shown && this.shown !== this.set && this.sets[this.shown]?.cast) return this.draw(this.sets[this.shown], w, dt); return; }
+    if (this.line) return this.parade(t); this.tidy(performance.now()); const v = w.view, e = w.eye, h = e[2] - w.gz(e[0], e[1]), dt = clamp((t - (this.t ?? t)) / 1000, 0, 0.25); this.t = t; if (!this.on || this.off || v.dist > FAR || h > FAR * 0.8) return this.hide();
+    const S = this.sets[this.set]; if (!S?.cast) { if (!S && this.e.quiet && performance.now() > (this.wait || 0)) this.load(this.set).catch(() => 0); if (this.shown && this.shown !== this.set && this.sets[this.shown]?.cast) return this.draw(this.sets[this.shown], w, dt); return; }
     if (this.shown !== this.set) { this.hide(); this.shown = this.set; this.town.cast = S.cast; this.town.fresh = true; } this.draw(S, w, dt);
   }
   draw(S, w, dt) {

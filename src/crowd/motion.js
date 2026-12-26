@@ -1,6 +1,7 @@
 // Movements of real people (pipeline/motion.py) set on the body of each of the passers-by, once, as a picture that the graphics card reads:
 // for every moment of every movement one 3x4 matrix per bone.
 import * as THREE from 'three';
+import { once } from '../gfx/common.js';
 import { add, sub, mul, cross, dot, unit, by, turn, axis, slerp, ONE } from '../people/math.js';
 import { clamp } from '../util.js';
 
@@ -53,5 +54,5 @@ export function bake(motion, frame, list) {
     L.forEach((p, f) => { let z = 0, w = 0; for (let i = -2; i < 3; i++) { const k = 3 - Math.abs(i); z += low[(f + i + C.frames) % C.frames] * k; w += k; } frame.write(F, (at + f) * N * 12, p, -(air ? all : clamp(z / w, low[f] - 0.012, low[f] + 0.012))); });
     T[name] = { at, n: C.frames, time: C.time, speed: C.speed * frame.leg }; at += C.frames;
   }
-  const H = new Uint16Array(F.length); for (let i = 0; i < F.length; i++) H[i] = THREE.DataUtils.toHalfFloat(F[i]); const t = new THREE.DataTexture(H, WIDE, F.length / 4 / WIDE, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return { map: t, list: T, F };
+  const H = new Uint16Array(F.length); for (let i = 0; i < F.length; i++) H[i] = THREE.DataUtils.toHalfFloat(F[i]); const t = new THREE.DataTexture(H, WIDE, F.length / 4 / WIDE, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; once(t); return { map: t, list: T, F };
 }

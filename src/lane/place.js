@@ -56,7 +56,7 @@ const RING = [[801, 755], [812, 754.2], [830, 753], [845, 755], [860, 756.3], [8
 /** The open field on the right, short dry grass */
 export const FIELD = [[836.5, 755.6], [842, 756.6], [848, 757.4], [856, 758.4], [864, 757.5], [871, 753.5], [873, 746], [870, 738], [862, 733.5], [854, 741.5], [844, 742], [838.5, 745], [836, 750]];
 const holds = (R, x, y) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [ax, ay] = R[i], [bx, by] = R[j]; if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) c = !c; } return c; };
-export const mine = (x, y) => holds(RING, x, y) || holds(FIELD, x, y);
+export const mine = (x, y) => x > 800 && x < 874 && y > 732 && y < 770 && (holds(RING, x, y) || holds(FIELD, x, y));
 
 /** The painted strip: position, metres along, metres across (left is positive), half width of the gravel there */
 export function strip() {

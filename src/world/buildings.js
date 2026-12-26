@@ -2,7 +2,7 @@
 // Everything that sticks out of a wall (balconies, air conditioners, dishes, laundry, porches) is an instanced object.
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
-import { geometry } from '../gfx/common.js';
+import { geometry, attribute } from '../gfx/common.js';
 import { hash, clamp, hex } from '../util.js';
 import { CELL, STYLE as S, planWall, SEEN, styleOf } from './facade.js';
 import { over, under } from './own.js';
@@ -84,6 +84,6 @@ export function makeGrid(list, D = 40) {
 /** Splits the merged solids into square chunks that can be culled one by one */
 export function chunks(M, size = 420) {
   const tris = new Map(), { P, IX } = M; for (let i = 0; i < IX.length; i += 3) { const a = IX[i] * 3, k = `${Math.floor(P[a] / size)},${Math.floor(P[a + 1] / size)}`; let q = tris.get(k); if (!q) tris.set(k, (q = [])); q.push(IX[i], IX[i + 1], IX[i + 2]); }
-  const base = { position: new THREE.BufferAttribute(M.P, 3), aN: new THREE.BufferAttribute(M.NR, 4, true), aU: new THREE.BufferAttribute(M.UV, 4), aC: new THREE.BufferAttribute(M.CC, 4) };
+  const base = { position: attribute(M.P, 3), aN: attribute(M.NR, 4, true), aU: attribute(M.UV, 4), aC: attribute(M.CC, 4) };
   return [...tris.values()].map((ix) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9, z0 = 1e9; for (const i of ix) { const a = i * 3; x0 = Math.min(x0, P[a]); x1 = Math.max(x1, P[a]); y0 = Math.min(y0, P[a + 1]); y1 = Math.max(y1, P[a + 1]); z0 = Math.min(z0, P[a + 2]); z1 = Math.max(z1, P[a + 2]); } const g = geometry({}, new Uint32Array(ix), [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2]); for (const k in base) g.setAttribute(k, base[k]); return g; });
 }

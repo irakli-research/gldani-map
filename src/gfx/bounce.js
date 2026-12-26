@@ -2,7 +2,7 @@
 // much sky each place sees and from which side, and what the sunlit ground and walls around it throw back. Drawing a frame
 // then only reads the result, so the light is directional everywhere and costs a few texture reads.
 import * as THREE from 'three';
-import { U, HEAD, LIGHT, pass, plain, QUAD } from './common.js';
+import { U, HEAD, LIGHT, pass, plain, QUAD, tier } from './common.js';
 
 const T0 = '#define TIER 0\n';
 const FLAT = { depthTest: false, depthWrite: false }, H16 = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
@@ -26,7 +26,7 @@ void main(){ float lay = step(.5,vUv.y); vec2 q = vec2(vUv.x, vUv.y*2.-lay), h =
 export class Bounce {
   /** hgt: heights (ground, top); map: picture of the whole ground */
   constructor(e, fields, map) {
-    this.e = e; const low = !e.level, C = (this.C = low ? 6 : 4), [bw, bh] = [U.uBoard.value.z, U.uBoard.value.w], W = (this.W = Math.round(bw / C)), H = (this.H = Math.round(bh / C)), rt = (o) => new THREE.WebGLRenderTarget(W, H * 2, { ...H16, count: 2, ...o });
+    this.e = e; const low = !tier.fine, C = (this.C = low ? 6 : 4), [bw, bh] = [U.uBoard.value.z, U.uBoard.value.w], W = (this.W = Math.round(bw / C)), H = (this.H = Math.round(bh / C)), rt = (o) => new THREE.WebGLRenderTarget(W, H * 2, { ...H16, count: 2, ...o });
     this.a = rt(); this.b = rt(); this.reach = new THREE.WebGLRenderTarget(W, H, { ...H16, format: THREE.RedFormat }); this.glow = new THREE.WebGLRenderTarget(W, H, { ...H16, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }); U.uGiG.value = this.glow.texture; U.uGiS.value.set(C, H, bw, bh);
     const u = { uH: { value: fields.height }, uL: U.uSunDir, uSz: { value: new THREE.Vector2(bw, bh) }, uC: { value: C }, uReach: { value: this.reach.texture }, uMapG: { value: map }, uN: { value: low ? 12 : 16 } };
     this.mReach = plain(QUAD, REACH, u, FLAT); this.mGlow = plain(QUAD, GLOW, { ...U, ...u }, FLAT); this.mRound = plain(QUAD, ROUND, { ...U, ...u }, FLAT); this.key = ''; this.tile = -1;

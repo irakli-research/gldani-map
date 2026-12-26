@@ -2,7 +2,7 @@
 // draped over the terrain, with the grain of asphalt, slabs, soil and grass added in the shader.
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
-import { U, material, plain, HEAD, LIGHT, geometry } from '../gfx/common.js';
+import { U, material, plain, HEAD, LIGHT, geometry, copy } from '../gfx/common.js';
 import { mirrored } from '../gfx/mirror.js';
 import { hex, clamp } from '../util.js';
 import { EARTH } from '../yard/place.js';
@@ -41,7 +41,7 @@ export class Ground {
     this.e = engine; this.d = d; this.st = st; const { meta } = d, u = (this.u = { uVP: { value: new THREE.Matrix4() }, uNdvi: { value: null }, uCtx: { value: tex.near }, uCtxR: { value: new THREE.Vector4(ctx.tex.c[0] - ctx.tex.near, ctx.tex.c[1] - ctx.tex.near, ctx.tex.near * 2, ctx.tex.near * 2) }, uBoard: U.uBoard, uNoise: U.uNoise, uSummer: U.uSummer, uTint: { value: 0 }, uPxm: { value: 1 } }); this.tex = tex;
     U.uBoard.value.set(meta.x0, meta.y0, meta.x1 - meta.x0, meta.y1 - meta.y0); const nd = new THREE.DataTexture(d.bin.ndvi, meta.nx, meta.ny, THREE.RedFormat); nd.minFilter = nd.magFilter = THREE.LinearFilter; nd.unpackAlignment = 1; nd.needsUpdate = true; u.uNdvi.value = nd;
     this.scene = new THREE.Scene(); this.paint(); const n = engine.q.map, opt = (w, h, samples = 0) => new THREE.WebGLRenderTarget(w, h, { samples, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(8, engine.r.capabilities.getMaxAnisotropy()) });
-    this.lv = [100, 360, 1250].map((s) => ({ s, x: 1e9, y: 1e9, rt: opt(n, n, engine.q.msaa), rect: new THREE.Vector4() })); const W = meta.x1 - meta.x0, H = meta.y1 - meta.y0; this.lv.push({ s: 0, x: 1e9, y: 0, rt: opt(Math.round((n * 0.75 * W) / H) * 2, Math.round(n * 1.5)), rect: new THREE.Vector4(meta.x0, meta.y0, W, H) }); this.cam = new THREE.Camera(); this.version = 0; this.build(ctx);
+    this.lv = [100, 360, 1250].map((s) => ({ s, x: 1e9, y: 1e9, rt: opt(n, n), rect: new THREE.Vector4() })); const W = meta.x1 - meta.x0, H = meta.y1 - meta.y0; this.lv.push({ s: 0, x: 1e9, y: 0, rt: opt(Math.round((n * 0.75 * W) / H) * 2, Math.round(n * 1.5)), rect: new THREE.Vector4(meta.x0, meta.y0, W, H) }); this.cam = new THREE.Camera(); this.version = 0; if (engine.q.msaa) this.fine = new THREE.WebGLRenderTarget(n, n, { samples: engine.q.msaa, depthBuffer: false }); /* one sheet with smooth edges on which the three maps are painted in turn */ this.build(ctx);
   }
 
   paint() {
@@ -91,7 +91,7 @@ export class Ground {
   update(eye, dir, far, high, force) {
     const r = this.e.r; let done = 0; for (let i = this.lv.length - 1; i >= 0; i--) {
       const l = this.lv[i], n = l.rt.width, k = high > l.s * 0.6 ? far : Math.min(far, l.s * 0.36), x = eye[0] + dir[0] * k, y = eye[1] + dir[1] * k; if (i === 3) { if (l.x < 1e8) continue; l.x = 0; } else { if (high > l.s * 5 && !force && l.x < 1e8) continue; if (Math.max(Math.abs(x - l.x), Math.abs(y - l.y)) < l.s * 0.11) continue; if (!force && done && l.x < 1e8) continue; const t = (l.s / n) * 16; l.x = Math.round(x / t) * t; l.y = Math.round(y / t) * t; l.rect.set(l.x - l.s / 2, l.y - l.s / 2, l.s, l.s); }
-      const R = l.rect; this.u.uVP.value.set(2 / R.z, 0, 0, (-2 * R.x) / R.z - 1, 0, 2 / R.w, 0, (-2 * R.y) / R.w - 1, 0, 0, 0, 0, 0, 0, 0, 1); this.u.uPxm.value = R.z / n; r.setRenderTarget(l.rt); r.render(this.scene, this.cam); done++;
+      const R = l.rect; this.u.uVP.value.set(2 / R.z, 0, 0, (-2 * R.x) / R.z - 1, 0, 2 / R.w, 0, (-2 * R.y) / R.w - 1, 0, 0, 0, 0, 0, 0, 0, 1); this.u.uPxm.value = R.z / n; const to = i < 3 && this.fine; r.setRenderTarget(to || l.rt); r.render(this.scene, this.cam); if (to) copy(r, to.texture, l.rt); done++;
     } if (done) { r.setRenderTarget(null); this.version++; } return done;
   }
 }

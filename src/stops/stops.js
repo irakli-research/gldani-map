@@ -1,7 +1,7 @@
 // Bus stops. The nearest few are full models with their own printed sheet and a board that shows real arrivals;
 // the rest are light copies in one draw call each.
 import * as THREE from 'three';
-import { material, plain, HEAD, MIRROR, geometry } from '../gfx/common.js';
+import { material, plain, HEAD, MIRROR, geometry, once, tier } from '../gfx/common.js';
 import { M, kitMaterial, kitDepth } from '../world/kit.js';
 import { festive } from '../world/festive.js';
 import { placeStops } from '../model/stops.js';
@@ -49,7 +49,7 @@ export class Stops {
     this.e = e; this.d = d; this.list = placeStops(d); this.slots = []; this.routes = new Map(); this.ask = null; this.live = false; this.known = new Map(); this.level = Math.min(e.level | 0, 3); this.festive = null; const g = d.ground, sh = [], fl = [];
     this.list.forEach((s, i) => { const o = info[d.stops[i][0]] || {}, yaw = s.side < 0 ? s.a + Math.PI : s.a, on = o.shelter ?? s.sh, x = s.x + Math.cos(s.a) * 2.95, y = s.y + Math.sin(s.a) * 2.95; Object.assign(s, { yaw, z: g(s.x, s.y), kind: { sh: on, led: o.board !== 'timetable' && (on || o.board === 'realtime'), bench: !!o.bench && !on }, flag: [x, y, g(x, y), s.a + Math.PI / 2], ad: hash(i * 7) < 0.5 ? 0 : 1 }); s.far = [on ? sh.push([s.x, s.y, s.z, yaw, hash(i * 7) * 9]) - 1 : -1, fl.push([...s.flag, 0]) - 1]; });
     const kits = distant(M), all = [145, 185, 40, 3200]; this.far = [sh, fl].map((rows, j) => { const A = new Float32Array(rows.flatMap((r) => r.slice(0, 4))), B = new Float32Array(rows.flatMap((r) => [1, 1, 1, r[4]])); return e.add(kits[j].geo(all, A, B), kitMaterial(), { depth: kitDepth(e), maps: [true, true, false], order: 2 }); });
-    this.post = canvas(this.level ? 1024 : 512, this.level ? 850 : 425); this.uPost = { value: texture(this.post) }; this.ready = !document.fonts?.load; document.fonts?.load(`600 20px "Noto Sans Georgian"`, 'ა1').finally(() => (this.ready = true));
+    this.post = canvas(tier.fine ? 1024 : 512, tier.fine ? 850 : 425); this.uPost = { value: texture(this.post) }; this.ready = !document.fonts?.load; document.fonts?.load(`600 20px "Noto Sans Georgian"`, 'ა1').finally(() => (this.ready = true));
   }
   setRoutes(list) { for (const r of list) this.routes.set(r.ref, r); (globalThis.requestIdleCallback || setTimeout)(() => town(this.d)); }
   /** The season's poster hangs as long as the Christmas lights do */

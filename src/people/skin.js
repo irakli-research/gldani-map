@@ -1,6 +1,6 @@
 // How a person is drawn: skin, cloth and eyes on one bending mesh; curls grown from the lines that pipeline/people.py lays over the head and shoulders.
 import * as THREE from 'three';
-import { HEAD, material, plain, geometry } from '../gfx/common.js';
+import { HEAD, material, plain, geometry, ints } from '../gfx/common.js';
 import { ROOM, HOME } from '../world/own.js';
 import { hash } from '../util.js';
 import { BONES, at } from './rig.js';
@@ -58,14 +58,14 @@ export function curl(lock, air, turn = 9, skip = 1) {
   }
   return { pos: new Uint16Array(P), nor: new Int8Array(Nn), tan: new Int8Array(T), uv: new Uint16Array(U), bi: new Uint8Array(B), bw: new Uint8Array(W), idx: new Uint32Array(I) };
 }
-const ints = (g, a) => { g.setAttribute('aB', Object.assign(new THREE.BufferAttribute(a, 4), { gpuType: THREE.IntType })); return g; };
+const boned = (g, a) => { g.setAttribute('aB', ints(a)); return g; };
 
 export class Skin {
   /** m: arrays of one person; maps: { map, rel }; tone: colour of the eyes and, in w, brightness of short hair; hair: colour of the curls */
   constructor(e, m, maps, { tone, hair, turn, skip }, house) {
     this.e = e; this.B = new Float32Array(N * 12); const u = (this.u = { uB: { value: this.B }, uAt: { value: new THREE.Vector4() }, uIn: { value: 0 }, uBed: { value: 0 }, uHouse: { value: house }, uHome: HOME, uPic: { value: maps.map }, uRel: { value: maps.rel }, uTone: { value: new THREE.Vector4(...tone) }, uFur: { value: new THREE.Vector3(...(hair || [0.02, 0.015, 0.012])).multiplyScalar(0.7) }, uAir: { value: new THREE.Vector4(1, 0, 0, 0) } }), depth = (vs, fs) => plain(HEAD + vs, fs, { ...e.depthUniforms(), ...u }, { side: THREE.DoubleSide }), o = { side: THREE.DoubleSide };
-    this.parts = [e.add(ints(geometry({ position: [m.pos, 3, true], aN: [m.nor, 4, true], aU: [m.uv, 2, true], aW: [m.bw, 4, true], aK: [m.kind, 2] }, m.idx), m.bi), material(VS, FS, u, o), { depth: depth(VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }'), maps: [true, true, false], order: 3, cull: false, live: true })];
-    if (m.locks) { const h = curl(m.locks, m.air, turn, skip), a = { position: [h.pos, 3, true], aN: [h.nor, 4, true], aT: [h.tan, 4, true], aU: [h.uv, 4, true], aW: [h.bw, 4, true] }, U = { ...u, uTone: { value: new THREE.Vector4(...hair, 0) } }; this.parts.push(e.add(ints(geometry(a, h.idx), h.bi), material(HAIR_VS, HAIR_FS, U, o), { depth: depth(HAIR_VS, HEAD + HAIR_CUT + 'in vec4 vU; out vec4 o; void main(){ if (cut(vU,0.) < .5) discard; o = vec4(1.); }'), maps: [true, false, false], order: 4, cull: false, live: true })); this.tris = h.idx.length / 3; }
+    this.parts = [e.add(boned(geometry({ position: [m.pos, 3, true], aN: [m.nor, 4, true], aU: [m.uv, 2, true], aW: [m.bw, 4, true], aK: [m.kind, 2] }, m.idx), m.bi), material(VS, FS, u, o), { depth: depth(VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }'), maps: [true, true, false], order: 3, cull: false, live: true })];
+    if (m.locks) { const h = curl(m.locks, m.air, turn, skip), a = { position: [h.pos, 3, true], aN: [h.nor, 4, true], aT: [h.tan, 4, true], aU: [h.uv, 4, true], aW: [h.bw, 4, true] }, U = { ...u, uTone: { value: new THREE.Vector4(...hair, 0) } }; this.parts.push(e.add(boned(geometry(a, h.idx), h.bi), material(HAIR_VS, HAIR_FS, U, o), { depth: depth(HAIR_VS, HEAD + HAIR_CUT + 'in vec4 vU; out vec4 o; void main(){ if (cut(vU,0.) < .5) discard; o = vec4(1.); }'), maps: [true, false, false], order: 4, cull: false, live: true })); this.tris = h.idx.length / 3; }
   }
   show(on) { for (const p of this.parts) this.e.show(p, on); }
 }

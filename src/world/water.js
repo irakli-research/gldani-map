@@ -3,17 +3,17 @@
 // Seen on photographs of the big lake from the shore and from the air, and on satellite pictures of both.
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
-import { material, geometry, tier } from '../gfx/common.js';
+import { material, geometry, once, tier } from '../gfx/common.js';
 import { Mirror } from '../gfx/mirror.js';
 import { clamp, smooth } from '../util.js';
+import { outline } from './outline.js';
 import { Reeds } from './reeds.js';
 
 const half = THREE.DataUtils.toHalfFloat;
 
 /** Distance from the shore for every spot of an n by m grid with cells of s metres from x0, y0; negative on land */
 export function shoreline(ring, x0, y0, s, n, m) {
-  const D = new Float32Array(n * m), E = ring.map((a, i) => { const b = ring[(i + 1) % ring.length], u = b[0] - a[0], v = b[1] - a[1]; return [a[0], a[1], u, v, 1 / (u * u + v * v || 1)]; });
-  for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) { const x = x0 + i * s, y = y0 + j * s; let best = 1e12, c = false; for (const [ax, ay, u, v, w] of E) { const px = x - ax, py = y - ay, t = Math.min(Math.max((px * u + py * v) * w, 0), 1), dx = px - u * t, dy = py - v * t, d = dx * dx + dy * dy; if (d < best) best = d; if (ay > y !== ay + v > y && x < ax + (u * (y - ay)) / v) c = !c; } D[k] = c ? Math.sqrt(best) : -Math.sqrt(best); }
+  const D = new Float32Array(n * m), far = outline(ring); for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) D[k] = far(x0 + i * s, y0 + j * s);
   return D;
 }
 /** How rough a wind of so many metres a second makes the water: nothing up to a moderate breeze, short ripples in a strong one */
@@ -26,7 +26,7 @@ export class Water {
     this.e = e; this.u = { uRain: { value: 0 }, uIce: { value: 0 }, uWindV: { value: new THREE.Vector2(1, 0) }, uRip: { value: 0 } }; this.lakes = []; const mirror = (this.mirror = e.mirror = tier.level > 0 ? new Mirror(tier.level > 1 ? 0.5 : 0.4) : null), none = new THREE.DataTexture(new Uint8Array(4), 1, 1); none.needsUpdate = true;
     d.lakes.forEach((l, i) => {
       const xs = l.ring.map((p) => p[0]), ys = l.ring.map((p) => p[1]), x0 = Math.min(...xs) - 12, y0 = Math.min(...ys) - 12, W = Math.max(...xs) - x0 + 12, H = Math.max(...ys) - y0 + 12, s = Math.max(W, H) / 239, n = Math.ceil(W / s) + 1, m = Math.ceil(H / s) + 1, w = (n - 1) * s, h = (m - 1) * s;
-      const t = new Uint16Array(n * m), tx = new THREE.DataTexture(t, n, m, THREE.RedFormat, THREE.HalfFloatType); shoreline(l.ring, x0, y0, s, n, m).forEach((v, k) => { t[k] = half(clamp(v, -20, 300)); }); tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; const p = new Float32Array(l.ring.flat()), ix = new Uint32Array(ShapeUtils.triangulateShape(l.ring.map((q) => new Vector2(q[0], q[1])), []).flat()), z = l.level - d.datum + 0.22, R = Math.hypot(w, h) / 2;
+      const t = new Uint16Array(n * m), tx = new THREE.DataTexture(t, n, m, THREE.RedFormat, THREE.HalfFloatType); shoreline(l.ring, x0, y0, s, n, m).forEach((v, k) => { t[k] = half(clamp(v, -20, 300)); }); tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; once(tx); const p = new Float32Array(l.ring.flat()), ix = new Uint32Array(ShapeUtils.triangulateShape(l.ring.map((q) => new Vector2(q[0], q[1])), []).flat()), z = l.level - d.datum + 0.22, R = Math.hypot(w, h) / 2;
       const u = { ...this.u, uD: { value: tx }, uB: { value: new THREE.Vector4(x0, y0, w, h) }, uN: { value: new THREE.Vector2(n, m) }, uSmall: { value: i }, uZ: { value: z }, uMir: { value: mirror?.vp ?? new THREE.Matrix4() }, uMirT: { value: mirror?.rt.texture ?? none }, uMirK: { value: 0 } }, mesh = e.add(geometry({ position: [p, 2] }, ix, [x0 + w / 2, y0 + h / 2, z, R]), material(`in vec2 position; out vec3 vP; uniform float uZ; void main(){ vP = vec3(position,uZ); gl_Position = uVP*vec4(vP,1.); }`, WATER, u), { order: 6 });
       this.lakes.push({ u, z, R, x: x0 + w / 2, y: y0 + h / 2, mesh });
     }); this.reeds = new Reeds(e, d);

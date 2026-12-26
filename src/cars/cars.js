@@ -1,6 +1,6 @@
 // Cars on the board: the nearest ones as full models, the others lighter, all with the same drawing on them.
 import * as THREE from 'three';
-import { material, plain, HEAD, geometry } from '../gfx/common.js';
+import { material, plain, HEAD, geometry, attribute, once, tier } from '../gfx/common.js';
 import { build } from './form.js';
 
 const VS = /* glsl */ `in vec3 position; in vec4 aN, aCol, iA, iB, iE, iF; in vec2 aUv; uniform vec4 uEye, uAxle; uniform float uFlip; out vec3 vP, vN, vL, vM, vC; out vec2 vUv; flat out vec4 vB, vE, vF; flat out float vT, vK;
@@ -34,16 +34,16 @@ const DEPTH = 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }
 /** Picture and materials of one model. draw(B, W, make) gives the drawing */
 export class Model {
   constructor(e, B, draw, { W = B.W || 1024, see = 0.8, lamps = 0, cover = 0.45, signs } = {}) {
-    this.e = e; this.B = B; this.geos = {}; const D = draw(B, e.level < 1 ? W / 2 : W, canvas), { V, W: w, H: h } = D.lay, t = (this.tex = new THREE.DataTexture(D.pixels(), w, h, THREE.RGBAFormat)); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+    this.e = e; this.B = B; this.geos = {}; const D = draw(B, tier.fine ? W : W / 2, canvas), { V, W: w, H: h } = D.lay, t = (this.tex = new THREE.DataTexture(D.pixels(), w, h, THREE.RGBAFormat)); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; once(t);
     const q = (v) => (v ? new THREE.Vector4((v.x - v.a * v.k) / w, (v.y + v.b * v.k) / h, v.k / w, v.k / h) : new THREE.Vector4()), R = V.rimA; this.eye = { value: new THREE.Vector4(0, 0, 0, 0) };
     this.u = { uSheet: { value: t }, uSigns: signs || { value: null }, uV: { value: [q(V.side), q(V.top), q(V.front), q(V.back), q(V.in), q(V.ahead), new THREE.Vector4(R.x / w, R.y / h, R.w / w, R.h / h), q(V.right)] }, uBox: { value: new THREE.Vector4(see, lamps, cover, B.bus ? B.H - 0.62 : -1) }, uTwo: { value: new THREE.Vector4(V.right ? 1 : 0, (V.rimB.x - R.x) / w, B.half ? B.half - 0.08 : 0.75, 0) }, uEnds: { value: new THREE.Vector2(D.S.X0 + 0.1, D.S.X1 - 0.1) }, uEye: this.eye, uAxle: { value: new THREE.Vector4(B.wheels[0] ?? 99, B.r, (B.half || D.S.flank(B.wheels[0] ?? 0, B.r + B.R)) - 0.12, B.half || Math.max(...B.wide.map((p) => p[1]))) } };
   }
   /** Material that draws only what is nearer (1) or farther (-1) than the limit in uEye */
   mat(flip) { return (this[`m${flip}`] ??= material(VS, FS, { ...this.u, uFlip: { value: flip } }, { side: THREE.DoubleSide })); }
   dep(flip) { return (this[`d${flip}`] ??= plain(HEAD + VS, DEPTH, { ...this.e.depthUniforms(), uEye: this.eye, uAxle: this.u.uAxle, uFlip: { value: flip } }, { side: THREE.DoubleSide })); }
-  geo(fine) { return (this.geos[fine] ??= build(this.B, fine)); }
+  geo(fine) { if (!this.geos[fine]) { const g = build(this.B, fine); this.geos[fine] = { position: [attribute(g.pos, 3)], aN: [attribute(g.nor, 4, true)], aCol: [attribute(g.col, 4, true)], aUv: [attribute(g.uv, 2)], idx: attribute(g.idx, 1) }; } return this.geos[fine]; }
   /** Copies of the model; A, B, E, F: place and turn, colour and chance, slope and lamps, for moving ones the way rolled, the front wheels' turn, how fast they spin and the indicators */
-  copies(fine, sphere, A, B, E, F) { const g = this.geo(fine); return geometry({ position: [g.pos, 3], aN: [g.nor, 4, true], aCol: [g.col, 4, true], aUv: [g.uv, 2], iA: [A, 4, false, true], iB: [B, 4, false, true], iE: [E, 4, false, true], ...(F ? { iF: [F, 4, false, true] } : {}) }, g.idx, sphere, A.length / 4); }
+  copies(fine, sphere, A, B, E, F) { const { idx, ...g } = this.geo(fine); return geometry({ ...g, iA: [A, 4, false, true], iB: [B, 4, false, true], iE: [E, 4, false, true], ...(F ? { iF: [F, 4, false, true] } : {}) }, idx, sphere, A.length / 4); }
 }
 
 /** Parked cars of one model: rows [x, y, z, yaw, r, g, b, chance] */

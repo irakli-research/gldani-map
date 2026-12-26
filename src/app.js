@@ -1,7 +1,7 @@
 // The application: one state object, one 3D world, and an interface that follows both.
 import { World } from './world/world.js';
 import { Ribbon, Ring, Fall } from './world/overlay.js';
-import { U } from './gfx/common.js';
+import { U, tier } from './gfx/common.js';
 import { QUALITY } from './gfx/engine.js';
 import { loadHydro, makeGeo } from './data.js';
 import { Transit } from './live/transit.js';
@@ -41,11 +41,11 @@ export class App {
   when(ms) { return when(ms, this.s.lang); }
 
   async build(step) {
-    const w = (this.w = new World($('#gl'), this.D, { quality: this.quality })), { d } = this; await w.build(step); this.e = w.e; w.fields; this.prepare(); this.transit = new Transit(d, this.geo, this.D.config?.transit); this.transit.cb = () => { this.syncFleet(); this.ui?.transit(); }; w.fleetFor(this.transit.list); w.props.halts.ask = (id) => this.transit.arrivals(id); this.search = new Search({ d, model: w.model, places: this.places, T, routes: this.transit.list });
+    const w = (this.w = new World($('#gl'), this.D, { quality: this.quality })), { d } = this; w.e.fell = () => this.fell?.(w.e); this.D.guard?.run(w.e.level); await w.build(step); this.e = w.e; w.fields; this.prepare(); this.transit = new Transit(d, this.geo, this.D.config?.transit); this.transit.cb = () => { this.syncFleet(); this.ui?.transit(); }; w.fleetFor(this.transit.list); w.props.halts.ask = (id) => this.transit.arrivals(id); this.search = new Search({ d, model: w.model, places: this.places, T, routes: this.transit.list });
     this.fall = new Fall(w.e, w.e.level ? 9000 : 3500); w.parts.push(this.fall); this.ring = new Ring(w.e, d.ground); this.lineBus = new Ribbon(w.e, d.ground); this.lineBack = new Ribbon(w.e, d.ground); this.border = new Ribbon(w.e, d.ground); this.planLine = { next: new Ribbon(w.e, d.ground), centre: new Ribbon(w.e, d.ground), reserve: new Ribbon(w.e, d.ground) }; this.labels = new Labels($('#text'), w); this.labels.lang = this.s.lang; this.maps = new Maps(this); this.paint = new Paint(this); this.s.year = today(); this.ghost = new Ghosts(w.e); prepareGrowth(this);
     this.rig = new Rig($('#gl'), w, { tap: (p) => this.tap(p), hover: (p) => (this.ptr = p), move: () => (this.viewed = performance.now()), grab: (on, b) => { $('#gl').style.cursor = on ? (b ? 'move' : 'grabbing') : ''; this.held = on; }, unfollow: () => this.follow(null), walk: (on) => this.walking(on) });
     const q = this.q, v = q.get('v')?.split(',').map(Number); Object.assign(w.view, START); w.view.z = d.ground(START.x, START.y); if (v?.length === 5 && v.every(Number.isFinite)) { this.rig.set({ x: v[0], y: v[1], dist: v[2], az: v[3], el: v[4] }, true); this.given = true; }
-    w.dogs.voice.on = store.get('gldani-sound') !== '0'; w.traffic.on = store.get('gldani-traffic') !== '0'; w.crowd.on = store.get('gldani-people') !== '0'; w.art = store.get('gldani-painted') !== '0'; this.ui = new Interface(this); w.cats.voice.on = w.dogs.voice.on; this.tip = new Tip($('#ui')); this.applyTime(true); this.syncFleet(); this.ui.all(); this.mode(this.s.mode, true); return this;
+    w.dogs.voice.on = store.get('gldani-sound') !== '0'; w.traffic.on = store.get('gldani-traffic') !== '0'; w.crowd.on = store.get('gldani-people') !== '0'; this.ui = new Interface(this); w.cats.voice.on = w.dogs.voice.on; this.tip = new Tip($('#ui')); this.applyTime(true); this.syncFleet(); this.ui.all(); this.mode(this.s.mode, true); return this;
   }
   /** Places get a height, the building they are in, and a spot on the outside of its wall */
   prepare() {
@@ -59,7 +59,6 @@ export class App {
 
   sound(on) { this.w.dogs.voice.on = this.w.cats.voice.on = on; store.set('gldani-sound', on ? '1' : '0'); }
   traffic(on) { this.w.traffic.on = on; store.set('gldani-traffic', on ? '1' : '0'); this.need = true; }
-  painted(on) { this.w.art = on; store.set('gldani-painted', on ? '1' : '0'); this.need = true; }
   passers(on) { this.w.crowd.on = on; store.set('gldani-people', on ? '1' : '0'); this.need = true; }
 
   // ---- time and weather
@@ -112,7 +111,7 @@ export class App {
 
   // ---- modes
   mode(m, first) {
-    const s = this.s, was = s.mode; s.mode = m; s.page = null; if (!first) { s.sel = null; s.md = 0; if (m !== 'transport') s.route = null; this.select(null); s.open = true; } if (was === 'rain' && m !== 'rain') { s.storm.on = false; this.applyTime(); } if (m === 'sun') this.sunMap(); this.maps.only = null; this.spot = null; s.yplay = false; if (m === 'build') loadWatch(this); else this.ghost.set(null); this.paint.apply(); this.lines(); this.setYear(m === 'build' && was === 'build' ? s.year : today()); if (m === 'rain') this.hydro(); this.ui.all(); this.need = true;
+    const s = this.s, was = s.mode; s.mode = m; s.page = null; if (!first) { s.sel = null; s.md = 0; if (m !== 'transport') s.route = null; this.select(null); s.open = true; } if (was === 'rain' && m !== 'rain') { s.storm.on = false; this.applyTime(); this.showWater(); this.dry(); } if (m === 'sun') this.sunMap(); this.maps.only = null; this.spot = null; s.yplay = false; if (m === 'build') loadWatch(this); else this.ghost.set(null); this.paint.apply(); this.lines(); this.setYear(m === 'build' && was === 'build' ? s.year : today()); if (m === 'rain') this.hydro(); this.ui.all(); this.need = true;
   }
   /** Dashed borders of the city plan's areas */
   plans(list) { for (const [k, r] of Object.entries(this.planLine)) r.set(list.filter((a) => a.kind === k).map((a) => [...a.ring, a.ring[0]]), { color: PLOT[k], width: 1.2, px: 3.2, flow: 2, alpha: 0.95 }); }
@@ -120,11 +119,16 @@ export class App {
   async setLayer(k) { const s = this.s; s.layer = k; this.maps.only = null; this.spot = null; this.mark = null; this.ring.set(null); if (MAPS.includes(k) && !this.maps.D[k]) { this.ui.panel(); try { await this.maps.load(k); } catch { s.layer = 'none'; this.ui.toast(this.t.loadFail); } if (s.layer !== k) return this.ui.panel(); } this.paint.apply(); this.ui.panel(); }
   sunDate() { const y = new Date(this.s.time).getUTCFullYear(), k = this.s.sunDay; return k === 3 ? new Date(this.s.time) : new Date(Date.UTC(y, [11, 2, 5][k], [21, 20, 21][k], 9)); }
   sunMap() { if (this.s.mode !== 'sun') return; if (this.s.sunOn) { this.w.fields.sunHours(this.sunDate(), this.e.level ? 15 : 25); } this.mark = null; this.ring.set(null); this.paint.apply(); this.need = true; }
-  async hydro() { if (this.sim || this.simBad) return this.sim; if (!Hydro.supported(this.e.r)) { this.simBad = true; this.ui.panel(); return null; } const d = await loadHydro(); this.sim = new Hydro(this.e.r, d); this.simD = d; const g = this.w.ground.gu; g.uWaterR.value.set(d.x0, d.y0, d.d, d.d); this.resetStorm(); this.ui.panel(); return this.sim; }
+  /** The model of the rain water; fetched once, and let go when one leaves the rain */
+  hydro() {
+    if (this.sim || this.simBad) return this.sim; if (!Hydro.supported(this.e.r)) { this.simBad = true; this.ui.panel(); return null; }
+    return (this.simP ??= loadHydro().then((d) => { if (this.s.mode !== 'rain') return null; this.sim = new Hydro(this.e.r, d); this.simD = d; const g = this.w.ground.gu; g.uWaterR.value.set(d.x0, d.y0, d.d, d.d); this.resetStorm(); this.ui.panel(); return this.sim; }).catch((x) => { console.warn('rain', x); this.ui.toast(this.t.loadFail); return null; }).finally(() => { this.simP = null; }));
+  }
+  dry() { if (!this.sim) return; this.w.ground.gu.uWater.value = null; this.sim.dispose(); this.sim = this.simD = this.bal = null; }
   stormMm() { const s = this.s.storm; return depth([2, 5, 10, 25, 50, 100, 300][s.T], [0.5, 1, 3, 6][s.D]); }
   resetStorm() { const s = this.s.storm; if (!this.sim) return; this.sim.reset({ mm: this.stormMm(), hours: [0.5, 1, 3, 6][s.D], amc: s.amc, drain: s.drain ? 10 : 0 }); s.on = false; s.falling = false; this.bal = null; this.mark = null; this.ring.set(null); this.showWater(); }
   showWater() { const g = this.w.ground.gu, on = this.s.mode === 'rain' && this.sim?.t > 0; g.uWaterK.value = on ? 1 : 0; g.uWaterM.value = this.s.storm.view; g.uWater.value = this.sim?.h[0].texture || null; this.need = true; }
-  async rain(on) { const sim = await this.hydro(); if (!sim) return; if (on && sim.t >= sim.end) this.resetStorm(); this.s.storm.on = on; this.applyTime(); this.ui.panel(); }
+  async rain(on) { const sim = await this.hydro(); if (!sim || sim !== this.sim) return; if (on && sim.t >= sim.end) this.resetStorm(); this.s.storm.on = on; this.applyTime(); this.ui.panel(); }
 
   // ---- years of building
   setYear(y) { const s = this.s; s.year = clamp(y, Y0, Y1); const past = s.mode === 'build' && s.year < today() - 0.3; if (past !== !!this.past) { this.past = past; for (const q of this.w.props.parked) q.off = past; this.w.shops.off = this.w.sign.off = this.w.lane.off = this.w.cats.off = this.w.traffic.off = this.w.crowd.off = past; if (this.w.yard) this.w.yard.off = past; this.syncFleet(); if (s.mode === 'build') this.paint.apply(); } U.uPast.value = past ? clamp((2006 - s.year) / 26, 0, 1) : 0; this.w.city.year(past ? s.year : null); growthTick(this); this.need = true; }
@@ -152,7 +156,7 @@ export class App {
   tick(t, dt) {
     const { s, rig, w, e } = this; if (document.hidden) return false; if (s.live && t - (this.lt || 0) > 20000) { this.lt = t; s.time = Date.now(); this.applyTime(); this.ui.time(); } if (s.playing) { s.time += Math.min(dt, 100) * 1500; if (t - (this.pt || 0) > 66) { this.pt = t; this.applyTime(); this.ui.time(); } }
     if (s.yplay) { s.year = Math.min(s.year + (Math.min(dt, 100) / 1000) * 2.7, Y1); if (s.year >= today()) { s.yplay = false; s.year = today(); } this.setYear(s.year); }
-    rig.tick(t); const busy = rig.busy || !!rig.walk || t - rig.moved < 350, storm = s.storm.on && s.mode === 'rain'; if (storm) this.runStorm(t); const near = w.view.dist < 1400, cars = w.traffic.on && !w.traffic.off, life = this.fleetMode === 'live' || near || (cars && w.view.dist < 6000) || this.fall.k > 0 || this.lineBus.moving || this.ring.on, close = (w.dogs?.on && w.dogs.near < 90) || (w.cats.on && w.cats.near < 75) || (w.people?.on && w.people.near < 75) || (w.leaves?.on && w.leaves.near < 120) || (cars && w.traffic.near < 170) || (w.crowd.on && w.crowd.near < 60), gap = busy || s.playing || s.yplay || this.fade || storm ? 0 : this.need || e.dirty ? 0 : life ? (close ? 14 : near || cars ? 30 : 48) : 1e9; const [l, r2] = this.ui.pads(), k = clamp(dt / 160); e.pad[0] = Math.abs(l - e.pad[0]) < 0.002 ? l : lerp(e.pad[0], l, k); e.pad[1] = Math.abs(r2 - e.pad[1]) < 0.002 ? r2 : lerp(e.pad[1], r2, k); const moving = e.pad[0] !== l || e.pad[1] !== r2; if (!moving && t - (this.drawn || 0) < gap) return false; this.draw(t, dt); if ((busy || close) && !s.playing) e.adapt(dt); return true;
+    rig.tick(t); const busy = rig.busy || !!rig.walk || t - rig.moved < 350, storm = s.storm.on && s.mode === 'rain'; if (storm) this.runStorm(t); const near = w.view.dist < 1400, cars = w.traffic.on && !w.traffic.off, life = this.fleetMode === 'live' || near || (cars && w.view.dist < 6000) || this.fall.k > 0 || this.lineBus.moving || this.ring.on, close = (w.dogs?.on && w.dogs.near < 90) || (w.cats.on && w.cats.near < 75) || (w.people?.on && w.people.near < 75) || (w.leaves?.on && w.leaves.near < 120) || (cars && w.traffic.near < 170) || (w.crowd.on && w.crowd.near < 60), gap = busy || s.playing || s.yplay || this.fade || storm ? 0 : this.need || e.dirty ? 0 : life ? (close || (near && !tier.lean) ? 14 : near || !tier.lean ? 30 : t - rig.moved > 4000 ? 90 : 48) : 1e9; e.quiet = !!rig.walk || (!this.held && !rig.busy && t - rig.moved > 450); const [l, r2] = this.ui.pads(), k = clamp(dt / 160); e.pad[0] = Math.abs(l - e.pad[0]) < 0.002 ? l : lerp(e.pad[0], l, k); e.pad[1] = Math.abs(r2 - e.pad[1]) < 0.002 ? r2 : lerp(e.pad[1], r2, k); const moving = e.pad[0] !== l || e.pad[1] !== r2; if (!moving && t - (this.drawn || 0) < gap) return false; this.draw(t, dt); if ((busy || close) && !s.playing) e.adapt(dt, !this.held); return true;
   }
   draw(t, dt = 16) {
     const { s, w, e, rig } = this; this.drawn = t; this.need = false; const list = this.vehicles(performance.now()), sel = s.sel?.kind === 'vehicle' ? s.sel.id : null, drawn = w.fleet.update(list, t, sel, w.eye); this.hover(); e.moving = rig.busy; w.frame(t); { const g = this.tip.g; this.tip.draw(performance.now(), g && w.cats.tip(g), e.W, e.H); } if (sel && t - (this.vt || 0) > 900) { this.vt = t; this.ui.vehicle(drawn.find((v) => v.id === sel)); } this.ui.ride(rig.walk?.bike); if (rig.walk && t - (this.wt || 0) > 500) { this.wt = t; this.ui.walkStreet(this.streetHere()); } if (t - (this.ct || 0) > 80) { this.ct = t; this.ui.compass(); } if (rig.moved > (this.hm || 0) && !rig.busy) { this.hm = performance.now(); this.hash(); this.ui.moved(); }
