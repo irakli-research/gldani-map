@@ -82,7 +82,7 @@ vec3 nearLight(vec3 p, vec3 n){ vec3 c = vec3(0.); for (int i = 0; i < 2; i++) {
 vec3 lampLight(vec3 p, vec3 n){ if (uNight < .02) return vec3(0.); vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); return max(e.x,e.y) > .5 ? vec3(0.) : lampOn(texture(uLampT,q), n, p.z-texture(uAO,q).b)+nearLight(p,n); }
 /** Light from the surroundings on a surface: sky as far as it is seen from this side, sunlit walls, the ground in front. open: share of the sky */
 vec3 around(vec3 p, vec3 n, float ao, out float open){ vec3 sky = irradiance(n); sky = mix(sky, vec3(dot(sky,vec3(.3,.5,.2))), .12); vec2 q = (p.xy+n.xy*uGiS.x*.55-uBoard.xy)/uBoard.zw, e = abs(q-.5); float dn = .5-.5*n.z; open = 1.; if (max(e.x,e.y) > .5) return sky*ao+uGroundCol*dn*(.35+.65*ao);
-  vec4 G = texture(uAO,q); G.r *= sqrt(G.r); float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,14.,h)); vec3 c = uNight < .02 ? vec3(0.) : lampOn(texture(uLampT,q),n,h)+nearLight(p,n);
+  vec4 G = texture(uAO,q); G.r *= G.r; float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,14.,h)); vec3 c = uNight < .02 ? vec3(0.) : lampOn(texture(uLampT,q),n,h)+nearLight(p,n);
   if (n.z > .93) { if (h < 40.) c += texture(uGiA,vec2(q.x,y)).rgb*(.10+.45*(1.-au))*(1.-high)*(1.-uPast)*ao; s = au; } // level surfaces need neither the sides nor the ground
   else { if (high < 1.) { float t = clamp((h-GI0)/(GI1-GI0),0.,1.); vec4 A = texture(uGiA,vec2(q.x,y+(t > .5 ? .5 : 0.))), B = texture(uGiB,vec2(q.x,y+(t > .5 ? .5 : 0.)));
       if (t > .02 && t < .98) { float o = t > .5 ? 0. : .5, k = t > .5 ? 1.-t : t; A = mix(A,texture(uGiA,vec2(q.x,y+o)),k); B = mix(B,texture(uGiB,vec2(q.x,y+o)),k); }
@@ -94,7 +94,7 @@ vec3 envBRDF(vec3 f0, float r, float nv){ vec4 c = r*vec4(-1.,-.0275,-.572,.022)
 /** Outgoing light of a surface. ao: sky visibility, sun: sun visibility (0-1) */
 vec3 shade(vec3 alb, vec3 n, vec3 p, float rough, float metal, float ao, float sun){
   vec3 vw = normalize(uCam-p); float nl = max(dot(n,uSunDir),0.), nv = max(dot(n,vw),.02); vec3 f0 = mix(vec3(.04), alb, metal), d = alb*(1.-metal);
-  float open; vec3 amb = around(p,n,ao,open), key = uSunCol*nl*sun*mix(1.,open*ao,.35); vec3 e = key+amb; soft_ = dot(amb,vec3(.3,.59,.11))/max(dot(e,vec3(.3,.59,.11)),1e-6);
+  float open; vec3 amb = around(p,n,ao,open), key = uSunCol*nl*sun*mix(1.,open*ao,.45); vec3 e = key+amb; soft_ = dot(amb,vec3(.3,.59,.11))/max(dot(e,vec3(.3,.59,.11)),1e-6);
   vec3 h = normalize(vw+uSunDir); float a = max(rough*rough,.004), D = ggx(max(dot(n,h),0.),a), vis = .25/mix(nl*nv, 1., .5+.5*a); vec3 F = f0+(1.-f0)*pow(1.-max(dot(vw,h),0.),5.);
   vec3 r = reflect(-vw,n); vec3 env = mix(uGroundCol*1.5, rough > .74 ? irradiance(vec3(r.xy,abs(r.z))) : skyAt(vec3(r.xy,abs(r.z)+.02), rough*6.), smoothstep(-.12,.1,r.z));
   return d*e+min(D*vis,40.)*F*uSunCol*nl*sun*PI*.32+env*envBRDF(f0,rough,nv)*ao*(.25+.75*open); }

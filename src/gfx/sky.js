@@ -67,7 +67,7 @@ void main(){ vec4 q = uInv*vec4(vP,1.,1.); vec3 d = normalize(q.xyz/q.w-uCam); v
     U.uSunDir.value.set(...key); U.uSunCol.value.set(...col); U.uNight.value = night; this.du.uCover.value = cover; this.du.uSunDisc.value.set(...sun.map((v) => v * (alt > -1.5 ? 1 : 0))); this.du.uMoon.value.set(...m, moonUp); this.du.uAmb.value.copy(this.up).multiplyScalar(0.33);
     const g = this.up.clone().multiplyScalar(0.85).add(new THREE.Vector3(...col).multiplyScalar(Math.max(key[2], 0))); U.uGroundCol.value.set(g.x * 0.2, g.y * 0.19, g.z * 0.165).multiplyScalar(1 + 1.2 * U.uSnow.value);
     const vis = clamp(w?.vis ?? 26000, 250, 36000); U.uFog.value.set(1.15 / vis, 0, 0, 40);
-    const lum = 0.32 * (0.3 * g.x + 0.59 * g.y + 0.11 * g.z); this.open = expose(lum); this.shade = inShade(this.up.toArray(), this.open); this.exposure ??= this.open; this.L = L; this.night = night; return this;
+    const lum = 0.32 * (0.3 * g.x + 0.59 * g.y + 0.11 * g.z); this.open = expose(lum) * (1 - 0.18 * U.uSnow.value); this.shade = inShade(this.up.toArray(), this.open); this.exposure ??= this.open; this.L = L; this.night = night; return this;
   }
   /** Thin haze takes part of the sun's beam and gives it back from the whole sky, more from the sun's side. Shadows stay open with it, and every plane has a tone of its own. Returns what is left of the beam */
   veil(col, key) {

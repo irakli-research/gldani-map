@@ -2,7 +2,7 @@
 import { U } from '../gfx/common.js';
 const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 /** Exposure for a mean luminance: bright days are held back, nights lifted, dusk in between */
-export const expose = (lum) => 0.395 / (lum ** 0.8 * 0.62 + 0.022);
+export const expose = (lum) => (0.36 + 0.14 * smooth(0.02, 0.4, lum)) / (lum ** 0.8 * 0.62 + 0.022);
 /** What a cloud leaves of the sun at a place: cloudShade() of the shaders, for the eye */
 export function cloudAt(x, y, S = U.uCloudS.value, s = U.uSunDir.value, noise = U.uNoise.value?.image) {
   if (S.x < 0.01 || !noise) return 1; const { data, width: n } = noise, u = ((x + (s.x / Math.max(s.z, 0.12)) * 900) * 0.00041 + S.y) * n - 0.5, v = ((y + (s.y / Math.max(s.z, 0.12)) * 900) * 0.00041 + S.z) * n - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
