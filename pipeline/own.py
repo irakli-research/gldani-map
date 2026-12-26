@@ -3,7 +3,7 @@ import gzip, json, sys
 from pathlib import Path
 import numpy as np
 from common import pack, shapes
-from models import BLOCKS, KNOWN, OWN, RING, SHAPE, TOLD, block, entry, height, told
+from models import BLOCKS, KNOWN, OWN, RING, SHAPE, TOLD, block, entry, height, told, shore
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'public/data')
 
@@ -27,6 +27,8 @@ for k, m in enumerate(S['md']):
     a = G['b_md'] == k + 1; b_ = a & (G['b_kind'] == 1); fl = G['b_floors'][b_].astype(float)
     m.update(blocks=int(b_.sum()), floors=round(float(np.average(fl, weights=area[b_])), 1), top=int(fl.max()), far=round(float((area * G['b_floors'])[a].sum()) / m['ha'] / 1e4, 2))
 S['meta']['height_src'] = {str(k): int(v) for k, v in zip(*np.unique(G['b_src'], return_counts=True))}
+for l in S['lakes']:
+    r = l['ring'] = shore(l['ka'], l['ring']); l['ha'] = round(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, [*r[1:], r[0]]))) / 2e4, 1)
 for way in TOLD: i = str(int(np.flatnonzero(G['b_osm'] == way)[0])); B['b'][i] = told(way, B['b'].get(i, {}))
 (OUT / 'blocks.json').write_text(json.dumps(B, ensure_ascii=False, separators=(',', ':')))
 pack(OUT / 'gldani.bin.gz', G); (OUT / 'gldani.json').write_text(json.dumps(S, ensure_ascii=False, separators=(',', ':')))

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { hash } from '../util.js';
 import { festive } from './festive.js';
 import { material, plain, HEAD, geometry } from '../gfx/common.js';
+import { mirrored } from '../gfx/mirror.js';
 import { chunks } from './buildings.js';
 import * as G from './facadeGL.js';
 
@@ -15,7 +16,7 @@ export class City {
   constructor(engine, M, shared = {}) {
     this.e = engine; this.M = M; const F = (d, w, h, type, fmt) => { const t = new THREE.DataTexture(d, w, h, fmt || THREE.RGBAFormat, type); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
     this.paintData = new Uint8Array(256 * Math.ceil(M.count / 256) * 4); this.u = { uInfo: { value: F(M.info, M.TW, M.TH, THREE.FloatType) }, uCells: { value: F(M.cells, M.AW, M.AH, THREE.UnsignedByteType) }, uPaint: { value: F(this.paintData, 256, this.paintData.length / 1024, THREE.UnsignedByteType) }, uBalcR: { value: 900 }, uDim: shared.uDim || { value: 0 }, uCut: { value: new THREE.Vector4(0, 0, 0, 0) }, uYear: { value: 1e4 }, uYr: { value: F(new Float32Array(256 * Math.ceil(M.count / 256) * 4), 256, Math.ceil(M.count / 256), THREE.FloatType) } };
-    const mat = (this.mat = material(G.WALL_VS, G.WALL_FS, this.u)), dep = plain(HEAD + G.DEPTH_VS, G.DEPTH_FS, engine.depthUniforms(this.u)); this.solids = chunks(M).map((g) => engine.add(g, mat, { depth: dep, order: 1 }));
+    const mat = (this.mat = material(G.WALL_VS, G.WALL_FS, this.u)), dep = plain(HEAD + G.DEPTH_VS, G.DEPTH_FS, engine.depthUniforms(this.u)); this.solids = chunks(M).map((g) => mirrored(engine.add(g, mat, { depth: dep, order: 1 })));
     const S = { side: THREE.DoubleSide }, bm = material(G.BALC_VS, G.BALC_FS, this.u, S), bd = plain(HEAD + G.BALC_VS, G.BALC_DEPTH_FS, engine.depthUniforms(this.u), S), tm = material(G.BITS_VS, G.BITS_FS, this.u, S); this.sets = [];
     const B = boxGeo([[-0.5, 0, 0, 0.5, 1, 1, 0, 'udlrf'], [-0.5, 0, 0, 0.5, 1, 1, 1, 'lrf'], [-0.53, 0, 0, 0.53, 1.06, 1, 2, 'udlrf']]), ac = boxGeo([[-0.4, 0.06, 0, 0.4, 0.3, 0.55, 0, 'udlrf']]), cl = boxGeo([[-0.5, 0, -1, 0.5, 0, 0, 2, 'f']]), po = boxGeo([[-1.5, 0, 2.55, 1.5, 1.7, 2.72, 3, 'udlrf'], [-1.35, 1.45, -1, -1.2, 1.6, 2.55, 3, 'lrfb'], [1.2, 1.45, -1, 1.35, 1.6, 2.55, 3, 'lrfb'], [-1.5, 0, -1, 1.5, 1.7, 0, 3, 'ulrf']]);
     this.inst(M.inst.balc, B, bm, bd, 900, (r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]]); this.inst(M.inst.ac, ac, tm, null, 260, (r) => [r[0], r[1], r[2], r[3], 1, 1, 1, 0, r[4] * 5 % 1, 0, 0]); this.inst(M.inst.dish, dish(), tm, null, 320, (r) => [r[0], r[1], r[2], r[3], r[4], 1, 1, 0, 0, 0, 0]); this.inst(M.inst.cloth, cl, tm, null, 260, (r) => [r[0], r[1], r[2], r[3], r[4], 1, 1, 0, r[5], 0, 0]); this.inst(M.inst.porch, po, tm, plain(HEAD + G.BITS_VS, G.DEPTH_FS, engine.depthUniforms(this.u), S), 320, (r) => [r[0], r[1], r[4], r[3], Math.max(r[4] - r[2], 0.15), 1, 1, 0, r[5], 0, 0]); this.fairy(M.inst.balc);

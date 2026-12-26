@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
 import { U, material, plain, HEAD, LIGHT, geometry } from '../gfx/common.js';
+import { mirrored } from '../gfx/mirror.js';
 import { hex, clamp } from '../util.js';
 import { EARTH } from '../yard/place.js';
 import { FIELD_FS, STRIP_FS, field, strip as lane } from '../lane/place.js';
@@ -83,7 +84,7 @@ export class Ground {
     for (let tj = 0; tj < ny - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) { // tiles, so that only what is in view is drawn
       const w = Math.min(T, nx - 1 - ti) + 1, h = Math.min(T, ny - 1 - tj) + 1, p = new Float32Array(w * h * 3), n = new Float32Array(w * h * 3), ix = []; let lo = 1e9, hi = -1e9;
       for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 3) { const I = ti + i, J = tj + j, v = at(I, J), dx = (at(I + 1, J) - at(I - 1, J)) / (2 * D), dy = (at(I, J + 1) - at(I, J - 1)) / (2 * D), l = Math.hypot(dx, dy, 1); p.set([x0 + I * D, y0 + J * D, v], k); n.set([-dx / l, -dy / l, 1 / l], k); lo = Math.min(lo, v); hi = Math.max(hi, v); if (i < w - 1 && j < h - 1) { const a = j * w + i; ix.push(a, a + 1, a + w + 1, a, a + w + 1, a + w); } }
-      const cx = x0 + (ti + w / 2) * D, cy = y0 + (tj + h / 2) * D; e.add(geometry({ position: [p, 3], normal: [n, 3] }, new Uint32Array(ix), [cx, cy, (lo + hi) / 2, Math.hypot(w * D, h * D, hi - lo) / 2 + 5]), mat, { depth: dep, maps: [true, true, true], order: 5 });
+      const cx = x0 + (ti + w / 2) * D, cy = y0 + (tj + h / 2) * D; mirrored(e.add(geometry({ position: [p, 3], normal: [n, 3] }, new Uint32Array(ix), [cx, cy, (lo + hi) / 2, Math.hypot(w * D, h * D, hi - lo) / 2 + 5]), mat, { depth: dep, maps: [true, true, true], order: 5 }));
     } this.mat = mat; void ctx;
   }
   /** Repaints the maps whose window no longer fits: `dir` is where the camera looks, `far` how far the target is on the ground. One per frame while moving, all when `force` */

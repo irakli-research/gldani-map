@@ -10,6 +10,12 @@ BUILT = {1247791909: 12, 1343570509: 11}
 BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 64959540: 9, 292573628: 9, 292573640: 9, 292677722: 9, 293014461: 9, 293014465: 9, 377885349: 9, 377885350: 9, 377885361: 9, 377885362: 9,
           476042082: 9, 476042083: 16, 476042086: 16, 482731960: 5, 482731961: 5, 482731962: 5, 482731963: 5, 836413560: 9, 836413561: 9, 836413564: 9, 836413569: 9, 836413571: 9, 836413572: 9, 836413575: 9, 1061630094: 9, 1213808183: 9}
 KNOWN = {292695074, 292695076}
+# Lake shores that OpenStreetMap draws over the path beside them: from which corner to which, and the water's edge on satellite pictures between the two
+SHORE = {'პატარა ტბა': ((-246.1, 860.8), (-436.2, 813.6), [(-272, 834.5), (-286, 820.5), (-297, 813.5), (-318, 812), (-345, 811.5), (-372, 812.5), (-400, 814), (-420, 814.5)])}
+
+def shore(name, ring):
+    if name not in SHORE: return ring
+    a, b, new = SHORE[name]; near = lambda p: min(range(len(ring)), key=lambda i: math.dist(ring[i], p)); i, j = near(a), near(b); ring = [*ring[i:], *ring[:i]]; return [ring[0], *([x, y] for x, y in new), *ring[(j - i) % len(ring):]]
 # Facts on buildings at the south-eastern edge of the frame (edge.py), where the map says less than photographs do
 SITE = lambda floors: dict(kind=12, floors=floors, src=7, info=dict(y0=2025, y1=2028, y_c='stated', project='gldani_inn', status='building'))  # what stood in the last photograph; more to come
 EDGE = {587717099: dict(kind=7, floors=2, h=16.0, src=7), 1071336223: dict(kind=7, floors=1, h=6.6, src=7), 1073373811: dict(kind=7, floors=2, h=10.6, src=7), 1073373812: dict(kind=7, floors=3, h=10.2, src=7),

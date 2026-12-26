@@ -1,14 +1,14 @@
 """Builds public/data/gldani.{bin.gz,json}: everything the drawing needs, in board coordinates."""
 import collections, gzip, json, re, time
 import numpy as np
-from shapely.geometry import LineString, MultiLineString, Point
+from shapely.geometry import LineString, MultiLineString, Point, Polygon
 from shapely.ops import linemerge, unary_union
 from shapely.prepared import prep
 from scipy.ndimage import gaussian_filter as gf, maximum_filter, map_coordinates
 from common import *
 import heights as H, terrain as T
 from match import CARS, follow, graph
-from models import BLOCKS, BUILT, KNOWN, OWN, RING, SHAPE, entry, footprint, height
+from models import BLOCKS, BUILT, KNOWN, OWN, RING, SHAPE, entry, footprint, height, shore
 
 t0 = time.time(); OUT = os.path.join(HERE, '..', 'public', 'data')
 allj, relj = load('all'), load('rel'); STAMP = allj['osm3s']['timestamp_osm_base']
@@ -90,7 +90,7 @@ for ci, (name, rule) in enumerate(AREA):
             gnd[name].append(p); rs = [p.exterior, *p.interiors]; ac.append(ci); ar.append(len(rs))
             for q in rs: c = np.array(q.coords)[:-1]; arn.append(len(c)); av.append(c)
 sect['a_class'], sect['a_rings'], sect['a_rn'], sect['a_xy'] = np.array(ac, 'u1'), np.array(ar, 'u2'), np.array(arn, 'u2'), num(np.concatenate(av), 10, 'i2'); strings['areas'] = [a[0] for a in AREA]
-lakes = {n: max((poly(e) for e in osm if e['tags'].get('name') == n and 'geometry' in e), key=lambda p: p.area) for n in ('დიდი ტბა', 'პატარა ტბა')}
+lakes = {n: Polygon(shore(n, [list(c) for c in max((poly(e) for e in osm if e['tags'].get('name') == n and 'geometry' in e), key=lambda p: p.area).exterior.coords[:-1]])) for n in ('დიდი ტბა', 'პატარა ტბა')}
 
 # ---- streets
 RC = ['trunk primary motorway', 'secondary', 'tertiary primary_link secondary_link trunk_link tertiary_link', 'residential unclassified living_street', 'service', 'pedestrian', 'track', 'footway cycleway', 'steps', 'path']
