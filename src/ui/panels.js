@@ -5,7 +5,7 @@ import { icon, num, btn, seg, check, range, rows, figures, h, led, item, badge, 
 import { GROUPS } from './icons.js';
 import { openAt } from './hours.js';
 import { dayChart, yearChart, sunChart, shareBar } from './charts.js';
-import { placeItem, projectRow, timeline, photoFigure, srcLine, zoneRows } from './cards.js';
+import { placeItem, projectRow, timeline, heritage, photoFigure, srcLine, zoneRows } from './cards.js';
 import { wxText } from '../i18n.js';
 import { sunAt, sunTimes } from '../sky.js';
 import { cut, drawCut, SPAN } from './section.js';
@@ -19,6 +19,7 @@ const dayStart = (ms) => Math.floor((ms + 4 * HOUR) / 864e5) * 864e5 - 4 * HOUR,
 const PAGES = {
   numbers: (app) => app.facts.facts.map((f) => el('div', { class: 'fact' }, el('b', { class: 'fv' }, f.value == null ? app.t.x.planned : typeof f.value === 'number' ? num(f.value, 2) : f.value.split('-').reverse().join('.'), f.unit && !/USD/.test(f.unit) ? ` ${app.ka ? { 'km²': 'კმ²', km: 'კმ', '%': '%' }[f.unit] || f.unit : f.unit === 'მლნ ტ' ? 'M t' : f.unit}` : f.unit ? ' $' : ''), el('p', {}, app.nm(f), el('small', {}, ` ${f.date?.split('-').reverse().join('.')}`)), (app.ka ? f.note_ka : f.note_en) ? note((app.ka ? f.note_ka : f.note_en) + '.') : null, srcLine(app, f.src))),
   history: (app) => timeline(app, app.facts.timeline), projects: (app) => el('div', { class: 'list' }, app.facts.projects.map((p) => projectRow(app, p))),
+  heritage: (app) => heritage(app, app.facts.heritage),
   works: (app) => { const w = app.facts.works_2026; return [rows(Object.entries(app.t.works).map(([k, l]) => [l, w[k] && num(w[k])])), srcLine(app, w.src)]; },
   photos: (app) => el('div', { class: 'gal' }, app.photos.map((f) => photoFigure(app, f))),
   nature: (app) => { const S = app.facts.species, by = {}; for (const q of S.list) (by[q.group] ??= []).push(q); return [Object.entries(by).map(([g, l]) => [h(app.t.x.group[g] || g, el('em', {}, num(l.length))), el('div', { class: 'list' }, l.map((q) => item({ lead: null, title: (app.ka && q.ka) || q.sci, sub: app.ka && q.ka ? el('i', {}, q.sci) : null, end: app.t.x.species(num(q.n)), href: q.url })))]), srcLine(app, S.src)]; },
@@ -32,7 +33,7 @@ export const PANEL = {
   district(app) {
     const { t, d } = app, M = app.w.model.list; if (app.s.page) return PAGES[app.s.page](app);
     return [el('div', { class: 'intro' }, el('p', {}, t.d.about)), figures([[num(M.length), t.d.buildings], [num(M.filter((b) => b.kind === 1).length), t.d.blocks], [num(app.w.st.v_xy.length / 2), t.d.trees], [num(app.places.length), t.d.placesN]]), h(t.d.mds), el('div', { class: 'mds' }, d.md.map((m, i) => ({ m, i })).sort((a, b) => ord(a.m.ka) - ord(b.m.ka)).map(({ m, i }) => el('button', { type: 'button', onclick: () => app.select({ kind: 'md', id: i + 1 }, true), 'aria-label': t.md(m.ka) }, el('b', {}, app.nm(m)), el('small', {}, `${num(m.blocks)} ${app.ka ? 'კორპ.' : 'blocks'}`)))),
-      el('div', { class: 'list nav' }, sect(app, ['numbers', 'info'], t.d.numbers, app.facts.facts.length), sect(app, ['history', 'clock'], t.d.history, app.facts.timeline.length), sect(app, ['projects', 'tool'], t.d.projects, app.facts.projects.length), sect(app, ['works', 'gear'], t.d.works), sect(app, ['photos', 'camera'], t.d.photos, app.photos.length), sect(app, ['nature', 'tree'], t.d.nature, app.facts.species.list.length), sect(app, ['climate', 'cloud'], t.d.climate), sect(app, ['quakes', 'cut'], t.d.quakes, app.facts.earthquakes.list.length), sect(app, ['sources', 'doc'], t.d.sources))];
+      el('div', { class: 'list nav' }, sect(app, ['numbers', 'info'], t.d.numbers, app.facts.facts.length), sect(app, ['history', 'clock'], t.d.history, app.facts.timeline.length), sect(app, ['heritage', 'church'], t.d.heritage, app.facts.heritage.churches.length + app.facts.heritage.sites.length), sect(app, ['projects', 'tool'], t.d.projects, app.facts.projects.length), sect(app, ['works', 'gear'], t.d.works), sect(app, ['photos', 'camera'], t.d.photos, app.photos.length), sect(app, ['nature', 'tree'], t.d.nature, app.facts.species.list.length), sect(app, ['climate', 'cloud'], t.d.climate), sect(app, ['quakes', 'cut'], t.d.quakes, app.facts.earthquakes.list.length), sect(app, ['sources', 'doc'], t.d.sources))];
   },
   places(app) {
     const { t, s, places } = app, N = {}; for (const p of places) N[p.cat] = (N[p.cat] || 0) + 1; const set = (cs, on) => { for (const c of cs) on ? s.cats.add(c) : s.cats.delete(c); app.ui.panel(); app.need = true; }, v = app.w.view, near = places.filter((p) => (s.cats.size ? s.cats.has(p.cat) : !p.minor && app.nm(p)) && (!s.openNow || openAt(p.hours, s.time)?.open)).map((p) => [Math.hypot(p.x - v.x, p.y - v.y), p]).sort((a, b) => a[0] - b[0]).slice(0, 40);

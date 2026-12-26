@@ -54,6 +54,10 @@ test('opening hours: nights, days off and round the clock', () => {
   const at = (s) => +new Date(`${s}+04:00`); assert.ok(openAt('24/7', at('2026-12-25T03:00')).always); assert.equal(openAt('Mo-Fr 09:00-18:00', at('2026-12-25T10:00')).until, '18:00'); assert.equal(openAt('Mo-Fr 09:00-18:00', at('2026-12-26T10:00')).open, false); assert.equal(openAt('Mo-Su 18:00-02:00', at('2026-12-26T01:00')).open, true); assert.equal(parseHours('call us'), null); assert.ok(weekText('Mo-Fr 09:00-18:00', 'ka').length);
 });
 test('street surfaces and furniture sit on the board', () => { for (const k of ['s_xy', 'l_xy', 'c_xy', 'w_xy', 'v_xy', 'f_xy']) { assert.ok(st[k].length > 100, k); assert.ok(st[k].every((v) => Number.isFinite(v) && Math.abs(v) < 4000), k); } });
+test('heritage: the church inside the frame is on the map, and no settlement or burial ground gives its place away', () => {
+  const H = facts.heritage; assert.equal(H.churches.length, 3); assert.equal(H.sites.length, 12); assert.ok(sources[H.src]); for (const q of [...H.churches, ...H.sites]) for (const k of ['ka', 'en', 'when_ka', 'when_en', 'text_ka', 'text_en']) assert.ok(q[k], `${q.id} ${k}`);
+  for (const q of H.churches) if (q.place) assert.ok(places.some((p) => p.id === q.place)); for (const q of H.sites) assert.ok(!['x', 'y', 'at', 'place'].some((k) => k in q), q.en);
+});
 test('what is cited has a source, and photos carry their author and licence', () => {
   const ids = (o, out = new Set()) => { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) k === 'src' ? [v].flat().forEach((q) => typeof q === 'string' && out.add(q)) : ids(v, out); return out; }; for (const f of ['district', 'places', 'blocks', 'transport', 'construction']) for (const id of ids(json(f))) assert.ok(sources[id], `${f}: ${id}`); for (const s of Object.values(sources)) assert.ok(s.title && (s.url || s.offline) && s.licence, s.title);
   assert.equal(sources.user_photos, undefined); for (const p of json('photos')) { assert.ok(p.author && p.licence, p.id); assert.ok(p.file ? has(`photos/${p.file}`) : /^https:/.test(p.remote) && /^https:/.test(p.page), p.id); }
