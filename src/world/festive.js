@@ -1,4 +1,4 @@
-// The Christmas lights on the poles of the main streets: an angel blowing a trumpet, bent from steel and rope light, as it hangs in Tbilisi from the holidays to the end of January.
+// The Christmas lights on the poles of the main street: an angel blowing a trumpet, bent from steel and rope light, as it hangs in Tbilisi from the holidays to the end of January.
 import { Kit, M, Scatter } from './kit.js';
 import { hash } from '../util.js';
 
@@ -38,4 +38,8 @@ export function angel(lod) {
   return k;
 }
 /** Hangs one on every second pole, as on the photographs: rows as in Scatter */
+/** The main street, its two one-way sides between the microdistricts: Khizanishvili and Vekua streets from the metro to the lakes road (centre lines, OpenStreetMap) */
+const MAIN = [[[-131.2, -1610.3], [-128.8, -1552.3], [-131.9, -1404.3], [-128.3, -1383.8], [-121.2, -772.6], [-121.6, -657.7], [-113.9, -245.3], [-110.1, -224.1], [-97.8, -189.5], [146.3, 284.6], [173.2, 343.9], [182.2, 381.5], [184.1, 398.7], [184.7, 501], [181.6, 705.1], [184.2, 898.5], [182.2, 916.5], [139.6, 1061.8]], [[-115.7, -1617.4], [-67.8, -1526.6], [-21.4, -1420.7], [-18.6, -1400.7], [-15.9, -1325.4], [-7.6, -651.7], [-7.4, -287.4], [-2.1, -252.8], [12.1, -214.5], [265.7, 278.1], [275.1, 297.4], [286.2, 330.2], [296, 401.7], [294.3, 918.6], [296.6, 939.1], [333.8, 1061.9]]];
+/** Does a pole stand on the main street? Not one that belongs to a street off it */
+export const onMain = (x, y) => MAIN.some((L) => L.some((b, i) => { if (!i) return false; const a = L[i - 1], u = b[0] - a[0], v = b[1] - a[1], t = ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v); return t >= 0 && t <= 1 && Math.abs((x - a[0]) * v - (y - a[1]) * u) / Math.hypot(u, v) < 9; }));
 export const hang = (e, rows) => new Scatter(e, [[angel(0), 62], [angel(1), 210], [angel(2), 900]], rows, { size: 260, shadow: false, order: 3 });

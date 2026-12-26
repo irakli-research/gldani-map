@@ -100,7 +100,7 @@ People on the streets (`src/crowd/`): they walk along pavements, footways and ya
 
 Light between the buildings (`src/gfx/bounce.js`): once per change of sun or weather, on a 4 m grid, the app works out how much sky each place sees and from which side, and what the sunlit ground and walls throw back; a frame only reads the result. At night every street lamp, entrance lamp and shop window lights its own surroundings, with the shadows of the buildings. Which entrances and houses have a lamp is by rule, not surveyed. Under broken clouds the shadows of clouds drift over the district; where exactly they lie is not measured.
 
-From 15 December to 31 January Christmas lights are up (`src/world/festive.js`): an angel with a trumpet on every second tall pole of the main streets, shaped after the real decoration, and strings of lamps on about one balcony in sixteen. Which poles and which balconies is by rule, not surveyed.
+From 15 December to 31 January Christmas lights are up (`src/world/festive.js`): an angel with a trumpet on every second tall pole of the main street (Khizanishvili and Vekua streets, its two one-way sides between the microdistricts), shaped after the real decoration, and strings of lamps on about one balcony in sixteen. Which poles and which balconies is by rule, not surveyed.
 
 Shop fronts (`src/shops/`) stand only where the map has a shop, pharmacy, café, bank or similar, on the nearest outer wall of its building. A sign carries the place's own name from OpenStreetMap in one plain lettering, or only the trade where no name is mapped; no trade marks are drawn. Look, goods and colours follow the trade, not the real shop. Lights and shutters follow the opening hours where they are known and the usual hours of the trade otherwise.
 

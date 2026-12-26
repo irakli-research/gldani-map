@@ -4,7 +4,7 @@ import { U, material, plain, HEAD, geometry } from '../gfx/common.js';
 import { Scatter } from './kit.js';
 import { FURNITURE, farLamp } from './models.js';
 import { BODY, BUS } from '../cars/form.js'; import { drawCar, drawVan } from '../cars/sheet.js'; import { Model, Parked } from '../cars/cars.js';
-import { hang, festive } from './festive.js';
+import { hang, festive, onMain } from './festive.js';
 import { Stops } from '../stops/stops.js';
 import { lights } from '../traffic/net.js';
 import { CARS, mine } from '../lane/place.js';
@@ -18,7 +18,7 @@ export const paint = (h) => { let v = h * SUM; for (const [c, w] of PAINT) if ((
 export class Props {
   constructor(e, d, st, model, places, objects) {
     this.e = e; this.sets = []; const g = d.ground, B = st.bin, F = (n) => { const k = st.furn.indexOf(n), o = []; for (let i = 0; i < B.f_k.length; i++) if (B.f_k[i] === k) o.push([st.f_xy[i * 2], st.f_xy[i * 2 + 1], st.f_a[i], B.f_h[i] / 10]); return o; }, at = ([x, y, a], w = 0) => [x, y, g(x, y), a, 1, 1, 1, w], put = (n, rows, far, o) => { if (rows.length) this.sets.push(new Scatter(e, [[FURNITURE[n](), far]], rows, o)); };
-    const L = F('lamp'); for (const [h, n, arm] of [[9.5, 'lamp95', 1.9], [8, 'lamp8', 1.6], [6.5, 'lamp65', 1.1]]) { const r = L.filter((l) => Math.abs(l[3] - h) < 0.6).map((l) => at(l)); if (r.length) this.sets.push(new Scatter(e, [[FURNITURE[n](), 190], [farLamp(h, arm), 750]], r, { size: 260 })); if (h > 9 && r.length) this.sets.push((this.angels = hang(e, r.filter((_, i) => i % 2 === 0).map((l, i) => [...l.slice(0, 7), hash(i * 5 + 1)])))); } put('lamp36', L.filter((l) => l[3] < 5).map((l) => at(l)), 420);
+    const L = F('lamp'); for (const [h, n, arm] of [[9.5, 'lamp95', 1.9], [8, 'lamp8', 1.6], [6.5, 'lamp65', 1.1]]) { const r = L.filter((l) => Math.abs(l[3] - h) < 0.6).map((l) => at(l)); if (r.length) this.sets.push(new Scatter(e, [[FURNITURE[n](), 190], [farLamp(h, arm), 750]], r, { size: 260 })); const M = h > 9 ? r.filter((l) => onMain(l[0], l[1])) : []; if (M.length) this.sets.push((this.angels = hang(e, M.filter((_, i) => i % 2 === 0).map((l, i) => [...l.slice(0, 7), hash(i * 5 + 1)])))); } put('lamp36', L.filter((l) => l[3] < 5).map((l) => at(l)), 420);
     put('bollard', F('bollard').map((l) => at(l)), 170, { shadow: false }); put('rail', F('rail').map((l) => at(l)), 260); for (const [n, far] of [['bin', 160], ['dumpster', 260], ['gate', 220], ['gym', 260], ['liftgate', 220], ['swing', 260], ['tap', 140], ['terminal', 200]]) put(n, F(n).map((l) => at(l)), far);
     this.halts = new Stops(e, d, places?.stops); this.stops = this.halts.list;
     // traffic lights stand on the right before the crossing and face the traffic
