@@ -68,7 +68,7 @@ export class App {
   trace(t, stir) {
     const p = this.path, { e, s } = this; if (stir || this.need || this.held || this.past || !p.u) { this.release(); this.rest = t; return false; }
     if (!p.held) { const w = t - (this.rest ??= t); if (w < 450 || ((e.dirty || this.fade) && w < 4000)) return false; p.held = { t, scale: e.scale }; e.scale = 1; this.draw(t); this.need = false; p.begin(); }
-    if (!p.step(t) && s.live && t - p.held.t > 3e5) this.need = true; /* the sun has moved on */ return true;
+    if (!p.step(t) && s.live && t - p.held.t > 6e5) this.need = true; /* the sun has moved on */ return true;
   }
   release() { const p = this.path; if (!p?.held) return; this.e.scale = p.held.scale; p.held = null; this.e.sh.invalidate(); this.e.dirty = true; }
   passers(on) { this.w.crowd.on = on; store.set('gldani-people', on ? '1' : '0'); this.need = true; }
@@ -85,7 +85,7 @@ export class App {
     const { w, s } = this, x = (this.now = this.sky()); w.setTime(new Date(s.time), x); if (w.props) w.props.halts.live = s.live; this.fall?.set(x); const alt = sunAt(new Date(s.time)).alt, dark = alt < -3.5; if (dark !== this.dark) { this.dark = dark; document.documentElement.dataset.theme = dark ? 'night' : 'day'; $('meta[name=theme-color]')?.setAttribute('content', dark ? '#161d22' : '#f3f5f4'); } this.syncFleet(); this.need = true;
   }
   /** Positions exist only for the present and only while the feed answers. At any other moment the map shows no vehicle and says why */
-  syncFleet() { const t = this.transit; if (!t) return; const was = this.fleetMode; this.fleetMode = !this.s.live ? 'other' : t.state === 'live' ? 'live' : t.state === 'connecting' || t.state === 'quiet' ? 'wait' : 'error'; if (was !== this.fleetMode) { const k = this.s.sel?.kind; if (k === 'vehicle') this.select(null); else if (this.ui && (k === 'route' || k === 'stop')) { this.ui.card(); if (k === 'stop') this.arrivals(this.s.sel.id); } this.ui?.transit(); } this.need = true; }
+  syncFleet() { const t = this.transit; if (!t) return; const was = this.fleetMode; this.fleetMode = !this.s.live ? 'other' : t.state === 'live' ? 'live' : t.state === 'connecting' || t.state === 'quiet' ? 'wait' : 'error'; if (was !== this.fleetMode) { const k = this.s.sel?.kind; if (k === 'vehicle') this.select(null); else if (this.ui && (k === 'route' || k === 'stop')) { this.ui.card(); if (k === 'stop') this.arrivals(this.s.sel.id); } this.ui?.transit(); } if (was !== this.fleetMode || !this.path?.held) this.need = true; }
   /** Why there are no vehicles: short, and in full */
   fleetNote() { const m = this.fleetMode, t = this.t.tr, s = this.transit.state; return m === 'other' ? [t.other, t.otherLong] : m === 'error' ? (s === 'off' ? [t.off, t.off] : [t.unknown, t.error]) : [t[s] || t.connecting, t[s] || t.connecting]; }
   vehicles(t) { return this.fleetMode !== 'live' || this.past ? [] : this.transit.now(t, this.d.ground); }
