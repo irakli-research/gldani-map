@@ -5,10 +5,10 @@ import { card, cap, count, duo, columns } from '../ui/board.js';
 import { timeline, projectRow, photoFigure } from '../ui/cards.js';
 
 const WORDS = {
-  ka: { names: ['დიდი ტბა', 'პატარა ტბა'], other: ['Gldani Big Lake', 'Small Lake'], wait: 'ტბის მონაცემები იტვირთება', area: 'ფართობი', level: 'წყლის დონე რუკაზე', born: ['გაჩნდა 1970-იან წლებში. ', 'დიდი ტბიდან', ' მარილის მოსაპოვებლად წყალს უშვებდნენ და ის სამხრეთ-დასავლეთის ღრმულში ჩადიოდა.'], src: 'წყარო: გამა კონსალტინგის კვლევა, 2024', story: 'როგორ გაჩნდა' },
-  en: { names: ['Big Lake', 'Small Lake'], other: ['გლდანის დიდი ტბა', 'პატარა ტბა'], wait: 'Loading the data on the lake', area: 'Area', level: 'Water level on the map', born: ['It appeared in the 1970s, when water was let out of the ', 'Big Lake', ' for salt mining and ran into the hollow to the south-west.'], src: 'Source: study by GAMMA Consulting, 2024', story: 'How it appeared' },
+  ka: { names: ['დიდი ტბა', 'პატარა ტბა'], wait: 'ტბის მონაცემები იტვირთება', area: 'ფართობი', level: 'წყლის დონე რუკაზე', born: ['გაჩნდა 1970-იან წლებში. ', 'დიდი ტბიდან', ' მარილის მოსაპოვებლად წყალს უშვებდნენ და ის სამხრეთ-დასავლეთის ღრმულში ჩადიოდა.'], src: 'წყარო: გამა კონსალტინგის კვლევა, 2024', story: 'როგორ გაჩნდა' },
+  en: { names: ['Big Lake', 'Small Lake'], wait: 'Loading the data on the lake', area: 'Area', level: 'Water level on the map', born: ['It appeared in the 1970s, when water was let out of the ', 'Big Lake', ' for salt mining and ran into the hollow to the south-west.'], src: 'Source: study by GAMMA Consulting, 2024', story: 'How it appeared' },
 };
-const head = (app, w, id, ...x) => card('hero lake', el('div', { class: 'hh' }, el('span', {}), btn(app.t.close, () => app.select(null), { icon: 'close', class: 'rb shut', size: 17 })), el('div', { class: 'ln' }, el('h2', {}, w.names[id]), el('p', {}, w.other[id])), x);
+const head = (app, w, id, ...x) => card('hero lake', el('div', { class: 'hh' }, el('span', {}), btn(app.t.close, () => app.select(null), { icon: 'close', class: 'rb shut', size: 17 })), el('div', { class: 'ln' }, el('h2', {}, w.names[id])), x);
 
 /** Fetches the dashboard of the Big Lake. app.lake is there once it has arrived */
 export function load(app) {

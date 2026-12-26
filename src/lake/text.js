@@ -2,7 +2,7 @@
 // how: where a fact comes from. m: measured during the study, d: from the study, r: advice of the study, n: known today, o: our own measurement or sum, l: told by residents, not in print.
 export const TEXT = {
   ka: {
-    name: 'დიდი ტბა', other: 'Gldani Big Lake', lead: 'ტბა წლების განმავლობაში შრებოდა. მის გადარჩენას მცხოვრებლების საინიციატივო ჯგუფი ჩაუდგა სათავეში, 2024 წელს მერიამ შევსება დაიწყო და დღეს წყალი ისევ იმატებს.', wait: 'ტბის მონაცემები იტვირთება', all: 'მთელი ტბა', parts: 'დაფის ნაწილები',
+    name: 'დიდი ტბა', lead: 'ტბა წლების განმავლობაში შრებოდა. მის გადარჩენას მცხოვრებლების საინიციატივო ჯგუფი ჩაუდგა სათავეში, 2024 წელს მერიამ შევსება დაიწყო და დღეს წყალი ისევ იმატებს.', wait: 'ტბის მონაცემები იტვირთება', all: 'მთელი ტბა', parts: 'დაფის ნაწილები',
     tabs: { lake: 'ტბა', why: 'მიზეზები', back: 'აღდგენა', water: 'წყალი', life: 'ბუნება', from: 'წყაროები', folk: 'მცხოვრებლების ჯგუფი' },
     how: { m: ['გაზომილია 2023–24', 'გაზომეს კვლევის დროს, 2023 წლის დეკემბრიდან 2024 წლის მარტამდე'], d: ['კვლევიდან', 'ასე წერია 2024 წლის კვლევაში'], r: ['რჩევა', 'კვლევის ავტორების რჩევა. ეს არ ნიშნავს, რომ გაკეთდა'], n: ['ვიცით დღეს', 'გამოქვეყნებული წყაროებით, 2026 წლის 26 დეკემბრისთვის'], o: ['ჩვენი გამოთვლა', 'ჩვენ გავზომეთ ან გამოვთვალეთ. კვლევაში ეს არ წერია'], l: ['მცხოვრებლებისგან', 'ადგილობრივების ნაამბობი, 2026 წლის დეკემბერი'] },
     u: { ha: 'ჰა', m: 'მ', m3: 'მ³', ls: 'ლ/წმ', mm: 'მმ', gl: 'გ/ლ', mo: 'თვე', deg: '°', x: '-ჯერ' },
@@ -120,7 +120,7 @@ export const TEXT = {
     where: { t: 'ყველა ადგილი რუკაზე' },
   },
   en: {
-    name: 'Big Lake', other: 'გლდანის დიდი ტბა', lead: 'The lake was drying out for years. An initiative group of residents led the fight to save it, in 2024 City Hall began to refill it, and today the water is rising again.', wait: 'Loading the data on the lake', all: 'Whole lake', parts: 'Parts of the dashboard',
+    name: 'Big Lake', lead: 'The lake was drying out for years. An initiative group of residents led the fight to save it, in 2024 City Hall began to refill it, and today the water is rising again.', wait: 'Loading the data on the lake', all: 'Whole lake', parts: 'Parts of the dashboard',
     tabs: { lake: 'The lake', why: 'Causes', back: 'Recovery', water: 'Water', life: 'Nature', from: 'Sources', folk: 'The residents’ group' },
     how: { m: ['Measured 2023–24', 'Measured during the study, December 2023 to March 2024'], d: ['From the study', 'As written in the study of 2024'], r: ['Advice', 'Advice of the authors of the study. It does not mean that it was done'], n: ['Known today', 'From published sources, as of 26 December 2026'], o: ['Our calculation', 'We measured or calculated this. It is not in the study'], l: ['From residents', 'Told by local people, December 2026'] },
     u: { ha: 'ha', m: 'm', m3: 'm³', ls: 'l/s', mm: 'mm', gl: 'g/l', mo: 'months', deg: '°', x: '×' },

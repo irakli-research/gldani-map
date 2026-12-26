@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { board, json } from './node-data.js'; import { nearness, arrive, sizeOf, SIZES } from '../src/ui/marks.js'; import { heart, within } from '../src/ui/labels.js'; import { distances, frame, REACH } from '../src/gfx/zone.js'; import { tracks, spots, bend, along, RANKS } from '../src/world/names.js'; import { ORDER } from '../src/ui/hub.js'; import { T } from '../src/i18n.js'; import { plateNo } from '../src/util.js'; import { Labels } from '../src/ui/labels.js';
+import { board, json } from './node-data.js'; import { nearness, arrive, sizeOf, SIZES } from '../src/ui/marks.js'; import { heart, within } from '../src/ui/labels.js'; import { distances, frame, REACH } from '../src/gfx/zone.js'; import { tracks, spots, bend, along, written, RANKS } from '../src/world/names.js'; import { ORDER } from '../src/ui/hub.js'; import { T } from '../src/i18n.js'; import { plateNo } from '../src/util.js'; import { Labels } from '../src/ui/labels.js';
 const d = await board(), D = json('names'), L = tracks(D, (x, y) => d.ground(x, y));
 
 test('marks: clear near the eye, gone far away, and they unfold from the ground up', () => {
@@ -26,4 +26,8 @@ test('block numbers are written in the reader\'s alphabet', () => {
 });
 test('under the pointer a school or a named hall says what it is, a house or a garage does not', () => {
   const at = (kind, name) => Labels.prototype.nameless({ id: 7, kind, name, cx: 1, cy: 2, top: 3 }); assert.ok(at(4)); assert.ok(at(0, ['დარბაზი', 'Hall'])); for (const k of [0, 2, 3, 11, 13]) assert.equal(at(k), null);
+});
+test('street names are written short and in capitals, each language by itself', () => {
+  assert.equal(written('Ilia Vekua Street'), 'ILIA VEKUA ST'); assert.equal(written('ილია ვეკუას ქუჩა'), 'ილია ვეკუას ქ.'.toUpperCase()); assert.equal(written('Karlo Moreti 1st Lane'), 'KARLO MORETI 1ST LN');
+  for (const [ka, en] of D.names) { assert.ok(!/[a-z]/i.test(ka.replace(/[IVX]+/g, '')), ka); assert.ok(!/[ა-ჰ]/.test(en), en); }
 });
