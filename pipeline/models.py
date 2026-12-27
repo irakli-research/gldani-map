@@ -14,6 +14,7 @@ KNOWN = {292695074, 292695076, 64941800}
 FLOORS = {127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 188462635: 16, 190556207: 5, 1342982960: 10, 1073350048: (5, 18.8), 1073350050: (5, 20.0),
           # Jabidze street: nine storeys of 3 m and more, a kiosk that the map takes for a house of five
           179238311: (9, 31.0), 64951035: (9, 30.0), 64951041: (9, 30.0), 64941940: (9, 30.6), 79812498: (9, 30.6), 184342106: (9, 30.4), 208561344: (9, 31.0), 1343570512: (9, 30.6), 933972521: (9, 30.4), 142380848: (1, 3.6),
+          2529135: (4, 15.4),  # with a courtyard, by the footbridge over Vekua street
           1038902512: 2}  # behind the street along the lake side
 # Lake shores that OpenStreetMap draws over the path beside them: from which corner to which, and the water's edge on satellite pictures between the two
 SHORE = {'პატარა ტბა': ((-246.1, 860.8), (-436.2, 813.6), [(-272, 834.5), (-286, 820.5), (-297, 813.5), (-318, 812), (-345, 811.5), (-372, 812.5), (-400, 814), (-420, 814.5)])}
@@ -89,10 +90,16 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
        **{way: dict(form=form, x=x, y=y, a=a, z=100, h=h, floors=floors, src=7) for way, form, x, y, a, h, floors in (
            (1344880850, 'bricktower', 283.9, 1090.7, -.0199, 24.7, 7), (1344880851, 'twogables', 328.7, 1098.9, .034, 16.2, 3), (1344880852, 'glasshall', 346.3, 1100.2, 0, 11.1, 2),
            (1344880849, 'framehouse', 250.8, 1093.2, .0926, 12.1, 3), (1038881791, 'lakehotel', 185.1, 1112.3, .0875, 12.4, 2), (151984052, 'carservice', 184.0, 1091.3, .0423, 9.2, 2))},
+       # Vekua street between the 4th and the 7th microdistrict (src/rows/hillside.js, src/rows/hilleast.js); heights are those of the map
+       **{way: dict(form=form, x=x, y=y, a=a, z=90, h=h, floors=floors, src=7) for way, form, x, y, a, h, floors in (
+           (587716968, 'fuelroof', 246, 537, 0, 3.1, 1), (291903387, 'oldhouse', 278, 562, 1.5708, 14.9, 5), (1342982778, 'carwash', 248.6, 836.3, 0, 11.5, 1), (1343570473, 'blackwhite', 305.7, 906.7, -1.5708, 19.4, 4),
+           (1343570471, 'cornerwhite', 306.9, 811.5, -1.5708, 11.4, 3), (1343570472, 'stoneshop', 313.3, 951.5, -1.5708, 15.1, 2), (1345760214, 'oilkiosk', 321.2, 987.3, -1.5708, 12.4, 1), (1343570470, 'silvershed', 311.5, 773, -1.5708, 7.8, 1))},
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 RING = {587716963: [(200, 365.4), (278.5, 364.6), (278.7, 378.6), (251.7, 378.8), (251.9, 393.8), (200.4, 394.2)],  # ends before the gas station
         1344880850: [(283.9, 1090.7), (314.1, 1090.1), (314.4, 1105.1), (284.2, 1105.7)], 1344880852: [(346.3, 1100.2), (368.4, 1100.2), (368.4, 1121.7), (346.3, 1121.7)],  # as long as on the photographs
+        # by the tower on Vekua street: a garage and a hut stand behind the wall, not on the pavement
+        1343570470: [(311.5, 773), (311.5, 760.5), (320.5, 760.5), (320.5, 773)], 1343570414: [(311, 730.4), (320, 730.4), (320, 735.6), (311, 735.6)],
         # the houses on the upper street are as wide as on the photographs
         1344882996: [(567.6, 1088.85), (584.1, 1089.0), (584.0, 1097.5), (567.5, 1097.3)], 1344887404: [(682.2, 1091.8), (699.3, 1092.4), (698.8, 1106.2), (681.7, 1105.6)], 1344868268: [(777.3, 1065.9), (790.4, 1072.7), (804.0, 1071.9), (796.2, 1085.8), (773.2, 1073.9)],
         1343882037: [(205.4, 1042.2), (220.5, 1060.6), (211.8, 1068.8), (198.8, 1057.9), (160.1, 1056.9), (160.2, 1040.8)],

@@ -34,6 +34,8 @@ export const UPPER = new Page();
 export const JABIDZE = new Page();
 /** The end of Vekua street and the street along the lake side */
 export const LAKE = new Page();
+/** Vekua street between the 4th and the 7th microdistrict, both sides */
+export const HILLS = new Page();
 
 const FACE = '"Noto Sans Georgian", "Noto Sans", sans-serif';
 /** A line of text in a box: as high as the box, pressed together when it is too long. o: weight, a (l, c, r), col, turn (written upwards), full (stretched to fill the box) */

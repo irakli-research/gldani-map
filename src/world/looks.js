@@ -161,4 +161,13 @@ export const LOOKS = {
   // Behind the street along the lake side
   1038902513: { s: 'house', c: '#a49e93', r: '#a3a5a2', roof: 'gable' },
   1038902512: { s: 'house', c: '#d0c5a8', roof: 'flat' },
+  // Vekua street between the 4th and the 7th microdistrict
+  2529135: { s: 'brick', c: '#c3b092', a: '#a99676', long: 'w0 w0 w0 x1', end: 'w0 w0 x1 w0', fr: 'brown', top: 'plain', shops: false }, // with a courtyard
+  1343570410: { s: 'paint', c: '#cfcdc6', long: 'x0 q0 x0', end: 'x0', fr: 'white', top: 'plain', shops: false },
+  1343570426: { s: 'garage', c: '#bcb9b0' },
+  1343570414: { s: 'brick', c: '#a98672', long: 'x0 s0', end: 'x0', shops: false },
+  1343570467: { s: 'paint', c: '#b7a78a', long: 'x0 q0 x0', end: 'x0 q0', fr: 'white', top: 'plain', shops: false },
+  1343570420: { s: 'paint', c: '#d8d6cf', long: 'x0 w0 x0', end: 'w0 x0', fr: 'white', top: 'plain', shops: false },
+  1343570421: { s: 'paint', c: '#c9c1b0', long: 'x0 w0 x0', end: 'x0', fr: 'white', top: 'plain', shops: false },
+  1345760215: { s: 'garage', c: '#7c5142', r: '#7f8c98' },
 };
