@@ -183,7 +183,7 @@ export class App {
   aim(id, b = null, at = null) { const L = this.labels, h = b && b.id !== U.uSel.value ? b.id : -1; if (U.uHov.value !== h) U.uHov.value = h; if (L.hover === id) return; L.hover = id; L.point = b ? { b, at } : null; L.ct = -1e9; this.need = true; }
   /** Looks what is under the pointer: a mark, else a building. What is open stays open until the pointer has been off it for a moment; while the view moves nothing new opens */
   hover(t) {
-    const p = this.ptr, L = this.labels, { w, s } = this, busy = this.rig.busy; if (!p || this.held || matchMedia('(hover: none)').matches) { this.pp = null; this.off = 0; return this.aim(null); }
+    const p = this.ptr, L = this.labels, { w, s } = this, busy = this.rig.busy; if (!p || this.held || (this.noHover ??= matchMedia('(hover: none)')).matches) { this.pp = null; this.off = 0; return this.aim(null); }
     const cat = s.picking ? null : w.cats.at(p); if (cat) this.name(cat, 350); if (p === this.pp && cat === this.hc && !this.off && !busy && !this.hb) return; this.pp = p; this.hc = cat; this.hb = busy;
     const m = cat ? null : L.hitAt(p), hit = m?.it.hit; let b = null, at = null; if (hit?.building != null) { b = w.model.list[hit.building]; at = [m.x, m.y, m.z0]; } else if (!m && !cat && !s.picking && (!busy || L.point)) { w.place(); const h = w.pick(...p); if (h?.b && !(this.past && h.b.yr > s.year)) { b = h.b; at = [h.x, h.y, h.z]; } }
     const id = m?.id || (b ? `b${b.id}` : null); if (L.hover && id !== L.hover && !busy) { this.off ||= t; if (t - this.off < PATIENCE) { this.need = true; return; } } this.off = 0; if (busy && id !== L.hover) { b = null; this.aim(null); } else this.aim(id, b, at); $('#gl').style.cursor = m || cat || b ? 'pointer' : s.picking ? 'crosshair' : '';
