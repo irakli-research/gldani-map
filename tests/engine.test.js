@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { Engine } from '../src/gfx/engine.js';
+import { U, material, flatten } from '../src/gfx/common.js';
 
 /** As much of an engine as warm() and thaw() touch; a material is ready when its `done` says so */
 function rig() {
@@ -28,4 +29,10 @@ test('a new shader keeps the drawable and its twin unseen until both are built, 
 test('what moves by itself needs no new shadow maps, and nothing waits for ever', () => {
   const { e, log, mesh } = rig(), car = mesh(false, false, true); e.warm(car); car.material.done = car.userData.shadow.material.done = true; log.length = 0; e.thaw(); assert.deepEqual(log, []); assert.ok(seen(car));
   const stuck = mesh(false); e.warm(stuck); e.thaw(); assert.ok(!seen(stuck)); e.cold[0].t -= 9000; e.thaw(); assert.ok(seen(stuck), 'after eight seconds it is shown whatever the card says'); assert.equal(e.poll, null);
+});
+
+test('lists of vectors reach the materials as plain numbers, kept in step with the vectors that the code writes', () => {
+  const m = material('', ''), sh = m.uniforms.uSH.value, near = m.uniforms.uNear.value; assert.ok(sh instanceof Float32Array && sh.length === 27); assert.ok(near instanceof Float32Array && near.length === 8); assert.equal(m.uniforms.uNearC.value.length, 6);
+  assert.ok(U.uSH.value[2].isVector3, 'the vectors stay for those who write them'); U.uSH.value[2].set(1, 2, 3); U.uNear.value[1].set(4, 5, 6, 7); flatten(); assert.deepEqual([...sh.slice(6, 9)], [1, 2, 3]); assert.deepEqual([...near.slice(4)], [4, 5, 6, 7]); U.uSH.value[2].set(0, 0, 0); U.uNear.value[1].set(0, 0, 0, 0); flatten();
+  const M = m.uniforms.uShM.value; assert.ok(M instanceof Float32Array && M.length === 48); assert.equal(m.uniforms.uSunDir, U.uSunDir, 'single values are still shared with U');
 });
