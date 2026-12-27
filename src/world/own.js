@@ -3,7 +3,8 @@
 // Public Service Hall (src/hall).
 // Local axes: x to the right as seen from the front, y from the front to the back, z up from the ground. Metres.
 import * as THREE from 'three';
-import { material, plain, HEAD, U, tier } from '../gfx/common.js';
+import { material, plain, attribute, HEAD, U, tier } from '../gfx/common.js';
+import { batch, joins } from '../gfx/batch.js';
 import { Kit, KIT_VS } from './kit.js';
 import { hash } from '../util.js';
 import { east, west, ramp, TOPS, OPEN } from '../bridge/form.js';
@@ -125,24 +126,61 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
 const GLASS_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; void main(){ vec3 n = normalize(vN), v = normalize(vP-uCam); if (dot(n,v) > 0.) n = -n; float on = smoothstep(.1,.4,uNight), f = .05+.95*pow(1.-max(-dot(v,n),0.),5.); vec3 r = reflect(v,n), e = mix(uGroundCol*.55+irradiance(vec3(r.xy,0.))*.05, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.14,r.z)); vec3 c = e*f+glint(r,sunShadow(vP,n)); float a = clamp(f+.10*(1.-on),0.,1.); o = vec4(c,a); }`;
 
 const HOUSE = 'precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vec4(1.); }';
+// Buildings with the same shader and the same sheet share one material. What differs from one building to the next, its number and its paint, comes as
+// attributes of its one instance (iM, iT) and not as uniforms: going on to the next building then sends nothing to the graphics card, where a material of
+// its own sent some fifty uniforms again for each of them. The shaders are written as before, with `uniform float uSel, uHov, uMe, uDim;` and `uniform vec4 uTint;`.
+const OWN_VS = KIT_VS.replace('void main(){', 'in vec4 iT; in float iM; flat out vec4 vTint; flat out float vMe; void main(){ vTint = iT; vMe = iM;');
+// Better still, all the buildings of a look are one piece of drawing: their vertices lie in one buffer and each carries the row of its building in a small
+// table (place and turn, paint, number), which stands in the fourth number of the normal that this shader never read. Null if kit.js words its inputs otherwise.
+export const TABLE_VS = (() => { const a = 'in vec4 aN, iA, iB, iE;', b = 'void main(){'; return KIT_VS.includes(a) && KIT_VS.includes(b) ? KIT_VS.replace(a, 'in vec4 aN; uniform highp sampler2D uOwn; flat out vec4 vTint; flat out float vMe;').replace(b, `${b} int row = int(aN.w*127.+127.5); vec4 iA = texelFetch(uOwn,ivec2(0,row),0), iB = vec4(1.,1.,1.,0.), iE = vec4(0.,0.,0.,1.); vTint = texelFetch(uOwn,ivec2(1,row),0); vMe = texelFetch(uOwn,ivec2(2,row),0).x;`) : null; })(), ROWS_MOST = 255;
+/** A building's fragment shader, changed to read `uMe` and `uTint` from the instance. null when the text declares them in a way that is not known here: such a building keeps a material of its own, which is slower but right */
+export function perInstance(fs) {
+  const t = fs.replace(/\buniform\s+(float|vec4)\s+([^;]+);/g, (all, type, names) => { const want = type === 'float' ? 'uMe' : 'uTint', list = names.split(',').map((q) => q.trim()), rest = list.filter((q) => q !== want); return rest.length === list.length ? all : rest.length ? `uniform ${type} ${rest.join(', ')};` : ''; });
+  return OWN_VS === KIT_VS || /\buniform\b[^;]*\b(uMe|uTint)\b/.test(t) ? null : `\nflat in float vMe; flat in vec4 vTint;\n#define uMe vMe\n#define uTint vTint\n${t}`;
+}
+/** Every fragment shader a building can be drawn with, for the test that all of them can share materials */
+export const shaders = () => { const halls = [...Object.values(HALLS), ...Object.values(HUNG).flat().map((q) => q[4])]; return { solid: [...new Set([FS, MALL, BRIDGE, ...halls.map((h) => h.FS)])], glass: [...new Set([GLASS_FS, ...halls.map((h) => h.VEIL_FS)])] }; };
+const NOBODY = { value: new THREE.Vector4() }, DOUBLE = { side: THREE.DoubleSide }, CLEAR = { ...DOUBLE, transparent: true, premultipliedAlpha: true, depthWrite: false };
 /** Places the models and keeps them in step with selection, paint and the year */
 export class Own {
   constructor(e, city, list, ground) {
-    this.e = e; this.city = city; this.all = []; this.sheets = new Map();
+    this.e = e; this.city = city; this.all = []; this.sheets = new Map(); this.made = new Map(); this.tables = []; this.boxes = []; this.turn = 0;
     for (const b of list) {
       if (b.model) { const { form, x, y, z, a } = b.model; this.put(b, FORM[form], HALLS[form], x, y, z, a, ground, form); }
       for (const [x, y, z, a, hall, far] of HUNG[b.osm] || []) this.put(b, hall.make, hall, x, y, z, a, ground, '', far); // boards and shop windows on an ordinary building
     }
+    // a table becomes one piece of drawing, or a few if its vertices outnumber what a short index can count; a row: place and turn, paint, number
+    for (const G of this.tables) { const n = G.of.length, D = (G.data = new Float32Array(n * 12)); G.of.forEach((q, r) => { D.set(q.A, r * 12); D[r * 12 + 8] = q.b.id; }); G.tex = G.uOwn.value = new THREE.DataTexture(D, 3, n, THREE.RGBAFormat, THREE.FloatType); G.tex.needsUpdate = true; let r = 0; joins(G.parts).forEach(([geo, chunks], part) => { const piece = batch(e, geo, chunks, G.mat, { depth: G.dep, order: 1 + (G.turn + part * 0.01) * 1e-4, sort: false }); for (let i = 0; i < chunks.length; i++) { const q = G.of[r++]; q.piece = piece; q.i = i; } }); G.parts = null; }
+    this.arts = [...new Set(this.all.map((q) => q.art))].filter(Boolean).map((art) => ({ art, of: this.all.filter((q) => q.art === art) })); // the sheets, each with the buildings that show it
   }
+  /** One material for each kind (0 solid, 1 its shadow, 2 glass), shader text and set of uniforms */
+  one(kind, text, uni, make) { const k = (this.made.get(kind) ?? this.made.set(kind, new Map()).get(kind)), m = k.get(text) ?? k.set(text, new Map()).get(text); return m.get(uni) ?? m.set(uni, make()).get(uni); }
+  /** The table a building of this look goes into, with the material and the shadow material that read it. Each building had a material of its own once, so
+   *  three drew them in the order they were made, and where two of them lie in one plane the later one shows. That order is kept: a table is drawn as a whole
+   *  in its turn, so a building may only join the last table of its look if nothing that touches it and was made before it sits in a later table. */
+  page(fs, per, key, look, ds, art, after) { const pages = this.one(3, fs, key, () => []); let G = pages[pages.length - 1]; if (!G || G.of.length === ROWS_MOST || G.turn < after) { const uOwn = { value: null }, dep = plain(HEAD + TABLE_VS, ds, { ...this.e.depthUniforms(), uSummer: U.uSummer, ...(art ? art.u : null), uOwn }, DOUBLE); pages.push((G = { uOwn, turn: this.turn++, of: [], parts: [], dep, mat: material(TABLE_VS, per, { uDim: this.city.u.uDim, ...look, uOwn }, DOUBLE) })); this.tables.push(G); } return G; }
   put(b, make, hall, x, y, z, a, ground, form = '', far = 0) {
-    const { e, city } = this, ca = Math.cos(a), sa = Math.sin(a), { k, g } = make((u, v) => ground(x + u * ca - v * sa, y + u * sa + v * ca) - z), A = new Float32Array([x, y, z, a]), B = new Float32Array([1, 1, 1, 0]), at = far ? [x, y, ground(x, y), far] : [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)];
-    const mall = hall || form in MALLS, art = form === 'aframe' || form === 'shed' ? null : hall ? (this.sheets.get(hall.paint) ?? this.sheets.set(hall.paint, new Sheet(tier.fine, hall.paint)).get(hall.paint)) : mall ? (this.sheet ??= new Sheet(tier.fine)) : (this.art ??= new Art(tier.fine)), [fs, ds] = mall ? [hall ? hall.FS : MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(art ? art.u : { uHome: form === 'aframe' ? HOME : { value: new THREE.Vector4() } }) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, o);
-    this.all.push({ b, z, u, A, art, day: !!hall?.day, solid: e.add(k.geo(at, A, B), material(KIT_VS, fs, u, o), { depth: dep, order: 1 }), glass: g && e.add(g.geo(at, A, B), material(KIT_VS, hall ? hall.VEIL_FS : GLASS_FS, {}, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 12 }) });
+    const { e, city } = this, ca = Math.cos(a), sa = Math.sin(a), { k, g } = make((u, v) => ground(x + u * ca - v * sa, y + u * sa + v * ca) - z), A = new Float32Array([x, y, z, a]), B = new Float32Array([1, 1, 1, 0]), T = new Float32Array(4), at = far ? [x, y, ground(x, y), far] : [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)];
+    const mall = hall || form in MALLS, art = form === 'aframe' || form === 'shed' ? null : hall ? (this.sheets.get(hall.paint) ?? this.sheets.set(hall.paint, new Sheet(tier.fine, hall.paint)).get(hall.paint)) : mall ? (this.sheet ??= new Sheet(tier.fine)) : (this.art ??= new Art(tier.fine)), [fs, ds] = mall ? [hall ? hall.FS : MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], look = art ? art.u : { uHome: form === 'aframe' ? HOME : NOBODY }, key = art || look.uHome;
+    const per = perInstance(fs), gfs = hall ? hall.VEIL_FS : GLASS_FS, q = { b, z, u: null, A, T, paint: 0, art, day: !!hall?.day, solid: null, glass: null };
+    // where it stands, three metres wider: what was made before and comes that near could lie in one plane with it; `after`: the latest turn among those
+    const box = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let j = 0; j < k.p.length; j += 3) { const X = x + k.p[j] * ca - k.p[j + 1] * sa, Y = y + k.p[j] * sa + k.p[j + 1] * ca, Z = z + k.p[j + 2]; box[0] = Math.min(box[0], X - 3); box[1] = Math.min(box[1], Y - 3); box[2] = Math.min(box[2], Z - 3); box[3] = Math.max(box[3], X + 3); box[4] = Math.max(box[4], Y + 3); box[5] = Math.max(box[5], Z + 3); }
+    let after = -1; for (const o of this.boxes) if (o.turn > after && o.box[0] < box[3] && box[0] < o.box[3] && o.box[1] < box[4] && box[1] < o.box[4] && o.box[2] < box[5] && box[2] < o.box[5]) after = o.turn;
+    if (per && TABLE_VS) { const G = (q.G = this.page(fs, per, key, look, ds, mall ? art : null, after)), N = Int8Array.from(k.n); this.boxes.push({ box, turn: G.turn }); q.row = G.of.length; G.of.push(q); for (let j = 3; j < N.length; j += 4) N[j] = q.row - 127; G.parts.push({ a: { position: [new Float32Array(k.p), 3], aN: [N, 4, true], aCol: [new Uint8Array(k.c), 4], aUv: [new Float32Array(k.u), 2] }, ix: k.i, sphere: at }); }
+    else { // a building drawn by itself: with the paint and the number as attributes, or, if the shader could not be read, with a material of its own
+      const dep = this.one(1, ds, mall ? art : null, () => plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, DOUBLE)), u = (q.u = per ? null : { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...look }), mat = per ? this.one(0, fs, key, () => material(OWN_VS, per, { uDim: city.u.uDim, ...look }, DOUBLE)) : material(KIT_VS, fs, u, DOUBLE);
+      const geo = k.geo(at, A, B); if (per) { geo.setAttribute('iT', attribute(T, 4, false, true)); geo.setAttribute('iM', attribute(new Float32Array([b.id]), 1, false, true)); } else if (!this.warned) { this.warned = true; console.warn('Own: a fragment shader declares uMe or uTint in an unknown way, its buildings are drawn with a material each'); }
+      this.boxes.push({ box, turn: this.turn }); q.solid = e.add(geo, mat, { depth: dep, order: 1 + this.turn++ * 1e-4 });
+    }
+    q.glass = g && e.add(g.geo(at, A, B), this.one(2, gfs, null, () => material(KIT_VS, gfs, {}, CLEAR)), { order: 12 }); this.all.push(q);
   }
   /** Things that lie before those who sell on the street are there by day and in dry weather */
   setTime(date, wx) { this.open = market((date.getTime() / 36e5 + 4) % 24, wx?.rain || 0); }
   update(eye) {
-    for (const t of new Set(this.all.map((q) => q.art))) if (t && !t.done && this.e.quiet) t.near(Math.min(...this.all.filter((q) => q.art === t).map((q) => Math.hypot(eye[0] - q.b.cx, eye[1] - q.b.cy, eye[2] - q.b.zg))));
-    const p = this.city.paintData, y = this.city.u.uYear.value; for (const q of this.all) { const i = q.b.id * 4, k = y > 9000 ? 1 : Math.min(Math.max((y - (q.b.yr || 0)) / 0.9, 0), 1), z = q.z - (1 - k * k * (3 - 2 * k)) * (q.b.h + 1); q.u.uTint.value.set(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255, p[i + 3] / 255); this.e.show(q.solid, k > 0 && (!q.day || this.open)); if (q.glass) this.e.show(q.glass, k > 0); if (Math.abs(q.A[2] - z) > 1e-3) { q.A[2] = z; for (const m of [q.solid, q.glass]) if (m) { m.geometry.attributes.iA.array[2] = z; m.geometry.attributes.iA.needsUpdate = true; } } }
+    if (this.e.quiet) for (const { art, of } of this.arts) if (!art.done) { let near = 1e9; for (const q of of) near = Math.min(near, Math.hypot(eye[0] - q.b.cx, eye[1] - q.b.cy, eye[2] - q.b.zg)); art.near(near); }
+    const p = this.city.paintData, y = this.city.u.uYear.value; for (const q of this.all) { const i = q.b.id * 4, k = y > 9000 ? 1 : Math.min(Math.max((y - (q.b.yr || 0)) / 0.9, 0), 1), z = q.z - (1 - k * k * (3 - 2 * k)) * (q.b.h + 1), T = q.T;
+      if (q.u) q.u.uTint.value.set(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255, p[i + 3] / 255); else { const c = (p[i] * 16777216 + p[i + 1] * 65536 + p[i + 2] * 256 + p[i + 3]); if (c !== q.paint) { q.paint = c; T[0] = p[i] / 255; T[1] = p[i + 1] / 255; T[2] = p[i + 2] / 255; T[3] = p[i + 3] / 255; if (q.G) { q.G.data.set(T, q.row * 12 + 4); q.G.tex.needsUpdate = true; } else q.solid.geometry.attributes.iT.needsUpdate = true; } } // sent only when the paint changes
+      const on = k > 0 && (!q.day || this.open); if (q.G) q.piece.show(q.i, on); else this.e.show(q.solid, on); if (q.glass) this.e.show(q.glass, k > 0);
+      if (Math.abs(q.A[2] - z) > 1e-3) { q.A[2] = z; if (q.G) { q.G.data[q.row * 12 + 2] = z; q.G.tex.needsUpdate = true; } for (const m of [q.solid, q.glass]) if (m) { m.geometry.attributes.iA.array[2] = z; m.geometry.attributes.iA.needsUpdate = true; } } }
   }
 }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { material, plain, HEAD, geometry } from '../gfx/common.js';
 import { mirrored } from '../gfx/mirror.js';
+import { batch, joins } from '../gfx/batch.js';
 
 export function buildContext(e, d, ctx, tex) {
   const u = (window.__ctxU = { uSum: { value: tex.near }, uFarS: { value: tex.far }, uWin: { value: tex.nearW || tex.near }, uFarW: { value: tex.farW || tex.far }, uMix: { value: 0 }, uRN: { value: new THREE.Vector4(ctx.tex.c[0] - ctx.tex.near, ctx.tex.c[1] - ctx.tex.near, ctx.tex.near * 2, ctx.tex.near * 2) }, uRF: { value: new THREE.Vector4(ctx.tex.c[0] - ctx.tex.far, ctx.tex.c[1] - ctx.tex.far, ctx.tex.far * 2, ctx.tex.far * 2) } });
@@ -12,9 +13,10 @@ void main(){ ${far ? 'vec2 e = abs(vP.xy-vec2(140.)); if (max(e.x,e.y) < 4980.) 
   float n = noise(vP.xy*.009).r, m = noise(vP.xy*.06).g, dist = length(uCam-vP); c *= mix(1., .72+.34*n+.24*m, 1.-smoothstep(1500.,6000.,dist)); ${far ? '' : 'vec2 z0 = max(vec2(-1000.,-1760.)-vP.xy, vP.xy-vec2(1290.,2130.)); c = mix(c, mix(vec3(.275,.255,.205), vec3(.20,.24,.15), uMix), .62*smoothstep(-40.,420.,max(z0.x,z0.y))*(1.-smoothstep(2200.,4200.,max(z0.x,z0.y))));'} float r = .95; vec3 nn = normalize(vN); c = snowy(c,nn.z,vP.xy,r); o = vec4(fog(shade(c,nn,vP,r,0.,.93,${far ? '1.' : 'sunShadow(vP,nn)'}),vP),soft_); }`;
   const vs = `in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`;
   const grid = (z, g, far) => {
-    const { nx, ny, x0, y0, d: D } = g, T = 56, mat = material(vs, fs(far), u), at = (i, j) => z[Math.min(Math.max(j, 0), ny - 1) * nx + Math.min(Math.max(i, 0), nx - 1)];
+    const { nx, ny, x0, y0, d: D } = g, T = 56, mat = material(vs, fs(far), u), at = (i, j) => z[Math.min(Math.max(j, 0), ny - 1) * nx + Math.min(Math.max(i, 0), nx - 1)], parts = [];
     for (let tj = 0; tj < ny - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) { const w = Math.min(T, nx - 1 - ti) + 1, h = Math.min(T, ny - 1 - tj) + 1, p = new Float32Array(w * h * 3), n = new Float32Array(w * h * 3), ix = []; for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 3) { const I = ti + i, J = tj + j, dx = (at(I + 1, J) - at(I - 1, J)) / (2 * D), dy = (at(I, J + 1) - at(I, J - 1)) / (2 * D), l = Math.hypot(dx, dy, 1), x = x0 + I * D, y = y0 + J * D; let v = at(I, J); if (far && Math.max(Math.abs(x - 140), Math.abs(y - 140)) < 4900) v -= 60; p.set([x, y, v - (far ? 0 : 0.15)], k); n.set([-dx / l, -dy / l, 1 / l], k); if (i < w - 1 && j < h - 1) { const a = j * w + i; ix.push(a, a + 1, a + w + 1, a, a + w + 1, a + w); } }
-      const cx = x0 + (ti + w / 2) * D, cy = y0 + (tj + h / 2) * D; if (far && Math.max(Math.abs(cx - 140), Math.abs(cy - 140)) + (w * D) / 2 < 4900) continue; mirrored(e.add(geometry({ position: [p, 3], normal: [n, 3] }, new Uint32Array(ix), [cx, cy, 200, Math.hypot(w * D, h * D, 1200) / 2]), mat, { order: far ? 8 : 7 })); }
+      const cx = x0 + (ti + w / 2) * D, cy = y0 + (tj + h / 2) * D; if (far && Math.max(Math.abs(cx - 140), Math.abs(cy - 140)) + (w * D) / 2 < 4900) continue; parts.push({ a: { position: [p, 3], normal: [n, 3] }, ix, sphere: [cx, cy, 200, Math.hypot(w * D, h * D, 1200) / 2] }); }
+    for (const [geo, chunks] of joins(parts)) mirrored(batch(e, geo, chunks, mat, { order: far ? 8 : 7 }).mesh); // the tiles of a grid in a few draws; this material draws nothing else
   };
   grid(ctx.zn, ctx.near, false); grid(ctx.zf, ctx.far, true);
   // neighbouring buildings: plain volumes with a hint of storeys
