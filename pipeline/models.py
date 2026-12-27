@@ -28,6 +28,7 @@ EDGE = {587717099: dict(kind=7, floors=2, h=16.0, src=7), 1071336223: dict(kind=
         1062295690: dict(kind=7), 1351917867: dict(kind=7, floors=4)}
 SPAN = dict(x=-6.0, y=-384.2, a=0.0, z=59.8)                                    # the building that crosses both avenues: three parts, one set of axes (src/bridge/form.js)
 ROW = dict(x=-40.0, y=-1500.0, a=0.0, z=20.0)
+LOMISI = dict(x=-100.45, y=-315.55, a=-1.0555, z=63.5)  # the church beside Khizanishvili street and its bell tower share one set of axes (src/solo/church.js)
 OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors=2, year=2026),
        187776667: dict(SPAN, form='dkd', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']), 187776659: dict(SPAN, form='dkdwest', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']),
        1344868314: dict(form='shed', x=829.45, y=761.9, a=.0328, z=85.6, h=3.4, floors=1, src=7),  # a tin shed, after a photograph
@@ -39,6 +40,7 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
        1343882037: dict(form='hall', x=198.8, y=1057.9, a=0.0, z=100.28, h=19.3, floors=3, src=7),  # the Public Service Hall: axes and heights after two photographs and its shadow in a satellite picture (src/hall)
        352513657: dict(form='market', x=63.6, y=99.8, a=-.4999, z=72.75, h=10.9, floors=1, src=7),  # shopping centre with Carrefour (src/vekua): outline of the map data, heights and roof after four photographs and a satellite picture
        471661781: dict(form='college', x=152.4, y=178.7, a=1.0829, z=77.9, h=14.5, floors=2, src=7), 184272570: dict(form='pool', x=226.1, y=140.9, a=-1.6298, z=74.6, h=11.2, floors=2, src=7),  # the college behind it, the swimming pool across the street
+       190556245: dict(LOMISI, form='church', h=13.9, floors=1, src=7), 1343882024: dict(LOMISI, form='belfry', h=20.4, floors=1, src=7),
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 RING = {1343882037: [(205.4, 1042.2), (220.5, 1060.6), (211.8, 1068.8), (198.8, 1057.9), (160.1, 1056.9), (160.2, 1040.8)]}

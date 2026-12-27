@@ -14,6 +14,7 @@ import { Sheet, FS as MALL, DEPTH as MALL_DEPTH } from '../mall/look.js';
 import { shed, SHED_TOP, TIN } from '../lane/shed.js';
 import { HALLS as HALL } from '../hall/index.js';
 import { VEKUA } from '../vekua/index.js';
+import { SOLO } from '../solo/index.js';
 
 /** The stair, shared with the people who use it: steps, first and last, front and back */
 export const STAIR = { n: 13, x0: -1.1, x1: 1.6, y0: 3.05, y1: 3.95 }, FLOOR_AT = 0.46, LOFT_AT = 3.58;
@@ -83,7 +84,7 @@ export function aframe() {
 export const HOME = { value: new THREE.Vector4(1, 1, 0, 0) };
 const each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[f]]));
 /** Buildings with a shader and a sheet of names of their own */
-const HALLS = { ...HALL, ...VEKUA };
+const HALLS = { ...HALL, ...VEKUA, ...SOLO };
 /** The shapes by name: ground height around the model -> kits of solid parts and of glass */
 export const FORM = { aframe, dkd: east, dkdwest: west, dkdramp: ramp, shell, shed: () => shed(S), ...MALLS, ...each(HALLS, 'make') }, TOP = { ...TOPS, ...MALL_TOP, ...each(HALLS, 'top'), shell: SHELL_TOP, shed: SHED_TOP, aframe: (x) => Math.max(0.3, H - Math.abs(x) / K, x > 1 && x <= TX ? eave(x) + 0.2 : 0, x > TX && x <= WX ? 6.5 : 0) };
 /** Height of the model above a spot, for picking, shade and sight lines */

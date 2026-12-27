@@ -165,4 +165,7 @@ export const LOOKS = {
   184910614: { s: 'castle', c: '#b6cab2', bal: ['#d0d5cc', 0.6] }, // no. 1
   184910615: { s: 'castle', c: '#cbbd9e' }, // no. 4
   184273637: { s: 'castle', c: '#d2ccbf' }, // no. 5
+  // Beside the church on Khizanishvili street
+  1342982799: { r: '#7b4b43' },
+  1342982800: { r: '#7b4b43' },
 };
