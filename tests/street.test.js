@@ -8,7 +8,7 @@ test('every shop front belongs to a place on the map and stands on a wall near i
   for (const f of F) { assert.ok(ids.has(f.p.id) && TRADE[f.p.cat]); assert.ok(!f.b.model, 'never on a building with a model of its own'); assert.ok(Math.hypot(f.p.x - f.x, f.p.y - f.y) < 16, f.p.id); const R = f.b.rings[0], a = R[f.i], e = R[(f.i + 1) % R.length], L = Math.hypot(e[0] - a[0], e[1] - a[1]); assert.ok(f.u - f.w / 2 > 0.1 && f.u + f.w / 2 < L - 0.1); assert.ok(f.top - f.z > 2.2 && f.top - f.z < 3.8 && f.rise > 0 && f.rise < 1.5); assert.ok(f.top <= f.b.zt); }
 });
 test('shop fronts leave the stair doors free and do not run into each other', () => {
-  const by = new Map(); for (const f of F) { const k = `${f.b.id}|${f.i}`; by.set(k, [...(by.get(k) || []), f]); for (const t of f.b.doorT?.[f.i] || []) assert.ok(Math.abs(f.u - t) >= f.w / 2 + 1.34, f.p.id); }
+  const by = new Map(); for (const f of F) { const k = `${f.b.id}|${f.i}`; by.set(k, [...(by.get(k) || []), f]); for (const t of [...(f.b.doorT?.[f.i] || []), ...(f.b.gateT?.[f.i] || [])]) assert.ok(Math.abs(f.u - t) >= f.w / 2 + 1.29, f.p.id); }
   for (const l of by.values()) { l.sort((a, b) => a.u - b.u); for (let i = 1; i < l.length; i++) assert.ok(l[i].u - l[i].w / 2 - (l[i - 1].u + l[i - 1].w / 2) > 0.2); }
 });
 test('shop fronts are sound meshes, light enough for a street full of them', () => { const { k, f } = build(F.map((q, i) => [i, q])); solid(k, 'fronts'); assert.equal(f.length, k.v); assert.ok(k.i.length / 3 / F.length < 700, `${k.i.length / 3 / F.length} triangles each`); for (const q of F) { const m = measure(q); assert.ok(m.zs > 1.6 && Math.abs(m.dx) + m.bw / 2 < q.w / 2); } });

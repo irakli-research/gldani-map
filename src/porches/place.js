@@ -1,22 +1,21 @@
 // The stairwell entrances of the blocks: what stands before each door and how high its threshold lies over the yard.
 // Where the doors are comes from the data (blocks.json, made by pipeline/doors.py): mapped ones as they are, the others by a rule.
-// The form of an entrance is typical for its series and period, not one that was seen.
+// The door follows a photograph of one; what stands around it is typical for the series and period of the block, not seen.
 import { clamp, hash } from '../util.js';
-import { STYLE as S } from '../world/facade.js';
+import { CELL as C, STYLE as S } from '../world/facade.js';
 
 export const FORM = { pylon: 0, post: 1, slab: 2, vault: 3, hut: 4, tower: 5, lobby: 6, back: 7 };
 /** half: half the width of the landing, deep: its depth, roof: underside of the canopy over the threshold, door: how far the door stands before the wall */
 export const SIZE = [
-  { half: 1.45, deep: 1.5, roof: 2.5, door: 0 }, { half: 1.45, deep: 1.6, roof: 2.5, door: 0 }, { half: 1.35, deep: 1.25, roof: 2.45, door: 0 }, { half: 1.4, deep: 1.5, roof: 2.35, door: 0 },
-  { half: 1.35, deep: 2.1, roof: 2.42, door: 1.5 }, { half: 1.85, deep: 1.9, roof: 2.5, door: 0 }, { half: 1.6, deep: 1.7, roof: 2.62, door: 0 }, { half: 0.85, deep: 0.95, roof: 2.35, door: 0 },
+  { half: 1.45, deep: 1.5, roof: 2.74, door: 0 }, { half: 1.45, deep: 1.6, roof: 2.74, door: 0 }, { half: 1.35, deep: 1.25, roof: 2.74, door: 0 }, { half: 1.4, deep: 1.5, roof: 2.56, door: 0 },
+  { half: 1.35, deep: 2.1, roof: 2.76, door: 1.5 }, { half: 1.85, deep: 1.9, roof: 2.76, door: 0 }, { half: 1.6, deep: 1.7, roof: 2.8, door: 0 }, { half: 0.9, deep: 0.95, roof: 2.74, door: 0 },
 ];
-export const DOOR = { steel: 0, glazed: 1, open: 2, lobby: 3, plain: 4 };
-/** Paint of the door leaves */
-export const LEAF = ['#43301f', '#24402f', '#3d4144', '#2c4259', '#5e3626', '#74797b', '#6b5138', '#2b2c2d'];
+/** The door, the same in every entrance: grey sheet steel with a narrow leaf on the left (seam: where the two meet) and barred openings over it. half: half its width with the frame, h: height of the leaves, top: of the whole */
+export const DOOR = { half: 0.71, seam: -0.25, h: 2.1, top: 2.7, grey: '#767a79' };
 /** Height and depth of a step */
 export const RISER = 0.165, TREAD = 0.3;
 
-const F = FORM, D = DOOR, SHARE = { [S.castle]: [[F.pylon, 5], [F.slab, 3], [F.vault, 2], [F.hut, 1]], [S.white]: [[F.slab, 4], [F.post, 3], [F.pylon, 2], [F.vault, 2], [F.hut, 0.6]], [S.lattice]: [[F.pylon, 4], [F.post, 3], [F.vault, 1.5], [F.hut, 1.5]], [S.tower]: [[F.tower, 5], [F.vault, 1]], [S.frame16]: [[F.tower, 5], [F.post, 1]], [S.mono]: [[F.tower, 2], [F.lobby, 1]], [S.modern]: [[F.lobby, 1]] }, OTHER = [[F.slab, 4], [F.post, 3], [F.pylon, 2], [F.vault, 1.5], [F.hut, 1]];
+const F = FORM, SHARE = { [S.castle]: [[F.pylon, 5], [F.slab, 3], [F.vault, 2], [F.hut, 1]], [S.white]: [[F.slab, 4], [F.post, 3], [F.pylon, 2], [F.vault, 2], [F.hut, 0.6]], [S.lattice]: [[F.pylon, 4], [F.post, 3], [F.vault, 1.5], [F.hut, 1.5]], [S.tower]: [[F.tower, 5], [F.vault, 1]], [S.frame16]: [[F.tower, 5], [F.post, 1]], [S.mono]: [[F.tower, 2], [F.lobby, 1]], [S.modern]: [[F.lobby, 1]] }, OTHER = [[F.slab, 4], [F.post, 3], [F.pylon, 2], [F.vault, 1.5], [F.hut, 1]];
 const draw = (L, h) => { let v = h * L.reduce((a, p) => a + p[1], 0); for (const [k, w] of L) if ((v -= w) < 0) return k; return L[0][0]; };
 
 /**
@@ -28,12 +27,25 @@ export function porch(b, q, x, y, a, wall, ground) {
   // the block was built with one kind of entrance; here and there the people of a stair have put up their own
   const list = SHARE[b.style] || OTHER, form = q.back ? F.back : r(1) < 0.8 ? draw(list, own(1)) : draw(list, r(2)), { half, deep } = SIZE[form], at = (u, v) => ground(x + Math.cos(a) * u + n[0] * v, y + Math.sin(a) * u + n[1] * v), g = Math.max(at(0, deep + 0.6), at(-half * 0.7, deep + 0.3), at(half * 0.7, deep + 0.3), at(0, 0.4) - 0.1);
   // the threshold: a few steps over the yard, below the floor of the first flats, from where the inner stairs go on
-  const floor = b.zg + b.plinth, most = Math.floor((floor - 0.1 - g) / RISER), want = q.back ? 1 + Math.floor(r(3) * 2) : 1 + Math.floor((own(2) * 0.6 + r(3) * 0.4) * 5), steps = clamp(want, 1, Math.max(1, most)), z = g + steps * RISER, low = Math.min(at(-half, 0.3), at(half, 0.3), at(-half, deep + 1.2), at(half, deep + 1.2)), end = deep + (steps - 1) * TREAD, yard = [[-half - 0.2, end + 1.15], [half + 0.2, end + 1.15], [half + 0.2, end], [-half - 0.2, end]].map(([u, v]) => at(u, v) - z);
-  const h = r(4), door = form === F.back ? D.plain : form === F.lobby ? D.lobby : form === F.tower ? (h < 0.55 ? D.glazed : h < 0.85 ? D.steel : D.lobby) : h < 0.56 ? D.steel : h < 0.8 ? D.glazed : D.open;
-  return { id: b.id, x, y, a, z, g, low, yard, n: q.n || 0, back: !!q.back, form, half, deep, steps, rise: z - g, door, leaf: form === F.lobby ? 7 : Math.min(6, Math.floor((r(5) < 0.55 ? own(3) : r(6)) * 7)), wall, seed: r(7), lamp: r(8) < (q.back ? 0.4 : 0.78), h: r(9) };
+  const floor = b.zg + b.plinth, most = Math.floor((floor - 0.3 - g) / RISER), want = q.back ? 1 + Math.floor(r(3) * 2) : 1 + Math.floor((own(2) * 0.6 + r(3) * 0.4) * 5), steps = clamp(want, 1, Math.max(1, most)), z = g + steps * RISER, low = Math.min(at(-half, 0.3), at(half, 0.3), at(-half, deep + 1.2), at(half, deep + 1.2)), end = deep + (steps - 1) * TREAD, yard = [[-half - 0.2, end + 1.15], [half + 0.2, end + 1.15], [half + 0.2, end], [-half - 0.2, end]].map(([u, v]) => at(u, v) - z);
+  return { id: b.id, x, y, a, z, g, low, yard, n: q.n || 0, back: !!q.back, form, half, deep, steps, rise: z - g, wall, seed: r(7), lamp: r(8) < (q.back ? 0.4 : 0.78), h: r(9) };
+}
+/**
+ * The bay of a wall that each entrance takes. pl: the plan of the wall, which stays as it is; balcony(k): does a balcony hang where the entrance of this bay would be? 2: in the bay itself, 1: beside it
+ * Where the wall shows the screen or the windows of a stairwell near by, the door goes under them; else into its own bay or the nearest one with room. No balcony makes way: rather there is no back door.
+ */
+export function bays(list, pl, L, floors, balcony = () => 0) {
+  if (!list?.length) return [];
+  const { nb, cells } = pl, bw = L / nb, inner = nb > 3 && bw < 3.3 ? 1 : 0, out = new Map(), used = new Set(), own = (g) => clamp(Math.floor(g.t / bw), inner, nb - 1 - inner), take = (g, k) => { out.set(g, k); used.add(k); };
+  const stairs = floors < 2 ? [] : [...Array(nb).keys()].filter((k) => { const t = cells[(nb + k) * 4] & 31; return (t === C.lattice || t === C.stair) && balcony(k) < 2; });
+  for (const [g, k] of list.filter((g) => !g.back).flatMap((g) => stairs.map((k) => [g, k, Math.abs(k + 0.5 - g.t / bw)])).filter((q) => q[2] < 4.6).sort((a, b) => a[2] - b[2])) if (!out.has(g) && !used.has(k)) take(g, k);
+  for (const g of list) if (!out.has(g)) {
+    const free = [0, -1, 1, -2, 2, -3, 3, -4, 4].map((o) => own(g) + o).filter((k) => k >= inner && k < nb - inner && ![k - 1, k, k + 1].some((q) => used.has(q))), k = [0, 1, ...(g.back ? [] : [2])].map((w) => free.find((k) => balcony(k) === w)).find((k) => k != null); if (k != null) take(g, k);
+  }
+  return list.filter((g) => out.has(g)).map((g) => ({ ...g, k: out.get(g) }));
 }
 /** Where another house stands close before the door there is only room for one step under a small roof */
-export function narrow(p) { const { half, deep } = SIZE[F.back]; return Object.assign(p, { form: F.back, half, deep, steps: 1, yard: p.yard.map((h) => h + p.z - p.g - RISER), z: p.g + RISER, rise: RISER, door: D.plain }); }
+export function narrow(p) { const { half, deep } = SIZE[F.back]; return Object.assign(p, { form: F.back, half, deep, steps: 1, yard: p.yard.map((h) => h + p.z - p.g - RISER), z: p.g + RISER, rise: RISER }); }
 /** Height of the floor before an entrance, v metres from the wall, or null where the yard begins */
 export const tread = (p, v) => (v < p.deep ? p.z : v < p.deep + (p.steps - 1) * TREAD ? p.z - (Math.ceil((v - p.deep) / TREAD) * p.rise) / p.steps : null);
 /** How far an entrance reaches into the yard, steps and all */

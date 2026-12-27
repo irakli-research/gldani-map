@@ -30,8 +30,8 @@ export function placeShops(places, model, ground) {
     }
     if (!best || best.shut) continue; const k = `${best.b.id}|${best.i}`; (walls.get(k) || walls.set(k, { ...best, l: [] }).get(k)).l.push({ p, T, u: best.u });
   }
-  for (const w of walls.values()) {
-    const { b } = w, stop = (b.doorT?.[w.i] || []).map((t) => [t - 1.65, t + 1.65]).sort((a, c) => a[0] - c[0]), free = []; let u = 0.2; for (const [s, e] of [...stop, [w.L - 0.2, w.L]]) { if (s - u > MIN) free.push({ a: u, b: s, l: [] }); u = Math.max(u, e); } if (!free.length) continue;
+  const lay = (w, stop) => {
+    const { b } = w, out = [], free = []; stop.sort((a, c) => a[0] - c[0]); let u = 0.2; for (const [s, e] of [...stop, [w.L - 0.2, w.L]]) { if (s - u > MIN) free.push({ a: u, b: s, l: [] }); u = Math.max(u, e); } if (!free.length) return out;
     for (const s of w.l) free.reduce((q, f) => { const d = Math.max(f.a - s.u, s.u - f.b, 0); return !q || d < q.d ? { d, f } : q; }, null).f.l.push(s);
     for (const f of free) {
       const room = f.b - f.a; f.l.sort((x, y) => !!(y.p.ka || y.p.en) - !!(x.p.ka || x.p.en)); f.l.length = Math.min(f.l.length, Math.floor((room + GAP) / (MIN + GAP))); f.l.sort((x, y) => x.u - y.u || (x.p.id < y.p.id ? -1 : 1)); if (!f.l.length) continue;
@@ -42,7 +42,10 @@ export function placeShops(places, model, ground) {
         out.push({ p: s.p, b, i: w.i, x, y, a: Math.atan2(w.dy, w.dx), u: c[i], w: W[i], z, top, rise: z - g, ground: g, look: s.T[0], open: s.T[2], close: s.T[3], seed });
       });
     }
-  }
+    return out;
+  };
+  // a front keeps its place where the wall has room for it; only one that would cover the entrance of a stair moves aside
+  for (const w of walls.values()) { const old = (w.b.doorT?.[w.i] || []).map((t) => [t - 1.35, t + 1.35]), gates = w.b.gateT?.[w.i] || [], l = lay(w, old); out.push(...(l.some((f) => gates.some((t) => Math.abs(f.u - t) < f.w / 2 + 1.3)) ? lay(w, [...old, ...gates.map((t) => [t - 1.6, t + 1.6])]) : l)); }
   return out;
 }
 /** Takes away the air conditioners, dishes and washing that would stick through a front */

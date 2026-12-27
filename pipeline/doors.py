@@ -1,4 +1,5 @@
-"""Stairwell entrances of every apartment block, written into blocks.json as doors: [x, y, number of the stair, 1 for a back door].
+"""Stairwell entrances of every apartment block, written into blocks.json as gates: [x, y, number of the stair, 1 for a back door].
+The older list "doors" (from enrich.py) stays as it is: it shapes the walls, with the windows of a stairwell above each of them.
 
 Where OpenStreetMap has the entrances they are taken as they are, with their numbers. Everywhere else they follow a rule learnt
 from 86 neighbouring blocks with 436 mapped entrances: one stair for every 15.5 m of a slab (or as many as the block is known to
@@ -17,6 +18,7 @@ OUT = os.path.join(HERE, '..', 'public', 'data')
 CARS = {'service', 'residential', 'living_street', 'tertiary', 'secondary', 'primary', 'unclassified'}
 STAIR, MARGIN = 15.5, 1.8
 SKIP = {1343570518, 1343570473}                  # an unfinished frame; a block whose entrance is part of its own model
+SEEN = {188511475: [(-366.4, 42.7)]}             # doors seen on street photographs (KartaView contributors, CC BY-SA 4.0): the nearest one of the rule stands there
 WAYS = dict(I=1, II=2, III=3, IV=4, V=5, VI=6, VII=7, VIII=8, IX=9, X=10, XI=11, XII=12)
 
 def corners(R, tol=6):
@@ -125,6 +127,11 @@ def mapped(osm, i, ring, town):
     main = min({q[3] for q in out}, key=lambda k: side(town, i, F[k], len(out))); first = {q[2] for q in out if q[3] == main}
     return [[x, y, n, int(n > 0 and f != main and n in first)] for x, y, n, f in out]
 
+def along(R, pts):
+    """Doors from left to right, as somebody before the house sees them"""
+    F, _ = fronts(corners(R)); at = lambda p: min((w.line.distance(Point(p)), f, k, float((np.array(p) - w.a) @ w.u)) for f, ws in enumerate(F) for k, w in enumerate(ws))[1:]
+    return sorted(pts, key=at)
+
 if __name__ == '__main__':
     b = gzip.open(f'{OUT}/gldani.bin.gz').read(); n = int.from_bytes(b[:4], 'little'); G = {k: np.frombuffer(b, '<' + t, ln, 4 + n + off) for k, t, off, ln in json.loads(b[4:4 + n])}
     D = json.load(open(f'{OUT}/blocks.json')); osm = json.load(open(SRC))['elements']; rings, r, k = [], 0, 0
@@ -141,7 +148,10 @@ if __name__ == '__main__':
         if known and len({v[2] for v in got}) < .6 * len({v[2] for v in rule}): # only a few are mapped: these stay where they are, the rule adds the others
             for v in got: k = min(range(len(rule)), key=lambda j: math.hypot(rule[j][0] - v[0], rule[j][1] - v[1])); rule[k] = [v[0], v[1], rule[k][2], rule[k][3]]
             known, got = False, rule
-        got = got or rule
-        if not got: print('no door', i, way); e.pop('doors', None); e.pop('doors_c', None); continue
-        e.update(doors=[[round(float(x), 1), round(float(y), 1), int(m), int(k)] if k else [round(float(x), 1), round(float(y), 1), int(m)] for x, y, m, k in got], doors_c='mapped' if known else 'estimated'); D['b'][str(i)] = e; C['mapped' if known else 'rule'] += 1; C['doors'] += len(got); C['back'] += sum(v[3] for v in got)
+        got = got or rule; was = e.get('doors') or []; dist = lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1])
+        if any(min([dist(o, v) for v in got if not v[3]] or [99]) > 1.5 for o in was): # the wall already shows its stairs somewhere else: the entrances stand there
+            more = [v[:2] for v in got if q and not v[3] and min(dist(o, v) for o in was) > 6]; got = [[*v, k + 1, 0] for k, v in enumerate(along(R, [o[:2] for o in was] + more))]
+        if not got: print('no door', i, way); e.pop('gates', None); continue
+        for x, y in SEEN.get(way, ()): v = min((v for v in got if not v[3]), key=lambda v: dist(v, (x, y))); v[:2] = x, y
+        e['gates'] = [[round(float(x), 1), round(float(y), 1), int(m), int(k)] if k else [round(float(x), 1), round(float(y), 1), int(m)] for x, y, m, k in got]; D['b'][str(i)] = e; C['mapped' if known else 'rule'] += 1; C['doors'] += len(got); C['back'] += sum(v[3] for v in got)
     json.dump(D, open(f'{OUT}/blocks.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(dict(C), os.path.getsize(f'{OUT}/blocks.json') // 1024, 'KB')
