@@ -1,11 +1,11 @@
 // The places the study names, and where they are. Outlines come from OpenStreetMap, the map itself and the drawings of the study, put onto the map (pipeline/lakeplaces.py).
-const WATER = '#3aa0e8', DRY = '#ff8a3d', CUT = '#ff6a4d', LAND = '#e9e6dc', GREEN = '#6fbf73';
+const WATER = '#3aa0e8', PIPE = '#17a596', DRY = '#ff8a3d', CUT = '#ff6a4d', LAND = '#e9e6dc', GREEN = '#6fbf73';
 /** [Georgian, English, icon, colour, metres of picture]. Shown as a mark on the map and in the list of places */
 export const PLACES = {
   lake: ['დიდი ტბა', 'Big Lake', 'drop', WATER], small: ['პატარა ტბა', 'Small Lake', 'drop', WATER], n1: ['წყარო N1', 'Spring N1', 'drop', WATER], n2: ['წყარო N2', 'Spring N2', 'drop', WATER], n3: ['წყარო N3', 'Spring N3', 'drop', WATER], mouth: ['არხი', 'Channel', 'drop', WATER],
   c1: ['კოლექტორი N1', 'Collector N1', 'cut', DRY], c2: ['კოლექტორი N2', 'Collector N2', 'cut', DRY], c3: ['კოლექტორი N3', 'Collector N3', 'cut', DRY], c4: ['კოლექტორი N4', 'Collector N4', 'cut', DRY],
   bypass: ['შემოვლითი გზა', 'Bypass road', 'car', CUT], rail: ['შემოვლითი რკინიგზა', 'Bypass railway', 'metro', CUT], portal: ['რკინიგზის გვირაბი', 'Railway tunnel', 'cut', CUT],
-  intake: ['წყალაღების ადგილი', 'Water intake', 'plug', WATER], tunnel: ['ბოდორნა-ღრმაღელის გვირაბი', 'Bodorna–Ghrmaghele tunnel', 'drop', WATER], culvert: ['მილხიდი', 'Culvert', 'cut', WATER], tank: ['სალექარი', 'Settling tank', 'tool', WATER], tank2: ['მეორე სალექარი', 'Second settling tank', 'tool', WATER], dry: ['მშრალი ხევი', 'Dry gully', 'cut', DRY],
+  pipe: ['მილი გვირაბიდან', 'Pipe from the tunnel', 'plug', PIPE], intake: ['წყალაღების ადგილი', 'Water intake', 'plug', PIPE], tunnel: ['ბოდორნა-ღრმაღელის გვირაბი', 'Bodorna–Ghrmaghele tunnel', 'drop', PIPE], culvert: ['მილხიდი', 'Culvert', 'cut', DRY], tank: ['სალექარი', 'Settling tank', 'tool', DRY], tank2: ['მეორე სალექარი', 'Second settling tank', 'tool', DRY], dry: ['მშრალი ხევი', 'Dry gully', 'cut', DRY],
   gldanula: ['მდინარე გლდანულა', 'River Gldanula', 'drop', WATER], khevdzmara: ['ხევძმარა', 'Khevdzmara', 'drop', WATER], p1: ['სინჯი 1', 'Sample 1', 'glass', WATER], p2: ['სინჯი 2', 'Sample 2', 'glass', WATER], p3: ['სინჯი 3', 'Sample 3', 'glass', WATER], reeds: ['ლელიანი', 'Reeds', 'leaf', GREEN], shops: ['სახელოსნოები', 'Car workshops', 'car', DRY],
   village: ['სოფელი გლდანი', 'Gldani village', 'house', LAND], cemetery: ['სასაფლაო', 'Cemetery', 'park', LAND], kula: ['კულა გლდანელის ქუჩა', 'Kula Gldaneli street', 'pin', LAND], khiz: ['ო. ხიზანიშვილის ქუჩა', 'O. Khizanishvili street', 'pin', LAND], md7: ['VII მიკრორაიონი', 'VII microdistrict', 'block', LAND], md8: ['VIII მიკრორაიონი', 'VIII microdistrict', 'block', LAND],
 };
@@ -17,6 +17,8 @@ export function find(key, data, d) {
   const P = data.places, near = (lines) => { const [cx, cy] = d.lakes[0].at; let best = null, q = 1e12; for (const l of lines) for (let i = 1; i < l.length; i++) for (let k = 0; k <= 1; k += 0.1) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k, y = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k, D = (x - cx) ** 2 + (y - cy) ** 2; if (D < q) { q = D; best = [x, y]; } } return best; };
   if (key === 'md7' || key === 'md8') { const m = d.md.find((o) => o.ka === { md7: 'VII', md8: 'VIII' }[key]); return { ring: m.ring, at: mean(m.ring) }; } if (key === 'lake' || key === 'small') { const l = d.lakes[key === 'lake' ? 0 : 1]; return { ring: l.ring, at: l.at }; }
   if (key === 'reeds') { const lines = shores(d.lakes[0].ring); return { lines, at: d.lakes[0].at }; } if (key === 'shops') { const pts = [[301, 1901], [389, 1865]]; return { pts, at: mean(pts), r: 44 }; } if (key === 'tunnel') return { lines: data.pipes.tunnel, at: near(data.pipes.tunnel) };
+  // the two ways in that the lake has: the open channel, met where it reaches the shore and marked beside its bed, and the pipe
+  if (key === 'mouth') { const l = data.pipes.channel[0], open = l.slice(l.findIndex((p) => p[0] < 760)); return { lines: [open], at: P.mouth.at, mark: open.findLast((p) => p[0] > P.mouth.at[0] + 60) }; } if (key === 'pipe') { const l = data.pipes.feed[0]; return { lines: [l], at: l.at(-1) }; }
   const p = P[key]; if (!p) return null; if (p.ring) return { ring: p.ring, at: mean(p.ring) }; if (p.lines) { const lines = p.lines.filter((l) => l.length > 2 || Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]) > 40); return { lines, at: key === 'gldanula' ? [-1261, 1520] : near(lines) }; } return { at: p.at, r: p.r };
 }
 /** A ring round a place, wide enough to stand alone in focus */

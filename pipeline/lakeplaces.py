@@ -4,7 +4,7 @@ Writes the keys `places` and `pipes` of public/data/lake.json.
 
   python lakeplaces.py"""
 from shapely.geometry import Point
-from shapely.ops import linemerge
+from shapely.ops import linemerge, nearest_points
 from common import *
 
 OUT = os.path.join(HERE, '..', 'public', 'data', 'lake.json')
@@ -42,7 +42,9 @@ if __name__ == '__main__':
         'intake': dict(at=u(486872, 4629694), r=40), 'culvert': dict(at=trace((295, 260))[0], r=26), 'tank': dict(at=trace((262, 311))[0], r=30), 'tank2': dict(at=trace((310, 401))[0], r=30),
         'dry': dict(lines=[[[770, 1700], [791, 1606], [806, 1500], [811, 1409]]]),
     }
+    shore = lambda p: [round(v) for v in nearest_points(LineString(D['levels'][0]['ring']), Point(p))[0].coords[0]]
     D['places'] = P; X = [ints([u(*q) for q in ((485300, 4630650), (485850, 4630560), (486250, 4630150), (486750, 4629750), (487250, 4629300), (487700, 4628850))])]
-    channel = trace((851, 495), (765, 446), (726, 438), (640, 385), (590, 362), (535, 354), (488, 357), (470, 385), (442, 432), (380, 427), (360, 418), (325, 389), (310, 401), (298, 411))
-    D['pipes'] = dict(tunnel=X, feed=[[P['intake']['at'], trace((266, 300))[0], trace((252, 322))[0]]], storm=[trace((282, 182), (336, 217), (318, 246), (308, 240), (295, 260), (262, 311), (247, 332)), trace((435, 245), (400, 228), (336, 217))], channel=[channel], n4=[trace((551, 295), (540, 322), (532, 355))], spring=[trace((411, 276), (488, 357))])
+    ditch = ints(way(64686305), 1.5); assert ditch[0][0] > ditch[-1][0] # the open channel as it is mapped, from the houses in the east to the shore
+    channel = trace((851, 495), (765, 446), (726, 438), (640, 385), (590, 362), (535, 354), (488, 357), (470, 385), (442, 432)) + ditch[:-1] + [P['mouth']['at']]
+    D['pipes'] = dict(tunnel=X, feed=[[P['intake']['at'], *(q := trace((266, 300), (252, 322))), shore(q[-1])]], storm=[trace((282, 182), (336, 217), (318, 246), (308, 240), (295, 260), (262, 311), (247, 332)), trace((435, 245), (400, 228), (336, 217))], channel=[channel], n4=[trace((551, 295), (540, 322), (532, 355))], spring=[trace((411, 276), (488, 357))])
     json.dump(D, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':')); print({k: v.get('at') or (len(v['ring']) if 'ring' in v else [len(l) for l in v['lines']]) for k, v in P.items()}); print(D['pipes'])

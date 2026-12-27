@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { board, json } from './node-data.js'; import { TEXT, MONTHS } from '../src/lake/text.js'; import { PLACES, find, halo, shores } from '../src/lake/places.js'; import { parse } from '../src/lake/board.js'; import { TABS, hull } from '../src/lake/scene.js'; import { reachTo, frameOf } from '../src/lake/shore.js'; import { within } from '../src/ui/labels.js'; import { G } from '../src/ui/icons.js';
+import { board, json } from './node-data.js'; import { TEXT, MONTHS } from '../src/lake/text.js'; import { PLACES, find, halo, shores } from '../src/lake/places.js'; import { parse } from '../src/lake/board.js'; import { MARKS, TABS, hull } from '../src/lake/scene.js'; import { reachTo, frameOf } from '../src/lake/shore.js'; import { within } from '../src/ui/labels.js'; import { G } from '../src/ui/icons.js';
 import { SURVEY, LOW, GOAL, NEED, CHANNEL, EVAP, RAIN, YEAR, SAMPLES, LIMIT, OVER, OLDER, LAB, SALT, BIRDS, atLevel, fill, winters } from '../src/lake/facts.js';
 const d = await board(), D = json('lake'), sources = json('sources'), near = (a, b, e, m) => assert.ok(Math.abs(a - b) <= e, `${m || ''} ${a} ${b}`);
 const size = (r) => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2e4, words = (o, out = []) => { if (typeof o === 'string') out.push(o); else if (o && typeof o === 'object') Object.values(o).forEach((q) => words(q, out)); return out; };
@@ -11,6 +11,13 @@ test('the words about the lake are the same set in both languages, and every pla
 test('places stand within reach of the view, and each has ground to stand out from', () => {
   const { x0, x1, y0, y1 } = d.meta; for (const k in PLACES) { const g = find(k, D, d); assert.ok(g?.at.every(Number.isFinite), k); const [x, y] = g.at; assert.ok(x > x0 - 520 && x < x1 + 1250 && y > y0 - 400 && y < y1 + 600, `${k} ${g.at}`); const f = frameOf(g), far = reachTo(g); assert.ok(f[2] > 100 && f[3] > 100, k); assert.ok(Number.isFinite(far(x, y))); assert.ok(halo(g).length > 3 && halo(g).flat().every(Number.isFinite), k); }
   for (const k of ['p1', 'p2', 'p3', 'mouth']) { const [x, y] = find(k, D, d).at; assert.ok(D.levels.at(-1).ring.some((p) => Math.hypot(p[0] - x, p[1] - y) < 90), k); } assert.ok(shores(d.lakes[0].ring).length >= 2); assert.equal(hull([[0, 0], [4, 0], [4, 4], [0, 4], [2, 2], [1, 3]]).length, 4);
+});
+test('one channel is left: it follows the mapped ditch from the east to the shore, and is drawn wherever its mark stands', () => {
+  const C = D.pipes.channel; assert.equal(C.length, 1); const l = C[0], m = find('mouth', D, d), p = find('pipe', D, d), S = d.streams.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2] / 10, s[i * 2 + 1] / 10])).find((s) => Math.hypot(s.at(-1)[0] - 389, s.at(-1)[1] - 1688) < 5);
+  assert.deepEqual(l.at(-1), D.places.mouth.at); const far = reachTo({ lines: [S], at: S[0] }); for (const q of m.lines[0]) assert.ok(far(...q) < 4, `${q}`); assert.ok(far(...m.mark) < 4 && m.mark[0] > m.at[0] + 60);
+  // true east of a spot is 32.74 degrees below +x on the board: the channel begins well to the east of where it ends, and so does its open part
+  const east = ([x, y]) => x * Math.cos((32.74 * Math.PI) / 180) + y * Math.sin((32.74 * Math.PI) / 180), mid = east(d.lakes[0].at); assert.ok(east(m.at) > mid + 150 && east(m.lines[0][0]) > east(m.at) + 300 && east(l[0]) > east(m.at) + 1500); assert.ok(east(p.at) < east(m.at) - 150);
+  for (const k in MARKS) if (MARKS[k].includes('pipe')) assert.ok(MARKS[k].includes('mouth'), k);
 });
 test('shores for every level lie one within the next and have the area that was surveyed', () => {
   const L = D.levels; near(L[0].m, LOW, 1e-6); near(L.at(-1).m, GOAL, 1e-6); for (let i = 0; i < L.length; i++) { near(size(L[i].ring), L[i].ha, 0.5, L[i].m); if (i) { assert.ok(L[i].ha > L[i - 1].ha && L[i].m3 > L[i - 1].m3); } } for (const [m, ha] of SURVEY) near(atLevel(L, m).ha, ha, 0.35, m); near(atLevel(L, (LOW + GOAL) / 2).ha, 32.7, 0.8);

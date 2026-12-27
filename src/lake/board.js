@@ -25,7 +25,7 @@ const story = (L, list) => el('ol', { class: 'tl' }, list.map(([y, s, src, yr]) 
 /** The lake then and now, and who says so */
 function todayCard(L) {
   const K = L.t.today, Y = L.data.sat.years, G = L.data.sat.green, last = L.year0, low = Object.entries(Y).filter((q) => +q[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), top = (y) => Math.max(...G[y].slice(5, 9).filter((v) => v != null)), V = [num(low[1].ha, 1), num(Y[last].ha, 1), low[0], last, top(low[0]), top(last)], w = (q) => (typeof q === 'function' ? q(...V) : q);
-  return card('today', cap(L, K.t), el('p', { class: 'out ok' }, K.s), el('ul', { class: 'then' }, K.list.map(([i, h, was, is, by]) => el('li', {}, el('div', {}, icon(i, 15), el('b', {}, h), [...by].map((k) => el('i', { class: `how h-${k}`, title: L.t.how[k][1] }, K.by[k]))), el('dl', {}, el('dt', { title: K.was }, say(L, w(was))), icon('chevron', 12), el('dd', { title: K.is }, say(L, w(is))))))), note(K.n), srcLine(L.app, ['tpost_lake', 'palitra25_lake', 'ibsu_lake', 'landsat_lake', 'sentinel_lake', 'lab_lake']));
+  return card('today', cap(L, K.t), el('p', { class: 'out ok' }, K.s), el('ul', { class: 'then' }, K.list.map(([i, h, was, is, by]) => el('li', {}, el('div', {}, icon(i, 15), el('b', {}, h), [...by].map((k) => el('i', { class: `how h-${k}`, title: L.t.how[k][1] }, K.by[k]))), el('dl', {}, el('dt', { title: K.was }, say(L, w(was))), icon('chevron', 12), el('dd', { title: K.is }, say(L, w(is))))))), note(K.n), srcLine(L.app, ['tpost_lake', 'palitra25_lake', 'ibsu_lake', 'gamma_lake', 'landsat_lake', 'sentinel_lake', 'lab_lake']));
 }
 
 // ---- pieces with a chart
@@ -106,7 +106,7 @@ const PART = {
       card('advice', cap(L, t.advice.t, 'r'), el('ul', { class: 'dots' }, t.advice.list.map((s) => el('li', {}, say(L, s))))),
     ], [
       card('ways2', cap(L, t.ways.t, 'd'), t.ways.list.map(([k, h, s], i) => el('details', { class: `opt w-${k}`, name: 'opt', open: k === 'best' }, el('summary', {}, el('em', {}, String(i + 1)), el('b', {}, h), el('span', {}, icon(V[k], 13), t.ways[k])), text(L, s)))),
-      card('plan', cap(L, t.plan.t, 'r'), el('ol', { class: 'steps' }, t.plan.list.map((s) => el('li', {}, say(L, s)))), note(t.plan.n)),
+      card('plan', cap(L, t.plan.t, 'r'), el('ul', { class: 'ways-in' }, Object.entries(t.plan.key).map(([k, s]) => el('li', { class: `in-${k}` }, el('span', {}, say(L, s))))), el('ol', { class: 'steps' }, t.plan.list.map((s) => el('li', {}, say(L, s)))), note(t.plan.n)),
       card('done', cap(L, t.done.t, 'n'), el('ol', { class: 'tl' }, t.done.list.map(([y, s, src]) => el('li', {}, el('b', {}, y), text(L, s, ''), srcLine(L.app, src)))), el('p', { class: 'say open' }, t.done.no)),
     ]];
   },
