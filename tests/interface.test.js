@@ -41,3 +41,7 @@ test('a dashboard that was closed goes away, however often the panel is drawn me
   const { Interface } = await import('../src/ui/interface.js'), hub = { hidden: false, classList: { add() {} }, replaceChildren() { this.empty = true; } }, ui = { app: { s: { sel: null }, rig: {} }, input: { value: '' }, shown: 'md:4', hub }, draw = () => Interface.prototype.board.call(ui);
   assert.equal(draw(), false); t.mock.timers.tick(100); draw(); draw(); t.mock.timers.tick(200); assert.ok(hub.hidden && hub.empty, 'it would lie unseen over the map');
 });
+test('a microdistrict lists only its own city projects', async () => {
+  const { inside } = await import('../src/ui/hub.js'), d = await board(), P = json('district').projects, named = P.filter((p) => / მიკრორაიონში/.test(p.ka)); assert.ok(named.length > 7);
+  for (const m of d.md) assert.deepEqual(inside(m, P).map((p) => p.id), named.filter((p) => p.ka.split(' ').at(p.ka.split(' ').findIndex((w) => /^მიკრორაიონში/.test(w)) - 1) === m.ka).map((p) => p.id), m.ka);
+});

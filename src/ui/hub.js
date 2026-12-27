@@ -14,11 +14,13 @@ const EDGE = 25;
 const gap = (r, x, y) => { let d = 1e9; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], ux = b[0] - a[0], uy = b[1] - a[1], k = clamp(((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1)); d = Math.min(d, Math.hypot(x - a[0] - ux * k, y - a[1] - uy * k)); } return d; };
 const tally = (list, key) => { const m = new Map(); for (const q of list) { const k = key(q); if (k != null) m.set(k, (m.get(k) || 0) + 1); } return m; }, mean = (L) => (L.length ? L.reduce((a, b) => a + b, 0) / L.length : null);
 
+/** What lies inside a district, by its place on the map and never by its name: "III" is also found in "VIII" */
+export const inside = (m, list) => list.filter((p) => p.x != null && within(m.ring, p.x, p.y));
 /** Facts of a district put together from everything that is loaded. Counted once */
 export function digest(app, i) {
   const S = (app.md1 ??= []); if (S[i]) return S[i]; const { d, w } = app, m = d.md[i], f = app.facts.microdistricts[m.ka] || {}, blocks = w.model.list.filter((b) => b.md === i + 1 && b.kind === 1), stops = d.stops.map((s, k) => k).filter((k) => within(m.ring, d.stops[k][3], d.stops[k][4]) || gap(m.ring, d.stops[k][3], d.stops[k][4]) < EDGE), places = app.places.filter((p) => p.md === m.ka), D = app.paint.dist, far = (k) => mean(blocks.map((b) => D[k][b.id]).filter((v) => v != null && v < 5000));
   return (S[i] = { m, f, blocks, places, stops, routes: [...new Set(stops.flatMap((k) => d.stops[k][5]))].sort((a, b) => a - b), floors: [...tally(blocks, (b) => b.floors)].sort((a, b) => a[0] - b[0]), years: tally(blocks, (b) => (b.yr ? Math.floor(b.yr) : null)), series: [...tally(blocks, (b) => b.info?.series)].sort((a, b) => b[1] - a[1]), tall: blocks.slice().sort((a, b) => b.floors - a.floors || b.h - a.h)[0], toStop: far('stop'), toShop: far('shopd'), toPlay: far('parkd'), crowd: f.people ? f.people / m.ha : null, shade: m.trees / m.ha,
-    projects: app.projects.filter((p) => p.x != null && within(m.ring, p.x, p.y)), plots: app.areas.filter((a) => within(m.ring, a.x, a.y)), city: app.facts.projects.filter((p) => p.ka.includes(`${m.ka} მიკრორაიონში`)), past: app.facts.timeline.filter((q) => q.md?.includes(m.ka)), photos: app.photos.filter((p) => p.x != null && within(m.ring, p.x, p.y)) });
+    projects: inside(m, app.projects), plots: inside(m, app.areas), city: inside(m, app.facts.projects), past: app.facts.timeline.filter((q) => q.md?.includes(m.ka)), photos: inside(m, app.photos) });
 }
 
 /** Where this district stands among the ten: a line with a tick for each. A tick leads to its district */
