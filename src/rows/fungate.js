@@ -1,9 +1,10 @@
 // The gate of the amusement park on Vekua street with its stone tower, the house beside it with a street wall of the same stone, and the big ride with two arms behind the fence.
 // After three street photographs of June 2024 (KartaView, CC BY-SA 4.0) and one aerial photograph (looked at only). The maker's name on the boards of the ride and the faces on
-// its gondolas are left out; what stands behind the walls and in the gondolas is made up.
+// its gondolas are left out; what stands behind the walls and in the gondolas is made up. The sign carries the older name of the park, cut through the wood, as on a photograph of 2013 (looked at only).
 import { TURN, YELLOW, ball } from './funbits.js';
 import { BARS, GATE, GREEN, RIDE, atGate } from './funplace.js';
 import { S } from './kit.js';
+import { pen } from './sheet.js';
 import { drawn, rubble, stone as laid } from './stones.js';
 import { two } from './upper.js';
 
@@ -12,6 +13,16 @@ const [W, B] = [1.92, -4.5]; // half the width of the tower, the street wall of 
 /** Cream and grey stones with narrow joints */
 const ROUGH = drawn('rough stone', 110, rubble, { W: 9.2, H: 4.2, a: 0.36, b: 0.27, joint: '#978d79', line: 'rgba(90,80,62,.28)', tone: ['#d3c8ae', '#cabd9f', '#c4bca9', '#b9b4a4', '#d8ccae', '#bfb294', '#c9c3b4', '#aeaa9b', '#cdb994', '#c6bfae'] });
 const stone = (k, ...a) => laid(k, ROUGH, ...a);
+
+/** The sign of the park: three planks with the name cut right through the middle one, every letter as high as the plank allows. Its sides, seen through the letters, are dark */
+function carved(k, text, x0, z0, x1, z1, y, d = 0.07) {
+  const w = x1 - x0, h = z1 - z0, uv = k.page.room('carved name of the park', w * 190, h * 190, (c, W, H) => {
+    const p = pen(c, W, H), cut = [0, 0.23, 0.77, 1], tone = ['#8f7263', '#866757', '#8a6c5c']; for (let i = 0; i < 3; i++) { p.rect(0, cut[i], 1, cut[i + 1] - cut[i], tone[i]); for (let j = 0; j < 9; j++) { const v = cut[i] + (0.06 + 0.1 * j) * (cut[i + 1] - cut[i]), q = () => v + (p.rnd() - 0.5) * 0.02; p.line([[0, q()], [0.25, q()], [0.5, q()], [0.75, q()], [1, q()]], ['rgba(70,44,32,.3)', 'rgba(178,152,136,.26)', 'rgba(60,38,30,.2)'][j % 3], 0.008 + 0.006 * p.rnd()); } if (i) p.rect(0, cut[i] - 0.007, 1, 0.014, '#33221b'); }
+    const L = [...text], wide = (l) => (l === ' ' ? 1 : 'რდ'.includes(l) ? 1.16 : 1), all = L.reduce((t, l) => t + wide(l), 0); let x = 0.022; c.globalCompositeOperation = 'destination-out'; for (const l of L) { const u = (wide(l) / all) * 0.925; if (l !== ' ') p.text(l, x + u * 0.09, 0.27, u * 0.82, 0.46, '#000', { weight: 800, full: true }); x += u; } c.globalCompositeOperation = 'source-over';
+  }), at = (v) => [[x0, v, z0], [x1, v, z0], [x1, v, z1], [x0, v, z1]], back = (v) => [[x1, v, z0], [x0, v, z0], [x0, v, z1], [x1, v, z1]], turn = [uv[1], uv[0], uv[3], uv[2]];
+  k.quad(...at(y - d), '#ffffff', S.picture, uv); for (const t of [0.15, 0.32, 0.5, 0.68, 0.85]) { k.quad(...at(y - d * t), '#3a261d', S.letter, uv); k.quad(...back(y - d * t), '#3a261d', S.letter, turn); } k.quad(...back(y), '#ffffff', S.picture, turn);
+  for (const z of [z0, z1]) { const q = [[x0, y - d, z], [x1, y - d, z], [x1, y, z], [x0, y, z]]; k.quad(...(z === z1 ? q : q.reverse()), '#7b5c4c', S.wood); } k.quad([x0, y, z0], [x0, y - d, z0], [x0, y - d, z1], [x0, y, z1], '#7b5c4c', S.wood); k.quad([x1, y - d, z0], [x1, y, z0], [x1, y, z1], [x1, y - d, z1], '#7b5c4c', S.wood);
+}
 
 export function gate(k, P, g) {
   const o = [...k.o], z = g(GATE[0], GATE[1]); k.at0(o, ...P(GATE[0], GATE[1]), GATE[2]); const b = [...k.o], put = (x, y, a) => k.at0(b, x, y, a), at = (x, y) => g(...atGate(x, y));
@@ -27,13 +38,12 @@ export function gate(k, P, g) {
   k.box(-1.27, -W - 0.05, z + 0.7, -0.61, -W, z + 1.48, '#cfc9ba', S.plaster, 'l'); k.box(-1.17, -W - 0.06, z + 0.8, -0.71, -W - 0.05, z + 1.38, '#b9b3a4', S.metal, 'l'); // meter behind its lid
   put(W, W, Math.PI); k.box(0.75, -0.05, z - 0.1, 1.6, 0, z + 1.95, '#7a4638', S.wood, 'l'); put(-W, W, -Math.PI / 2); k.window(2.3, z + 1.25, 2.95, z + 1.85, -0.03, { n: 1, col: '#5d3f33', pane: '#23282b' });
 
-  // gate of upright planks between two round posts, two short pieces beside them
-  put(0, 0, 0); const front = -W - 0.9, low = (x) => at(x, front) + 0.07; for (let i = 0, n = 30; i < n; i++) { const x0 = -7 + (i * 5.05) / n, x1 = x0 + 5.05 / n - 0.012, m = (x0 + x1) / 2, leaf = m > -6.45 && m < -2.5, h = z + (leaf ? 2.24 - 0.04 * Math.abs(m + 4.5) : 2.06); k.sheet(x0, low(x0), x1, h, front, PLANK[(i * 7 + (i >> 2)) % 4], S.wood); }
-  k.quad([-1.95, front + 0.05, low(-2)], [-7, front + 0.05, low(-7)], [-7, front + 0.05, z + 2.04], [-1.95, front + 0.05, z + 2.04], '#6d4028', S.wood); for (const e of [0.35, 1.7]) k.box(-7, front + 0.05, z + e, -1.95, front + 0.1, z + e + 0.12, '#5d3826', S.wood); for (const x of [-6.45, -2.5]) k.pole(x, front - 0.1, at(x, front) - 0.2, z + 2.34, 0.085, 0.085, 8, POST, S.wood); k.quad([-7, front + 0.05, z + 2.02], [-1.95, front + 0.05, z + 2.02], [-1.95, front, z + 2.04], [-7, front, z + 2.04], '#5d3826', S.wood);
+  // the gate stands open: two leaves of upright planks swung back into the park from two round posts, two short pieces beside them that stay
+  put(0, 0, 0); const front = -W - 0.9, low = (x, y = front) => at(x, y) + 0.07; for (const [a, c] of [[-7, -6.45], [-2.5, -1.95]]) for (let i = 0; i < 3; i++) { const x0 = a + ((c - a) * i) / 3; k.box(x0, front, low(x0), x0 + (c - a) / 3 - 0.012, front + 0.05, z + 2.06, PLANK[(i * 3 + 1) % 4], S.wood, 'd'); }
+  for (const [x, s] of [[-6.45, 1], [-2.5, -1]]) { for (let i = 0; i < 12; i++) { const y = front + 0.12 + i * 0.166; k.box(x - 0.025, y, low(x, y), x + 0.025, y + 0.154, z + 2.24 - 0.012 * i, PLANK[(i * 7 + (i >> 2)) % 4], S.wood, 'd'); } for (const e of [0.35, 1.7]) k.box(s > 0 ? x - 0.075 : x + 0.025, front + 0.12, z + e, s > 0 ? x - 0.025 : x + 0.075, front + 2.1, z + e + 0.12, '#5d3826', S.wood); k.pole(x, front, at(x, front) - 0.2, z + 2.34, 0.085, 0.085, 8, POST, S.wood); }
   // canopy of dark slats from the pink pier to the tower, the sign of the park on chains below its front beam
   const y0 = -W - 1.2, y1 = 1.4; k.box(-6.6, y0, z + 4.95, -1.9, y0 + 0.1, z + 5.17, '#5f382b', S.wood); k.box(-6.6, y1, z + 4.95, -W, y1 + 0.1, z + 5.12, '#8a5c46', S.wood); k.box(-W - 0.05, y0 - 0.02, z + 4.72, -W + 0.28, -W, z + 5.2, '#9a958c', S.concrete); for (let i = 0; i < 15; i++) { const y = y0 + 0.16 + i * 0.295; k.box(-6.55, y, z + 5.02, -W, y + 0.2, z + 5.09, i % 3 ? '#574544' : '#64504e', S.wood); } for (const x of [-5.4, -4.2, -3]) k.box(x, y0 + 0.1, z + 4.94, x + 0.07, y1, z + 5.02, '#3f3230', S.wood, 'u');
-  k.board(-6.4, z + 3.42, -2.1, z + 3.98, y0 + 0.08, { g: '#93505a', d: 0.05, px: 96, name: 'gate of the park', edge: '#6d4433', draw: (p) => { for (let i = 0; i < 7; i++) p.line([[0, 0.12 + i * 0.13], [0.3, 0.09 + i * 0.13], [0.6, 0.15 + i * 0.13], [1, 0.1 + i * 0.13]], i % 2 ? '#9d5b64' : '#89474f', 0.05); }, t: [['გლდანის პარკი', 0.1, 0.17, 0.8, 0.66, '#f2e9e6']] }); k.quad([-2.1, y0 + 0.085, z + 3.42], [-6.4, y0 + 0.085, z + 3.42], [-6.4, y0 + 0.085, z + 3.98], [-2.1, y0 + 0.085, z + 3.98], '#7a4d3b', S.wood);
-  for (const x of [-6.3, -4.25, -2.2]) { k.box(x - 0.04, y0 + 0.085, z + 3.34, x + 0.04, y0 + 0.14, z + 4.14, '#6b4030', S.wood); k.pole(x, y0 + 0.1, z + 4.1, z + 4.97, 0.012, 0.012, 3, '#4d4a48', S.metal); }
+  carved(k, 'ვარდების რევოლუციის პარკი', -6.42, z + 3.33, -2.08, z + 4.05, y0 + 0.08); for (const x of [-6.28, -4.25, -2.2]) { const f = x > -2.3 ? y0 - 0.055 : y0 + 0.085; k.box(x - 0.05, f, z + 3.18, x + 0.05, f + 0.06, z + 4.2, '#6e4d3c', S.wood); k.pole(x, f + 0.03, z + 4.16, z + 4.97, 0.012, 0.012, 3, '#4d4a48', S.metal); }
   // pier with a curved head and the thin pink wall behind it, up over the end of the house
   { const A = [[-7.4, z - 0.7], [-6.88, z - 0.7], [-6.88, z + 4.2], [-6.86, z + 4.45], [-6.78, z + 4.68], [-6.66, z + 4.84], [-6.5, z + 4.92], [-6.5, z + 5.25], [-7.4, z + 5.25]]; k.plate(A, -W - 0.9, 0.5, ROSE, S.plain); k.quad([-6.5, -W - 0.9, z + 4.92], [-6.88, -W - 0.9, z + 4.2], [-7.4, -W - 0.9, z + 4.2], [-7.4, -W - 0.9, z + 5.25], ROSE, S.plain); } k.box(-7, -W - 0.9, z + 2, -6.72, 0.62, z + 5.25, ROSE, S.plain, 'd'); k.box(-7.08, -W - 0.9, z + 5.25, -6.64, 0.7, z + 5.31, '#8f7a72', S.metal);
 

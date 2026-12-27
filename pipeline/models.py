@@ -42,6 +42,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        # the amusement park, after an aerial photograph: the castle, the round house, the hall for bumper cars
        190556296: dict(form='castle', x=17.6, y=-59.8, a=-.5166, z=69, h=11.2, floors=2), 190556241: dict(form='yellowround', x=-11.5, y=-152.8, a=0, z=66, h=5.3, floors=1), 190556232: dict(form='bumpercars', x=42.7, y=-95.3, a=-.4783, z=67.4, h=4.9, floors=1),
        # two shop buildings across Vekua street from its gate, after street photographs
+       200270878: dict(form='theatre', x=-350.8, y=-1469.1, a=0, z=31, h=13.7, floors=3),  # Akhmeteli theatre
        208569378: dict(form='blueglass', x=178.8, y=311, a=-.0629, z=80, h=7.9, floors=2),
        174965339: dict(form='archangel', x=168.43, y=263.68, a=.5236, z=79, h=14.9, floors=1), 190556313: dict(form='parish', x=150, y=270, a=0, z=79, h=5.9, floors=1),  # church of the Holy Archangels, after photographs of the parish
        184342105: dict(form='photorow', x=82.5, y=-118, a=-.0157, z=67, h=5.7, floors=1), 184340089: dict(form='redband', x=101.6, y=-120.3, a=-.0157, z=67, h=7, floors=2),

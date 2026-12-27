@@ -1,6 +1,7 @@
 // Rows of shops along the two avenues, after street photographs: whole buildings by their names in pipeline/models.py, and boards and shop windows
 // that hang on ordinary buildings, by their number in OpenStreetMap: [x, y, z, turn, hung(page, (ground) => kits)], in axes along the wall.
 import { angelyard } from './angelyard.js';
+import { theatre, theatreTop } from './theatre.js';
 import { blueglass, blueTop } from './blueglass.js';
 import { archangel, archangelTop, parish, parishTop } from './archangel.js';
 import { FS, VEIL_FS } from '../solo/look.js';
@@ -62,6 +63,7 @@ export const ROWS = {
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),
   roundhouse: of(MARKET, roundhouse, houseTop), foodhouse: of(MARKET, foodhouse, foodTop), crownsite: of(MARKET, crownsite, siteTop), drumroof: of(PARK, drumroof, pavilionTop),
+  theatre: of(SOUTH, theatre, theatreTop),
   archangel: of(ANGEL, archangel, archangelTop), parish: of(ANGEL, parish, parishTop), blueglass: of(ANGEL, blueglass, blueTop),
   castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop), photorow: of(FUN, photorow, photoTop), redband: of(FUN, redband, hallsTop),
   redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop),

@@ -32,6 +32,8 @@ idx = {('r' if rel else 'w') + str(o): i for i, (o, rel) in enumerate(zip(G['b_o
 MOVED = {'n6259837785': (370.2, 689.3)}  # stands somewhere else than OpenStreetMap has it: the monument is in the middle of the traffic circle (photograph, satellite picture)
 GONE = {'ov:bb910291-22da-4836-8867-38827c311961', 'ov:dabb80d3-4032-4da6-a546-8de3da386114', 'ov:0b1ae8ab-7702-43c7-ae7c-bfb41dd668d4'}  # business pages of places that OpenStreetMap already has: the trampoline hall and, twice, the swimming pool
 GONE |= {'ov:a2f91a7a-5ef7-45d5-9b86-ec27edcac234', 'ov:249bb06b-9c67-43e7-a0d3-dd2c86402498', 'ov:1ef2ca61-4f97-44a0-9ec2-ccfc60cb0387'}  # only a business page put them at the Carrefour building; its front shows no such sign (photograph, November 2023)
+GONE |= {'ov:c19b02d1-1941-43cc-99e3-d02ed99ce80c'}  # a business page of the amusement park, which OpenStreetMap already has
+CALLED = {'w184340081': dict(ka='ვარდების რევოლუციის პარკი', en='Rose Revolution Park', also=['გლდანის პარკი', 'Gldani Park'])}  # the name cut into the sign over its gate (photograph of 2013); newer signs say Gldani Park
 P = []
 for q in json.load(open(f'{SRC}/places.json'))['places']:
     if q['id'] in GONE: continue
@@ -40,7 +42,7 @@ for q in json.load(open(f'{SRC}/places.json'))['places']:
     e = {k: q[k] for k in ('cat', 'sub', 'ka', 'en', 'web', 'fb', 'phone', 'hours', 'addr', 'operator', 'brand', 'wheelchair', 'level', 'cuisine', 'checked', 'grades', 'religion', 'denomination', 'sport') if q.get(k) not in (None, '')}
     if e.get('brand') in (e.get('ka'), e.get('en')): e.pop('brand', None)
     if e.get('en') in KA: e['ka'] = KA[e['en']]
-    e.update(id=q['id'], x=x, y=y); src = q.get('src') or []
+    e.update(CALLED.get(q['id'], {})); e.update(id=q['id'], x=x, y=y); src = q.get('src') or []
     if src and src != ['osm']: e['src'] = src
     if q.get('pos_c'): e['pos_c'] = q['pos_c']
     if q.get('in'): e['in'] = q['in']                       # a shop in a shopping centre: the centre's id
