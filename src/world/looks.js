@@ -21,6 +21,17 @@ export const LOOKS = {
   1344868316: { s: 'house', c: '#b7b0a2', r: '#85827c' },
   2529135: { s: 'plaster', c: '#b3a184' },
   64941800: { s: 'castle' },
+  // The upper street of the seventh microdistrict and the blocks beside it
+  127758095: { s: 'castle', c: '#e0d8ca', a: '#c3b5a0', '-x': 'x7 w7 w7 b7 w7 s7', '+y': 'b7 x7 b7', long: 'b7 w7 s7 w7 b7 w7', end: 'x7 w7 x7', bal: ['#cbbfac', 0.45] }, // no. 121
+  64941982: { s: 'castle', c: '#d3c5ae', '-x': 'x0 g0 w0 v0 v0 w0', '+y': 'w0 s0 s0 w0', bal: ['#d3c7b2', 0.12] }, // no. 47
+  127758187: { s: 'castle', c: '#b7ab98', end: 'x0 s0 x0' }, // no. 134
+  184258797: { s: 'castle', c: '#b2a693', end: 'x0 s0 x0' }, // no. 161
+  79864197: { s: 'castle', c: '#b9ad9a' }, // no. 107
+  1344882995: { s: 'house', c: '#cfccc4', r: '#7d4550' },
+  1344882998: { s: 'house', c: '#cdbfa6', r: '#8f6a60' },
+  1343570479: { s: 'garage', c: '#b9bcba', long: 'x0', end: 'x0', r: '#8b8f8d' },
+  1343570480: { s: 'garage', c: '#a2a6a4', r: '#8b8f8d' },
+  1343570481: { s: 'plaster', c: '#b8a790', long: 'x0', end: 'x0', roof: 'flat', shops: false },
   // Khizanishvili street, west side, from the south
   1342983202: { s: 'modern', c: '#ddd2bd', a: '#72766f', long: 'b7 w7', end: 'b7 w7', bal: ['#2f4a4c', -0.9], fr: 'dark', top: 'plain' }, // no. 116
   878896619: { s: 'clad', c: '#b98d5d', long: 'x0 c0 x0', end: 'x0' },

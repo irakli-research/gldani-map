@@ -130,11 +130,11 @@ export class Own {
     this.e = e; this.city = city; this.all = []; this.sheets = new Map();
     for (const b of list) {
       if (b.model) { const { form, x, y, z, a } = b.model; this.put(b, FORM[form], HALLS[form], x, y, z, a, ground, form); }
-      for (const [x, y, z, a, hall] of HUNG[b.osm] || []) this.put(b, hall.make, hall, x, y, z, a, ground); // boards and shop windows on an ordinary building
+      for (const [x, y, z, a, hall, far] of HUNG[b.osm] || []) this.put(b, hall.make, hall, x, y, z, a, ground, '', far); // boards and shop windows on an ordinary building
     }
   }
-  put(b, make, hall, x, y, z, a, ground, form = '') {
-    const { e, city } = this, ca = Math.cos(a), sa = Math.sin(a), { k, g } = make((u, v) => ground(x + u * ca - v * sa, y + u * sa + v * ca) - z), A = new Float32Array([x, y, z, a]), B = new Float32Array([1, 1, 1, 0]), at = [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)];
+  put(b, make, hall, x, y, z, a, ground, form = '', far = 0) {
+    const { e, city } = this, ca = Math.cos(a), sa = Math.sin(a), { k, g } = make((u, v) => ground(x + u * ca - v * sa, y + u * sa + v * ca) - z), A = new Float32Array([x, y, z, a]), B = new Float32Array([1, 1, 1, 0]), at = far ? [x, y, ground(x, y), far] : [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)];
     const mall = hall || form in MALLS, art = form === 'aframe' || form === 'shed' ? null : hall ? (this.sheets.get(hall.paint) ?? this.sheets.set(hall.paint, new Sheet(tier.fine, hall.paint)).get(hall.paint)) : mall ? (this.sheet ??= new Sheet(tier.fine)) : (this.art ??= new Art(tier.fine)), [fs, ds] = mall ? [hall ? hall.FS : MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(art ? art.u : { uHome: form === 'aframe' ? HOME : { value: new THREE.Vector4() } }) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, o);
     this.all.push({ b, z, u, A, art, solid: e.add(k.geo(at, A, B), material(KIT_VS, fs, u, o), { depth: dep, order: 1 }), glass: g && e.add(g.geo(at, A, B), material(KIT_VS, hall ? hall.VEIL_FS : GLASS_FS, {}, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 12 }) });
   }

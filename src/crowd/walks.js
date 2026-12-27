@@ -1,5 +1,6 @@
 // Where people walk: pavements, footways, yards, steps and crossings as one network (pipeline/walks.py). Every stretch has two lines, one for each direction,
 // that keep clear of walls, parked cars and trees.
+import { wide } from '../rows/street.js';
 import { Path } from '../traffic/net.js';
 import { into } from '../sport/place.js';
 
@@ -9,7 +10,7 @@ const CELL = 24, key = (x, y) => Math.floor(x / CELL) * 8192 + Math.floor(y / CE
 export class Walks {
   /** b: walks.bin.gz unpacked; meta: that of the board */
   constructor(b, { x0, y0 }) {
-    const xy = (a, i) => [a[i * 2] / 16 + x0, a[i * 2 + 1] / 16 + y0]; this.nodes = Array.from({ length: b.n_xy.length / 2 }, (_, i) => ({ i, p: xy(b.n_xy, i), ways: [] })); let v = 0, o = 0;
+    const xy = (a, i) => { const x = a[i * 2] / 16 + x0; return [x, wide(x, a[i * 2 + 1] / 16 + y0)]; }; this.nodes = Array.from({ length: b.n_xy.length / 2 }, (_, i) => ({ i, p: xy(b.n_xy, i), ways: [] })); let v = 0, o = 0;
     this.ways = Array.from(b.e_k, (k, i) => {
       const P = Array.from({ length: b.e_c[i] }, () => xy(b.e_xy, v++)), n = b.e_s[i], w = Object.assign(new Path(P), { i, k, a: b.e_n[i * 2], b: b.e_n[i * 2 + 1], busy: b.e_b[i] / 100, x: b.e_x[i] === 65535 ? -1 : b.e_x[i], n, off: b.e_o.subarray(o * 2, (o + n) * 2) }); o += n; this.nodes[w.a].ways.push(w); this.nodes[w.b].ways.push(w); return w; });
     this.grid = new Map(); for (const w of this.ways) for (let s = 0; s <= w.len; s += 6) { const q = w.at(s), k = key(q.x, q.y); this.grid.has(k) || this.grid.set(k, []); const L = this.grid.get(k); L.at(-1)?.[0] === w && L.at(-1)[1] > s - 6.1 && L.at(-1)[2] === 1 ? (L.at(-1)[1] = s) : L.push([w, s, 0]); }

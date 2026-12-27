@@ -28,6 +28,8 @@ export const NORTH = new Page();
 export const PLANES = new Page();
 /** Sky Plaza and the office house beside it */
 export const SKY = new Page();
+/** The upper street of the seventh microdistrict by the White Lake */
+export const UPPER = new Page();
 
 const FACE = '"Noto Sans Georgian", "Noto Sans", sans-serif';
 /** A line of text in a box: as high as the box, pressed together when it is too long. o: weight, a (l, c, r), col, turn (written upwards), full (stretched to fill the box) */

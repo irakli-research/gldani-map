@@ -5,8 +5,9 @@ import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, gla
 import { corner, cornerTop, gable, gableTop, lowshop, lowTop, orange, orangeTop, purple, purpleTop, round, roundTop, shed, shedTop, stripes, stripesTop } from './crossing.js';
 import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
-import { CAFES, CROSSING, EAST, NORTH, PLANES, PLAZA, SKY, WEST, WHITE } from './sheet.js';
+import { CAFES, CROSSING, EAST, NORTH, PLANES, PLAZA, SKY, UPPER, WEST, WHITE } from './sheet.js';
 import { office21, officeTop, porch21, porchTop, skyplaza, skyTop } from './sky.js';
+import { TOPS, blockkiosk, brickhouse, creamwall, finhall, gardenwall, gateshed, lanesigns, screens, slabhut, leanhouse, ownbakery, redhouse, sheds, slathouse, tyrehut } from './upper.js';
 import { bays, baysTop, bentrow, bentTop, blackfront, blackTop, burnt, burntTop, clinic, clinicTop, dentist, dentistTop, drum, drumTop, lowshops, lowTop as lowsTop, tealcorner, tealTop } from './vekuaeast.js';
 import { bakery, bakeryTop, bowglass, bowTop, grill, grillTop, leaning, leaningTop, longyellow, longYellowTop, partyrow, partyTop, redlong, redlongTop, redrow, redrowTop, ribsTop, whitedental, dentalTop, woodribs, yellowrow, yellowTop } from './vekuanorth.js';
 import { branch, branchTop, brownhouse, brownTop, longhouse, longTop, pawnhouse, pawnTop, salons, salonTop } from './west.js';
@@ -22,5 +23,10 @@ export const ROWS = {
   whitedental: of(NORTH, whitedental, dentalTop), grill: of(NORTH, grill, grillTop), yellowrow: of(NORTH, yellowrow, yellowTop), bakery: of(NORTH, bakery, bakeryTop), bowglass: of(NORTH, bowglass, bowTop), longyellow: of(NORTH, longyellow, longYellowTop),
   woodribs: of(NORTH, woodribs, ribsTop), redrow: of(NORTH, redrow, redrowTop), redlong: of(NORTH, redlong, redlongTop), leaning: of(NORTH, leaning, leaningTop), partyrow: of(NORTH, partyrow, partyTop),
   lowterrace: of(PLANES, lowterrace, terraceTop), violetband: of(PLANES, violetband, violetTop), slabhouse: of(PLANES, slabhouse, slabTop), whiteportal: of(PLANES, portal, portalTop),
-  skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop) };
-export const HUNG = {}, hung = of;
+  skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop),
+  ...Object.fromEntries(Object.entries({ redhouse, slathouse, blockkiosk, finhall, tyrehut, sheds, leanhouse, brickhouse }).map(([f, make]) => [f, of(UPPER, make, TOPS[f])])) };
+// Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
+/** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */
+export const HUNG = {
+  127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
+  1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
