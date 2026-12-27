@@ -5,15 +5,17 @@ const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = bu
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
 
 /** Metres that lamp boards, umbrellas and kiosks stand before these buildings */
-const FRONT = { blackfront: 5, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, lowterrace: 5, skyplaza: 5 };
+const FRONT = { blackfront: 5, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, lowterrace: 5, skyplaza: 5, stallrow: 7 };
 /** The yard of the cafés to the south of their house; the stair tower behind the white house */
-const SOUTH = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13 };
+const SOUTH = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13 },
+  /** The walls and poles that go on beyond the end of the row */
+  END = { stallrow: 12, curtainhouse: 9 };
 for (const f of Object.keys(ROWS)) test(`${f}: a whole shape on its footprint, as high as the data say`, () => {
   const b = own[f]; assert.ok(b); assert.equal(LOOKS[b.osm], undefined, 'a front by rule would hide the model'); const m = b.model, { k } = ROWS[f].make((u, v) => { const [x, y] = from(m, u, v); return d.ground(x, y) - m.z; });
   for (const a of [k.p, k.n, k.u]) assert.ok(a.every(Number.isFinite)); assert.ok(k.v > 200 && k.v < 65536 && k.i.length % 3 === 0 && k.i.every((i) => i < k.v));
   const R = b.rings[0].map(([x, y]) => to(m, x, y)), U = R.map((p) => p[0]), V = R.map((p) => p[1]), at = (e) => Array.from({ length: k.p.length / 3 }, (_, i) => k.p[i * 3 + e]), tall = Math.max(...at(2)); assert.ok(Math.abs(b.top - m.z - tall) < 2.6, `${b.top - m.z} and ${tall}`);
   let hi = 0; for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) hi = Math.max(hi, ROWS[f].top(Math.min(...U) + ((Math.max(...U) - Math.min(...U)) * i) / 40, Math.min(...V) + ((Math.max(...V) - Math.min(...V)) * j) / 40)); assert.ok(Math.abs(hi - tall) < 2.6, `${hi} and ${tall}`);
-  const X = at(0), Y = at(1); assert.ok(Math.min(...X) > Math.min(...U) - (SOUTH[f] ?? 9) && Math.max(...X) < Math.max(...U) + 8 && Math.min(...Y) > Math.min(...V) - (FRONT[f] ?? 4) && Math.max(...Y) < Math.max(...V) + (BACK[f] ?? 4), `${[Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)].map((v) => v.toFixed(1))} on ${[Math.min(...U), Math.max(...U), Math.min(...V), Math.max(...V)].map((v) => v.toFixed(1))}`);
+  const X = at(0), Y = at(1); assert.ok(Math.min(...X) > Math.min(...U) - (SOUTH[f] ?? 9) && Math.max(...X) < Math.max(...U) + (END[f] ?? 8) && Math.min(...Y) > Math.min(...V) - (FRONT[f] ?? 4) && Math.max(...Y) < Math.max(...V) + (BACK[f] ?? 4), `${[Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)].map((v) => v.toFixed(1))} on ${[Math.min(...U), Math.max(...U), Math.min(...V), Math.max(...V)].map((v) => v.toFixed(1))}`);
 });
 test('no other building has a form of the same name', () => { for (const f of Object.keys(ROWS)) for (const o of [MALLS, VEKUA, SOLO]) assert.ok(!(f in o), f); });
 test('the boards find room on their sheets, and every one can be painted', () => {

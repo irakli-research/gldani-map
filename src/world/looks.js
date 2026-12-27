@@ -125,17 +125,23 @@ export const LOOKS = {
   292623972: { s: 'tower', c: '#bcab8e' }, // no. 86
   292623969: { s: 'white', c: '#a6bdce', a: '#d2a48f', long: 'w0 s0 w0 b0 w0 w0 s0', end: 'w4 w4', bal: ['#d6a692', 0.8] }, // no. 81
   292623957: { s: 'white', c: '#dacda7', bal: ['#8d4f43', 0.85] }, // no. 80
-  292623965: { s: 'castle', c: '#cccca0' }, // no. 79ა
+  292623965: { s: 'castle', c: '#cfc6a6', bal: ['#ab6a72', 0.75] }, // no. 79ა
   292623956: { s: 'castle', c: '#b9ad98' }, // no. 84
-  292623974: { s: 'castle', c: '#b6aa95' }, // no. 83
-  292677724: { s: 'white', c: '#b5a88f', bal: ['#8c7a68', 0.3] }, // no. 13
+  292623974: { s: 'castle', c: '#d2cdc4', end: 'x0 w0 x0', bal: ['#c9c2b6', 0.4] }, // no. 83
+  292677724: { s: 'white', c: '#c2b9a9', bal: ['#85807a', 0.55], end: 'x0 s0 x0' }, // no. 13
+  1213878416: { s: 'castle', c: '#cbbd9f', a: '#b5765a', end: 'x0 w0 x0', bal: ['#b9ad97', 0.35] },
+  184910617: { s: 'castle', c: '#cbbc9e', bal: ['#b9ab90', 0.35], end: 'x0 s0 b0' },
+  18438305: { s: 'plaster', c: '#d8ca9f', long: 'x0 s0 x0 s0', end: 'x0 s0 x0', roof: 'flat', shops: false },
+  1343585586: { s: 'plaster', c: '#beae92', long: 'x0', end: 'x0', roof: 'flat', shops: false },
+  1343585585: { s: 'garage', c: '#97605a', long: 'x0', end: 'x0' },
+  1343585565: { s: 'garage', c: '#b5aa96', end: 'x0' },
   1343585558: { s: 'modern', c: '#e4e4e1', a: '#4b4d52', b: '#9c594c', long: 'b0 w0 l1 w0 w0', end: 'x0', rows: [[-3, -1, 2, '+x'], [-3, -1, 2, '-x']], crown: 2, bal: ['#e0dfdb', 0.5], top: 'plain' }, // no. 119
   184269584: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26b
   184269599: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26g
   184910613: { s: 'castle', c: '#d9cca8', bal: ['#3c4f78', 0.85], end: 'x0 s0 x0' }, // no. 2
-  184910614: { s: 'castle', c: '#b6cab2', bal: ['#d0d5cc', 0.6] }, // no. 1
+  184910614: { s: 'castle', c: '#cbc598', bal: ['#dcdad0', 0.8] }, // no. 1
   184910615: { s: 'castle', c: '#cbbd9e' }, // no. 4
-  184273637: { s: 'castle', c: '#d2ccbf' }, // no. 5
+  184273637: { s: 'castle', c: '#cfc1a4', bal: ['#bfb193', 0.35] }, // no. 5
   // Beside the church on Khizanishvili street
   1342982799: { r: '#7b4b43' },
   1342982800: { r: '#7b4b43' },

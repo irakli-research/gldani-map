@@ -21,8 +21,8 @@ export const wide = (x, y) => {
 export const shift = (list, k = 0) => { for (const p of list || []) p[k + 1] = +wide(p[k], p[k + 1]).toFixed(1); };
 /** The broken line between the driving lane and the parked cars */
 export const PARKING = [[[478, 1076.3], [518, 1076.3]], [[537, 1076.3], [574, 1076.3]], [[606, 1076.1], [614, 1076.1], [719, 1075.6]], [[352, 395.7], [436, 395.6]], [[482, 395.6], [587, 395.6]], [[601, 395.6], [638, 395.6]], [[655, 395.6], [739, 395.6]]];
-/** The middle line of both streets is broken too, not drawn through as the rule has it for streets with two lanes */
-const BROKEN = [[455, 1074, 770, 1084], [308, 397.5, 755, 402]];
+/** The middle line of these streets and of Ketskhoveli street is broken too, not drawn through as the rule has it for streets with two lanes */
+const BROKEN = [[455, 1074, 770, 1084], [308, 397.5, 755, 402], [64, -141, 760, -133]];
 export function broken(xy, n, kind, [solid, dash]) { for (let i = 0, v = 0; i < n.length; v += n[i++]) { let on = kind[i] === solid; for (let k = v; k < v + n[i]; k++) on &&= BROKEN.some(([x0, y0, x1, y1]) => xy[k * 2] > x0 && xy[k * 2] < x1 && xy[k * 2 + 1] > y0 && xy[k * 2 + 1] < y1); if (on) kind[i] = dash; } }
 /** A car parked by rule in the lane beside the red house, for which the narrow drive has no room */
 export const tight = (x, y) => Math.hypot(x - 573.4, y - 1135.2) < 1;

@@ -15,6 +15,7 @@ import { office21, officeTop, porch21, porchTop, skyplaza, skyTop } from './sky.
 import { TOPS, blockkiosk, brickhouse, creamwall, finhall, gardenwall, gateshed, lanesigns, screens, slabhut, leanhouse, ownbakery, redhouse, sheds, slathouse, tyrehut } from './upper.js';
 import { bays, baysTop, bentrow, bentTop, blackfront, blackTop, burnt, burntTop, clinic, clinicTop, dentist, dentistTop, drum, drumTop, lowshops, lowTop as lowsTop, tealcorner, tealTop } from './vekuaeast.js';
 import { bakery, bakeryTop, bowglass, bowTop, grill, grillTop, leaning, leaningTop, longyellow, longYellowTop, partyrow, partyTop, redlong, redlongTop, redrow, redrowTop, ribsTop, whitedental, dentalTop, woodribs, yellowrow, yellowTop } from './vekuanorth.js';
+import { curtainTop, curtainhouse, ovenTop, ovenrow, redblue, stallTop, stallrow, yardline } from './kets.js';
 import { branch, branchTop, brownhouse, brownTop, longhouse, longTop, pawnhouse, pawnTop, salons, salonTop } from './west.js';
 import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js';
 
@@ -32,6 +33,7 @@ export const ROWS = {
   greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop),
   bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop),
+  ovenrow: of(HILLS, ovenrow, ovenTop), stallrow: of(HILLS, stallrow, stallTop), curtainhouse: of(HILLS, curtainhouse, curtainTop),
   ...Object.fromEntries(Object.entries({ redhouse, slathouse, blockkiosk, finhall, tyrehut, sheds, leanhouse, brickhouse }).map(([f, make]) => [f, of(UPPER, make, TOPS[f])])) };
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
 /** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */
@@ -41,6 +43,8 @@ export const HUNG = {
   // Vekua street between the 4th and the 7th microdistrict
   587716967: [[284, 545, 90, 0, of(HILLS, creamfence), 50]], 2529135: [[284, 700, 90, 0, of(HILLS, layerwall), 66]], 1342982779: [[284, 860, 90, 0, of(HILLS, bankboard), 18]], 1343570468: [[309, 728, 90, -Math.PI / 2, of(HILLS, ivywall), 32]],
   184259766: [[310, 570, 90, 0, of(HILLS, playbank), 73]], 1343570410: [[309, 608, 90, 0, of(HILLS, caryard), 20]], 127758204: [[345, 1045, 90, 0, of(HILLS, endgarden), 34]],
+  // Ketskhoveli street
+  1343594247: [[239.5, -148.2, 68, 0, of(HILLS, redblue), 40]], 1343585587: [[290, -60, 68, 0, of(HILLS, yardline), 74]],
   // Jabidze street
   1343570512: [[640, 408.5, 100, 0, of(JABIDZE, clinicwall), 116]], 64941940: [[424, 404, 100, 0, of(JABIDZE, parkedge), 162]], 208561344: [[614, 412.6, 100, 0, of(JABIDZE, greyporch), 22]], 179238311: [[351.2, 412.6, 100, 0, of(JABIDZE, blockshops), 70]],
   142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72]],
