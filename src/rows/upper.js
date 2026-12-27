@@ -8,17 +8,17 @@ import { UPPER } from './sheet.js';
 import { hall, leaf, opener, rails, round, umbrella } from './parts.js';
 
 const start = opener(UPPER, 100), DARK = '#2a2c2e', STEEL = '#3a3e41', TIN = '#b7b8b3', PVC = '#dfdfda', RED = '#b1454a';
-const strokes = (n, col, a = 0.1, w = 0.8, y = 0.26, h = 0.48) => (p) => { for (let i = 0; i < n; i++) if (i % 6 !== 4) p.rect(a + (i * w) / n, y, (w / n) * 0.62, h, col); };
-const low = (k, a, b, y = 0) => Math.min(k.ground(a, y), k.ground(b, y)), high = (k, a, b, y = 0) => Math.max(k.ground(a, y), k.ground(b, y));
+export const strokes = (n, col, a = 0.1, w = 0.8, y = 0.26, h = 0.48) => (p) => { for (let i = 0; i < n; i++) if (i % 6 !== 4) p.rect(a + (i * w) / n, y, (w / n) * 0.62, h, col); };
+export const low = (k, a, b, y = 0) => Math.min(k.ground(a, y), k.ground(b, y)), high = (k, a, b, y = 0) => Math.max(k.ground(a, y), k.ground(b, y));
 /** Both sides of a thin surface */
-const two = (k, Q, col, m = S.plaster) => { k.quad(...Q, col, m); k.quad(...[...Q].reverse(), col, m); };
+export const two = (k, Q, col, m = S.plaster) => { k.quad(...Q, col, m); k.quad(...[...Q].reverse(), col, m); };
 /** Awning bent like a quarter of a barrel, with closed ends */
-function barrel(k, a, b, z0, z1, reach, col, end = col, y = 0) {
+export function barrel(k, a, b, z0, z1, reach, col, end = col, y = 0) {
   const n = 7, P = Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * (Math.PI / 2); return [y - reach * Math.sin(t), z0 + (z1 - z0) * Math.cos(t)]; });
   for (let i = 0; i < n; i++) { const [p, q] = [P[i], P[i + 1]]; two(k, [[a, q[0], q[1]], [b, q[0], q[1]], [b, p[0], p[1]], [a, p[0], p[1]]], col); for (const x of [a, b]) if (i < n - 1) two(k, [[x, p[0] - 0.01, z0], [x, q[0], z0], [x, q[0], q[1]], [x, p[0] - 0.01, p[1]]], end); }
 }
 /** Flat awning that slopes from the wall to a hanging edge */
-function awning(k, a, b, zw, ze, reach, col, drop = 0.28, o = null) {
+export function awning(k, a, b, zw, ze, reach, col, drop = 0.28, o = null) {
   two(k, [[a, -reach, ze], [b, -reach, ze], [b, 0, zw], [a, 0, zw]], col); if (o) k.board(a, ze - drop, b, ze, -reach, { g: col, d: 0.02, ...o }); else two(k, [[a, -reach, ze - drop], [b, -reach, ze - drop], [b, -reach, ze], [a, -reach, ze]], col);
   for (const x of [a, b]) two(k, [[x, -reach, ze - 0.02], [x, 0, ze - 0.02], [x, 0, zw], [x, -reach, ze]], col);
 }
@@ -206,7 +206,7 @@ export const TOPS = { redhouse: redTop, slathouse: slatTop, blockkiosk: () => 3.
 
 // South side of the street. Here heights are those of the map, not of the photographs
 /** Fence of upright panels that follows the ground: from a to b, height, metres to a panel */
-function fence(k, a, b, h, step, col, m, o = {}) {
+export function fence(k, a, b, h, step, col, m, o = {}) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / step)), q = [...k.o]; k.wall(a, b); const G = (u) => k.ground(a[0] + ((b[0] - a[0]) * u) / L, a[1] + ((b[1] - a[1]) * u) / L);
   for (let i = 0; i < n; i++) { const u = (i * L) / n, v = ((i + 1) * L) / n, z = Math.min(G(u), G(v)), t = Math.max(G(u), G(v)) + h; k.box(u, -(o.d ?? 0.03), z + (o.foot ?? 0) - 0.05, v, o.d ?? 0.03, t, o.cols ? o.cols[i % o.cols.length] : col, m); if (o.foot) k.box(u, -0.13, z - 0.4, v, 0.13, z + o.foot, '#a39d91', S.concrete, 'd'); } k.o = q;
 }

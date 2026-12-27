@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { HUNG, ROWS } from '../src/rows/index.js'; import { wide } from '../src/rows/street.js'; import { RAILS, avenue, kerbs } from '../src/rows/place.js'; import { CAFES, CROSSING, EAST, NORTH, PLANES, PLAZA, SKY, UPPER, WEST, WHITE } from '../src/rows/sheet.js'; import { MALLS } from '../src/mall/index.js'; import { VEKUA } from '../src/vekua/index.js'; import { SOLO } from '../src/solo/index.js'; import { LOOKS } from '../src/world/looks.js'; import { clear } from '../src/solo/place.js';
+import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { HUNG, ROWS } from '../src/rows/index.js'; import { wide } from '../src/rows/street.js'; import { RAILS, avenue, kerbs } from '../src/rows/place.js'; import { CAFES, CROSSING, EAST, JABIDZE, NORTH, PLANES, PLAZA, SKY, UPPER, WEST, WHITE } from '../src/rows/sheet.js'; import { MALLS } from '../src/mall/index.js'; import { VEKUA } from '../src/vekua/index.js'; import { SOLO } from '../src/solo/index.js'; import { LOOKS } from '../src/world/looks.js'; import { clear } from '../src/solo/place.js';
 
 const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = buildBuildings(d, json('blocks')), own = Object.fromEntries(Object.keys(ROWS).map((f) => [f, model.list.find((q) => q.model?.form === f)]));
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
@@ -18,7 +18,7 @@ for (const f of Object.keys(ROWS)) test(`${f}: a whole shape on its footprint, a
 test('no other building has a form of the same name', () => { for (const f of Object.keys(ROWS)) for (const o of [MALLS, VEKUA, SOLO]) assert.ok(!(f in o), f); });
 test('the boards find room on their sheets, and every one can be painted', () => {
   globalThis.Path2D ??= class {}; const g = new Proxy({}, { get: (_, k) => k === 'measureText' ? (t) => ({ actualBoundingBoxAscent: 70, actualBoundingBoxDescent: 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 60 * t.length }) : () => ({ addColorStop() {} }), set: () => true });
-  for (const p of [WHITE, WEST, CROSSING, EAST, PLAZA, CAFES, NORTH, PLANES, SKY, UPPER]) { assert.ok(p.used > 0.1 && p.used <= 1, `${p.used}`); p.paint(() => ({ getContext: () => g }), 0.5); }
+  for (const p of [WHITE, WEST, CROSSING, EAST, PLAZA, CAFES, NORTH, PLANES, SKY, UPPER, JABIDZE]) { assert.ok(p.used > 0.1 && p.used <= 1, `${p.used}`); p.paint(() => ({ getContext: () => g }), 0.5); }
 });
 test('railings stand where the photographs have them, trees and posts keep out of the buildings', () => {
   const rail = st.furn.indexOf('rail'), B = st.bin; let n = 0; for (let i = 0; i < B.f_k.length; i++) if (B.f_k[i] === rail) n += RAILS.some(([a, b, c, e]) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1]; return Math.abs(x - (a + ((c - a) * (y - b)) / (e - b))) < 0.05 && y > b - 0.1 && y < e + 0.1; });
@@ -37,4 +37,11 @@ test('pieces hung on ordinary buildings belong to a building of the board and st
 test('the upper street is widened evenly: nothing changes places, nothing moves away from it', () => {
   for (let x = 420; x < 800; x += 5) { let last = -1e9; for (let y = 1050; y < 1105; y += 0.25) { const w = wide(x, y); assert.ok(w >= last - 1e-9, `${x} ${y}`); assert.ok(Math.abs(w - y) < 6); last = w; } assert.equal(wide(x, 1054), 1054); assert.equal(wide(x, 1101), 1101); }
   assert.ok(wide(660, 1084.9) - wide(660, 1077.8) > 9.5); assert.equal(wide(200, 1080), 1080);
+});
+test('Jabidze street is widened to the south by a lane for parked cars, and to the south only', () => {
+  for (let x = 315; x < 760; x += 5) { let last = -1e9; for (let y = 376; y < 412; y += 0.25) { const w = wide(x, y); assert.ok(w >= last - 1e-9, `${x} ${y}`); assert.ok(w <= y + 1e-9 && y - w < 3.2, `${x} ${y} ${w}`); last = w; } assert.equal(wide(x, 380), 380); assert.equal(wide(x, 410), 410); }
+  assert.ok(wide(560, 403.3) - wide(560, 396.1) > 9.8); for (const x of [380, 560, 700]) assert.ok(Math.abs(wide(x, 388) - 388) < 1.8);
+});
+test('along Jabidze street no tree stands on the road, and none in a building or in the row of parked cars', () => {
+  const B = st.bin, bad = []; for (let i = 0; i < B.v_k.length; i++) { const x = st.v_xy[i * 2], y = st.v_xy[i * 2 + 1]; if (!B.v_h[i] || x < 348 || x > 738 || y < 380 || y > 412) continue; if ((y > 393.2 && y < 403.4) || model.grid.at(x, y)) bad.push(`${x} ${y}`); } assert.deepEqual(bad, []);
 });

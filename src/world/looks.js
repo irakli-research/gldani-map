@@ -139,4 +139,23 @@ export const LOOKS = {
   // Beside the church on Khizanishvili street
   1342982799: { r: '#7b4b43' },
   1342982800: { r: '#7b4b43' },
+  // Jabidze street, from Vekua street to the baths
+  179238311: { s: 'plaster', c: '#c3bbb4', a: '#b09c8d', b: '#a2917f', long: 'w0 b1 w0 w0 l1 w0', end: 'x0 s0 w0 x0', bal: ['#b7afa6', 0.45], shops: false }, // no. 7
+  64951035: { s: 'plaster', c: '#cbb7a4', a: '#b09883', long: 'w0 b0 w0 w0 b1 w0', end: 's0 x0 s0', bal: ['#bfae9c', 0.5] },
+  64951041: { s: 'plaster', c: '#c6baa8', a: '#ab9680', long: 'w0 b1 w0 w0 b0 w0', end: 'x0 s0 x0', bal: ['#b9ab98', 0.5] },
+  64941940: { s: 'plaster', c: '#d0c1a5', a: '#b59d84', long: 'w0 b0 w1 w0 b1 w0', end: 'x0 s0 x0', bal: ['#c3b395', 0.55] },
+  79812498: { s: 'plaster', c: '#bbb2a3', a: '#ab9a86', long: 'w0 w0 b1 w0 b0 w0', end: 'x0 s0 w0 x0', bal: ['#aba292', 0.5] },
+  184342106: { s: 'lattice', c: '#d3cfc4', a: '#b9b3a6', long: 'w0 b0 w0 t0 w0 b0', end: 'x0 b0 x0 x0', bal: ['#c6c1b5', 0.55] },
+  208561344: { s: 'plaster', c: '#b8afa1', a: '#a59683', long: 'w0 b0 w0 b1 w0 w0', end: 'x0 s0 x0', bal: ['#a9a093', 0.5], shops: false },
+  1343570512: { s: 'lattice', c: '#c6b496', a: '#ae9a7d', long: 'w0 b0 w0 t0 w0 w0', end: 'x0 s0 x0', bal: ['#b8a688', 0.5] },
+  184259766: { s: 'plaster', c: '#c9b799', a: '#b09b7e', long: 'w0 b0 w0 w0 b0 w0', end: 'x0 s0 x0', bal: ['#bba98b', 0.5] },
+  127758075: { s: 'lattice', c: '#c9c0ae', a: '#b0a48f', long: 'w0 w0 t0 w0 b0 w0', end: 'x0 s0 x0', bal: ['#b4aa98', 0.6], top: 'teeth' },
+  933972521: { s: 'modern', c: '#e3e1dc', a: '#9a4a49', b: '#54575a', '+y': 'b0 w1 w0 b1', '-y': 'b0 w1 w0 b1', end: 'w0 b0 w2', bal: ['#4a4e51', -0.9], rows: [[0, 0, 'x1 c1 w0 x2']], fr: 'dark', top: 'plain', shops: false },
+  1343570444: { s: 'paint', c: '#d8d6cf', long: 'x0 q0 x0', end: 'x0', fr: 'white', shops: false },
+  1343570445: { s: 'paint', c: '#dad8d1', long: 'x0 q0 x0', end: 'x0', fr: 'white', shops: false },
+  142380848: { s: 'paint', c: '#6c7072', long: 'x0 x0 q0', end: 'x0 q0 x0', fr: 'dark', top: 'plain', shops: false },
+  142380708: { s: 'paint', c: '#dcdad4', long: 'x0 q0', end: 'x0', fr: 'white' },
+  587716963: { s: 'paint', c: '#dddbd4', long: 'x0 x0 q0 x0', end: 'x0 q0 x0', fr: 'white', top: 'plain', shops: false },
+  587716965: { s: 'paint', c: '#c9c1b1', long: 'x0 x0 q0 x0 x0', end: 'x0', fr: 'white', top: 'plain', shops: false },
+  1343570489: { s: 'paint', c: '#c6b592', long: 'x0 q0 x0', end: 'x0 q0 x0', fr: 'white', top: 'plain', shops: false },
 };
