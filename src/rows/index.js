@@ -5,9 +5,10 @@ import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, gla
 import { corner, cornerTop, gable, gableTop, lowshop, lowTop, orange, orangeTop, purple, purpleTop, round, roundTop, shed, shedTop, stripes, stripesTop } from './crossing.js';
 import { cornerpharmacy, gasyard, greenTop, greenhall, pharmacyTop } from './greenhall.js';
 import { blockshops, cakeTop, cakeshop, clinicwall, darkkiosk, greyporch, parkedge } from './jabidze.js';
+import { blockfence, brickTowerTop, bricktower, carservice, frameHouseTop, framehouse, gablesTop, glassHallTop, glasshall, hotelTop, lakehotel, lakewall, serviceTop, twogables } from './lakeroad.js';
 import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
-import { CAFES, CROSSING, EAST, JABIDZE, NORTH, PLANES, PLAZA, SKY, UPPER, WEST, WHITE } from './sheet.js';
+import { CAFES, CROSSING, EAST, JABIDZE, LAKE, NORTH, PLANES, PLAZA, SKY, UPPER, WEST, WHITE } from './sheet.js';
 import { office21, officeTop, porch21, porchTop, skyplaza, skyTop } from './sky.js';
 import { TOPS, blockkiosk, brickhouse, creamwall, finhall, gardenwall, gateshed, lanesigns, screens, slabhut, leanhouse, ownbakery, redhouse, sheds, slathouse, tyrehut } from './upper.js';
 import { bays, baysTop, bentrow, bentTop, blackfront, blackTop, burnt, burntTop, clinic, clinicTop, dentist, dentistTop, drum, drumTop, lowshops, lowTop as lowsTop, tealcorner, tealTop } from './vekuaeast.js';
@@ -27,10 +28,13 @@ export const ROWS = {
   lowterrace: of(PLANES, lowterrace, terraceTop), violetband: of(PLANES, violetband, violetTop), slabhouse: of(PLANES, slabhouse, slabTop), whiteportal: of(PLANES, portal, portalTop),
   skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop),
   greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop),
+  bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
   ...Object.fromEntries(Object.entries({ redhouse, slathouse, blockkiosk, finhall, tyrehut, sheds, leanhouse, brickhouse }).map(([f, make]) => [f, of(UPPER, make, TOPS[f])])) };
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
 /** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */
 export const HUNG = {
+  // the street along the lake side
+  1344880851: [[340, 1100, 100, 0, of(LAKE, lakewall), 36]], 1344880849: [[250, 1090, 100, 0, of(LAKE, blockfence), 32]],
   // Jabidze street
   1343570512: [[640, 408.5, 100, 0, of(JABIDZE, clinicwall), 116]], 64941940: [[424, 404, 100, 0, of(JABIDZE, parkedge), 162]], 208561344: [[614, 412.6, 100, 0, of(JABIDZE, greyporch), 22]], 179238311: [[351.2, 412.6, 100, 0, of(JABIDZE, blockshops), 70]],
   142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72]],
