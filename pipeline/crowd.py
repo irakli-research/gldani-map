@@ -109,7 +109,7 @@ class Person:
         self.id, self.s, self.m, self.A = id, s, Mesh(), Sheet(); pp.KEEP[:] = FULL; S, W60 = pp.weights(); X, self.T, self.F = body(s['sex'], s['shape'], s['tall']); X = self.fingers(X, W60, S); pp.KEEP[:] = BONES; self.S, self.M = pp.weights(); self.X = X
         at_ = lambda n, e: X[S['joints'][f'{n}____{e}']].mean(0) if n[:4] != 'toe.' else np.mean([X[S['joints'][f'toe{k}{"-1" if e == "head" else "-2"}{n[3:]}____{e}']].mean(0) for k in range(1, 6)], 0)
         self.J = swap(np.array([at_(n, 'head') for n in BONES])); self.E = swap(np.array([at_(n, 'tail') for n in BONES])); self.P = swap(X); self.skin_v = sorted({c for f in self.F if f[2] == 'body' for c in f[0]}); eye = [X[S['joints'][f'eye.{k}____head']].mean(0) for k in 'LR']; self.eye = swap(np.array(eye)).mean(0); self.skull = self.eye + pp.CROWN * (s['tall'] / 1.7) ** .3
-        self.hide, self.cover = set(), []; self.clothes(); self.body_(); self.extras()
+        self.hide, self.rim, self.cover = set(), set(), []; self.clothes(); self.body_(); self.extras()
 
     def j(self, n): return self.J[at[n]]
 
@@ -161,7 +161,8 @@ class Person:
         for path, q in self.s['wear']:
             q = dict(q); c = Cloth(path); Y = c.fit(self.X, q.pop('grow', 0)); W = c.carry(self.M); W = W / np.maximum(W.sum(1, keepdims=True), 1e-9); L = [f[:2] for f in c.F]; T = c.T
             if not q.pop('bare', False): self.hide |= set(c.hide)
-            push, keep, soft = q.pop('push', 0), q.pop('keep', None), q.pop('soft', 0)
+            L += self.gaps(L)
+            push, keep, soft, form = q.pop('push', 0), q.pop('keep', None), q.pop('soft', 0), q.pop('form', None)
             tri = np.array([[f[0][0], f[0][k], f[0][k + 1]] for f in L for k in range(1, len(f[0]) - 1)])
             def normals(Y): n = np.zeros_like(Y); fn = np.cross(Y[tri[:, 1]] - Y[tri[:, 0]], Y[tri[:, 2]] - Y[tri[:, 0]]); [np.add.at(n, tri[:, j], fn) for j in range(3)]; key = np.round(Y * 2e4).astype(int); _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); s = np.zeros((inv.max() + 1, 3)); np.add.at(s, inv, n); n = s[inv]; return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
             if soft:                                                                           # thick cloth has no small folds: the shape is evened out
@@ -169,10 +170,23 @@ class Person:
                 for _ in range(soft): s, n = np.zeros_like(Y), np.zeros(len(Y)); np.add.at(s, e[:, 0], Y[e[:, 1]]); np.add.at(n, e[:, 0], 1); Y = Y + (s / np.maximum(n, 1)[:, None] - Y) * .5 * (n > 0)[:, None]
             if push: P = swap(Y); k = push(P, W, self) if callable(push) else push; Y = Y + normals(Y) * np.reshape(k, (-1, 1) if np.ndim(k) else ())
             if keep: P = swap(Y); L = [f for f in L if keep(P[f[0]], np.array([[T[t][0], 1 - T[t][1]] for t in f[1]]), self)]
+            if form: P = swap(Y); Q = form(P.copy(), self); far = np.linalg.norm(Q - P, axis=1) > .02; W[far] = self.M[self.skin_v][cKDTree(self.P[self.skin_v]).query(Q[far], 4)[1]].mean(1) if far.any() else 0; Y = swap(Q)
             if q.pop('skirt', False): P = swap(Y); z, hem = self.P[:, 2], P[:, 2].min(); W = self.skirt(W, P); self.hide |= set(np.flatnonzero((z > hem + .09) & (z < self.j('root')[2] + .04) & (self.M[:, [at[f'{n}.{s}'] for n in ('clavicle', 'upperarm01', 'lowerarm01', 'wrist') for s in 'LR']].sum(1) < .02)))
             self.under(swap(Y), L)
             if q.pop('flat', False): Y, T, W, L = self.two(Y, W, L)
             Y = self.dress(Y, T, W, L, q.pop('kind'), q.pop('size'), **q); self.cover.append(swap(Y[sorted({i for f in L for i in f[0]})]))
+
+    def gaps(self, L):
+        """The faces that close holes of three to six edges, which some garments have by mistake"""
+        E, t = {}, {}
+        for c, q in L:
+            for i, a in enumerate(c): b = c[(i + 1) % len(c)]; E[a, b] = 1; t[a] = q[i]
+        go = {b: a for a, b in E if (b, a) not in E}; o = []
+        while go:
+            a, b = go.popitem(); r = [a, b]
+            while r[-1] in go and r[-1] != a: r.append(go.pop(r[-1]))
+            if r[-1] == a and len(r) <= 7: r = r[:-1]; o += [((r[0], r[k], r[k + 1]), (t[r[0]], t[r[k]], t[r[k + 1]])) for k in range(1, len(r) - 1)]
+        return o
 
     def under(self, P, L):
         """Skin that lies right beneath a garment is left out, but not near its edges, so that no skin comes through and none is missing at the hem"""
@@ -185,6 +199,7 @@ class Person:
         S = np.concatenate([np.array([P[f[0]] * (1 - a) * (1 - b) + P[f[1]] * a * (1 - b) + P[f[2]] * a * b + P[f[-1]] * (1 - a) * b for a in np.linspace(0, 1, 6) for b in np.linspace(0, 1, 6)]) for f, _ in L]); t, V = cKDTree(S), self.skin_v; hit = set()
         for i, c in zip(V, t.query_ball_point(self.P[V] + self.nor[V] * self.out * .008, .042)):
             if c: d = S[c] - self.P[i]; a = d @ self.nor[i] * self.out; side = np.linalg.norm(d - a[:, None] * self.nor[i] * self.out, axis=1); hit |= {i} if ((side < .011) & (a > -.022)).any() else set()
+        self.rim |= hit
         for _ in range(2): hit = {i for i in hit if self.ring[i] <= hit}
         self.hide |= hit; left = {i for i in V if i not in self.hide}
         while left:                                                                            # patches of skin that nothing leads to are covered too
@@ -202,9 +217,11 @@ class Person:
     def body_(self):
         s = self.s; tex = f'{SYS}/skins/{s["skin"]}'; B = [f[:2] for f in self.F if f[2] == 'body' and not all(i in self.hide for i in f[0])]; T = self.T; bare = s.get('bare', False)
         for keep in ((.24, .63, .45, .84), (.74, .85, .95, 1), (0, .35, .16, .47)): u = {id(f) for f in island(B, T, keep)}; B = [f for f in B if id(f) not in u]      # the inside of the mouth
+        X = self.X; rim = [i for i in self.rim if i not in self.hide]
+        if s.get('teen') and rim: P = self.P.copy(); P[rim] -= self.nor[rim] * self.out * .009; X = swap(P)                                               # what is left of the skin beneath the hems lies deeper, so that it does not show through them
         for keep, size in (((.638, .165, 1, .87), (330, 640)), ((.35, .795, .775, 1), (190, 92)), ((0, 0, .78, 1), (300, 384) if bare else (100, 128))):
             L = island(B, T, keep)
-            if L: self.dress(self.X, T, self.M, L, SKIN, size, tex=tex, tint=s.get('tone')); u = {id(f) for f in L}; B = [f for f in B if id(f) not in u]
+            if L: self.dress(X, T, self.M, L, SKIN, size, tex=tex, tint=s.get('tone')); u = {id(f) for f in L}; B = [f for f in B if id(f) not in u]
         m = np.zeros((64, 64, 4)); y, x = np.mgrid[:64, :64]; r = np.hypot(x - 31.5, y - 31.5) / 32 * 2.2; iris = np.array(s.get('iris', (84, 58, 38)))[None, None] * (.7 + .5 * np.sin(np.arctan2(y - 31.5, x - 31.5) * 17)[..., None] ** 2); a = np.where(r[..., None] < .52, iris, [206, 198, 192] - 60 * np.clip(r[..., None] - .8, 0, 1)); a = np.where((r[..., None] < .56) & (r[..., None] > .46), a * .5, a); m[..., :3] = np.where(r[..., None] < .2, 8, a); m[..., 3] = 255; pic = self.A.put(m)
         for k, g in (('L', 'helper-l-eye'), ('R', 'helper-r-eye')):
             c = sorted({i for f in self.F if f[2] == g for i in f[0]}); o = self.S['joints'][f'eye.{k}____head']; r = np.percentile(np.linalg.norm(self.X[c] - self.X[o].mean(0), axis=1), 60); e = Mesh(); pp.ball(self.X, o, r, None, 'head', e); self.add(np.array(e.P), np.clip(np.array(e.U), 0, .9999) + [pic, 0], np.array(e.W), [((a, b, c), (a, b, c)) for a, b, c in e.F], EYE)
@@ -301,7 +318,12 @@ class Person:
         _, one, inv = np.unique(np.concatenate([np.round(R['P'] * 4e3).astype(int), R['K'][:, None]], 1), axis=0, return_index=True, return_inverse=True); P = R['P'][one][inv.ravel()].astype(np.float32); F = R['F'].astype(np.uint32).ravel(); A = np.concatenate([R['N'], R['U'] * 2, R['K'][:, None] * 4.], 1).astype(np.float32); w = np.array([.35, .35, .35, .5, .5, 4], np.float32); L = []
         for n, err in ((9000, .02), (2000, .06), (460, .25)):
             o = np.zeros_like(F); k = mo.simplify_with_attributes(o, F, P, A, w * (1 if n > 1000 else .4), target_index_count=n * 3, target_error=err, options=0 if n > 5000 else 40); L.append(o[:k].reshape(-1, 3).copy())
-            if n < 1000 and k > n * 4.5: o = np.zeros_like(F); k = mo.simplify_sloppy(o, F, P, target_index_count=n * 3, target_error=.5) if hasattr(mo, 'simplify_sloppy') else k; L[-1] = o[:k].reshape(-1, 3).copy()
+            if n < 1000 and k < n * 1.9: o = np.zeros_like(F); k = mo.simplify_with_attributes(o, F, P, A, w * .4, target_index_count=int(n * 2.2) * 3, target_error=err, options=40); L[-1] = o[:k].reshape(-1, 3).copy()
+            if n < 1000 and k > n * 4.5:
+                for more in (1, 1.6, 2.4, 3.4):
+                    o = np.zeros_like(F); k = mo.simplify_sloppy(o, F, P, target_index_count=int(n * more) * 3, target_error=.5)
+                    if k > n * 2.2: break
+                L[-1] = o[:k].reshape(-1, 3).copy()
         use = np.unique(np.concatenate([q.ravel() for q in L])); new = np.zeros(len(P), int); new[use] = np.arange(len(use)); q = lambda a, lo: np.clip(np.round((a - lo) / 2 * 65535), 0, 65535); lo = np.array([-1, -1, -.05]); print(self.id, len(use), 'points', [len(x) for x in L], 'triangles; sheet used to', self.A.end)
         return [('pos', 'u2', q(R['P'][use], lo)), ('nor', 'i1', np.round(np.concatenate([R['N'], R['ao'][:, None]], 1)[use] * 127)), ('uv', 'u2', np.clip(R['U'][use], 0, 1) * 65535), ('bi', 'u1', R['bi'][use]), ('bw', 'u1', R['bw'][use]), ('kind', 'u1', np.stack([R['K'], K2], 1)[use])] + [(f'idx{i}', 'u2', new[x]) for i, x in enumerate(L)] + [('joint', 'f4', self.J), ('tail', 'f4', self.E), ('grip', 'f4', [self.palm(k) for k in 'LR'])]
 
@@ -365,12 +387,59 @@ WARM = {
 }
 
 
+# ---- teenagers at play on the pitches: about 14 to 16 years old, in training clothes, with nothing on their backs
+def stripe(side=.0, w=.011, cuff=0):
+    """Plain cloth with one light band down the outside of the sleeves and of the legs"""
+    def f(p, arm, along, J, **k):
+        d, h = plain(p, arm, along, J); on = np.zeros(d.shape)
+        for a, b, out, limb in (('upperarm01', 'wrist', (0, 0, 1), arm > .4), ('upperleg01', 'foot', (1, 0, 0), (arm < .4) & (p[..., 2] < J[at['root']][2] + .05))):
+            for s, k_ in (('L', -1), ('R', 1)): A, B = J[at[f'{a}.{s}']], J[at[f'{b}.{s}']]; t = np.clip(((p - A) @ (B - A)) / ((B - A) @ (B - A)), -.4, 1.2); r = p - A - t[..., None] * (B - A); o = np.array(out) * (k_ if out[0] else 1); on = np.maximum(on, limb * (np.sign(p[..., 0]) == k_) * (r @ o > .015) * np.clip((w - np.abs(r[..., 1] - side)) / .0022 + .5, 0, 1))
+        return d * (1 - on) + on * .97, h
+    return f
+
+
+def loose(P, me, out=.012):
+    """A shirt worn over the shorts: its lower part is drawn down over the hips, clear of what is worn beneath"""
+    top_, hem, Q = me.j('root')[2] + .10, me.j('upperleg01.L')[2] - .035, np.concatenate(me.cover + [me.P[me.skin_v]]); body_ = np.abs(P[:, 0]) < .24; z = P[:, 2]; t = np.clip((top_ - z) / max(top_ - z[body_].min(), 1e-3), 0, 1) * body_
+    P[:, 2] = z = z - t * (z[body_].min() - hem); h = np.linspace(hem - .1, me.j('neck01')[2], 24); T = Q[np.abs(Q[:, 0]) < .1]; mid = np.array([np.mean([f(T[np.abs(T[:, 2] - q) < .03][:, 1]) for f in (np.min, np.max)]) for q in h]); mid = np.convolve(np.pad(mid, 2, 'edge'), np.ones(5) / 5, 'valid'); cy = np.interp(z, h, mid)     # the middle of the body at every height
+    on = np.flatnonzero(t > 0); Q = Q[(Q[:, 2] < top_ + .05) & (Q[:, 2] > hem - .06) & (np.abs(Q[:, 0]) < .26)]; qy = Q[:, 1] - np.interp(Q[:, 2], h, mid); qa, qr = np.arctan2(Q[:, 0], qy), np.hypot(Q[:, 0], qy)
+    for i in on: d = P[i, :2] - [0, cy[i]]; a, r = math.atan2(d[0], d[1]), math.hypot(*d); k = (np.abs(np.angle(np.exp(1j * (qa - a)))) < .16) & (np.abs(Q[:, 2] - z[i]) < .035); need = (qr[k].max() + out if k.any() else r) * min(t[i] * 4, 1) + r * (1 - min(t[i] * 4, 1)); P[i, :2] = [0, cy[i]] + d / max(r, 1e-6) * max(r, need)
+    chest = me.j('spine01')[2] - .06; a, r = np.arctan2(P[:, 0], P[:, 1] - cy), np.hypot(P[:, 0], P[:, 1] - cy); torso = body_ & (np.abs(P[:, 0]) < abs(me.j('upperarm01.L')[0]) * 1.02)     # it hangs from the chest and does not follow the waist
+    ring = lambda h, w, x: np.array([np.max(np.where((np.abs(np.angle(np.exp(1j * (a - q)))) < .22) & (np.abs(z - h) < w) & torso, r, 0)) for q in x]); x = np.linspace(-math.pi, math.pi, 33); U, D = np.interp(a, x, ring(chest, .05, x)), np.interp(a, x, ring(hem + .01, .04, x)); k = np.clip((chest - z) / (chest - hem), 0, 1); want = (U * (1 - k) + np.minimum(D, U * 1.12) * k) * .955; g = np.where(torso & (z < chest) & (U > 0) & (D > 0), np.maximum(want / np.maximum(r, 1e-6), 1), 1); P[:, 0] *= g; P[:, 1] = cy + (P[:, 1] - cy) * g
+    return P
+
+
+def vest(P, me): x = abs(me.j('upperarm01.L')[0]) + .004; P[:, 0] = np.clip(P[:, 0], -x, x); return loose(P, me)
+
+
+belt = lambda P, t, me: P[:, 2].min() < me.j('root')[2] + .07                                   # the band of the shorts is under the shirt and left out
+teen = lambda sex, thin=.45, more=(), y=.5, **k: shape(sex, young=y, child=1 - y, thin=thin, more=list(more), **k)
+sweat = lambda made=plain, **k: (SW, dict(kind=TOP, size=(400, 400), made=made, grow=.15, push=.004, soft=5, form=loose) | k)
+joggers = lambda made=plain, **k: (WOOLP, dict(kind=LOW, size=(300, 330), grow=.2, made=made, push=.004) | k)
+TRUNKS = A_('pants03/clothes/mindfront_male_swimming_trunks_01')
+shorts = lambda made=plain, **k: (TRUNKS + '/mindfront_male_swimming_trunks_01.mhclo', dict(kind=LOW, size=(300, 200), made=made, push=.006, bare=True, keep=belt) | k)
+socks = lambda n, top=.30: shoes(n, top, bare=True, size=(170, 170))
+SPORTY = suit('female_sportsuit01')
+TEENS_COLD = {
+    'k1': dict(sex='male', tall=1.74, skin=skin('young', 'male'), shape=teen('male', more=[('nose/nose-hump-incr', .3)]), wear=[joggers(), hooded(.004, made=plain, soft=3, grow=.1), shoes('shoes05')], hair=[hair('short02', grow=.35), brows('eyebrow006')]),
+    'k2': dict(sex='male', tall=1.66, bare=True, skin=skin('young', 'male', '2'), shape=teen('male', .5, y=.42), wear=[shorts(), sweat(stripe()), socks('shoes06')], hair=[hair('short03'), brows('eyebrow003')]),
+    'k3': dict(sex='male', tall=1.71, skin=skin('young', 'male', '2'), shape=teen('male', .25, more=[('head/head-fat-incr', .2)]), brim=CAP_, wear=[joggers(stripe(), keep=belt), sweat(stripe()), shoes('shoes05')], hair=[hair('short04', under=True), brows('eyebrow012')], gear=[('beanie', {})]),
+    'k4': dict(sex='female', tall=1.63, skin=skin('young', 'female', '2'), shape=teen('female', .4, more=lids(.3), y=.55), wear=[(SPORTY[0], dict(kind=LOW, size=(260, 280), keep=low, bare=True, **SPORTY[1])), sweat(), shoes('shoes05')], hair=[hair('ponytail01', (230, 230)), brows('eyebrow001')]),
+}
+TEENS_WARM = {
+    's1': dict(sex='male', tall=1.75, bare=True, skin=skin('young', 'male'), shape=teen('male', more=[('nose/nose-hump-incr', .3)]), wear=[shorts(), top(TEE, push=.006, form=loose), socks('shoes05')], hair=[hair('short02', grow=.35), brows('eyebrow006')]),
+    's2': dict(sex='male', tall=1.66, bare=True, skin=skin('young', 'male', '2'), shape=teen('male', .5, y=.42), wear=[shorts(stripe()), top(TEE, push=.008, made=stripe(), form=loose), socks('shoes06')], hair=[hair('short03'), brows('eyebrow003')]),
+    's3': dict(sex='male', tall=1.71, bare=True, skin=skin('young', 'male', '2'), shape=teen('male', .25), wear=[shorts(), top(TEE, push=.010, keep=lambda P, t, me: np.abs(P[:, 0]).min() < abs(me.j('upperarm01.L')[0]), form=vest, bare=True), socks('shoes05')], hair=[hair('short04'), brows('eyebrow012')]),
+    's4': dict(sex='female', tall=1.63, bare=True, skin=skin('young', 'female', '2'), shape=teen('female', .4, more=lids(.3), y=.55), wear=[shorts(), top(TEEF, push=.006, form=loose), socks('shoes05')], hair=[hair('ponytail01', (230, 230)), brows('eyebrow001')]),
+}
+
+
 def main():
-    for name, who in (('cold', COLD), ('warm', WARM)):
+    for name, who in (('cold', COLD), ('warm', WARM), ('teens-cold', TEENS_COLD), ('teens-warm', TEENS_WARM)):
         items = []
         for id, s in who.items():
             if ONLY and id not in ONLY: continue
-            p = Person(id, s); items += [(f'{id}_{n}', t, a) for n, t, a in p.done()]; Image.fromarray(p.im).save(f'{OUT}/crowd-{id}.webp', quality=84, method=6, exact=True, alpha_quality=80)
+            p = Person(id, {**s, 'teen': name.startswith('teens')}); items += [(f'{id}_{n}', t, a) for n, t, a in p.done()]; Image.fromarray(p.im).save(f'{OUT}/crowd-{id}.webp', quality=84, method=6, exact=True, alpha_quality=80)
         if items: b = pack(items); open(f'{OUT}/crowd-{name}.bin.gz', 'wb').write(b); print(name, len(b) // 1024, 'KB', sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT) if f.startswith('crowd-') and f.endswith('.webp')) // 1024, 'KB pictures')
 
 

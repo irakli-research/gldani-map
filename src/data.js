@@ -68,6 +68,8 @@ export async function loadPomegranate(base = './data/') { const b = unpack(await
 /** The network of ways on foot (pipeline/walks.py) */
 export const loadWalks = async (base = './data/') => unpack(await gunzip(await get(base + 'walks.bin.gz')));
 export const loadMotion = async (base = './data/') => gunzip(await get(base + 'motion.bin.gz'));
+/** Movements at football and basketball (pipeline/play.py), in the same form */
+export const loadPlay = async (base = './data/') => gunzip(await get(base + 'play.bin.gz'));
 const sample = (a, k) => a.filter((_, i) => i % k === 0);
 /** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py), and the network of driving lanes (pipeline/traffic.py) */
 export async function loadStreets(board, base = './data/') {

@@ -8,7 +8,7 @@ import glob, gzip, json, os, sys
 import numpy as np
 from scipy.spatial.transform import Rotation as R, Slerp
 
-SRC, OUT = sys.argv[1:3]
+SRC, OUT = sys.argv[1:3] if len(sys.argv) > 2 else ('', '')
 MAP = [('root', 'Hips'), ('spine05', 'LowerBack'), ('spine03', 'Spine'), ('spine01', 'Spine1'), ('neck01', 'Neck1'), ('head', 'Head')]
 for s, l in (('L', 'Left'), ('R', 'Right')): MAP += [(f'clavicle.{s}', f'{l}Shoulder'), (f'upperarm01.{s}', f'{l}Arm'), (f'lowerarm01.{s}', f'{l}ForeArm'), (f'wrist.{s}', f'{l}Hand'), (f'upperleg01.{s}', f'{l}UpLeg'), (f'lowerleg01.{s}', f'{l}Leg'), (f'foot.{s}', f'{l}Foot'), (f'toe.{s}', f'{l}ToeBase')]
 C = np.array([[-1., 0, 0], [0, 0, 1], [0, 1, 0]])                                              # the recordings look along z with y up; here: right, forward, up
@@ -83,4 +83,4 @@ def main():
     head = json.dumps(dict(bones=[b for b, _ in MAP], clips=I)).encode(); head += b' ' * (-len(head) % 4); q = np.round(np.concatenate(Q) * 32767).astype('<i2').tobytes(); p = np.round(np.concatenate(P) * 8192).astype('<i2').tobytes(); b = gzip.compress(len(head).to_bytes(4, 'little') + head + q + p, 9, mtime=0); open(f'{OUT}/motion.bin.gz', 'wb').write(b); print(len(b) // 1024, 'KB', sum(i['frames'] for i in I), 'frames')
 
 
-main()
+if __name__ == "__main__": main()

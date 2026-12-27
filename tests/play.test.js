@@ -1,0 +1,30 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { json, has } from './node-data.js'; import { loadCrowd, loadMotion, loadPlay } from '../src/data.js'; import { hash } from '../src/util.js'; import { pitches } from '../src/sport/place.js';
+import { Motion, Frame, bake } from '../src/crowd/motion.js'; import { MOVES, Rig } from '../src/play/actor.js'; import { Football, Ring, side } from '../src/play/football.js'; import { Basketball, hoops } from '../src/play/basketball.js'; import { busy, games, sport } from '../src/play/play.js';
+const P = pitches(json('sport')), M = new Motion(await loadMotion()).with(new Motion(await loadPlay())), sets = { cold: await loadCrowd('teens-cold'), warm: await loadCrowd('teens-warm') };
+const rig = (g) => { const f = new Frame(g.joint, g.tail), { list, F } = bake(M, f, MOVES); return new Rig({ moves: list, F, frame: f, palms: [[...g.grip.subarray(0, 3)], [...g.grip.subarray(3, 6)]] }); }, rigs = Object.values(sets.cold).map(rig);
+const cast = Object.assign(() => ({ size: 1 }), { rig: (t, i) => rigs[(t * 2 + i) % 4] }), chance = (s) => { let i = s * 1000; return () => hash(++i); };
+/** Lets a game run and looks at it thirty times a second */
+const play = (g, sec, see) => { for (let i = 0; i < sec * 30; i++) { g.step(1 / 30); const b = g.ball; assert.ok([b.x, b.y, b.h, ...b.q].every(Number.isFinite), 'the ball is somewhere'); for (const p of g.list) assert.ok([p.x, p.y, p.a, p.m0, p.m1, p.mk].every(Number.isFinite), p.name); see?.(b, g); } return g; };
+/** How often two players stand in each other */
+const crush = (g) => { let n = 0; for (const p of g.list) for (const q of g.list) if (p !== q && Math.hypot(p.x - q.x, p.y - q.y) < 0.36) n++; return n / 2; };
+
+test('basketball is played only where there are hoops, football only where there are goals, nothing on a net court', () => {
+  const seen = new Set(); for (const p of P) for (const k of [0, 0.3, 0.7, 0.99]) { const s = sport(p, k); seen.add(s); if (s === 'basket') assert.ok(p.hoops); if (s === 'foot') assert.ok(p.goals); if (p.hoops && !p.goals) assert.equal(s, 'basket'); if (p.net) assert.equal(s, null); if (s === 'ring') assert.ok(!p.hoops && !p.goals); } assert.ok(['basket', 'foot', 'ring'].every((s) => seen.has(s)));
+  for (const p of P) { const L = games(p, 7 + p.i, () => cast, chance(p.i)); if (!sport(p)) { assert.equal(L.length, 0); continue; } assert.ok(L.length >= 1 && L.length <= 2); for (const g of L) { assert.ok(g.list.length >= 2 && g.list.length <= 16, `${g.list.length}`); play(g, 2); for (const q of g.list) { const [x, y] = g.world(q.x, q.y), dx = x - p.x, dy = y - p.y; assert.ok(Math.abs(dx * p.c + dy * p.s) < p.L / 2 + 1.6 && Math.abs(dy * p.c - dx * p.s) < p.W / 2 + 1.6, `${p.id} ${g.constructor.name}`); } } }
+});
+test('football: passes arrive, goals fall, the ball stays on the pitch and players run at the pace of teenagers', () => {
+  let goals = 0, passes = 0, shots = 0; for (const L of [30, 18, 62]) { const p = P.filter((q) => q.goals && !q.hoops).sort((a, b) => Math.abs(a.L - L) - Math.abs(b.L - L))[0], g = new Football(p, side(p), cast, chance(L)); let idle = 0, near = 0, n = 0; play(g, 150, (b) => { n++; if (!b.own && !b.hold && b.v < 0.2 && !g.dead) idle++; near += crush(g); assert.ok(Math.abs(b.x) < p.L / 2 + 5 && Math.abs(b.y) < p.W / 2 + 5 && b.h > 0 && b.h < 9, `${b.x} ${b.y} ${b.h}`); for (const q of g.list) assert.ok(q.v < 6.5, `${q.name} ${q.v}`); }); assert.ok(idle / n < 0.05, `${idle} of ${n}`); assert.ok(near / n < 0.02, `${near} of ${n}`); goals += g.score[0] + g.score[1]; passes += g.passes; shots += g.shots; }
+  assert.ok(goals >= 1 && shots >= 4 && passes > 40, `${goals} ${shots} ${passes}`);
+});
+test('basketball: the ball goes through the ring from above, both sides score, misses are caught again', () => {
+  const p = P.find((q) => q.hoops === 'ends' && !q.goals), h = hoops(p)[0], g = new Basketball(h, 3, cast, chance(4)); let was = [0, 0], n = 0, near = 0; play(g, 200, (b) => { n++; near += crush(g); if (g.score[0] + g.score[1] > was[0] + was[1]) { assert.ok(Math.hypot(b.x, b.y) < 0.5 && b.h > 2.5 && b.h < 3.4, `${b.x} ${b.y} ${b.h}`); was = [...g.score]; } assert.ok(b.h < 7); });
+  assert.ok(g.score[0] > 1 && g.score[1] > 1, `${g.score}`); assert.ok(g.boards > 2 && g.passes > 8, `${g.boards} ${g.passes}`); assert.ok(near / n < 0.02, `${near} of ${n}`);
+});
+test('where there is neither hoop nor goal a few stand in a ring and pass the ball', () => { const g = play(new Ring({ x: 0, y: 0, a: 0 }, [-10, -6, 10, 6], 4, cast, chance(2)), 60); assert.ok(g.passes > 8, `${g.passes}`); });
+test('pitches are empty at night and in the rain, and fuller after school', () => { assert.equal(busy(3), 0); assert.equal(busy(23), 0); assert.equal(busy(17, { wet: 0.5 }), 0); assert.ok(busy(17) > busy(11)); assert.ok(busy(11, { free: true }) > busy(11)); assert.ok(busy(17, { feels: -6 }) < busy(17)); });
+test('the bodies wear sports clothes and carry nothing; every movement they need is recorded', () => {
+  for (const [name, B] of Object.entries(sets)) { assert.equal(Object.keys(B).length, 4, name); for (const [id, g] of Object.entries(B)) { assert.ok(has(`data/crowd-${id}.webp`) && has(`data/half/crowd-${id}.webp`), id); const tall = Math.max(...g.joint.filter((_, i) => i % 3 === 2)); assert.ok(tall > 1.35 && tall < 1.8, `${id} ${tall}`); } }
+  for (const [k, [clip]] of Object.entries(MOVES)) assert.ok(M.clips[clip], k); for (const r of rigs) for (const k of ['strike', 'pass', 'push', 'jumper', 'set', 'layup']) assert.ok(r.reach[k].every(Number.isFinite), k);
+});
+test('adults have left the pitches, and nothing is named after anybody', () => { const C = readFileSync(new URL('../src/crowd/crowd.js', import.meta.url), 'utf8'), a = C.indexOf('export function places('); assert.ok(a > 0 && !/sport/.test(C.slice(a, C.indexOf('\n}', a))), 'the crowd takes no places from the pitches'); for (const f of ['actor', 'game', 'football', 'basketball', 'ball', 'play']) assert.ok(!/[Ⴀ-ჿ]/.test(readFileSync(new URL(`../src/play/${f}.js`, import.meta.url), 'utf8')), f); });

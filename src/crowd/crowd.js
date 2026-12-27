@@ -20,12 +20,12 @@ const picture = (url) => new Promise((ok, no) => new THREE.TextureLoader().load(
 /** Clothes for the day: below 13 degrees (as it feels) for the cold, above 16 for the warm, between them as before */
 export const season = (feels, was) => (feels < 13 ? 'cold' : feels > 16 ? 'warm' : was || (feels < 14.5 ? 'cold' : 'warm'));
 
-/** Places where people stay, gathered from the parts of the world that hold them */
+/** Places where people stay, gathered from the parts of the world that hold them. Pitches are not among them: those who play there are in src/play */
 export function places(w, b) {
   const { x0, y0 } = w.d.meta, out = (a) => a - Math.PI / 2, front = (x, y, a, r) => ({ x: x + Math.sin(a) * r, y: y - Math.cos(a) * r, a: out(a) });
   return {
     doors: w.model.inst.porch.map((p) => ({ ...front(p[0], p[1], p[3], 0.7), out: 3.4 })), shops: (w.shops.list || []).map((s) => ({ ...front(s.x + Math.cos(s.a) * s.m.dx, s.y + Math.sin(s.a) * s.m.dx, s.a, 0.6), out: 2.3 })), benches: (w.props.benches || []).map((p) => ({ x: p[0], y: p[1], a: p[3] })),
-    stops: w.props.halts.list.map((s) => ({ x: s.x, y: s.y, a: s.yaw, bench: s.kind.sh, busy: 1 + Math.min(s.kind.sh ? 2.4 : 1, 3) })), play: Array.from(b.p_r, (r, i) => { const pitch = !!b.p_k[i]; return { x: b.p_xy[i * 2] / 16 + x0, y: b.p_xy[i * 2 + 1] / 16 + y0, a: 0, pitch, r: Math.min((r / 8) * 0.75, pitch ? 13 : 6.5), n: pitch ? 7 : 5 }; }).filter((p) => !p.pitch || !w.d.sport?.list.some((q) => on(q, p.x, p.y, 3))).concat((w.d.sport?.list || []).map((q) => ({ x: q.x, y: q.y, a: 0, pitch: true, r: Math.min(q.W * 0.36, 13), n: q.W < 9 ? 3 : 7 }))),
+    stops: w.props.halts.list.map((s) => ({ x: s.x, y: s.y, a: s.yaw, bench: s.kind.sh, busy: 1 + Math.min(s.kind.sh ? 2.4 : 1, 3) })), play: Array.from(b.p_r, (r, i) => ({ x: b.p_xy[i * 2] / 16 + x0, y: b.p_xy[i * 2 + 1] / 16 + y0, a: 0, r: Math.min((r / 8) * 0.75, 6.5), n: 5 })).filter((_, i) => !b.p_k[i]),
   };
 }
 /** Slabs before the entrances and steps before the shops: how high somebody stands on them, or null */
@@ -41,11 +41,13 @@ function lanes(net) { const S = new Map(), k = (x, y) => Math.floor(x / 4) * 819
 export class Crowd {
   constructor(w) { this.w = w; this.e = w.e; this.sets = {}; this.on = true; this.near = 1e9; this.hour = 12; this.feels = 8; this.wet = 0; this.most = MOST[clamp(w.e.level | 0, 0, 2)] * (tier.lean ? 0.6 : 1); }
   get bodies() { return this.sets[this.set]?.bodies || {}; }
+  /** The recorded movements, fetched once */
+  moving() { return (this.motion ??= loadMotion().then((x) => new Motion(x)).catch((x) => { this.motion = null; throw x; })); }
   /** Fetches one wardrobe, and with the first the ways and the movements */
   async load(name = this.set || 'cold') {
     if (this.sets[name]) return this.sets[name].ready; const W = name === 'cold' ? COLD : WARM, S = (this.sets[name] = { bodies: {}, W });
     S.ready = (async () => {
-      const [M, m, b] = await Promise.all([loadCrowd(name), (this.motion ??= loadMotion().then((x) => new Motion(x)).catch((x) => { this.motion = null; throw x; })), (this.ways ??= loadWalks().catch((x) => { this.ways = null; throw x; }))]);
+      const [M, m, b] = await Promise.all([loadCrowd(name), this.moving(), (this.ways ??= loadWalks().catch((x) => { this.ways = null; throw x; }))]);
       for (const id of Object.keys(M)) { const pic = await picture(file(`crowd-${id}`)), w = W[id], B = (S.bodies[id] = new Body(this.e, M[id], pic, m, moves(w))); B.w = w; B.clear(); B.send(); do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
       if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(descend(new Walks(b, w.d.meta).fenced([...(w.d.sport?.list || []).filter((p) => p.tall || p.rail), BLOCK]).high(ROUTES, strip)), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
       S.cast = Object.fromEntries(Object.entries(S.bodies).map(([id, B]) => [id, { n: B.w.n, walk: B.w.walk, old: B.w.old, kid: B.w.kid, hang: B.w.hang, moves: B.moves }])); this.e.dirty = true; return S;

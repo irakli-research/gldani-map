@@ -13,9 +13,14 @@ const to = (a, b) => { a = unit(a); b = unit(b); const c = cross(a, b), w = 1 + 
 export class Motion {
   /** b: the unpacked file: length of the heading, the heading, turns, places of the hips */
   constructor(buf) { const n = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); this.clips = {}; let at = 0; for (const c of H.clips) { this.clips[c.name] = { ...c, at }; at += c.frames; } this.q = new Int16Array(buf, 4 + n, at * N * 4); this.p = new Int16Array(buf, 4 + n + at * N * 8, at * 3); }
+  /** These movements with those of another file */
+  with(o) { const m = Object.create(Motion.prototype), n = this.p.length / 3, join = (a, b) => { const c = new Int16Array(a.length + b.length); c.set(a); c.set(b, a.length); return c; }; m.clips = { ...this.clips }; for (const k in o.clips) m.clips[k] = { ...o.clips[k], at: o.clips[k].at + n }; m.q = join(this.q, o.q); m.p = join(this.p, o.p); return m; }
   /** Bones of a recording at a frame */
   frame(c, f) { const o = (c.at + f) * N * 4, Q = []; for (let i = 0; i < N; i++) { const k = o + i * 4; Q.push([this.q[k] / 32767, this.q[k + 1] / 32767, this.q[k + 2] / 32767, this.q[k + 3] / 32767]); } const p = (c.at + f) * 3; return { Q, p: [this.p[p] / 8192, this.p[p + 1] / 8192, this.p[p + 2] / 8192] }; }
 }
+
+/** What the arms do at play: upper arm, forearm and hand, each as [outwards, forwards, up] */
+const ARMS = { hold: [[0.24, 0.16, -0.95], [-0.34, 0.92, 0.22], [-0.42, 0.90, 0.18]], give: [[-0.08, 0.93, -0.32], [-0.24, 0.96, 0.02], [-0.30, 0.94, 0.05]], take: [[0.10, 0.72, -0.68], [-0.22, 0.86, 0.46], [-0.20, 0.72, 0.66]], high: [[0.16, 0.22, 0.96], [-0.08, 0.12, 0.99], [-0.05, 0.20, 0.98]], wide: [[0.86, 0.32, -0.40], [0.52, 0.64, 0.56], [0.30, 0.55, 0.78]], ready: [[0.62, 0.30, -0.72], [0.12, 0.88, 0.46], [0.02, 0.86, 0.50]] };
 
 /** A body at rest, as the recordings see it: arms held out, legs straight */
 export class Frame {
@@ -24,8 +29,8 @@ export class Frame {
     for (const [s, k] of [['L', -1], ['R', 1]]) { const o = B[s], out = [k * 0.99, 0, -0.14], yaw = (d) => axis(Z, Math.atan2(d[0], d[1])); this.A[o + 1] = to(sub(J[o + 2], J[o + 1]), out); this.A[o + 2] = to(sub(J[o + 3], J[o + 2]), out); this.A[o + 3] = to(sub(E[o + 3], J[o + 3]), out); this.A[o + 4] = to(sub(J[o + 5], J[o + 4]), [0, 0, -1]); this.A[o + 5] = to(sub(J[o + 6], J[o + 5]), [0, 0, -1]); this.A[o + 6] = this.A[o + 7] = yaw(sub(E[o + 7], J[o + 6])); }
     this.sole = []; for (const s of ['L', 'R']) { const o = B[s], f = J[o + 6], t = E[o + 7]; this.sole.push([o + 6, [f[0], f[1] - 0.045 * this.leg / 0.85, 0]], [o + 7, [t[0], t[1], 0]], [o + 7, [J[o + 7][0], J[o + 7][1], 0]]); }
   }
-  /** opt: wide: arms held off a thick coat, stoop: bent back, text/hold/up: what the arms do instead */
-  pose({ Q, p }, { wide = 0, stoop = 0, text = 0, hang = '', push = 0, up = 0, nod = 0 } = {}) {
+  /** opt: wide: arms held off a thick coat, stoop: bent back, text/push/up/arms: what the arms do instead, side: both arms reach out to the left (-1) or right, lean: the body tips over to the right */
+  pose({ Q, p }, { wide = 0, stoop = 0, text = 0, hang = '', push = 0, up = 0, nod = 0, arms = '', side = 0, lean = 0 } = {}) {
     const { J } = this, G = Q.map((q, i) => by(q, this.A[i])), h = Q[0], yaw = axis(Z, Math.atan2(-turn(h, Y)[0], turn(h, Y)[1])); if (stoop) { const r = turn(yaw, X); [0.3, 0.65, 1].forEach((k, i) => (G[1 + i] = by(axis(r, -stoop * k), G[1 + i]))); G[4] = by(axis(r, -stoop * 0.9), G[4]); }
     const aim = (i, a, d, k) => { G[i] = slerp(G[i], by(yaw, to(a, d)), k); };
     for (const [s, k] of [['L', -1], ['R', 1]]) {
@@ -35,7 +40,10 @@ export class Frame {
       if (text && (text > 1 || s === 'R')) { aim(o + 1, arm, [k * 0.20, 0.30, -0.93], 0.92); aim(o + 2, fore, [-k * 0.42, 0.74, 0.42], 0.94); aim(o + 3, hand, [-k * 0.45, 0.85, 0.25], 0.94); }
       if (push) { aim(o + 1, arm, [k * 0.12, 0.42, -0.90], 0.92); aim(o + 2, fore, [-k * 0.05, 0.97, 0.05], 0.94); aim(o + 3, hand, [-k * 0.1, 0.98, -0.12], 0.94); }
       if (up && s === 'R') { aim(o + 1, arm, [k * 0.16, 0.34, -0.90], 0.95); aim(o + 2, fore, [-k * 0.18, 0.42, 0.90], 0.96); aim(o + 3, hand, [-k * 0.6, 0.6, 0.5], 0.96); }
+      if (arms) { const A = ARMS[arms], h = (d) => [d[0] * k, d[1], d[2]]; aim(o + 1, arm, h(A[0]), 0.9); aim(o + 2, fore, h(A[1]), 0.93); aim(o + 3, hand, h(A[2]), 0.93); }
+      if (side) { const d = [side * 0.72, 0.16, 0.66]; aim(o + 1, arm, d, 0.92); aim(o + 2, fore, d, 0.93); aim(o + 3, hand, d, 0.93); }
     }
+    if (lean) { const r = axis(turn(yaw, Y), lean); for (let i = 0; i < N; i++) G[i] = by(r, G[i]); }
     if (nod) { const r = turn(yaw, X); G[4] = by(axis(r, nod * 0.35), G[4]); G[5] = by(axis(r, nod), G[5]); }
     if (text) { const r = turn(yaw, X); G[4] = by(axis(r, -0.22), G[4]); G[5] = by(axis(r, -0.42), G[5]); }
     const P = [add(J[0], mul(p, this.leg))]; for (let i = 1; i < N; i++) P.push(add(P[PARENT[i]], turn(G[PARENT[i]], sub(J[i], J[PARENT[i]])))); return { G, P };
@@ -50,9 +58,9 @@ export class Frame {
 export function bake(motion, frame, list) {
   const T = {}, n = Object.values(list).reduce((a, [c]) => a + motion.clips[c].frames, 0), F = new Float32Array(Math.ceil(n / 12) * WIDE * 4); let at = 0;
   for (const name in list) {
-    const [c, opt] = list[name], C = motion.clips[c], all_ = Array.from({ length: C.frames }, (_, f) => frame.pose(motion.frame(C, f), { ...opt, text: 0 })), nod = -0.05 - all_.reduce((a, p) => a + Math.asin(turn(p.G[5], Y)[2]), 0) / C.frames, L = Array.from({ length: C.frames }, (_, f) => frame.pose(motion.frame(C, f), { ...opt, nod })), low = L.map((p) => frame.low(p)), air = c === 'run' || c === 'jog', all = Math.min(...low); // walkers always have a foot on the ground, runners do not
+    const [c, opt] = list[name], C = motion.clips[c], all_ = Array.from({ length: C.frames }, (_, f) => frame.pose(motion.frame(C, f), { ...opt, text: 0 })), nod = -0.05 - all_.reduce((a, p) => a + Math.asin(turn(p.G[5], Y)[2]), 0) / C.frames, L = Array.from({ length: C.frames }, (_, f) => frame.pose(motion.frame(C, f), { ...opt, nod })), low = L.map((p) => frame.low(p)), air = C.air || c === 'run' || c === 'jog', all = Math.min(...low); // walkers always have a foot on the ground, runners do not
     L.forEach((p, f) => { let z = 0, w = 0; for (let i = -2; i < 3; i++) { const k = 3 - Math.abs(i); z += low[(f + i + C.frames) % C.frames] * k; w += k; } frame.write(F, (at + f) * N * 12, p, -(air ? all : clamp(z / w, low[f] - 0.012, low[f] + 0.012))); });
-    T[name] = { at, n: C.frames, time: C.time, speed: C.speed * frame.leg }; at += C.frames;
+    T[name] = { at, n: C.frames, time: C.time, speed: C.speed * frame.leg, ...(C.go && { go: C.go.map((v) => v * frame.leg), top: C.top }), ...(C.once && { hit: C.hit, path: Float32Array.from(C.path, (v) => v * frame.leg), yaw: Float32Array.from(C.yaw) }) }; at += C.frames;
   }
   const H = new Uint16Array(F.length); for (let i = 0; i < F.length; i++) H[i] = THREE.DataUtils.toHalfFloat(F[i]); const t = new THREE.DataTexture(H, WIDE, F.length / 4 / WIDE, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; once(t); return { map: t, list: T, F };
 }
