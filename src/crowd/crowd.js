@@ -13,6 +13,7 @@ import { Town } from './town.js';
 import { Umbrellas } from './umbrella.js';
 import { U, once, pic as file, tier } from '../gfx/common.js';
 import { clamp, hash } from '../util.js';
+import { SIZE, reachOf, tread } from '../porches/place.js';
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), MOST = [150, 280, 420], FAR = tier.lean ? 300 : 760, KEEP = tier.lean ? 2e4 : 12e4; // people at once by quality; metres from which they can be seen; ms that clothes nobody wears are kept
 export function looks(w, id) { const o = new Uint8Array(20), pick = (L, k) => rgb(L[Math.floor(hash(id * 7.31 + k * 13.7) * L.length) % L.length]), g = 90 + hash(id * 3.7) * 110; o.set([...pick(w.top, 1), g], 0); o.set([...pick(w.low, 2), 60 + hash(id * 5.3) * 190], 4); o.set([...pick(w.hair, 3), 255], 8); o.set([...pick(w.gear, 4), 255], 12); o.set([...pick(w.bag, 5), 255], 16); return o; }
@@ -24,14 +25,14 @@ export const season = (feels, was) => (feels < 13 ? 'cold' : feels > 16 ? 'warm'
 export function places(w, b) {
   const { x0, y0 } = w.d.meta, out = (a) => a - Math.PI / 2, front = (x, y, a, r) => ({ x: x + Math.sin(a) * r, y: y - Math.cos(a) * r, a: out(a) });
   return {
-    doors: w.model.inst.porch.map((p) => ({ ...front(p[0], p[1], p[3], 0.7), out: 3.4 })), shops: (w.shops.list || []).map((s) => ({ ...front(s.x + Math.cos(s.a) * s.m.dx, s.y + Math.sin(s.a) * s.m.dx, s.a, 0.6), out: 2.3 })), benches: (w.props.benches || []).map((p) => ({ x: p[0], y: p[1], a: p[3] })),
+    doors: w.model.inst.porch.filter((p) => !p.back).map((p) => { const d = SIZE[p.form].door + 0.7; return { ...front(p.x, p.y, p.a, d), out: Math.max(3.4, reachOf(p) - d + 1) }; }), shops: (w.shops.list || []).map((s) => ({ ...front(s.x + Math.cos(s.a) * s.m.dx, s.y + Math.sin(s.a) * s.m.dx, s.a, 0.6), out: 2.3 })), benches: (w.props.benches || []).map((p) => ({ x: p[0], y: p[1], a: p[3] })),
     stops: w.props.halts.list.map((s) => ({ x: s.x, y: s.y, a: s.yaw, bench: s.kind.sh, busy: 1 + Math.min(s.kind.sh ? 2.4 : 1, 3) })), play: Array.from(b.p_r, (r, i) => ({ x: b.p_xy[i * 2] / 16 + x0, y: b.p_xy[i * 2 + 1] / 16 + y0, a: 0, r: Math.min((r / 8) * 0.75, 6.5), n: 5 })).filter((_, i) => !b.p_k[i]),
   };
 }
-/** Slabs before the entrances and steps before the shops: how high somebody stands on them, or null */
+/** Steps and landings before the entrances and the shops: how high somebody stands on them, or null */
 export function steps(w) {
   const S = new Map(), put = (x, y, a, hw, reach, h) => { const o = { x, y, c: Math.cos(a), s: Math.sin(a), hw, reach, h }, m = [x + (o.s * reach) / 2, y - (o.c * reach) / 2]; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = (Math.floor(m[0] / 4) + i) * 8192 + Math.floor(m[1] / 4) + j; S.has(k) || S.set(k, []); S.get(k).push(o); } };
-  for (const p of w.model.inst.porch) put(p[0], p[1], p[3], 1.5, 1.7, () => p[4]);
+  for (const p of w.model.inst.porch) put(p.x, p.y, p.a, p.half, reachOf(p), (v) => tread(p, v));
   for (const f of w.shops.list || []) if (f.rise > 0.13) { const m = Math.ceil(f.rise / 0.165); put(f.x + Math.cos(f.a) * f.m.dx, f.y + Math.sin(f.a) * f.m.dx, f.a, Math.min(Math.max(f.m.bw / 2 + 0.3, 0.85), f.w / 2), 1.15 + (m - 1) * 0.3, (v) => f.z - (Math.max(0, Math.ceil((v - 1.15) / 0.3)) * f.rise) / m); }
   return (x, y) => { for (const o of S.get(Math.floor(x / 4) * 8192 + Math.floor(y / 4)) || []) { const dx = x - o.x, dy = y - o.y, u = dx * o.c + dy * o.s, v = dx * o.s - dy * o.c; if (Math.abs(u) < o.hw && v > -0.2 && v < o.reach) return o.h(v); } return null; };
 }

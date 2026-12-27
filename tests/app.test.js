@@ -8,7 +8,7 @@ test('all ten microdistricts, both lakes and Bertubani are present; excluded are
 test('every building is a sane solid', () => {
   const ids = new Set(model.list.map((b) => b.id)); assert.equal(model.count, d.bin.b_kind.length); assert.equal(ids.size, model.list.length); assert.ok(model.list.length > model.count * 0.99);
   assert.ok(model.list.every((b) => b.h > 1 && b.h < 100 && b.area > 5 && Number.isFinite(b.cx + b.cy + b.zg))); assert.ok(!model.P.some(Number.isNaN)); assert.ok(model.IX.every((i) => i * 3 < model.P.length)); assert.equal(model.AH & (model.AH - 1), 0);
-  for (const k in model.inst) for (const q of model.inst[k]) assert.ok(q.every(Number.isFinite) && ids.has(q.at(-1)), k);
+  for (const k in model.inst) for (const q of model.inst[k]) assert.ok(k === 'porch' ? ids.has(q.id) : q.every(Number.isFinite) && ids.has(q.at(-1)), k);
   const s = cut({ ...d, inside: (x, y) => x > -1000 && x < 1290 && y > -1700 && y < 2130 }, model.grid, 'along', 330); assert.ok(s.run.length > 15 && s.top.floors >= 9);
 });
 test('the mall by the metro and its neighbours stand on the map at their measured height', () => {

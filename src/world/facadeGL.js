@@ -1,8 +1,9 @@
 // Facade shader: windows set into the wall with real depth, rooms behind the glass, loggias, concrete screens, shopfronts,
 // panel joints, stains and light at night. Reads the plan made in facade.js from a texture, one texel per bay and floor.
 import { WINGS } from './nooks.js';
+import { LEAF } from '../porches/place.js';
 /** How far a building is still under the ground in the year on show; it rises during its year of building */
-const GROW = /* glsl */ `uniform highp sampler2D uYr; uniform float uYear; float sink(int id){ if (uYear > 9000.) return 0.; vec2 y = texelFetch(uYr, ivec2(id&255, id>>8), 0).rg; float k = clamp((uYear-y.x)/.9,0.,1.); return k <= 0. ? 1e6 : (1.-k*k*(3.-2.*k))*(y.y+3.); }
+export const GROW = /* glsl */ `uniform highp sampler2D uYr; uniform float uYear; float sink(int id){ if (uYear > 9000.) return 0.; vec2 y = texelFetch(uYr, ivec2(id&255, id>>8), 0).rg; float k = clamp((uYear-y.x)/.9,0.,1.); return k <= 0. ? 1e6 : (1.-k*k*(3.-2.*k))*(y.y+3.); }
 `;
 export const WALL_VS = GROW + /* glsl */ `out float vNw; flat out vec2 vEn; const float WING[11] = float[11](${WINGS.map((v) => v.toFixed(1)).join()}); in vec3 position; in vec4 aN, aU, aC; out vec3 vP, vN; out vec4 vU; flat out vec4 vC;
 void main(){ int id = int(aC.w+.5), en = int(aN.w*127.+.5); vEn = vec2(WING[en/11],WING[en%11]); vP = position; vN = aN.xyz; vU = aU; vC = aC; float s = sink(id); vNw = uYear > 9000. ? 0. : 1.-smoothstep(.6,2.6,uYear-texelFetch(uYr, ivec2(id&255, id>>8), 0).r); vP.z -= s; gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(vP,1.); }`;
@@ -41,6 +42,7 @@ vec4 inf(int id, int k){ int i = id*4+k; return texelFetch(uInfo, ivec2(i&255, i
 vec4 lk(int id, int k){ int i = id*4+k; return texelFetch(uLook, ivec2(i&255, i>>8), 0); }
 vec3 paint(int id, int p){ return srgb(lk(id, p == 2 ? 2 : p == 3 ? 3 : 0).rgb); }
 float bx(float x, float a, float b, float w){ return clamp((min(x+w,b)-max(x-w,a))/(2.*w),0.,1.); }
+const vec3 LEAVES[8] = vec3[8](${LEAF.map((c) => `vec3(${[1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255).toFixed(3))})`)});
 float rect(vec2 p, vec4 r, vec2 w){ return bx(p.x,r.x,r.z,w.x)*bx(p.y,r.y,r.w,w.y); }
 float line(float x, float c, float h, float w){ return bx(x,c-h,c+h,w); }
 void main(){
@@ -80,6 +82,7 @@ void main(){
       else if (t == 11) { r = vec4(-bw*.5+.03,.12,bw*.5-.03,fh-.12); dep = .03; cas = 3.; fr = vec3(.16,.17,.18); shop = .0; lit = uNight*step(.6,hid.y)*.8; } else if (t == 13) { r = vec4(-min(1.2,bw*.5-.2),.8,min(1.2,bw*.5-.2),min(2.5,fh-.35)); cas = 3.; if (kind == 1) cas = 2.; else lit *= step(.6,hid.x); }
       if (t == 7) { // concrete screen: a checker of holes and raised squares
         float s = .40; vec2 g = q/s, c = floor(g), f = fract(g)-.5; float ck = mod(c.x+c.y,2.), far = smoothstep(.10,.28,max(pw.x,pw.y)); vec2 fp = f+par*(.16/s); float hole = step(max(abs(f.x),abs(f.y)),.36)*step(max(abs(fp.x),abs(fp.y)),.36); vec3 lt = base*1.18+.02, dk = base*.10; float rim = smoothstep(.36,.42,max(abs(f.x),abs(f.y))); vec3 a = ck > .5 ? mix(mix(base*.36,dk,hole), lt*.92, rim) : lt*(.86+.14*rim); vec4 br = vec4(-bw*.5+.12,.1,bw*.5-.12,fh-.1); alb = mix(alb, mix(a, base*.66, far), rect(q,br,pw)); emit += vec3(1.,.72,.4)*uNight*.05*ck*hole; }
+      else if (t == 9 && kind == 1) r = vec4(0.); // drawn below, at the height of its own threshold
       else if (t == 9 || t == 12) { float w = t == 9 ? .72 : min(1.35,bw*.5-.18), h = t == 9 ? 2.15 : 2.3; vec4 d = vec4(-w,t == 9 ? -pl*.3 : 0.,w,h); vec3 dc = hid.x < .3 ? vec3(.16,.10,.07) : hid.x < .5 ? vec3(.07,.13,.10) : hid.x < .7 ? vec3(.20,.20,.21) : hid.x < .85 ? vec3(.09,.14,.22) : vec3(.27,.12,.08); float k = rect(q,d,pw); float rb = t == 12 ? .82+.18*smoothstep(.1,.3,abs(fract(q.x/.22)-.5)) : .85+.15*smoothstep(.02,.05,abs(q.x)); alb = mix(alb, dc*mix(1.,rb,near), k); rough = mix(rough,.5,k); alb *= 1.-.45*rect(q,vec4(-w-.25,h,w+.25,h+.18),pw)*step(8.5,float(t))*step(float(t),9.5); }
       else if (t == 14) { // a block going up: slab edges, block walls set back behind them with openings, the top floors still bare columns, rails along the edge
         vec3 sl = vec3(.44,.42,.39)*(.86+.28*gr.g), bk_ = hash1(floor(seed*31.)+floor(bk/3.)) < .55 ? vec3(.31,.215,.18) : vec3(.43,.41,.38); float bare = step(F*.74,fl), D = bare > .5 ? 4. : 1.4, far = smoothstep(.1,.5,max(pw.x,pw.y)); alb = sl;
@@ -105,6 +108,8 @@ void main(){
           gl = wc; gk = W; float sill = rect(q,vec4(r.x-.06,r.y-.09,r.z+.06,r.y),pw)*step(.5,float(t))*(t < 4 ? 1. : 0.); alb = mix(alb, vec3(.42,.42,.41), sill*.8*fine); alb *= 1.-.22*rect(q,vec4(r.x+.05,r.y-.75,r.z-.05,r.y-.09),pw)*smoothstep(.4,.8,gr.g)*(slab ? 1. : .4); } }
       if (t == 3) aoK *= 1.-.5*smoothstep(fh*.45,fh,q.y);
     }
+    if (kind == 1 && y < pl+7.) { vec4 cell = texelFetch(uCells, ivec2(int(vC.x+bk), int(vC.y)), 0); if ((int(cell.r*255.+.5)&31) == 9) { // door of a stair, as the models in src/porches have it
+      vec2 d = vec2(q.x, y-pl-(cell.b*13.-8.)); float w = fract(cell.g*255./32.) < .5 ? .45 : .67, k = rect(d,vec4(-w,0.,w,2.08),pw); alb = mix(alb, srgb(LEAVES[clamp(int(cell.g*255.)/32,0,7)]), k); rough = mix(rough,.5,k); } }
     if (uBalcR < dist) { // balconies too far away for a model: their fronts, in the same colours, where they stand before the wall
       float dn = max(-dot(v,n),.12); vec3 P = vP-v*1.1/dn; vec2 h = vec2(u,y)-vec2(dot(v,T),v.z)/dn*1.1; float b = floor(h.x/bw), f = floor((h.y-pl)/fh);
       if (b >= 0. && b < nb && f >= 0. && f < F) { vec4 e = texelFetch(uCells, ivec2(int(vC.x+b), int(vC.y+f)), 0); if ((int(e.r*255.+.5)&31) == 3) {

@@ -31,7 +31,7 @@ export function placeShops(places, model, ground) {
     if (!best || best.shut) continue; const k = `${best.b.id}|${best.i}`; (walls.get(k) || walls.set(k, { ...best, l: [] }).get(k)).l.push({ p, T, u: best.u });
   }
   for (const w of walls.values()) {
-    const { b } = w, stop = (b.doorT?.[w.i] || []).map((t) => [t - 1.35, t + 1.35]).sort((a, c) => a[0] - c[0]), free = []; let u = 0.2; for (const [s, e] of [...stop, [w.L - 0.2, w.L]]) { if (s - u > MIN) free.push({ a: u, b: s, l: [] }); u = Math.max(u, e); } if (!free.length) continue;
+    const { b } = w, stop = (b.doorT?.[w.i] || []).map((t) => [t - 1.65, t + 1.65]).sort((a, c) => a[0] - c[0]), free = []; let u = 0.2; for (const [s, e] of [...stop, [w.L - 0.2, w.L]]) { if (s - u > MIN) free.push({ a: u, b: s, l: [] }); u = Math.max(u, e); } if (!free.length) continue;
     for (const s of w.l) free.reduce((q, f) => { const d = Math.max(f.a - s.u, s.u - f.b, 0); return !q || d < q.d ? { d, f } : q; }, null).f.l.push(s);
     for (const f of free) {
       const room = f.b - f.a; f.l.sort((x, y) => !!(y.p.ka || y.p.en) - !!(x.p.ka || x.p.en)); f.l.length = Math.min(f.l.length, Math.floor((room + GAP) / (MIN + GAP))); f.l.sort((x, y) => x.u - y.u || (x.p.id < y.p.id ? -1 : 1)); if (!f.l.length) continue;

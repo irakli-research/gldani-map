@@ -7,7 +7,8 @@ import { form, railing } from '../under/form.js';
 import { covered } from '../vekua/ground.js';
 import { earth, works } from '../banks/form.js';
 import { build } from './bvh.js';
-import { hash } from '../util.js';
+import { boxes } from '../porches/form.js';
+import { hash, hex } from '../util.js';
 
 /** Kinds of shapes. one: seen from the front only; two: from both sides */
 export const K = { one: 0, two: 1, wall: 2, ground: 3, box: 4, crown: 5 };
@@ -37,7 +38,7 @@ export function makeScene(d, st, blocks) {
   // ---- balconies, as deep and as high as they are drawn; what hangs on the walls
   const bc = { 1: [0.8, 0.79, 0.77], 2: [0.77, 0.75, 0.69], 3: [0.66, 0.61, 0.54], 4: [0.7, 0.67, 0.63] };
   for (const [x, y, z, a, w, dep, h, v, c, style, top] of M.inst.balc) { const open = style > 5.5 ? v < 0.8 : style > 1.5 && style < 2.5 ? v < 0.62 : v < 0.5, bars = style > 5.5 ? v < 0.55 : !(style > 1.5 && style < 2.5) && v >= 0.4 && v < 0.5, n = [Math.sin(a), -Math.cos(a)], col = pack(...mix(bc[Math.round(style)] || [0.78, 0.76, 0.71], c > 0.72 ? 0.5 : 0.8, 0.3)), put = (z0, z1, k) => S.box(x + (n[0] * dep) / 2, y + (n[1] * dep) / 2, z + (z0 + z1) / 2, w / 2, dep / 2, (z1 - z0) / 2, a, k); if (bars) put(-0.15, 0, col); else if (open) put(-0.15, 1.02, col); else put(-0.15, h - 0.03, pack(0.6, 0.61, 0.62)); if (top && open) put(h - 0.15, h - 0.03, pack(0.63, 0.62, 0.6)); }
-  for (const [x, y, z, a, r] of M.inst.porch) { const n = [Math.sin(a), -Math.cos(a)]; S.box(x + n[0] * 0.85, y + n[1] * 0.85, r + 2.63, 1.5, 0.85, 0.085, a, pack(0.63, 0.62, 0.6)); S.box(x + n[0] * 0.85, y + n[1] * 0.85, (z + r) / 2 - 0.05, 1.5, 0.85, Math.max((r - z) / 2, 0.05) + 0.05, a, pack(0.63, 0.62, 0.6)); }
+  for (const p of M.inst.porch) { const c = Math.cos(p.a), s = Math.sin(p.a); for (const [x0, y0, z0, x1, y1, z1, h] of boxes(p)) { const u = (x0 + x1) / 2, v = (y0 + y1) / 2; S.box(p.x + u * c - v * s, p.y + u * s + v * c, p.z + (z0 + z1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, p.a, pack(...hex(h))); } }
   // ---- buildings with a model of their own
   for (const b of M.list) if (b.model && FORM[b.model.form]) { const { form, x, y, z, a } = b.model, c = Math.cos(a), s = Math.sin(a), { k } = FORM[form]((u, v) => d.ground(x + u * c - v * s, y + u * s + v * c) - z), put = (i) => { const [u, v, w] = [k.p[i * 3], k.p[i * 3 + 1], k.p[i * 3 + 2]]; return [x + u * c - v * s, y + u * s + v * c, z + w]; }; for (let i = 0; i < k.i.length; i += 3) S.tri(put(k.i[i]), put(k.i[i + 1]), put(k.i[i + 2]), K.two, pack(...[0, 1, 2].map((e) => k.c[k.i[i] * 4 + e] / 255))); }
   // ---- the stairs to the underground passage. The ground above them is hit from above only, so light still falls in on them

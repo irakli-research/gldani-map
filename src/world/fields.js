@@ -27,7 +27,7 @@ export class Fields {
   lamps(st, porches, shops, list, more) {
     const { W, H, e } = this, B = st.bin, L = st.furn.indexOf('lamp'), P = [], K = []; const put = (x, y, z, R, k, warm, nx = 0, ny = 0) => { P.push(x, y, z, R); K.push(k, warm, nx, ny); };
     for (let i = 0; i < B.f_k.length; i++) { if (B.f_k[i] !== L) continue; const c = B.f_h[i] / 10, main = c > 9, h = main ? 8.2 : c, arm = main ? 2.6 : h > 5 ? 1.75 : 0, q = hash(i * 7 + 3), x = st.f_xy[i * 2] + Math.cos(st.f_a[i]) * arm, y = st.f_xy[i * 2 + 1] + Math.sin(st.f_a[i]) * arm; put(x, y, h, c * 3.6, h > 5 ? 1.25 : 0.75, main ? 0.12 : q < 0.42 ? 0.85 : 0.3); }
-    for (const p of porches) { const q = hash(p[0] * 7 + p[1] * 3); if (q > 0.72) continue; const nx = Math.sin(p[3]), ny = -Math.cos(p[3]); put(p[0] + nx * 1.1, p[1] + ny * 1.1, 2.7, 9, 0.5 + 0.3 * hash(p[0] + p[1] * 5), q < 0.4 ? 0.8 : 0.15, nx, ny); }
+    for (const p of porches) { if (!p.lamp) continue; const nx = Math.sin(p.a), ny = -Math.cos(p.a); put(p.x + nx * 1.1, p.y + ny * 1.1, 2.7, 9, 0.5 + 0.3 * p.h, p.seed < 0.45 ? 0.8 : 0.15, nx, ny); }
     for (const p of shops) { const nx = Math.sin(p.a), ny = -Math.cos(p.a); put(p.x + nx * 0.7, p.y + ny * 0.7, 2.2, 8, 0.32, 0.25, nx, ny); }
     for (const l of more) put(...l); // floodlights
     for (const b of list) { // a lamp by the door of some private houses

@@ -9,6 +9,7 @@ import { Stops } from '../stops/stops.js';
 import { lights } from '../traffic/net.js';
 import { CARS, mine } from '../lane/place.js';
 import { ours } from '../under/place.js';
+import { FORM, reachOf } from '../porches/place.js';
 import { hash } from '../util.js';
 
 const PAINT = [['#e9eaea', 24], ['#b9bdc0', 20], ['#191a1c', 19], ['#5a5e63', 11], ['#7d8286', 6], ['#24344f', 6], ['#6e1a1c', 5], ['#8f1f1f', 3], ['#2c4a3b', 2], ['#8a7a60', 2], ['#3d6ea0', 2]], SUM = PAINT.reduce((a, p) => a + p[1], 0);
@@ -26,7 +27,7 @@ export class Props {
     const sg = [], phase = lights(d.signals); d.signals.forEach(([x, y, a, w], i) => { for (const k of [0, 1]) { const q = a + k * Math.PI, c = Math.cos(q), s = Math.sin(q), r = w / 2 + 0.7, px = x + s * r - c * 2.4, py = y - c * r - s * 2.4; sg.push([px, py, g(px, py), q + Math.PI, 1, 1, 1, phase[i] / 7]); } }); put('signal', sg, reach(420, 950));
     put('kiosk', (objects?.kiosk || []).map((p) => at(p)), reach(420, 1600));
     // benches by the entrances, playgrounds where they are mapped
-    const be = []; for (const p of model.inst.porch) if (hash(p[0] * 13 + p[1]) < 0.55) for (const s of [1, -1]) { const c = Math.cos(p[3]), n = Math.sin(p[3]), x = p[0] + n * 2.9 + c * 2.3 * s, y = p[1] - c * 2.9 + n * 2.3 * s; be.push([x, y, g(x, y), p[3] + (s > 0 ? Math.PI : 0), 1, 1, 1, 0]); } put('bench', be, reach(170, 520)); this.benches = be; const pg = d.poi.filter((p) => p[0] === 'playground'); put('slide', pg.map((p) => at([p[1], p[2], hash(p[1]) * 6])), reach(420, 900)); put('swing', pg.map((p) => at([p[1] + 5, p[2] + 1.5, hash(p[1]) * 6])), reach(420, 900));
+    const be = []; for (const p of model.inst.porch) if (p.form !== FORM.back && hash(p.x * 13 + p.y) < 0.55) for (const s of [1, -1]) { const c = Math.cos(p.a), n = Math.sin(p.a), v = reachOf(p) + 0.9, u = p.half + 0.95, x = p.x + n * v + c * u * s, y = p.y - c * v + n * u * s; be.push([x, y, g(x, y), p.a + (s > 0 ? Math.PI : 0), 1, 1, 1, 0]); } put('bench', be, reach(170, 520)); this.benches = be; const pg = d.poi.filter((p) => p[0] === 'playground'); put('slide', pg.map((p) => at([p[1], p[2], hash(p[1]) * 6])), reach(420, 900)); put('swing', pg.map((p) => at([p[1] + 5, p[2] + 1.5, hash(p[1]) * 6])), reach(420, 900));
     this.cars(st, g); this.walls(st, g); this.kerbs(st, g);
   }
   cars(st, g) {

@@ -25,18 +25,19 @@ const BAY = [3.4, 2.6, 3.1, 2.75, 3.2, 3.1, 3.3, 3.1, 4, 4.4, 3.4, 3, 9, 3.4, 4.
 /**
  * One wall. Returns { nb, cells: Uint8Array(nb * F * 4), balc: [[bay, floor, variant]], props }.
  * A cell is its type and, from the sixth bit on, its paint (looks.js).
- * w: { L, i (edge index), n: outward normal, long (share of the longest edge), doors: [distance along the wall], street: faces a main street }
+ * w: { L, i (edge index), n: outward normal, long (share of the longest edge), doors: [{ t: distance along the wall, n, back }], known: the doors of the building are known, street: faces a main street }
+ * Also gives back the doors of the stairs with the bay k each of them stands in: under the screens of a stairwell where one was seen, not in the corner of the wall.
  */
 export function planWall(b, st, w, F) {
   const L = w.L, id = b.id, r = (k) => hash(id * 131 + w.i * 977 + k), look = LOOKS[b.osm], tiny = L < 2.2, nb = Math.max(1, Math.round(L / (look?.bay || BAY[st]))), n = Math.max(F, 1), cells = new Uint8Array(nb * n * 4), balc = [], col = new Uint8Array(nb), bw = L / nb;
-  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || w.long < 0.45, seen = look && (look[facing(w.n || [0, 1])] ?? (end ? look.end : look.long)); if (tiny) return { nb: 1, cells: cells.slice(0, n * 4), balc };
+  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || w.long < 0.45, seen = look && (look[facing(w.n || [0, 1])] ?? (end ? look.end : look.long)); if (tiny) return { nb: 1, cells: cells.slice(0, n * 4), balc, gates: [] };
+  const used = new Set(), gates = w.doors.flatMap((d) => { let k = Math.min(nb - 1, Math.floor(d.t / bw)); if (seen && !d.back) for (const o of [0, -1, 1, -2, 2, -3, 3, -4, 4]) if (k + o >= 0 && k + o < nb && !used.has(k + o) && bay(seen, k + o, nb)[0] === C.lattice) { k += o; break; } if (nb > 3 && bw < 3.3) k = Math.min(Math.max(k, 1), nb - 2); if (used.has(k)) return []; used.add(k); return [{ ...d, k }]; }), stair = gates.filter((g) => !g.back).map((g) => g.k);
   if (slab) {
-    const doors = w.doors.map((d) => Math.min(nb - 1, Math.floor(d / bw))), sect = Math.max(4, Math.round(15.6 / bw)), stairs = new Set(doors); let front = doors.length > 0;
-    if (!front && !end && st === S.lattice) { const m = Math.max(1, Math.round(L / 15.6)); for (let k = 0; k < m; k++) stairs.add(Math.floor(((k + 0.5) / m) * nb)); }
+    const doors = stair, sect = Math.max(4, Math.round(15.6 / bw)), stairs = new Set(doors); let front = doors.length > 0;
+    if (!front && !w.known && !end && st === S.lattice) { const m = Math.max(1, Math.round(L / 15.6)); for (let k = 0; k < m; k++) stairs.add(Math.floor(((k + 0.5) / m) * nb)); }
     for (let k = 0; k < nb; k++) col[k] = r(k * 3) < 0.68 ? C.win : C.small;
     if (end) { for (let k = 0; k < nb; k++) col[k] = nb < 3 ? (k === 0 && r(5) < 0.5 ? C.small : C.blank) : k === 0 || k === nb - 1 ? (r(9) < 0.45 ? C.balc : C.win) : r(k) < 0.45 ? C.small : C.blank; }
     else { for (let k = 0; k < nb; k++) { const q = ((k + Math.floor(r(1) * sect)) % sect + sect) % sect; if (st === S.castle ? q % 3 === 1 : q === 1 || (q === 4 && !front && st === S.lattice)) col[k] = C.balc; } if (nb > 5 && st !== S.white) { col[0] = C.balc; } for (const k of stairs) { col[k] = st === S.lattice ? C.lattice : C.stair; if (col[k - 1] === C.balc) col[k - 1] = C.win; if (k + 2 < nb && col[k + 1] !== C.lattice) col[k + 2] = col[k + 2] === C.lattice ? C.lattice : C.balc; } }
-    w.stairBays = doors;
   } else if (st === S.tower) { for (let k = 0; k < nb; k++) col[k] = end ? (k % 3 === 1 ? C.small : C.blank) : k === 0 || k === nb - 1 ? C.balc : (k % 3 === 1 ? C.loggia : r(k) < 0.7 ? C.win : C.small); if (w.i % 4 === 1 && nb > 4) col[nb >> 1] = C.lattice; }
   else if (st === S.frame16) for (let k = 0; k < nb; k++) col[k] = L < 4 ? C.blank : end ? (k % 3 === 1 ? C.loggia : C.win) : (k + 1) % 3 ? C.loggia : C.win;
   else if (st === S.mono) for (let k = 0; k < nb; k++) col[k] = L < 3 ? C.blank : k % 4 === 1 || k % 4 === 2 ? C.loggia : C.win;
@@ -49,15 +50,15 @@ export function planWall(b, st, w, F) {
   else if (st === S.site) for (let k = 0; k < nb; k++) col[k] = C.frame;
   else if (st === S.kiosk) for (let k = 0; k < nb; k++) col[k] = w.first ? C.shop : r(k) < 0.3 ? C.small : C.blank;
   else if (st === S.plaza) for (let k = 0; k < nb; k++) col[k] = big && k % 6 > 3 ? C.curtain : C.blank;
-  const paint = new Uint8Array(nb); if (seen) for (let k = 0; k < nb; k++) { const [t, p] = bay(seen, k, nb); if (!w.stairBays?.includes(k)) col[k] = t; paint[k] = p; }
+  const paint = new Uint8Array(nb); if (seen) for (let k = 0; k < nb; k++) { const [t, p] = bay(seen, k, nb); col[k] = t; paint[k] = p; }
   const shops = w.street && (look?.shops ?? (big && (st === S.shop || st >= S.clad || st === S.plaza || st === S.modern || (slab && r(71) < 0.55) || ((st === S.tower || st === S.frame16) && r(72) < 0.4))));
   for (let f = 0; f < n; f++) for (let k = 0; k < nb; k++) {
     let t = col[k], p = paint[k]; const q = (f * nb + k) * 4, a = hash(id * 61 + w.i * 13007 + f * 389 + k * 7919), c = hash(id * 17 + w.i * 401 + f * 1213 + k * 3331), e = hash(id * 29 + w.i * 211 + f * 5581 + k * 1871);
     if (look?.rows) for (const [f0, f1, v, side] of look.rows) if (f >= (f0 < 0 ? n + f0 : f0) && f <= (f1 < 0 ? n + f1 : f1) && (!side || side === facing(w.n))) { if (typeof v === 'number') p = v; else { const o = bay(v, k, nb); t = o[0]; p = o[1]; } }
     if (t === C.balc) { if (f === 0 && b.kind === 1) t = shops ? C.shop : C.win; else if (st === S.house || L < (seen ? 2.6 : 5)) t = C.win; else balc.push([k, f, a, c]); }
-    if (f === 0) { if (w.stairBays?.includes(k)) t = C.door; else if (shops && t !== C.lattice) t = C.shop; else if (st === S.lattice && t === C.lattice) t = C.blank; else if ((st === S.house || st === S.school || st === S.unfinished) && w.first && k === nb >> 1) t = C.door; else if (st === S.shop && w.first && !seen) t = C.shop; else if (st === S.mall && w.first && k % 5 === 2) t = C.shop; }
+    if (f === 0) { if (used.has(k)) t = C.door; else if (shops && t !== C.lattice) t = C.shop; else if (st === S.lattice && t === C.lattice) t = C.blank; else if ((st === S.house || st === S.school || st === S.unfinished) && w.first && k === nb >> 1) t = C.door; else if (st === S.shop && w.first && !seen) t = C.shop; else if (st === S.mall && w.first && k % 5 === 2) t = C.shop; }
     if (t === C.loggia) { const shut = st === S.frame16 ? 0.86 : st === S.castle ? 0.8 : 0.62; if (a < shut) t = a < (st === S.frame16 ? 0.05 : 0.14) ? C.infill : C.glazed; } if (slab && (t === C.win || t === C.small) && a > 0.985) t = C.infill;
     cells[q] = t | (p << 5); cells[q + 1] = a * 255; cells[q + 2] = c * 255; cells[q + 3] = e * 255;
   }
-  return { nb, cells, balc, shops };
+  return { nb, cells, balc, shops, gates };
 }
