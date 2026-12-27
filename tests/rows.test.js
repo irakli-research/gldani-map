@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { HUNG, ROWS } from '../src/rows/index.js'; import { wide } from '../src/rows/street.js'; import { RAILS, avenue, kerbs } from '../src/rows/place.js'; import { CAFES, CREST, CROSSING, EAST, HILLS, JABIDZE, LAKE, MARKET, PARK, NORTH, PLANES, PLAZA, SKY, SOUTH, TEMKA, UPPER, WEST, WHITE } from '../src/rows/sheet.js'; import { MALLS } from '../src/mall/index.js'; import { VEKUA } from '../src/vekua/index.js'; import { SOLO } from '../src/solo/index.js'; import { LOOKS } from '../src/world/looks.js'; import { clear } from '../src/solo/place.js';
+import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { HUNG, ROWS } from '../src/rows/index.js'; import { wide } from '../src/rows/street.js'; import { RAILS, avenue, kerbs } from '../src/rows/place.js'; import { CAFES, CREST, CROSSING, EAST, FUN, HILLS, JABIDZE, LAKE, MARKET, PARK, NORTH, PLANES, PLAZA, SKY, SOUTH, TEMKA, UPPER, WEST, WHITE } from '../src/rows/sheet.js'; import { MALLS } from '../src/mall/index.js'; import { VEKUA } from '../src/vekua/index.js'; import { SOLO } from '../src/solo/index.js'; import { LOOKS } from '../src/world/looks.js'; import { clear } from '../src/solo/place.js';
 
 const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = buildBuildings(d, json('blocks')), own = Object.fromEntries(Object.keys(ROWS).map((f) => [f, model.list.find((q) => q.model?.form === f)]));
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
@@ -20,7 +20,7 @@ for (const f of Object.keys(ROWS)) test(`${f}: a whole shape on its footprint, a
 test('no other building has a form of the same name', () => { for (const f of Object.keys(ROWS)) for (const o of [MALLS, VEKUA, SOLO]) assert.ok(!(f in o), f); });
 test('the boards find room on their sheets, and every one can be painted', () => {
   globalThis.Path2D ??= class {}; const g = new Proxy({}, { get: (_, k) => k === 'measureText' ? (t) => ({ actualBoundingBoxAscent: 70, actualBoundingBoxDescent: 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 60 * t.length }) : () => ({ addColorStop() {} }), set: () => true });
-  for (const p of [WHITE, WEST, CROSSING, EAST, PLAZA, CAFES, NORTH, PLANES, SKY, UPPER, JABIDZE, LAKE, HILLS, TEMKA, CREST, SOUTH, MARKET]) { assert.ok(p.used > 0.1 && p.used <= 1, `${p.used}`); p.paint(() => ({ getContext: () => g }), 0.5); }
+  for (const p of [WHITE, WEST, CROSSING, EAST, PLAZA, CAFES, NORTH, PLANES, SKY, UPPER, JABIDZE, LAKE, HILLS, TEMKA, CREST, SOUTH, MARKET, FUN]) { assert.ok(p.used > 0.1 && p.used <= 1, `${p.used}`); p.paint(() => ({ getContext: () => g }), 0.5); }
 });
 test('railings stand where the photographs have them, trees and posts keep out of the buildings', () => {
   const rail = st.furn.indexOf('rail'), B = st.bin; let n = 0; for (let i = 0; i < B.f_k.length; i++) if (B.f_k[i] === rail) n += RAILS.some(([a, b, c, e]) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1]; return Math.abs(x - (a + ((c - a) * (y - b)) / (e - b))) < 0.05 && y > b - 0.1 && y < e + 0.1; });
@@ -31,7 +31,7 @@ test('railings stand where the photographs have them, trees and posts keep out o
 });
 
 test('pieces hung on ordinary buildings belong to a building of the board and stand on the ground', () => {
-  const TALL = { 1346065238: 20, 1346061300: 12 }; /* the mast by City Mall, the letters on a roof */ for (const [way, list] of Object.entries(HUNG)) { const b = model.list.find((q) => q.osm === +way); assert.ok(b, way);
+  const TALL = { 1346065238: 20, 1346061300: 12, 190556286: 17 }; /* the mast by City Mall, the letters on a roof, the steel tower of the amusement park */ for (const [way, list] of Object.entries(HUNG)) { const b = model.list.find((q) => q.osm === +way); assert.ok(b, way);
     for (const [x, y, z, a, hall, far] of list) { const { k } = hall.make((u, v) => d.ground(x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)) - z), n = k.p.length / 3; assert.ok(n > 100, way); assert.ok(k.p.every(Number.isFinite), way);
       for (let i = 0; i < n; i++) { const u = k.p[i * 3], v = k.p[i * 3 + 1], g = d.ground(x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)); assert.ok(z + k.p[i * 3 + 2] > g - 5 && z + k.p[i * 3 + 2] < g + (TALL[way] ?? 11), `${way} ${u} ${v}`); if (far) assert.ok(Math.hypot(u, v) < far, `${way} reaches ${Math.hypot(u, v)}`); } } }
 });

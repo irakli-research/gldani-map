@@ -12,7 +12,7 @@ import { blockshops, cakeTop, cakeshop, clinicwall, darkkiosk, greyporch, parked
 import { blockfence, brickTowerTop, bricktower, carservice, frameHouseTop, framehouse, gablesTop, glassHallTop, glasshall, hotelTop, lakehotel, lakewall, serviceTop, twogables } from './lakeroad.js';
 import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
-import { CAFES, CREST, CROSSING, EAST, HILLS, JABIDZE, LAKE, MARKET, NORTH, PARK, PLANES, PLAZA, SKY, SOUTH, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
+import { CAFES, CREST, CROSSING, EAST, FUN, HILLS, JABIDZE, LAKE, MARKET, NORTH, PARK, PLANES, PLAZA, SKY, SOUTH, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
 import { autofront, malledge, southcorner } from './southend.js';
 import { amberhall, bluefuel, cornerFuelTop, cornerfuel, hallTop, marketfronts, numberhall, plankyhall, podium, rosyhall, sixhalls, southsigns } from './southeast.js';
 import { clinicyard, lionTop, lionbank, mintTop, mintbar, ochreTop, ochreclinic, partsTop, partsrow } from './southshops.js';
@@ -32,6 +32,10 @@ import { cheapmarket, khergieast, khergilane, khergiwest, overTop, overfloor, sh
 import { beigeTop, beigewall, blockTop, blockhouse, clinkerTop, clinkermarket, garageTop, moretieast, moretisouth, moretiwest, redgarage, redkiosk, tinTop, tinroofshop } from './moreti.js';
 import { parkeast } from './gparkeast.js';
 import { skatepark } from './gparkskate.js';
+import { bumpTop, bumpercars, castle, castleTop, roundTop as roundHouseTop, yellowround } from './funcastle.js';
+import { funeast } from './funeast.js';
+import { funmid } from './funmid.js';
+import { funwest } from './funwest.js';
 import { drumTop as pavilionTop, drumroof, parkwest } from './gparkwest.js';
 import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js';
 
@@ -54,6 +58,7 @@ export const ROWS = {
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),
   roundhouse: of(MARKET, roundhouse, houseTop), foodhouse: of(MARKET, foodhouse, foodTop), crownsite: of(MARKET, crownsite, siteTop), drumroof: of(PARK, drumroof, pavilionTop),
+  castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop),
   redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop),
   clinkermarket: of(TEMKA, clinkermarket, clinkerTop), tinroofshop: of(TEMKA, tinroofshop, tinTop), blockhouse: of(TEMKA, blockhouse, blockTop), redgarage: of(TEMKA, redgarage, garageTop), beigewall: of(TEMKA, beigewall, beigeTop),
   sheetterrace: of(CREST, sheetterrace, terraceRoof), overfloor: of(CREST, overfloor, overTop),
@@ -77,6 +82,8 @@ export const HUNG = {
   1343862653: [[112, -1162, 36, Math.PI, of(MARKET, southstalls), 66]], 1343856423: [[120, -1150, 38, 0, of(MARKET, northstalls), 58]],
   // Gldani park
   58415566: [[-140, 150, 84, 0, of(PARK, skatepark), 66], [-75, 140, 83, 0, of(PARK, parkeast), 62]], 184877842: [[-190, 125, 84, 0, of(PARK, parkwest), 82]],
+  // the amusement park between the avenues
+  190556286: [[-35, -145, 66, 0, of(FUN, funwest), 56], [-5, -168, 66, 0, of(FUN, funmid), 44], [26, -135, 66, 0, of(FUN, funeast), 80]],
   // Kurdadze street
   1342982935: [[-240.4, -143.6, 80, Math.PI, of(TEMKA, temkabread), 16]], 1342982933: [[-210.6, -145.2, 80, Math.PI, of(TEMKA, filmfence), 48]], 1342982930: [[-298.6, -143.2, 80, Math.PI, of(TEMKA, playyard), 56]],
   293014948: [[-378.4, -138.9, 80, Math.PI, of(TEMKA, slategarage), 14]], 293014466: [[-134.2, -147.2, 74, Math.PI, of(TEMKA, boardhut), 12]],
