@@ -46,8 +46,8 @@ export function network(bin, { x0, y0 }, signals = [], cross = []) {
   const come = (i, e) => at[i].filter((q) => q.e !== e && !(q.e.f & ONE && q.k === 0)), g = nodes.map((_, i) => i), root = (i) => (g[i] === i ? i : (g[i] = root(g[i])));
   for (const e of E) { if (nodes[e.a].rim || nodes[e.b].rim || e.len - e.cut[0] - e.cut[1] >= (part[e.a] || part[e.b] ? 5 : ROOM)) continue; if (e.f & ONE && come(e.a, e).length === 1) { const W = new Path(e.P), o = W.at(e.len / 2); if (signals.some(([x, y, a]) => { let b = 9; for (let q = 5; q < e.len - 5; q++) { W.at(q, o); if (Math.abs(Math.cos(o.a - a)) > 0.8) b = Math.min(b, Math.hypot(o.x - x, o.y - y)); } return b < 2; })) { e.cut[0] = 1; continue; } } e.inner = true; g[root(e.a)] = root(e.b); } for (const e of E) if (e.len < 40 && !nodes[e.a].rim && root(e.a) === root(e.b)) e.inner = true;
   for (const e of E) for (const back of e.f & ONE ? [0] : [0, 1]) {
-    const L = lanes(e.c, e.w, e.n, e.f, back), P = piece(e.P, e.cut[0], e.len - e.cut[1]); if (back) P.reverse(); const d = { i: dirs.length, e, back, p: back ? e.b : e.a, q: back ? e.a : e.b, a: root(back ? e.b : e.a), b: root(back ? e.a : e.b), inner: !!e.inner, c: e.c, one: L.one && !(e.f & ONE), v: (e.f & SLIM ? 4.6 : SPEED[e.c]) * (e.c === 0 && e.w > 12 ? 1.1 : 1), busy: 0, lanes: [], stops: [] };
-    d.lanes = L.at.map((o, k) => { const s = Object.assign(new Path(Math.abs(o) < 0.02 ? P : aside(P, o)), { i: segs.length, d, k, off: o, v: d.v, cars: [], ghosts: [], next: null }); segs.push(s); return s; }); dirs.push(d); if (d.inner) nodes[d.a].inner.push(d); else { nodes[d.a].out.push(d); nodes[d.b].in.push(d); }
+    const L = lanes(e.c, e.w, e.n, e.f, back), P = piece(e.P, e.cut[0], e.len - e.cut[1]); if (back) P.reverse(); const d = { i: dirs.length, e, back, p: back ? e.b : e.a, q: back ? e.a : e.b, a: root(back ? e.b : e.a), b: root(back ? e.a : e.b), inner: !!e.inner, c: e.c, one: L.one && !(e.f & ONE), v: (e.f & SLIM ? 4.6 : SPEED[e.c]) * (e.c === 0 && e.w > 12 ? 1.1 : 1), busy: 0, lanes: [], stops: [], twin: null, ways: null, main: null }; // the last three are set later; named here so that all are of one shape
+    d.lanes = L.at.map((o, k) => { const s = Object.assign(new Path(Math.abs(o) < 0.02 ? P : aside(P, o)), { i: segs.length, d, k, off: o, v: d.v, cars: [], ghosts: [], next: null, links: null, out: null }); segs.push(s); return s; }); dirs.push(d); if (d.inner) nodes[d.a].inner.push(d); else { nodes[d.a].out.push(d); nodes[d.b].in.push(d); }
   }
   for (const d of dirs) { const r = dirs.find((o) => o.e === d.e && o.back !== d.back); d.twin = r || null; }
   for (const n of nodes) n.free = n.in.length < 2 || (part[n.i] && !n.inner.length);
@@ -87,12 +87,12 @@ export function ways(net, d) {
 }
 /** The way from a lane into a lane of the next street, made when it is first needed */
 export function connect(net, s, t) {
-  s.links ??= new Map(); if (s.links.has(t)) return s.links.get(t); const P = [], a0 = s.at(s.len).a; let p = s.P.at(-1), a = a0, v = 99; const on = (l) => { const q = l.P[0], b = l.at(0).a, w = Math.abs(wrap(b - a)), B = bend(p, a, q, b); if (w >= 0.25) v = Math.min(v, clamp(Math.sqrt((2.3 * new Path(B).len) / w), 2.4, 12)); P.push(...(P.length ? B.slice(1) : B)); };
+  const had = (s.links ??= new Map()).get(t); if (had) return had; const P = [], a0 = s.at(s.len).a; let p = s.P.at(-1), a = a0, v = 99; const on = (l) => { const q = l.P[0], b = l.at(0).a, w = Math.abs(wrap(b - a)), B = bend(p, a, q, b); if (w >= 0.25) v = Math.min(v, clamp(Math.sqrt((2.3 * new Path(B).len) / w), 2.4, 12)); P.push(...(P.length ? B.slice(1) : B)); };
   for (const i of ways(net, s.d).find((q) => q.o === t.d)?.via || []) { const l = i.lanes[Math.min(t.k, i.lanes.length - 1)]; on(l); P.push(...l.P.slice(1)); p = l.P.at(-1); a = l.at(l.len).a; } on(t);
   const W = Object.assign(new Path(P), { conn: true, i: -1, from: s, to: t, node: net.nodes[s.d.b], turn: wrap(t.at(0).a - a0), cars: [], ghosts: [], hits: new Map(), d: s.d, stops: [] }); W.v = Math.min(Math.max(s.v, t.v), v);
   // people on a crossing that lies within the junction
   net.cross.forEach(([x, y, h, w], id) => { if (Math.hypot(x - p[0], y - p[1]) > 90 || [s, t].some((l) => l.d.stops.some((q) => q.kind === 'walk' && q.id === id))) return; const q = over(W, x, y, h, w * 0.62 + 1.5); if (q !== null && q > LINE && q < W.len + LINE) { W.stops.push({ s: q - LINE, id, kind: 'walk' }); net.zebra[id].push([W, q - LINE]); } });
-  s.links.set(t, W); W.node.conn.push(W); return W;
+  s.links.set(t, W); (s.out ??= []).push(W); /* the same ways as a list, in the order they were made: a step goes through it without making anything */ W.node.conn.push(W); return W;
 }
 /** How far the tail of a car on the way A has to be along it until it is out of the way of B, 0 if the two never come closer than a car is wide. Ways out of the same lane do not count, nor those of lanes side by side: there the cars follow each other */
 export function meet(A, B) {
