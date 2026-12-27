@@ -33,7 +33,10 @@ export async function loadBoard(base = './data/') {
   return { ...s, bin, z, D, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
 }
 /** Ground that the satellite heights have too low, seen on the spot: metres to add, and where the rise begins, is whole, ends and is over, along x and along y */
-const LOW = [{ up: 1.6, x: [834, 858, 866, 908], y: [700, 745, 775, 825] }]; // the end of ფოშის ჩიხი lies level and does not fall away
+const LOW = [
+  { up: 1.6, x: [834, 858, 866, 908], y: [700, 745, 775, 825] }, // the end of ფოშის ჩიხი lies level and does not fall away
+  { up: 4.7, x: [92, 150, 158, 170], y: [634, 654, 692, 706] }, // the garden above ხიზანიშვილის ქუჩა ends in a bank, and its paths go on over the street by a footbridge
+];
 function level(z, b, { nx, x0, y0, D }) {
   for (const { up, x: X, y: Y } of LOW) {
     const on = (E, v) => smooth(E[0], E[1], v) * (1 - smooth(E[2], E[3], v)), lift = (x, y) => up * on(X, x) * on(Y, y); for (let j = Math.ceil((Y[0] - y0) / D); y0 + j * D < Y[3]; j++) for (let i = Math.ceil((X[0] - x0) / D); x0 + i * D < X[3]; i++) z[j * nx + i] += lift(x0 + i * D, y0 + j * D);

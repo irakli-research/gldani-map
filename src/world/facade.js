@@ -8,7 +8,7 @@ export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mo
 const C = CELL, S = STYLE;
 
 /** Buildings whose front was seen on a photograph, by OpenStreetMap way: style, colour of the walls and, for a house, of its roof */
-export const SEEN = { 127758204: [S.castle, '#a49b8c'], 127758101: [S.lattice, '#aaa092'], 1344868318: [S.house, '#e6e3da', '#8d9194'], 1344868316: [S.house, '#b7b0a2', '#85827c'] };
+export const SEEN = { 127758204: [S.castle, '#a49b8c'], 127758101: [S.lattice, '#aaa092'], 1344868318: [S.house, '#e6e3da', '#8d9194'], 1344868316: [S.house, '#b7b0a2', '#85827c'], 2529135: [S.plaster, '#b3a184'] };
 /** Style of a building from its researched series, its type and age */
 export function styleOf(b, info, kind) {
   const s = info?.series, h = hash(b.id * 7 + 3), nm = b.name?.[1] || '';

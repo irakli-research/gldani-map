@@ -5,6 +5,7 @@ import { Body } from './body.js';
 import { Motion } from './motion.js';
 import { COLD, WARM, moves } from './who.js';
 import { Walks } from './walks.js';
+import { ROUTES, strip } from '../walkway/place.js';
 import { on } from '../sport/place.js';
 import { Town } from './town.js';
 import { Umbrellas } from './umbrella.js';
@@ -44,7 +45,7 @@ export class Crowd {
     S.ready = (async () => {
       const [M, m, b] = await Promise.all([loadCrowd(name), (this.motion ??= loadMotion().then((x) => new Motion(x)).catch((x) => { this.motion = null; throw x; })), (this.ways ??= loadWalks().catch((x) => { this.ways = null; throw x; }))]);
       for (const id of Object.keys(M)) { const pic = await picture(file(`crowd-${id}`)), w = W[id], B = (S.bodies[id] = new Body(this.e, M[id], pic, m, moves(w))); B.w = w; B.clear(); B.send(); do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
-      if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(new Walks(b, w.d.meta).fenced((w.d.sport?.list || []).filter((p) => p.tall || p.rail)), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
+      if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(new Walks(b, w.d.meta).fenced((w.d.sport?.list || []).filter((p) => p.tall || p.rail)).high(ROUTES, strip), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
       S.cast = Object.fromEntries(Object.entries(S.bodies).map(([id, B]) => [id, { n: B.w.n, walk: B.w.walk, old: B.w.old, kid: B.w.kid, hang: B.w.hang, moves: B.moves }])); this.e.dirty = true; return S;
     })(); S.ready.catch(() => { this.drop(name); this.wait = performance.now() + 20000; }); return S.ready;
   }
@@ -70,7 +71,7 @@ export class Crowd {
     for (const id in S.bodies) S.bodies[id].send(); this.shade.send(n); this.near = near;
   }
   /** Height of the feet. On a bench the hips are on the seat, so the body comes down by what the recording sat higher */
-  stand(w, p, dt) { const g = Math.max(w.gz(p.x, p.y), this.up(p.x, p.y) ?? -1e9) + 0.015; if (p.act === 'sit') return g + (p.seat - 0.45); p.z = p.z == null || Math.abs(p.z - g) > 1.2 ? g : p.z + (g - p.z) * Math.min(dt * 9, 1); return p.z; }
+  stand(w, p, dt) { const g = (p.w?.high && w.paths ? w.paths.foot(p.x, p.y, p.z) : Math.max(w.gz(p.x, p.y), this.up(p.x, p.y) ?? -1e9)) + 0.015; if (p.act === 'sit') return g + (p.seat - 0.45); p.z = p.z == null || Math.abs(p.z - g) > 1.2 ? g : p.z + (g - p.z) * Math.min(dt * 9, 1); return p.z; }
   /** Real buses that stand at a stop let people on and off */
   buses(w) { const T = this.town, S = (this.seen ??= new Map()); for (const v of w.fleet?.drawn || []) { const o = S.get(v.id); if (!o || Math.hypot(o[0] - v.x, o[1] - v.y) > 0.5) { S.set(v.id, [v.x, v.y, T.t]); continue; } if (T.t - o[2] < 2) continue; for (const q of T.places) if (q.on && q.kind === 'stop' && Math.hypot(q.x - v.x, q.y - v.y) < 9) T.bus(q, v.x + Math.sin(v.a) * 1.7, v.y - Math.cos(v.a) * 1.7); } }
   /** A line-up of the bodies, to check them */
