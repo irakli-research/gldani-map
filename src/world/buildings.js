@@ -93,9 +93,10 @@ export function makeGrid(list, D = 40) {
   const near = (x, y) => m.get(key(at(x), at(y))) || [], inside = (b, x, y) => x >= b.bb[0] && x <= b.bb[2] && y >= b.bb[1] && y <= b.bb[3] && b.rings.reduce((c, r) => c !== inRing(r, x, y), false); return { at: (x, y) => near(x, y).find((b) => inside(b, x, y)) || null, near };
 }
 
-/** Splits the merged solids into square chunks that can be culled one by one */
+/** Splits the merged solids into square chunks that can be culled one by one. They share the vertices and lie one after the other in one index: returns the geometry and, per chunk, its range and bounds, for `batch` (src/gfx/batch.js) */
 export function chunks(M, size = 420) {
   const tris = new Map(), { P, IX } = M; for (let i = 0; i < IX.length; i += 3) { const a = IX[i] * 3, k = `${Math.floor(P[a] / size)},${Math.floor(P[a + 1] / size)}`; let q = tris.get(k); if (!q) tris.set(k, (q = [])); q.push(IX[i], IX[i + 1], IX[i + 2]); }
-  const base = { position: attribute(M.P, 3), aN: attribute(M.NR, 4, true), aU: attribute(M.UV, 4), aC: attribute(M.CC, 4) };
-  return [...tris.values()].map((ix) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9, z0 = 1e9; for (const i of ix) { const a = i * 3; x0 = Math.min(x0, P[a]); x1 = Math.max(x1, P[a]); y0 = Math.min(y0, P[a + 1]); y1 = Math.max(y1, P[a + 1]); z0 = Math.min(z0, P[a + 2]); z1 = Math.max(z1, P[a + 2]); } const g = geometry({}, new Uint32Array(ix), [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2]); for (const k in base) g.setAttribute(k, base[k]); return g; });
+  const base = { position: attribute(M.P, 3), aN: attribute(M.NR, 4, true), aU: attribute(M.UV, 4), aC: attribute(M.CC, 4) }, all = new Uint32Array(IX.length), list = [], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let at = 0;
+  for (const ix of tris.values()) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9, z0 = 1e9; for (const i of ix) { const a = i * 3; x0 = Math.min(x0, P[a]); x1 = Math.max(x1, P[a]); y0 = Math.min(y0, P[a + 1]); y1 = Math.max(y1, P[a + 1]); z0 = Math.min(z0, P[a + 2]); z1 = Math.max(z1, P[a + 2]); } all.set(ix, at); list.push({ start: at, count: ix.length, sphere: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2] }); at += ix.length; [x0, y0, z0].forEach((v, q) => (lo[q] = Math.min(lo[q], v))); [x1, y1, z1].forEach((v, q) => (hi[q] = Math.max(hi[q], v))); }
+  const g = geometry({}, all, [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2]); for (const k in base) g.setAttribute(k, base[k]); return [g, list];
 }
