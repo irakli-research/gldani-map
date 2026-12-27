@@ -40,8 +40,8 @@ export class Interface {
   // ---- panel
   /** A dashboard takes the panel's place while something that has one is chosen and there is room on both sides */
   board() {
-    const { app } = this, { sel } = app.s, make = sel && !this.input.value && broad() && !app.rig.walk && BOARD[sel.kind], key = make ? `${sel.kind}:${sel.id}` : ''; this.isBroad = broad(); if (key === this.shown && key) return true; const was = this.shown; this.shown = key; clearTimeout(this.bt); document.documentElement.classList.toggle('hubbed', !!key);
-    if (!key) { if (was) { this.hub.classList.add('bye'); this.bt = setTimeout(() => { this.hub.hidden = true; this.hub.replaceChildren(); }, 260); } return false; } const { left, right } = make(app, sel); this.hub.className = 'hub two'; this.hub.hidden = false; this.hub.replaceChildren(...this.column('a', left), ...this.column('b', right)); runUp(this.hub); return true;
+    const { app } = this, { sel } = app.s, make = sel && !this.input.value && broad() && !app.rig.walk && BOARD[sel.kind], key = make ? `${sel.kind}:${sel.id}` : ''; this.isBroad = broad(); if (key === this.shown && key) return true; const was = this.shown; this.shown = key; document.documentElement.classList.toggle('hubbed', !!key);
+    if (!key) { if (was) { this.hub.classList.add('bye'); this.bt = setTimeout(() => { this.hub.hidden = true; this.hub.replaceChildren(); }, 260); } return false; } clearTimeout(this.bt); /* only a new dashboard may keep the old one from going: otherwise it stays, unseen, between the pointer and the map */ const { left, right } = make(app, sel); this.hub.className = 'hub two'; this.hub.hidden = false; this.hub.replaceChildren(...this.column('a', left), ...this.column('b', right)); runUp(this.hub); return true;
   }
   /** One column of a dashboard, and a button that says that it goes on below */
   column(side, cards) {

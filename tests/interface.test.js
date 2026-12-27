@@ -36,3 +36,8 @@ test('an open mark stays under the pointer although it rises and grows', () => {
   assert.equal(at(115, 220), 'h1'); L.hover = 'h1'; q.r = open; q.hold = hold(open, rest); assert.equal(at(115, 220), 'h1', 'where the pointer was before the mark rose'); assert.equal(at(200, 150), 'h1', 'on the facts'); assert.equal(at(115, 240), undefined); assert.equal(at(230, 150), undefined);
   L.hover = null; assert.equal(at(115, 220), undefined, 'only an open mark holds on');
 });
+test('a dashboard that was closed goes away, however often the panel is drawn meanwhile', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] }); const was = [globalThis.document, globalThis.innerWidth]; globalThis.document = { documentElement: { classList: { toggle() {} } } }; globalThis.innerWidth = 1500; t.after(() => { [globalThis.document, globalThis.innerWidth] = was; });
+  const { Interface } = await import('../src/ui/interface.js'), hub = { hidden: false, classList: { add() {} }, replaceChildren() { this.empty = true; } }, ui = { app: { s: { sel: null }, rig: {} }, input: { value: '' }, shown: 'md:4', hub }, draw = () => Interface.prototype.board.call(ui);
+  assert.equal(draw(), false); t.mock.timers.tick(100); draw(); draw(); t.mock.timers.tick(200); assert.ok(hub.hidden && hub.empty, 'it would lie unseen over the map');
+});
