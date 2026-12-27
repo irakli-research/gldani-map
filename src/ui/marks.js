@@ -15,6 +15,8 @@ export const nearness = (D, a, b) => 1 - smooth(a, b, D);
 /** The parts of a mark while it arrives (a from 0 to 1): the pole grows, the plate unfolds, the writing follows */
 export const arrive = (a) => ({ pole: part(a, 0, 0.5), plate: part(a, 0.28, 0.8), text: part(a, 0.52, 1) });
 export const IN = 640, OUT = 230, MORE = 340;
+/** Where the pointer may rest without closing an open mark: on it, or where it was before it rose and grew. Both as [left, top, right, bottom] */
+export const hold = (now, rest = now) => [Math.min(now[0], rest[0]) - 5, Math.min(now[1], rest[1]) - 5, Math.max(now[2], rest[2]) + 5, Math.max(now[3], rest[3]) + 5];
 
 /** By day dark writing on light glass, by night light writing on dim glass. rim: the edge where the light falls on it, and between, rule: the line above the facts, under: what sets the pole off, at its foot and at its top */
 const LINE = ['rgb(255 255 255 / .12)', '#fff'], HOTLINE = ['rgb(255 138 61 / .12)', HOT], TONES = {
@@ -69,7 +71,7 @@ export class Marks {
   pole(g, T, x0, y0, x, y, a, col) { if (y0 - y < 1 || a < 0.01) return; g.globalAlpha = a; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); for (const [c, w] of [[T.under, 3], [col, 1.25]]) { const f = g.createLinearGradient(0, y0, 0, y); f.addColorStop(0, c[0]); f.addColorStop(0.7, c[1]); g.strokeStyle = f; g.lineWidth = w; g.stroke(); } }
   one(g, q, T, e, o) {
     const it = q.it, P = o.flat ? { pole: 1, plate: 1, text: 1 } : arrive(q.a), A = q.f ** 0.8 * smooth(0.06, 0.34, q.f) * (o.flat ? q.a : q.on ? 1 : clamp(q.a * 1.6)), [px, py] = q.p; if (A < 0.012) { q.r = null; return; }
-    if (it.kind === 'dot') { g.globalAlpha = A; g.fillStyle = it.tone; g.beginPath(); g.arc(px, py, 3.3 * P.pole, 0, 7); g.fill(); g.strokeStyle = 'rgb(255 255 255 / .92)'; g.lineWidth = 1; g.stroke(); q.r = [px - 7, py - 7, px + 7, py + 7]; return; }
+    if (it.kind === 'dot') { g.globalAlpha = A; g.fillStyle = it.tone; g.beginPath(); g.arc(px, py, 3.3 * P.pole, 0, 7); g.fill(); g.strokeStyle = 'rgb(255 255 255 / .92)'; g.lineWidth = 1; g.stroke(); q.r = [px - 7, py - 7, px + 7, py + 7]; q.hold = hold(q.r); return; }
     const S = this.shape(it, sizeOf(it.f) * (it.big || 1)), k = q.z / S.z, m = out(q.m), more = S.mh * m, up = (this.rise(e, q) + more + m * 12 + q.lift * 4 + q.hot * 4) * P.pole, h = S.h * k, w = lerp(S.w * k, S.rows ? Math.max(S.w * k, S.mw) : S.w * k, m), snap = (v) => (this.calm ? Math.round(v * this.k) / this.k : v), x = snap(px), y = snap(Math.max(py - up - (it.kind === 'disc' ? h : 0), it.force ? (o.top ?? 0) + 8 : it.floor ? 8 : -1e4)), a = Math.min(A * 1.2, 1), low = y + h + more;
     if (it.kind === 'disc') return this.disc(g, q, S, k, x, y + h, A, P, T, it); this.pole(g, T, px, py, x, P.plate > 0.02 ? low : y, A, q.hot > 0.5 ? HOTLINE : LINE); if (P.plate <= 0.02) { q.r = null; return; }
     // the plate unfolds away from the pole; the head of a chosen one is orange
@@ -78,12 +80,12 @@ export class Marks {
     if (S.t && P.text > 0) { const pad = S.pad * k, b = Math.sqrt(A) * P.text, ty = y + h / 2, cx = (S.tile ? tx + pad : m > 0.02 ? lerp(left + (S.w * k - S.tw * k) / 2, left + 10, m) : left + (w - S.tw * k) / 2) - (1 - P.text) * 5; if (q.hot < 0.99) this.put(this.text(S.t, S.px, it.w || 600, T.text), cx, ty, k, b * (1 - q.hot)); if (q.hot > 0.01) this.put(this.text(S.t, S.px, it.w || 600, INK), cx, ty, k, b * q.hot); }
     // the facts unroll below it, one line after the other
     if (m > 0.02) { if (q.hot < 0.99) { g.globalAlpha = A * m * (1 - q.hot); g.fillStyle = T.rule; g.fillRect(left + 10, y + h - 0.5, Math.max(fw - 20, 0), 1); } S.rows.forEach((r, i) => { const b = A * clamp(m * (S.rows.length + 1.4) - i - 0.9), ry = y + h + 5 + 17 * i + 8.5; if (b <= 0.01 || ry > low) return; let rx = left + 10; if (r.dot) { g.globalAlpha = b; g.fillStyle = r.dot; g.beginPath(); g.arc(rx + 3, ry, 3, 0, 7); g.fill(); rx += 11; } if (r.l) this.put(this.text(r.l, 9.2, 540, T.soft, 0.35), rx, ry, 1, b); if (r.v) this.put(this.text(r.v, 12, 600, T.text), r.l ? left + w - 9 - r.vw : rx, ry, 1, b); }); }
-    q.r = [left - 4, Math.min(y, py - up) - 3, left + fw + 3, low + 3];
+    q.r = [left - 4, Math.min(y, py - up) - 3, left + fw + 3, low + 3]; q.hold = hold(q.r, [x, y, x + S.w * k, py - this.rise(e, q) * P.pole + h]);
   }
   /** A district: its number, a fine line, its name and how many blocks it has. At the edge of the screen only the number (it.short) */
   disc(g, q, S, k, x, y, A, P, T, it) {
     const h = 38 * k, r = 21 * k * P.plate, a = A * P.plate; this.pole(g, T, q.p[0], q.p[1], x, y, A, LINE); if (a < 0.01) { q.r = null; return; } const top = y - h, cy = y - h / 2, t = this.text(it.text, 13 * S.z, 600, T.text), s = this.text(it.sub.toUpperCase(), 9.6 * S.z, 540, T.soft, 0.5 * S.z), show = it.short ? 0 : P.text, end = r + (Math.max(t.w, s.w) + 20) * k * show, R = 5 * k;
     this.pane(g, T, x - r, top, r + end, h, [R, R, R, R], Math.min(a * 1.2, 1), q.lift); g.globalAlpha = a * show; g.fillStyle = T.rule; g.fillRect(x + r, top + 9 * k, 1, h - 18 * k);
-    const n = this.text(it.num, (it.num.length > 3 ? 14 : 17) * S.z, 560, T.text), tx = x + r + 9 * k - (1 - P.text) * 6; this.put(n, x - (n.w * k) / 2, cy, k, a * P.text); this.put(t, tx, cy - 6.5 * k, k, a * show); this.put(s, tx, cy + 8 * k, k, a * show); q.r = [x - r - 4, top - 4, x + end + 2, y + 4];
+    const n = this.text(it.num, (it.num.length > 3 ? 14 : 17) * S.z, 560, T.text), tx = x + r + 9 * k - (1 - P.text) * 6; this.put(n, x - (n.w * k) / 2, cy, k, a * P.text); this.put(t, tx, cy - 6.5 * k, k, a * show); this.put(s, tx, cy + 8 * k, k, a * show); q.r = [x - r - 4, top - 4, x + end + 2, y + 4]; q.hold = hold(q.r);
   }
 }

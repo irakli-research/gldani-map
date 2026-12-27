@@ -102,6 +102,7 @@ export class Labels {
     for (let i = 0; i < R.length; i++) { const p = R[i], q = R[(i + 1) % R.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 3) continue; const ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, n = Math.max(Math.round(L / 5), 1); for (let k = 0; k < n; k++) { const s = ((k + 0.5) / n) * L, x = p[0] + ux * s + uy * out, y = p[1] + uy * s - ux * out, f = fits(x, y, uy, -ux); if (f < best) { best = f; o = [x, y, this.w.gz(x, y), uy, -ux]; } } }
     if (this.fronts.size > 600) this.fronts.clear(); if (o) this.fronts.set(b.id, o); else this.fronts.delete(b.id); return o;
   }
-  hitAt([x, y]) { let best = null, d = 1e12; for (const q of this.m.all.values()) { if (!q.on || !q.it.hit || q.a < 0.4 || q.f < 0.1 || !q.p) continue; const r = q.r; if (!r || x < r[0] || x > r[2] || y < r[1] || y > r[3]) continue; const D = q.p[2] - (q.it.hot ? 1e6 : 0); if (D < d) { d = D; best = q; } } return best; }
+  /** The mark under a point of the screen. The one that is open already goes first, and it counts as long as the point is on it as it is now or was before it opened */
+  hitAt([x, y]) { const on = (r) => r && x > r[0] && x < r[2] && y > r[1] && y < r[3], open = this.m.all.get(this.hover); if (open?.on && open.it.hit && on(open.hold)) return open; let best = null, d = 1e12; for (const q of this.m.all.values()) { if (!q.on || !q.it.hit || q.a < 0.4 || q.f < 0.1 || !q.p || !on(q.r)) continue; const D = q.p[2] - (q.it.hot ? 1e6 : 0); if (D < d) { d = D; best = q; } } return best; }
   at(p) { return this.hitAt(p)?.it.hit || null; }
 }
