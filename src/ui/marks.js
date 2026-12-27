@@ -1,6 +1,7 @@
 // Marks that stand in the 3D view like objects of augmented reality: a thin pole rises from the place and carries a plate of frosted glass, and
 // close to the eye the plate unrolls a few facts. Near marks are large and clear, far ones small and faint, then gone.
 // This file knows how a mark looks and moves, and draws poles and writing; labels.js decides which ones are on show, gfx/glass.js draws the glass.
+// The canvas is drawn anew only when something on it has changed. What decides that is listed at paint(): whoever gives a mark a new part that shows must make sure it is among them.
 import { clamp, lerp, smooth } from '../util.js';
 import { G } from './icons.js';
 
@@ -18,6 +19,10 @@ export const IN = 640, OUT = 230, MORE = 340;
 /** Where the pointer may rest without closing an open mark: on it, or where it was before it rose and grew. Both as [left, top, right, bottom] */
 export const hold = (now, rest = now) => [Math.min(now[0], rest[0]) - 5, Math.min(now[1], rest[1]) - 5, Math.max(now[2], rest[2]) + 5, Math.max(now[3], rest[3]) + 5];
 
+/** Whether two marks, or two of their facts, show the same. Every part counts except what a mark does when it is hit and what was measured of it (at, box),
+    so a part that is added later counts too. Parts that are objects count as different unless they are the same object: then the mark is simply drawn again */
+export const same = (a, b) => { if (a === b) return true; if (!a || !b) return false; let n = 0; for (const k in a) { if (k === 'at' || k === 'box' || k === 'hit') continue; n++; const u = a[k], v = b[k]; if (u === v) continue; if (k !== 'more' || !Array.isArray(u) || !Array.isArray(v) || u.length !== v.length) return false; for (let i = 0; i < u.length; i++) if (!same(u[i], v[i])) return false; } for (const k in b) if (k !== 'at' && k !== 'box' && k !== 'hit') n--; return n === 0; };
+
 /** By day dark writing on light glass, by night light writing on dim glass. rim: the edge where the light falls on it, and between, rule: the line above the facts, under: what sets the pole off, at its foot and at its top */
 const LINE = ['rgb(255 255 255 / .12)', '#fff'], HOTLINE = ['rgb(255 138 61 / .12)', HOT], TONES = {
   day: { text: INK, soft: 'rgb(20 23 26 / .66)', rim: ['rgb(255 255 255 / .95)', 'rgb(255 255 255 / .3)'], rule: 'rgb(20 23 26 / .13)', under: ['rgb(10 14 17 / .03)', 'rgb(10 14 17 / .3)'] },
@@ -25,12 +30,20 @@ const LINE = ['rgb(255 255 255 / .12)', '#fff'], HOTLINE = ['rgb(255 138 61 / .1
 };
 
 export class Marks {
-  constructor(canvas) { this.c = canvas; this.g = canvas.getContext('2d'); this.sp = new Map(); this.all = new Map(); this.k = 1; this.W = this.H = 0; this.panes = []; this.turn = 0; }
-  resize(W, H) { const k = Math.min(devicePixelRatio || 1, 2); if (this.W === W && this.H === H && this.k === k) return; Object.assign(this, { W, H, k }); this.c.width = W * k; this.c.height = H * k; this.sp.clear(); }
-  clear() { this.panes = []; this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
+  constructor(canvas) {
+    this.c = canvas; this.g = canvas.getContext('2d'); this.sp = new Map(); this.all = new Map(); this.k = 1; this.W = this.H = 0; this.panes = []; this.turn = 0;
+    // wd: how wide a piece of writing is, by font; L: the marks of one picture; G: what the last picture was drawn with; n: how many marks it had; stale: it has to be drawn again whatever the marks say; blank: nothing is on the canvas
+    this.wd = new Map(); this.wn = 0; this.L = []; this.G = []; this.n = 0; this.stale = true; this.blank = false; globalThis.document?.fonts?.addEventListener?.('loadingdone', () => this.fonts());
+  }
+  /** A font that arrives late changes how wide the writing is and how it looks: everything is measured and written again */
+  fonts() { this.wd.clear(); this.wn = 0; this.sp.clear(); for (const q of this.all.values()) if (q.it) q.it.at = null; this.stale = true; }
+  resize(W, H) { const k = Math.min(devicePixelRatio || 1, 2); if (this.W === W && this.H === H && this.k === k) return; Object.assign(this, { W, H, k }); this.c.width = W * k; this.c.height = H * k; this.sp.clear(); this.stale = true; }
+  /** Takes everything off the canvas; once is enough while nothing is painted in between */
+  clear() { if (this.blank) return; this.blank = this.stale = true; this.panes = []; this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
 
   // ---- lettering, kept as small pictures
-  width(t, font, track = 0) { this.g.font = font; return this.g.measureText(t).width + track * t.length; }
+  /** How wide a piece of writing is. Measured once: asking the canvas is slow, and the same names are asked for again and again while the view moves */
+  width(t, font, track = 0) { let m = this.wd.get(font); if (!m) this.wd.set(font, (m = new Map())); let w = m.get(t); if (w === undefined) { if (this.wn++ > 6000) { this.wd.clear(); this.wd.set(font, (m = new Map())); this.wn = 1; } this.g.font = font; m.set(t, (w = this.g.measureText(t).width)); } return w + track * t.length; }
   text(t, px, weight, col, track = 0) {
     const key = `${t}|${px}|${weight}|${col}|${track}`; let s = this.sp.get(key); if (s) return s; const font = `${weight} ${px}px ${FONT}`, w = this.width(t, font, track), h = px * 1.5, c = document.createElement('canvas'); c.width = Math.ceil((w + 4) * this.k); c.height = Math.ceil(h * this.k); const g = c.getContext('2d'); g.scale(this.k, this.k); g.font = font; g.fillStyle = col; g.textBaseline = 'middle'; let x = 2;
     if (track) for (const q of t) { g.fillText(q, x, h / 2 + px * 0.04); x += g.measureText(q).width + track; } else g.fillText(t, x, h / 2 + px * 0.04); if (this.sp.size > 1400) this.sp.clear(); this.sp.set(key, (s = { c, w, h })); return s;
@@ -48,17 +61,26 @@ export class Marks {
 
   // ---- a mark's life
   /** it: what the mark shows now. Called for every mark that should be on show; the others leave by themselves */
-  want(it, n, wait) { let q = this.all.get(it.id); if (!q) { q = { a: 0, m: 0, hot: 0, lift: 0, f: it.f, z: sizeOf(it.f), x: it.x, y: it.y, z0: it.z, wait, id: it.id }; this.all.set(it.id, q); } q.it = it; q.n = n; q.on = true; return q; }
+  want(it, n, wait) { let q = this.all.get(it.id); if (!q) { q = { a: 0, m: 0, hot: 0, lift: 0, f: it.f, z: sizeOf(it.f), x: it.x, y: it.y, z0: it.z, wait, id: it.id, d: null, dit: null, don: false }; this.all.set(it.id, q); } q.it = it; q.n = n; q.on = true; return q; }
 
-  /** Moves every mark on by dt milliseconds and paints them from the far ones to the near ones. Returns true while something still moves */
+  /** Moves every mark on by dt milliseconds and paints them from the far ones to the near ones. Returns true while something still moves.
+      Most pictures of a view at rest are the same as the one before: then nothing is drawn, and the canvas, the plates and where the marks can be hit stay as they are.
+      A new picture is drawn when the eye, the size of the picture, the light (o.night), o.moving, o.flat, o.hover, o.turn, o.top or o.right has changed,
+      when a mark has come, gone, moved, faded or grown, or shows something else (same()), or when it is asked for with stale */
   paint(e, o) {
-    const g = this.g, T = TONES[o.night ? 'night' : 'day'], still = o.still, dt = o.dt, near = (v, to, ms) => (still || Math.abs(to - v) < 0.004 ? to : v + (to - v) * (1 - Math.exp(-dt / ms))); let live = false; this.calm = !o.moving; this.turn = -2.2 - ((o.turn || 0) * Math.PI) / 180; const L = [];
+    const g = this.g, T = TONES[o.night ? 'night' : 'day'], still = o.still, dt = o.dt, near = (v, to, ms) => (still || Math.abs(to - v) < 0.004 ? to : v + (to - v) * (1 - Math.exp(-dt / ms))); let live = false, redo = this.stale, had = 0; this.calm = !o.moving; this.turn = -2.2 - ((o.turn || 0) * Math.PI) / 180; const L = this.L, G = this.G, E = e.vp.elements, go = (v, to, ms) => { const r = near(v, to, ms); if (r !== to) live = true; return r; }, is = (i, v) => { if (G[i] !== v) { G[i] = v; redo = true; } };
+    is(0, T); is(1, this.calm); is(2, this.turn); is(3, !!o.flat); is(4, o.hover); is(5, o.top); is(6, o.right); is(7, e.W); is(8, e.H); for (let i = 0; i < 16; i++) is(9 + i, E[i]); /* e.project() reads these */ L.length = 0;
     for (const [id, q] of this.all) {
-      const it = q.it, on = q.on; if (on && q.wait > 0 && !still) { q.wait -= dt; live = true; continue; } if (!on && q.a <= 0) { this.all.delete(id); continue; } q.a = still ? +on : clamp(q.a + (on ? dt / (it.point ? IN / 2 : IN) : -dt / OUT)); if (o.flat && !still) q.a = clamp(q.a); if (!on && q.a <= 0) { this.all.delete(id); continue; } if (on ? q.a < 1 : true) live = true;
-      const f = on ? it.f : q.f, z = sizeOf(it.f) * (it.big || 1); for (const [k, to, ms] of [['f', f, 160], ['z', z, 130], ['x', it.x, 150], ['y', it.y, 150], ['z0', it.z, 150], ['hot', it.hot ? 1 : 0, 90], ['lift', it.id === o.hover && !it.hot ? 1 : 0, 80]]) { const v = near(q[k], to, ms); if (v !== to) live = true; q[k] = v; }
-      const open = on && it.open && it.more?.length && (still || q.a > 0.84) ? 1 : 0; if (on && it.open && !open && it.more?.length) live = true; q.m = still ? open : clamp(q.m + Math.sign(open - q.m) * Math.min(Math.abs(open - q.m), dt / MORE)); if (q.m !== open) live = true; const p = e.project(q.x, q.y, q.z0); if (!p) { q.p = null; continue; } q.p = p; L.push(q);
+      const it = q.it, on = q.on, d = q.d; if (d) had++; if (on && q.wait > 0 && !still) { q.wait -= dt; live = true; if (d) { q.d = null; redo = true; } continue; } if (!on && q.a <= 0) { this.all.delete(id); if (d) redo = true; continue; } q.a = still ? +on : clamp(q.a + (on ? dt / (it.point ? IN / 2 : IN) : -dt / OUT)); if (o.flat && !still) q.a = clamp(q.a); if (!on && q.a <= 0) { this.all.delete(id); if (d) redo = true; continue; } if (on ? q.a < 1 : true) live = true;
+      q.f = go(q.f, on ? it.f : q.f, 160); q.z = go(q.z, sizeOf(it.f) * (it.big || 1), 130); q.x = go(q.x, it.x, 150); q.y = go(q.y, it.y, 150); q.z0 = go(q.z0, it.z, 150); q.hot = go(q.hot, it.hot ? 1 : 0, 90); q.lift = go(q.lift, it.id === o.hover && !it.hot ? 1 : 0, 80);
+      const open = on && it.open && it.more?.length && (still || q.a > 0.84) ? 1 : 0; if (on && it.open && !open && it.more?.length) live = true; q.m = still ? open : clamp(q.m + Math.sign(open - q.m) * Math.min(Math.abs(open - q.m), dt / MORE)); if (q.m !== open) live = true; L.push(q);
+      if (!redo) { if (!d || d[0] !== q.a || d[1] !== q.m || d[2] !== q.f || d[3] !== q.z || d[4] !== q.x || d[5] !== q.y || d[6] !== q.z0 || d[7] !== q.hot || d[8] !== q.lift || q.don !== on || (q.dit !== it && !same(q.dit, it))) redo = true; else q.dit = it; }
     }
-    L.sort((a, b) => b.p[2] - a.p[2] + ((a.it.hot || 0) - (b.it.hot || 0)) * 1e6 + ((a.it.id === o.hover) - (b.it.id === o.hover)) * 1e5); g.setTransform(this.k, 0, 0, this.k, 0, 0); g.clearRect(0, 0, this.W, this.H); g.lineJoin = 'round'; this.panes = []; for (const q of L) this.one(g, q, T, e, o); g.globalAlpha = 1; return live;
+    if (had !== this.n) redo = true; /* a mark of the last picture was taken away from outside */ if (!redo) return live;
+    // what this picture is drawn with is kept for every mark, then the marks are put where the eye sees them
+    let n = 0; for (const q of L) { const d = q.d || (q.d = [0, 0, 0, 0, 0, 0, 0, 0, 0]); d[0] = q.a; d[1] = q.m; d[2] = q.f; d[3] = q.z; d[4] = q.x; d[5] = q.y; d[6] = q.z0; d[7] = q.hot; d[8] = q.lift; q.don = q.on; q.dit = q.it; if ((q.p = e.project(q.x, q.y, q.z0))) L[n++] = q; } this.n = L.length; L.length = n; this.stale = this.blank = false;
+    L.sort((a, b) => b.p[2] - a.p[2] + ((a.it.hot || 0) - (b.it.hot || 0)) * 1e6 + ((a.it.id === o.hover) - (b.it.id === o.hover)) * 1e5); g.setTransform(this.k, 0, 0, this.k, 0, 0); g.clearRect(0, 0, this.W, this.H); g.lineJoin = 'round'; this.panes = []; const ink = g.fillStyle; for (const q of L) this.one(g, q, T, e, o); g.globalAlpha = 1;
+    if (g.fillStyle !== ink) this.stale = true; /* the first plate wipes with the colour that the picture before left behind (pane()): one more picture, and it is the colour this one leaves */ return live;
   }
   /** Height of the pole on the screen: a number of pixels, or as tall as it.tall metres look */
   rise(e, q) { const it = q.it, k = q.z / (it.big || 1); let up = (it.up ?? 34) * (0.45 + 0.55 * k); if (it.tall) { const t = e.project(q.x, q.y, q.z0 + it.tall); if (t) up = clamp(q.p[1] - t[1], up, 260); } return up; }
