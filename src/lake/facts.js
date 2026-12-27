@@ -12,11 +12,15 @@ export const DAYS = ['09.02', '19.02', '29.02', '11.03', '18.03', '28.03'], SPRI
 export const CLIMATE = { rain: [['dighomi', 560, 502], ['airport', 540, 496]], temp: [['dighomi', 12.3, 13.2], ['airport', 12.3, 13.1]] };
 /** Land in the strip of 300 m round the lake, m²: private, city, railway, state; and the three plots of the lake bed */
 export const LAND = [['own', 554647, 246], ['city', 198313, 11], ['rail', 40992, 55], ['state', 156, 1]], BED = 142800 + 45759 + 137200;
-/** Limits for surface water used in the study, and what was found in the lake. [key, found, limit, unit, day] */
+/** Limits for surface water used in the study */
 export const LIMIT = { so4: 500, cl: 350, cod: 30, coli: 5000, min: 1000 };
-export const OVER = [['so4', 13900, 500], ['min', 20712.5, 1000], ['coli', 13600, 5000], ['cod', 75.5, 30], ['cl', 751.5, 350]];
+/** The lake against these limits: [key, 14.12.2023, 09.2025]; and what the new analysis left out: [key, 28.03.2024] */
+export const OVER = [['so4', 13900, 5600], ['min', 20712.5, 8423], ['cl', 751.54, 326.1]], OLDER = [['cod', 99.6], ['coli', 4200]];
+/** Three samples of the lake in the same laboratory (Research Center GAMMA): two from the annex of the study, the last from its report N930 of 06.10.2025, sample received on 29.09.2025. null: not measured or not given. cond S/m, hard mg-eq/l, turb FTU, ph, others mg/l. In the last one ammonium is below 0.1, nitrite below 0.02 mg/l and nitrate has only a dash */
+export const LAB = { days: ['12.2023', '03.2024', '09.2025'], main: ['min', 'so4', 'cl', 'hard', 'turb', 'ph'], rest: ['na', 'mg', 'ca', 'k', 'hco3', 'cond'],
+  v: { min: [20712.5, null, 8423], so4: [13900, 8000, 5600], cl: [751.54, 579.4, 326.1], hard: [160.162, null, 71.8], turb: [55, null, 7.75], ph: [8.3, 8.65, 8.55], na: [3520, null, 1298], mg: [1629.44, null, 678], ca: [521.04, null, 320], k: [44, null, 13.2], hco3: [346.48, null, 174.5], cond: [1.3965, 1.2034, 0.7288] } };
 /** Dissolved matter in grams a litre: water that could fill the lake, limit, spring, channel, lake, the Caspian and the ocean for scale */
-export const SALT = [['aragvi', 0.25], ['limit', 1], ['spring', 1.57], ['channel', 2.12], ['caspian', 12.8], ['lake', 20.7], ['ocean', 35]];
+export const SALT = [['aragvi', 0.25], ['limit', 1], ['spring', 1.57], ['channel', 2.12], ['lake', 8.42], ['caspian', 12.8], ['was', 20.7], ['ocean', 35]];
 /** Samples by place: day, then values. cond S/m, others mg/l; coli and ecoli in 1000 ml */
 export const SAMPLES = {
   p1: { day: '20.12.2023', so4: 11200, cod: 75.6, coli: 2530, ecoli: 2300, cond: 1.063 }, p2: { day: '20.12.2023', cod: 74.3, coli: 3100, ecoli: 10, cond: 1.423 }, p3: { day: '21.12.2023', cod: 75.5, coli: 13600, ecoli: 70, cond: 1.436 },

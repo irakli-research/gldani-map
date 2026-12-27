@@ -25,7 +25,7 @@ const story = (L, list) => el('ol', { class: 'tl' }, list.map(([y, s, src, yr]) 
 /** The lake then and now, and who says so */
 function todayCard(L) {
   const K = L.t.today, Y = L.data.sat.years, G = L.data.sat.green, last = L.year0, low = Object.entries(Y).filter((q) => +q[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), top = (y) => Math.max(...G[y].slice(5, 9).filter((v) => v != null)), V = [num(low[1].ha, 1), num(Y[last].ha, 1), low[0], last, top(low[0]), top(last)], w = (q) => (typeof q === 'function' ? q(...V) : q);
-  return card('today', cap(L, K.t), el('p', { class: 'out ok' }, K.s), el('ul', { class: 'then' }, K.list.map(([i, h, was, is, by]) => el('li', {}, el('div', {}, icon(i, 15), el('b', {}, h), [...by].map((k) => el('i', { class: `how h-${k}`, title: L.t.how[k][1] }, K.by[k]))), el('dl', {}, el('dt', { title: K.was }, say(L, w(was))), icon('chevron', 12), el('dd', { title: K.is }, say(L, w(is))))))), note(K.n), srcLine(L.app, ['tpost_lake', 'palitra25_lake', 'ibsu_lake', 'landsat_lake', 'sentinel_lake']));
+  return card('today', cap(L, K.t), el('p', { class: 'out ok' }, K.s), el('ul', { class: 'then' }, K.list.map(([i, h, was, is, by]) => el('li', {}, el('div', {}, icon(i, 15), el('b', {}, h), [...by].map((k) => el('i', { class: `how h-${k}`, title: L.t.how[k][1] }, K.by[k]))), el('dl', {}, el('dt', { title: K.was }, say(L, w(was))), icon('chevron', 12), el('dd', { title: K.is }, say(L, w(is))))))), note(K.n), srcLine(L.app, ['tpost_lake', 'palitra25_lake', 'ibsu_lake', 'landsat_lake', 'sentinel_lake', 'lab_lake']));
 }
 
 // ---- pieces with a chart
@@ -58,7 +58,19 @@ function greenCard(L) { const t = L.t, K = t.green, M = MONTHS[L.app.s.lang], ou
 function pointsCard(L) {
   const t = L.t, K = t.points, keys = ['p1', 'p2', 'p3', 'mouth', 'n1', 'n2'], box = el('div', {}), B = keys.map((k) => el('button', { type: 'button', onclick: () => L.go(k), onpointerenter: () => L.peek(k) }, K[k]));
   const show = (k) => { const q = F.SAMPLES[k]; B.forEach((b, i) => b.setAttribute('aria-pressed', String(keys[i] === k))); box.replaceChildren(el('p', { class: 'sub' }, `${K.day} ${q.day}`), el('dl', { class: 'rows' }, ['min', 'so4', 'cl', 'cod', 'coli', 'ecoli', 'cond'].filter((n) => q[n] != null).map((n) => { const lim = F.LIMIT[n], bad = lim && q[n] > lim; return el('div', { class: bad ? 'bad' : '' }, el('dt', {}, K[n]), el('dd', {}, q[n] === 0 ? K.none : `${q.lt === n ? '<' : ''}${num(q[n], n === 'cond' ? 2 : 1)}`, bad ? el('small', { title: `${K.over}: ${num(lim)}` }, `>${num(lim)}`) : null)); }))); };
-  show(keys.includes(L.place) ? L.place : 'p1'); L.onplace = () => { if (keys.includes(L.place)) show(L.place); }; return card('points', cap(L, K.t, 'm'), el('div', { class: 'pts6' }, B), box);
+  show(keys.includes(L.place) ? L.place : 'p1'); L.onplace = () => { if (keys.includes(L.place)) show(L.place); }; return card('points', cap(L, K.t, 'm'), el('div', { class: 'pts6' }, B), box, note(K.n));
+}
+/** Three samples side by side. The line under a row is what is left of the amount of 2023 */
+function labCard(L) {
+  const K = L.t.lab, V = F.LAB.v, d = (v) => (v >= 100 && v !== V.hard[0] ? 0 : v < 2 ? 2 : v < 10 ? 2 : 1), table = (keys) => el('table', { class: 'labt' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col', 'aria-label': K.what }), F.LAB.days.map((q) => el('th', { scope: 'col' }, q)))), el('tbody', {}, keys.map((k, i) => { const [a, , c] = V[k], left = k === 'ph' ? null : c / a; return el('tr', { style: `--k:${i}` }, el('th', { scope: 'row' }, K.names[k][0], K.names[k][1] ? el('small', {}, K.names[k][1]) : null, left ? el('i', { style: `--w:${(left * 100).toFixed(1)}%` }) : null), V[k].map((v) => el('td', {}, num(v, v == null ? 0 : d(v)), v === c && left ? el('small', {}, `−${num((1 - left) * 100)}%`) : null))); })));
+  return card('lab', cap(L, K.t, 'a'), el('p', { class: 'sub' }, K.s), table(F.LAB.main), el('details', { class: 'more' }, el('summary', {}, K.more), table(F.LAB.rest), note(K.low)), text(L, K.say), note(K.n), srcLine(L.app, ['lab_lake', 'gamma_lake']));
+}
+/** How often the lake is over a limit: pale then, full now */
+function overCard(L) {
+  const K = L.t.over, x = L.t.u.x, top = Math.max(...F.OVER.map(([k, a]) => a / F.LIMIT[k])), w = (v) => `${clamp((v / top) * 100, 0.6, 100).toFixed(2)}%`, say1 = (v) => (v > 1 ? `${num(v, 1)}${x}` : K.below);
+  return card('over', cap(L, K.t, 'a'), el('ul', { class: 'keys lg' }, el('li', { class: 'k1' }, K.now), el('li', { class: 'k0' }, K.was)),
+    el('ul', { class: 'runs past2', style: `--mark:${((1 / top) * 100).toFixed(2)}%` }, F.OVER.map(([k, a, b], i) => { const p = a / F.LIMIT[k], q = b / F.LIMIT[k]; return el('li', { class: q > 1 ? 'hot' : 'water', style: `--w:${w(q)};--w0:${w(p)};--k:${i}` }, el('span', {}, K[k]), el('b', {}, say1(q), el('small', {}, K.then(`${num(p, 1)}${x}`))), el('i', {}), el('u', {})); })),
+    note(K.s), el('p', { class: 'sm' }, K.old), el('ul', { class: 'runs', style: `--mark:${((1 / top) * 100).toFixed(2)}%` }, F.OLDER.map(([k, v], i) => { const q = v / F.LIMIT[k]; return el('li', { class: 'far', style: `--w:${w(q)};--k:${i}` }, el('span', {}, K[k]), el('b', {}, say1(q)), el('i', {})); })), srcLine(L.app, ['lab_lake', 'gamma_lake']));
 }
 
 // ---- the parts
@@ -101,11 +113,11 @@ const PART = {
   water(L) {
     const { t } = L, { u } = t;
     return [[
-      card('salt', cap(L, t.salt.t, 'm'), count(20.7, 1, { unit: u.gl }), runs(F.SALT.map(([k, v]) => ({ name: t.salt[k], v, text: num(v, 2), cls: k === 'lake' ? 'water on' : k === 'limit' ? 'lim' : k === 'ocean' || k === 'caspian' ? 'far' : 'water' }))), note(t.salt.s)),
-      card('over', cap(L, t.over.t, 'm'), runs(F.OVER.map(([k, v, lim]) => ({ name: t.over[k], v: v / lim, text: `${num(v / lim, 1)}${u.x}`, cls: 'hot' })), undefined, 1), note(t.over.s)),
-    ], [
-      pointsCard(L), greenCard(L),
+      card('salt', cap(L, t.salt.t, 'a'), count(8.42, 1, { unit: u.gl }), el('p', { class: 'sub' }, t.salt.now), runs(F.SALT.map(([k, v]) => ({ name: t.salt[k], v, text: num(v, 2), cls: k === 'lake' ? 'water on' : k === 'limit' ? 'lim' : k === 'ocean' || k === 'caspian' ? 'far' : k === 'was' ? 'water was' : 'water' }))), note(t.salt.s), srcLine(L.app, ['lab_lake', 'gamma_lake'])),
+      overCard(L),
       card('coli', cap(L, t.coli.t, 'm'), runs([...F.COLI.map(([d, v]) => ({ name: d, v, text: num(v), cls: v > F.LIMIT.coli ? 'hot' : 'water' }))], 15000, F.LIMIT.coli), note(t.coli.s)),
+    ], [
+      labCard(L), pointsCard(L), greenCard(L),
     ]];
   },
   life(L) {
@@ -132,9 +144,10 @@ const PART = {
     ]];
   },
   from(L) {
-    const { t, app } = L, S = [...new Set([...t.story.list, ...t.done.list, ...t.folk.path.list, ...t.folk.did.list.map((q) => q.slice(1)), ['', '', ['rferl_lake', 'sentinel_lake']]].flatMap((q) => q[2]))].filter((k) => k !== 'gamma_lake').map((k) => app.sources[k]).filter(Boolean);
+    const { t, app } = L, S = [...new Set([...t.story.list, ...t.done.list, ...t.folk.path.list, ...t.folk.did.list.map((q) => q.slice(1)), ['', '', ['rferl_lake', 'sentinel_lake']]].flatMap((q) => q[2]))].map((k) => app.sources[k]).filter((q) => q?.url);
     return [[
       card('cite', cap(L, t.cite.t), el('p', { class: 'ti' }, t.cite.title), el('p', { class: 'sub' }, t.cite.by), note(t.cite.s)),
+      card('cite', cap(L, t.cite.lab.t), el('p', { class: 'ti' }, t.cite.lab.title), el('p', { class: 'sub' }, t.cite.lab.by), note(t.cite.lab.s)),
       card('method', cap(L, t.method.t, 'o'), el('ul', { class: 'dots' }, t.method.list.map((s) => el('li', {}, s)))),
       card('where', cap(L, t.where.t), el('div', { class: 'chips go' }, Object.keys(PLACES).map((k) => place(L, k, L.nm(k))))),
     ], [
