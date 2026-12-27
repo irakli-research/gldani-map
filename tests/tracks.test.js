@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OPEN, TRACK, GAUGE, SPREAD, tracks } from '../src/world/tracks.js';
+import { board, streets } from './node-data.js';
+import { OPEN, TRACK, GAUGE, SPREAD, busLane, tracks } from '../src/world/tracks.js';
 
 const lane = (P, off) => ({ P, off, k: 0 });
 
@@ -18,4 +19,10 @@ test('a lane for one car at a time gets its tracks once', () => {
 
 test('two tracks fit into a lane and apart from the class of other ground', () => {
   assert.ok(GAUGE - 2 * SPREAD > 0.2, 'snow is left between the tracks'); assert.ok(GAUGE + SPREAD < 1.2, 'the narrowest lane holds them'); assert.ok(OPEN < TRACK && TRACK / 255 < 0.1);
+});
+
+test('buses leave their tracks in the middle of their lane, where its arrows lie', async () => {
+  const st = await streets(await board()), S = busLane(st).flatMap((L) => L.slice(1).map((q, i) => [...L[i], ...q]));
+  const off = (x, y) => Math.min(...S.map(([a, b, c, e]) => { const X = c - a, Y = e - b, t = Math.min(Math.max(((x - a) * X + (y - b) * Y) / (X * X + Y * Y || 1), 0), 1); return Math.hypot(a + X * t - x, b + Y * t - y); }));
+  for (const [x, y] of st.marks.arrow) assert.ok(off(x, y) < 0.5, `${x} ${y}: ${off(x, y).toFixed(2)} m`);
 });
