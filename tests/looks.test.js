@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { board } from './node-data.js'; import { LOOKS } from '../src/world/looks.js'; import { CELL, STYLE, planWall, styleOf } from '../src/world/facade.js';
+import { board } from './node-data.js'; import { LOOKS } from '../src/world/looks.js'; import { TONES } from '../src/world/tones.js'; import { CELL, STYLE, planWall, styleOf } from '../src/world/facade.js';
 
 const d = await board(), ways = new Map([...d.bin.b_osm].map((w, i) => [w, i])), KEYS = new Set(['s', 'c', 'r', 'a', 'b', 'd', '+x', '-x', '+y', '-y', 'long', 'end', 'rows', 'bal', 'fr', 'crown', 'top', 'shops', 'roof', 'rise', 'bay', 'attic']), ONE = /^#\d+$/; // #n: one single wall, by the number of its edge
 test('every front that was seen belongs to a building of the map and is written in terms the drawing knows', () => {
@@ -10,6 +10,10 @@ test('every front that was seen belongs to a building of the map and is written 
     for (const p of [l['+x'], l['-x'], l['+y'], l['-y'], l.long, l.end, ...Object.keys(l).filter((k) => ONE.test(k)).map((k) => l[k]), ...(l.rows || []).map((q) => q[2])]) if (typeof p === 'string') assert.match(p.replace('=', ''), /^([xwsblgithcWpruvTkqf][0-7]?)( [xwsblgithcWpruvTkqf][0-7]?)*$/, w);
     for (const n of [1, 2, 3]) if (JSON.stringify(l).match(new RegExp(`"[^"#]*[a-zA-Z]${n}[ "]`))) assert.ok(l[' abd'[n]] || n === 1, `${w} has no paint ${n}`);
   }
+});
+test('the colours read from the air belong to blocks of the map that have no colour of their own yet, and none is far from what was seen', () => {
+  assert.ok(Object.keys(TONES).length > 150);
+  for (const [w, c] of Object.entries(TONES)) { assert.ok(ways.has(+w), `no building ${w}`); assert.match(c, /^#[0-9a-f]{6}$/); assert.equal(d.bin.b_kind[ways.get(+w)], 1, w); assert.ok(!LOOKS[w]?.c, `${w} has a colour from a photograph`); const g = parseInt(c.slice(3, 5), 16); assert.ok(g > 140 && g < 240, `${w} ${c}`); }
 });
 test('a pattern falls on the bays as it was written, and floors that differ keep their own', () => {
   const b = (osm, floors) => ({ id: 7, osm, kind: 1, floors, area: 600 }), wall = (n) => ({ L: 34, i: 0, long: 1, n, doors: [], street: false }), at = (p, f, k) => p.cells[(f * p.nb + k) * 4];

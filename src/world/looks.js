@@ -237,4 +237,18 @@ export const LOOKS = {
   1531870237: { s: 'unfinished', c: '#a29e97', bay: 3, long: 'f0 f0 f0 l0', end: 'f0 l0 f0', shops: false, top: 'plain' },
   1531870238: { s: 'unfinished', c: '#aba8a2', bay: 3, long: 'f0 f0 l0 f0', end: 'f0 l0 f0', shops: false, top: 'plain' },
   187417652: { s: 'tower', c: '#c98f84', a: '#e6decd', long: 's0 w0 s0', end: 's0 w0', '#0': '=r1', '#1': '=r1', '#2': '=r1', '#7': '=r1', '#8': '=r1', '#9': '=r1', '#11': '=r1', '#12': '=r1', '#13': '=r1', '#15': '=r1', '#16': '=r1', '#17': '=r1', '#19': '=r1', '#20': '=r1', '#21': '=r1', '#22': '=r1', '#26': '=r1', '#27': '=r1', '#28': '=r1', '#30': '=r1', '#31': '=r1', '#32': '=r1', '#34': '=r1', '#35': '=r1', '#36': '=r1', fr: 'white', top: 'plain' }, // no. 7, with round loggias on its corners
+  // Seen only from the air (James Emery, 4 May 2013, CC BY 2.0, see tones.js): tall blocks of the Soviet years, and the colour of the schools
+  64963302: { s: 'tower' }, // no. 6
+  292695072: { s: 'frame16' }, // no. 5
+  476042083: { s: 'tower', long: 'w0 w0 l0 w0 w0 s0', end: 'x0 w0 x0' }, // no. 39
+  476042086: { s: 'tower', long: 'w0 w0 l0 w0 w0 s0', end: 'x0 w0 x0' }, // no. 32
+  1061630092: { s: 'modern' }, // no. 70
+  184342111: { s: 'white' }, // no. 17, twelve storeys
+  1213880789: { s: 'modern' }, 1213880792: { s: 'modern' }, 1213880794: { s: 'modern' }, 1344782681: { s: 'modern' }, 1059813834: { s: 'modern' }, 1343585564: { s: 'modern' }, 1247791913: { s: 'modern' }, // not there yet in 2013
+  51876198: { c: '#d9a08d', r: '#8d8b89' }, 1247772398: { c: '#d9a08d', r: '#8d8b89' }, // school no. 136 and the one beside it
+  184259818: { c: '#e2ddd3' }, 184340090: { c: '#d8ccc1' }, 184914282: { c: '#cab99e' }, 188512814: { c: '#cbbda6' }, 188566145: { c: '#ebdfb8' }, // nos. 132, 167, 177, 115, 191
+  291902974: { c: '#ebdbb0' }, 1062628560: { c: '#eadab6', r: '#8a7f74' }, 3889134: { c: '#e2ddaf' }, 102845348: { c: '#dacdb6' }, // nos. 39, 79, 173, 160
+  64953050: { c: '#dbdad4' }, 79812739: { c: '#b06f5e', r: '#b9b5ae' }, 1061630095: { c: '#dfd6c6' },
+  1062295687: { r: '#a9443c' }, 1062295688: { r: '#7f4a50' }, 1062295689: { r: '#7d4d55' }, // the long market halls east of the station: red and dark red sheet roofs
+  933972519: { c: '#d3d1c6', r: '#cbcac0' }, 64941204: { r: '#a4abb3' }, 480147879: { r: '#8b5e5a' }, // light, blue-grey and red roofs in the north and the west
 };
