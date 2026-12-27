@@ -8,6 +8,8 @@
 //      stands in the bay (SIGN in facade.js) and the number of its paint: 0 the wall, 1 2 3 = a b d, 4 bands of a between the
 //      windows, 5 squares of stone in shades of a and b, 6 panels of a with a drawing in b, 7 a between pale upright fins.
 //      "=" in front lays the row of bays once over the whole wall, else it is repeated
+//   '#0' '#1' ...  the same for one single wall, by its number in the outline of the building
+//   attic  metres of wall that stand above the usual parapet; crown paints them too
 //   rows  [first floor, last floor, bays or number of a paint, side]: floors that differ, counted from below or, if negative, from above
 //   bal  [colour of the balconies, share of open ones]; below 0 the open ones have bars instead of a parapet
 //   fr  window frames, crown  paint of the upper edge (8: with a drawing), top  'teeth', 'crown' or 'plain', shops  whether the ground floor is made of shops
@@ -64,7 +66,7 @@ export const LOOKS = {
   1342982959: { s: 'paint', c: '#dfd1b1', a: '#4d7b9f', long: 'q0 r0 q0', end: 'q0 x0', crown: 1 },
   1342982960: { s: 'modern', c: '#e6e4e0', a: '#a86651', b: '#2f3034', long: 'b0 w1 b2 b2', end: 'b2 w1 b0', bal: ['#7f8b91', -0.95], rows: [[0, 1, 'c2']], fr: 'dark', top: 'plain', shops: false },
   188511479: { s: 'white', c: '#cdd8d1', bal: ['#e3e7e3', 0.7] }, // no. 6
-  188462634: { s: 'castle', c: '#dfdacc', a: '#c6a75d', d: '#ebe8e0', long: 'w0 b0 w0 t1 w0 b0 w0 w0', bal: ['#e9e5da', 0.8], crown: 3 }, // no. 1
+  188462634: { s: 'castle', c: '#efe4d4', a: '#cfa646', d: '#efece6', '#0': '=s0 s0 x0 t1 s0 b0 b0 x0 s0 s0', '#2': '=s0 x0 b0 b0', '#3': '=x0 b0 s0 x0 b0 x0 b0 x0 s0 t1', '#5': '=s0 s0 b0 b0', long: 'w0 b0 w0 t1 w0 b0 w0 w0', bal: ['#e9e5da', 0.8], crown: 3, attic: 0.6, top: 'plain' }, // no. 1
   64959553: { s: 'white', c: '#d7a7a3', a: '#b5c1ca', long: 'w0 s0 w0 b0 w0 w0', end: 'w4 w4', bal: ['#918b87', 0.5] }, // no. 2
   184877842: { s: 'lattice', c: '#bdb1a0', r: '#4b4e55', '+y': 'b0 w0 t0 w0 b0 w0 w0', bal: ['#a9a29a', 0.7] }, // no. 7
   188462635: { s: 'tower', c: '#c8938d', b: '#e4dac2', d: '#ebe8e0', long: 'w0 b2 w0', end: 'b2 w0', bal: ['#e7ddc6', 1], crown: 3 }, // no. 3
@@ -100,8 +102,6 @@ export const LOOKS = {
   1213848261: { s: 'clad', c: '#c9ccce', a: '#b55882', '-x': 'r0 r0 x0', fr: 'white' },
   1213848262: { s: 'plaster', c: '#cbb791', '-x': 'W0 x0', '-y': 'x0 q0 x0', '+y': 'x0 q0 x0' },
   1343882022: { s: 'clad', c: '#4a4d50', a: '#95322d', b: '#c9ac49', d: '#3b845f', '-x': 'h1 h2 h0 h3 h0', shops: false },
-  184340089: { s: 'paint', c: '#e4e2dd', a: '#95322d', long: 'c0 x0', end: 'c0 x0', crown: 1 },
-  184342105: { s: 'plaster', c: '#a99a80', b: '#3a3632', long: 'W0 x0', crown: 2 },
   // Blocks above Vekua street and round the microdistricts on that side
   880304573: { s: 'modern', c: '#d0bfaf', a: '#8d8078', '-x': '=x0 x0 x0 v0 x0 x0', '+x': 'b1 w0 w0 b1', '-y': 'b1 w1 b1', '+y': 'b1 w1 b1', bal: ['#d9d6d0', 0.8], top: 'plain' },
   880304575: { s: 'modern', c: '#e0d8c9', a: '#e8e5de', '-x': 'b1 w0 b1', '+x': 'b1 w0 b1', '-y': 'x0 x0 v0 x0 x0', '+y': 'b1 w0 w0', bal: ['#eae8e3', 1], top: 'plain' },
@@ -120,8 +120,10 @@ export const LOOKS = {
   292573644: { s: 'tower', c: '#b9a68a' }, // no. 88
   292623972: { s: 'tower', c: '#bcab8e' }, // no. 86
   292623969: { s: 'white', c: '#a6bdce', a: '#d2a48f', long: 'w0 s0 w0 b0 w0 w0 s0', end: 'w4 w4', bal: ['#d6a692', 0.8] }, // no. 81
-  292623957: { s: 'white', c: '#dacda7', bal: ['#8d4f43', 0.85] }, // no. 80
-  292623965: { s: 'castle', c: '#cfc6a6', bal: ['#ab6a72', 0.75] }, // no. 79ა
+  64963784: { s: 'plaster', c: '#dccfb2', r: '#8f98a6', roof: 'gable', rise: 2.3, fr: 'white', shops: false },
+  1343585559: { s: 'clad', c: '#d3d2d0', r: '#8f98a6', '-x': 'c0', '-y': 'x0', long: 'w0', end: 'x0', roof: 'flat', shops: false },
+  292623957: { s: 'white', c: '#e8dccb', bay: 2.5, '-x': '=x0 x0 x0 s0 b0 s0 w0 w0 s0 b0 s0 x0', bal: ['#a65547', 0.88], attic: 0.9, top: 'plain' }, // no. 80
+  292623965: { s: 'castle', c: '#e8ddd0', a: '#bd6560', '#12': '=x0 w0 b0 w0 x0', bal: ['#bd7f7a', 0.8], crown: 1, attic: 1.6, top: 'plain' }, // no. 79ა
   292623956: { s: 'castle', c: '#b9ad98' }, // no. 84
   292623974: { s: 'castle', c: '#d2cdc4', end: 'x0 w0 x0', bal: ['#c9c2b6', 0.4] }, // no. 83
   292677724: { s: 'white', c: '#c2b9a9', bal: ['#85807a', 0.55], end: 'x0 s0 x0' }, // no. 13
@@ -134,9 +136,9 @@ export const LOOKS = {
   1343585558: { s: 'modern', c: '#e4e4e1', a: '#4b4d52', b: '#9c594c', long: 'b0 w0 l1 w0 w0', end: 'x0', rows: [[-3, -1, 2, '+x'], [-3, -1, 2, '-x']], crown: 2, bal: ['#e0dfdb', 0.5], top: 'plain' }, // no. 119
   184269584: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26b
   184269599: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26g
-  184910613: { s: 'castle', c: '#d9cca8', bal: ['#3c4f78', 0.85], end: 'x0 s0 x0' }, // no. 2
-  184910614: { s: 'castle', c: '#cbc598', bal: ['#dcdad0', 0.8] }, // no. 1
-  184910615: { s: 'castle', c: '#cbbd9e' }, // no. 4
+  184910613: { s: 'castle', c: '#e6ddd0', bal: ['#2f5290', 0.88], '#1': '=b0 s0 s0 b0 s0 s0 b0 s0 s0 b0', '#3': 'x0', '#4': 's0', '#6': 'b0', '#15': 'x0', end: 'x0 s0 x0' }, // no. 2
+  184910614: { s: 'castle', c: '#d0d0a2', bal: ['#e2e0d8', 0.85], '#5': '=b0 b0 s0 s0 x0', '#6': 's0 b0', '#8': '=w0 b0 s0 w0 b0 s0 w0 b0 s0 w0' }, // no. 1
+  184910615: { s: 'castle', c: '#c6b09c', bal: ['#b7a294', 0.5] }, // no. 4
   184273637: { s: 'castle', c: '#cfc1a4', bal: ['#bfb193', 0.35] }, // no. 5
   // Beside the church on Khizanishvili street
   1342982799: { r: '#7b4b43' },

@@ -14,7 +14,7 @@ const PATHS = [
 /** Footways of the map data that ran over lawns now fenced: [x, y] of their middles */
 const SHUT = [[39, -114], [-35, -132], [-14, -131]];
 /** Metres on the side of the street from the nearest fence, less than nothing inside the park; null far from every fence */
-export const outside = (x, y) => { let best = null, m = 5; BARS.forEach((L, i) => { const s = i < 3 ? 1 : -1; for (let j = 0; j + 1 < L.length; j++) { const [[a, b], [c, e]] = [L[j], L[j + 1]], l = Math.hypot(c - a, e - b), t = ((x - a) * (c - a) + (y - b) * (e - b)) / l; if (t < -0.5 || t > l + 0.5) continue; const d = ((x - a) * (e - b) - (y - b) * (c - a)) / l, q = (i === 1 ? s : -s) * d; if (Math.abs(d) < m) { m = Math.abs(d); best = q; } } }); return best; };
+export const outside = (x, y) => { let best = null, m = 5; BARS.forEach((L, i) => { const s = i < 4 ? 1 : -1; for (let j = 0; j + 1 < L.length; j++) { const [[a, b], [c, e]] = [L[j], L[j + 1]], l = Math.hypot(c - a, e - b), t = ((x - a) * (c - a) + (y - b) * (e - b)) / l; if (t < -0.5 || t > l + 0.5) continue; const d = ((x - a) * (e - b) - (y - b) * (c - a)) / l, q = (i === 1 || i === 2 ? s : -s) * d; if (Math.abs(d) < m) { m = Math.abs(d); best = q; } } }); return best; };
 /** Closes what leads through the rides, keeps the pavements outside the fences, adds the paths */
 export function strolls(W) {
   for (const w of W.around(0, -130, 110)) {
