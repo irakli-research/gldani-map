@@ -36,3 +36,15 @@ test('lists of vectors reach the materials as plain numbers, kept in step with t
   assert.ok(U.uSH.value[2].isVector3, 'the vectors stay for those who write them'); U.uSH.value[2].set(1, 2, 3); U.uNear.value[1].set(4, 5, 6, 7); flatten(); assert.deepEqual([...sh.slice(6, 9)], [1, 2, 3]); assert.deepEqual([...near.slice(4)], [4, 5, 6, 7]); U.uSH.value[2].set(0, 0, 0); U.uNear.value[1].set(0, 0, 0, 0); flatten();
   const M = m.uniforms.uShM.value; assert.ok(M instanceof Float32Array && M.length === 48); assert.equal(m.uniforms.uSunDir, U.uSunDir, 'single values are still shared with U');
 });
+
+test('what waits for its shaders stays out of the water mirror as well, and keeps its place among the mirrored', async () => {
+  const { Mirror, mirrored } = await import('../src/gfx/mirror.js'), seen = [];
+  const cam = new THREE.PerspectiveCamera(38, 1.6, 1, 30000); cam.position.set(0, -200, 60); cam.up.set(0, 0, 1); cam.lookAt(0, 0, 20); cam.updateMatrixWorld(true);
+  const cold = mirrored(new THREE.Mesh()), warm = mirrored(new THREE.Mesh()); cold.layers.disable(0); // as warm() leaves it
+  const e = { vp: new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), dirty: true, scale: 1, W: 640, H: 400, dpr: 1, cam, scene: new THREE.Scene(), cold: [{ m: cold }], sky: { du: { uInv: { value: new THREE.Matrix4() }, uSunDisc: { value: new THREE.Vector3(1, 2, 3) } } },
+    r: { setRenderTarget() {}, setClearColor() {}, clear() {}, render: (scene, c) => seen.push([c.layers.test(cold.layers), c.layers.test(warm.layers)]) } };
+  const m = new Mirror(0.5); m.draw(e); assert.equal(seen.length, 0, 'no water in view, no mirror');
+  m.aim(20); m.draw(e); assert.deepEqual(seen, [[false, true]]);
+  assert.equal(cold.layers.mask, 2, 'still among the mirrored, still unseen in the picture'); assert.equal(warm.layers.mask, 3);
+  e.cold.length = 0; cold.layers.enable(0); e.dirty = true; m.draw(e); assert.deepEqual(seen[1], [true, true]);
+});
