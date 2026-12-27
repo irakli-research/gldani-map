@@ -11,7 +11,7 @@ export const Y0 = 1968, Y1 = 2032, STATE = { building: '#ffb22e', permit: '#d957
 export const YEARS = [[1960, '#5a3d6e'], [1970, '#8c4a7a'], [1975, '#c0586a'], [1980, '#e08650'], [1986, '#eeb94f'], [1992, '#8fbf6a'], [2005, '#3f9f8c'], [2015, '#2a6f9e']];
 export const era = (y) => { let j = 0; while (j < YEARS.length - 1 && y >= YEARS[j + 1][0]) j++; return j; };
 /** Where the slider stands on the page: with the plans in Construction, up to now and in the colours of the map in Analysis */
-export const yearly = (s) => s.mode === 'build' || (s.mode === 'layers' && s.paint === 'year'), lastYear = (s) => (s.mode === 'build' ? Y1 : Math.ceil(today()));
+export const yearly = (s) => !!s.tour || s.mode === 'build' || (s.mode === 'layers' && s.paint === 'year'), lastYear = (s) => (s.mode === 'build' ? Y1 : Math.ceil(today()));
 const real = (b) => b.kind === 1 || b.info?.y0 != null, rising = (b) => b.info?.status === 'building'; // rising: stands on the map as a site, not yet a finished block
 
 /** Gives every building a year to appear in. Known ranges are filled evenly; the rest of a microdistrict follows its blocks; older houses stand from the start. */
