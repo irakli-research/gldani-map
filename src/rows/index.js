@@ -39,6 +39,8 @@ import { skatepark } from './gparkskate.js';
 import { hallsTop, photoTop, photorow, redband } from './vekuashops.js';
 import { bumpTop, bumpercars, castle, castleTop, roundTop as roundHouseTop, yellowround } from './funcastle.js';
 import { roundTower, roundTowerTop } from './estates.js';
+import { banners, canopyTop, gascanopy, gasshop, shopTop } from './gasshop.js';
+import { school6 } from './schools.js';
 import { funeast } from './funeast.js';
 import { funmid } from './funmid.js';
 import { funwest } from './funwest.js';
@@ -56,7 +58,7 @@ export const ROWS = {
   woodribs: of(NORTH, woodribs, ribsTop), redrow: of(NORTH, redrow, redrowTop), redlong: of(NORTH, redlong, redlongTop), leaning: of(NORTH, leaning, leaningTop), partyrow: of(NORTH, partyrow, partyTop),
   lowterrace: of(PLANES, lowterrace, terraceTop), violetband: of(PLANES, violetband, violetTop), slabhouse: of(PLANES, slabhouse, slabTop), whiteportal: of(PLANES, portal, portalTop),
   skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop),
-  greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop),
+  greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop), gasshop: of(JABIDZE, gasshop, shopTop), gascanopy: of(JABIDZE, gascanopy, canopyTop),
   bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
   ovenrow: of(HILLS, ovenrow, ovenTop), stallrow: of(HILLS, stallrow, stallTop), curtainhouse: of(HILLS, curtainhouse, curtainTop),
@@ -90,6 +92,8 @@ export const HUNG = {
   1343862653: [[112, -1162, 36, Math.PI, of(MARKET, southstalls), 66]], 1343856423: [[120, -1150, 38, 0, of(MARKET, northstalls), 58]],
   // Gldani park
   58415566: [[-140, 150, 84, 0, of(PARK, skatepark), 66], [-75, 140, 83, 0, of(PARK, parkeast), 62]], 184877842: [[-190, 125, 84, 0, of(PARK, parkwest), 82]],
+  // schools
+  74156612: [[-925, 440, 96, 0, of(PARK, school6), 40]],
   // the amusement park between the avenues
   1293354822: [[150, 270, 79, 0, of(ANGEL, angelyard), 48]],
   190556286: [[-35, -145, 66, 0, of(FUN, funwest), 56], [-5, -168, 66, 0, of(FUN, funmid), 44], [26, -135, 66, 0, of(FUN, funeast), 80]],
@@ -104,6 +108,6 @@ export const HUNG = {
   1075028634: [[0, -900, 44, 0, of(CREST, climb), 34]], 1075028632: [[0, -900, 44, 0, of(CREST, backs), 122], [0, -900, 44, 0, { ...of(CREST, goods), day: true }, 108]],
   // Jabidze street
   1343570512: [[640, 408.5, 100, 0, of(JABIDZE, clinicwall), 116]], 64941940: [[424, 404, 100, 0, of(JABIDZE, parkedge), 162]], 208561344: [[614, 412.6, 100, 0, of(JABIDZE, greyporch), 22]], 179238311: [[351.2, 412.6, 100, 0, of(JABIDZE, blockshops), 70]],
-  142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72]],
+  142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72], [263.6, 461.54, 0, -0.028, of(JABIDZE, banners), 26]],
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };

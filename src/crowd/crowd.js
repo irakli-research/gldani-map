@@ -6,6 +6,7 @@ import { Motion } from './motion.js';
 import { COLD, WARM, moves } from './who.js';
 import { Walks } from './walks.js';
 import { BLOCK } from '../circle/place.js';
+import { PADEL } from '../sport/padel.js';
 import { ROUTES, strip } from '../walkway/place.js';
 import { descend } from '../under/place.js';
 import { on } from '../sport/place.js';
@@ -50,7 +51,7 @@ export class Crowd {
     S.ready = (async () => {
       const [M, m, b] = await Promise.all([loadCrowd(name), this.moving(), (this.ways ??= loadWalks().catch((x) => { this.ways = null; throw x; }))]);
       for (const id of Object.keys(M)) { const pic = await this.e.picture(file(`crowd-${id}`)), w = W[id], B = (S.bodies[id] = new Body(this.e, M[id], pic, m, moves(w))); B.w = w; B.clear(); B.send(); do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
-      if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(descend(offLane(new Walks(b, w.d.meta)).fenced([...(w.d.sport?.list || []).filter((p) => p.tall || p.rail), BLOCK]).high(ROUTES, strip).way(ROUTE, flights)), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
+      if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(descend(offLane(new Walks(b, w.d.meta)).fenced([...(w.d.sport?.list || []).filter((p) => p.tall || p.rail), PADEL, BLOCK]).high(ROUTES, strip).way(ROUTE, flights)), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
       S.cast = Object.fromEntries(Object.entries(S.bodies).map(([id, B]) => [id, { n: B.w.n, walk: B.w.walk, old: B.w.old, kid: B.w.kid, man: B.w.man, hang: B.w.hang, moves: B.moves }])); this.e.dirty = true; return S;
     })(); S.ready.catch(() => { this.drop(name); this.wait = performance.now() + 20000; }); return S.ready;
   }

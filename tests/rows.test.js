@@ -31,7 +31,7 @@ test('railings stand where the photographs have them, trees and posts keep out o
 });
 
 test('pieces hung on ordinary buildings belong to a building of the board and stand on the ground', () => {
-  const TALL = { 1346065238: 20, 1346061300: 12, 190556286: 18 }; /* the mast by City Mall, the letters on a roof, the steel tower of the amusement park */ for (const [way, list] of Object.entries(HUNG)) { const b = model.list.find((q) => q.osm === +way); assert.ok(b, way);
+  const TALL = { 1346065238: 20, 1346061300: 12, 190556286: 18, 74156612: 16 }; /* the mast by City Mall, the letters on a roof, the steel tower of the amusement park, downpipes of a school */ for (const [way, list] of Object.entries(HUNG)) { const b = model.list.find((q) => q.osm === +way); assert.ok(b, way);
     for (const [x, y, z, a, hall, far] of list) { const { k } = hall.make((u, v) => d.ground(x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)) - z), n = k.p.length / 3; assert.ok(n > 100, way); assert.ok(k.p.every(Number.isFinite), way);
       for (let i = 0; i < n; i++) { const u = k.p[i * 3], v = k.p[i * 3 + 1], g = d.ground(x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)); assert.ok(z + k.p[i * 3 + 2] > g - 5 && z + k.p[i * 3 + 2] < g + (TALL[way] ?? 11), `${way} ${u} ${v}`); if (far) assert.ok(Math.hypot(u, v) < far, `${way} reaches ${Math.hypot(u, v)}`); } } }
 });

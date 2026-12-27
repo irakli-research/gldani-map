@@ -2,7 +2,8 @@
 // so a fence looks equally dense at every distance. On the far shape of a fence its posts and rails are drawn the same way.
 import { S } from './form.js';
 
-export const VEIL = new Set([S.link, S.net, S.cord, S.far]);
+export const VEIL = new Set([S.link, S.net, S.cord, S.far, S.glass]);
+const LINES = /* glsl */ `float ln(float d, float w){ float p = max(fwidth(d),1e-4); return clamp(min(w,(w+p)*.5-abs(d))/p,0.,1.); }`;
 const DITHER = /* glsl */ `float ign(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(.06711056,.00583715)))); }`;
 /** aN.w: height of the fence in units of 12.7 m; aI: number of the pitch, whose far shape is hidden while its near one stands */
 export const VS = (far) => /* glsl */ `in vec3 position; in vec4 aN, aCol; in vec2 aUv; ${far ? 'in float aI; uniform vec4 uOn[32];' : ''} out vec3 vP, vN; out vec2 vU; flat out vec4 vC; flat out float vH; void main(){ vP = position; vN = aN.xyz; vU = aUv; vC = vec4(aCol.rgb/255.,aCol.a); vH = aN.w*12.7; gl_Position = uVP*vec4(vP,1.); ${far ? 'int i = int(aI+.5); if (uOn[i/4][i%4] > .5) gl_Position = vec4(2.,2.,2.,1.);' : ''} }`;
@@ -19,12 +20,14 @@ const SOLID = /* glsl */ `if (m == ${S.seat}) { rough = .38; metal = 0.; alb *= 
   else if (m == ${S.ring}) { rough = .4; } else if (m == ${S.white}) { rough = .42; metal = 0.; alb *= .94+.1*noise(vP.xy*.9+vP.z).g; }
   else if (m == ${S.stone}) { alb *= (.80+.40*noise(vec2(vP.x+vP.y,vP.z*2.)*.33).g)*(.88+.24*noise(vP.xy*2.7+vP.z).b); alb *= 1.-.25*smoothstep(.5,.8,noise(vec2((vP.x-vP.y)*.4,vP.z*.2)).r); rough = .92; metal = 0.; }
   else if (m == ${S.lamp}) { em = vec3(.92,1.,1.10)*smoothstep(.25,.6,uNight)*7.; alb = vec3(.75); rough = .2; metal = 0.; }
-  else if (m == ${S.dark}) { rough = .55; }`;
-const NETS = /* glsl */ `float s = slant(n,v); if (m == ${S.link}) { thin = cells(vU,.036,.030,.10,s); alb *= .75+.5*noise(vU*.9).g; rough = .6; } else if (m == ${S.far}) { float f = max(abs(dot(n,v)),.05); thin = fence(vU,vH,s,3.,1.+min(vec2(abs(v.y*n.x-v.x*n.y),abs(v.z))/f,3.)); alb *= .8; rough = .55; } else { thin = m == ${S.net} ? cells(vU,.062,.030,.11,s) : cells(vU,.05,.05,.2,s); rough = .9; metal = 0.; } if (thin < .004) discard; thin = min(thin,.99);`;
+  else if (m == ${S.dark}) { rough = .55; }
+  else if (m == ${S.turf}) { vec2 a = abs(vU); float l = max(ln(a.y-6.95,.05), ln(a.x,.05)*step(a.y,7.15)); alb *= .90+.12*noise(vP.xy*.31).g+.08*noise(vP.xy*3.1).b; alb = mix(alb, vec3(.80), l*.95); rough = .95; metal = 0.; }
+  else if (m == ${S.cloth}) { rough = .5; metal = 0.; alb *= .93+.10*noise(vP.xy*.5).g; if (dot(vN,v) > 0.) em = alb*(.35*uSunCol*max(uSunDir.z,0.)+vec3(.9,1.,1.1)*smoothstep(.25,.6,uNight)*1.1); }`;
+const NETS = /* glsl */ `float s = slant(n,v); if (m == ${S.glass}) { thin = .05+.75*pow(1.-abs(dot(n,v)),4.); rough = .1; metal = 0.; } else if (m == ${S.link}) { thin = cells(vU,.036,.030,.10,s); alb *= .75+.5*noise(vU*.9).g; rough = .6; } else if (m == ${S.far}) { float f = max(abs(dot(n,v)),.05); thin = fence(vU,vH,s,3.,1.+min(vec2(abs(v.y*n.x-v.x*n.y),abs(v.z))/f,3.)); alb *= .8; rough = .55; } else { thin = m == ${S.net} ? cells(vU,.062,.030,.11,s) : cells(vU,.05,.05,.2,s); rough = .9; metal = 0.; } if (thin < .004) discard; thin = min(thin,.99);`;
 /** veil: the nets, else all that is solid */
-export const FS = (veil) => /* glsl */ `${veil ? COVER : DITHER} in vec3 vP, vN; in vec2 vU; flat in vec4 vC; flat in float vH; out vec4 o;
+export const FS = (veil) => /* glsl */ `${veil ? COVER : DITHER+LINES} in vec3 vP, vN; in vec2 vU; flat in vec4 vC; flat in float vH; out vec4 o;
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), em = vec3(0.); if (dot(n,v) > 0.) n = -n; float rough = .5, metal = .12, thin = 1., dist = length(uCam-vP);
   ${veil ? NETS : SOLID}
-  float sun = sunShadow(vP,n); alb *= 1.-.2*uWet*step(.99,thin); alb = snowy(alb, thin < 1. ? 0. : n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,1.,sun)+em; if (thin < 1.) c += alb*uSunCol*sun*abs(dot(n,uSunDir))*.18; o = vec4(fog(c,vP),${veil ? 'thin' : 'soft_'}); }`;
+  float sun = sunShadow(vP,n); alb *= 1.-.2*uWet*step(.99,thin); alb = snowy(alb, thin < 1. ? 0. : n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,1.,sun)+em; if (thin < 1.) c += alb*uSunCol*sun*abs(dot(n,uSunDir))*.18;${veil ? ` if (m == ${S.glass}) { vec3 r = reflect(v,n); c = mix(c, skyAt(vec3(r.xy,abs(r.z)+.02),1.), .75); }` : ''} o = vec4(fog(c,vP),${veil ? 'thin' : 'soft_'}); }`;
 /** For the shadow maps: a net lets most of the sun through */
-export const DEPTH = /* glsl */ `precision highp float; ${DITHER} in vec2 vU; flat in vec4 vC; flat in float vH; out vec4 o; void main(){ int m = int(vC.a+.5); if (m == ${S.link} || m == ${S.net} || m == ${S.cord} || m == ${S.far}) { float a = m == ${S.far} ? max(step(abs((fract(vU.x+.5)-.5)*3.),.05), max(step(abs(vU.y-vH*.5),.035), step(vH-.07,vU.y))) : 0.; if (a < .5 && ign(gl_FragCoord.xy) > .17) discard; } o = vec4(1.); }`;
+export const DEPTH = /* glsl */ `precision highp float; ${DITHER} in vec2 vU; flat in vec4 vC; flat in float vH; out vec4 o; void main(){ int m = int(vC.a+.5); if (m == ${S.glass} && ign(gl_FragCoord.xy) > .06) discard; if (m == ${S.link} || m == ${S.net} || m == ${S.cord} || m == ${S.far}) { float a = m == ${S.far} ? max(step(abs((fract(vU.x+.5)-.5)*3.),.05), max(step(abs(vU.y-vH*.5),.035), step(vH-.07,vU.y))) : 0.; if (a < .5 && ign(gl_FragCoord.xy) > .17) discard; } o = vec4(1.); }`;

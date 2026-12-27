@@ -5,7 +5,7 @@ import { border, fence, into, masts, out } from './place.js';
 import { hash } from '../util.js';
 import { finish } from '../porches/ahead.js';
 
-export const S = { steel: 1, link: 2, net: 3, seat: 4, board: 5, ring: 6, stone: 7, lamp: 8, white: 9, far: 10, row: 11, dark: 12, cord: 13 };
+export const S = { steel: 1, link: 2, net: 3, seat: 4, board: 5, ring: 6, stone: 7, lamp: 8, white: 9, far: 10, row: 11, dark: 12, cord: 13, turf: 14, cloth: 15, glass: 16 };
 const GREEN = ['#1c5236', '#1f4a38', '#24382f', '#205c3a'], WHITE = '#e9eae6', BLUE = '#1c5fb4', ORANGE = '#dc5a22', DARK = '#23262a';
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
