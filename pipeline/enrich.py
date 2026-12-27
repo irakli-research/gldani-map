@@ -30,8 +30,10 @@ def name(k): return MD.get(k, k)
 KA = {'177 Skola': '177-ე საჯარო სკოლა', 'Gimnaziis Servantesi Aia-GESS': 'სერვანტესის გიმნაზია აია-GESS'}  # names that the sources give only in Latin letters
 idx = {('r' if rel else 'w') + str(o): i for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel']))}
 MOVED = {'n6259837785': (370.2, 689.3)}  # stands somewhere else than OpenStreetMap has it: the monument is in the middle of the traffic circle (photograph, satellite picture)
+GONE = {'ov:bb910291-22da-4836-8867-38827c311961', 'ov:dabb80d3-4032-4da6-a546-8de3da386114', 'ov:0b1ae8ab-7702-43c7-ae7c-bfb41dd668d4'}  # business pages of places that OpenStreetMap already has: the trampoline hall and, twice, the swimming pool
 P = []
 for q in json.load(open(f'{SRC}/places.json'))['places']:
+    if q['id'] in GONE: continue
     x, y = MOVED.get(q['id']) or r1(q['at'])
     if not pip(FR, x, y): continue
     e = {k: q[k] for k in ('cat', 'sub', 'ka', 'en', 'web', 'fb', 'phone', 'hours', 'addr', 'operator', 'brand', 'wheelchair', 'level', 'cuisine', 'checked', 'grades', 'religion', 'denomination', 'sport') if q.get(k) not in (None, '')}

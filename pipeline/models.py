@@ -37,6 +37,8 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
            (587717099, 'mall', 15.0, 2), (1071336223, 'annex', 7.1, 1), (1073373811, 'store', 10.2, 2), (79880116, 'restaurant', 12.7, 2), (1064553116, 'discA', 10.9, 1), (1346027563, 'discB', 12.3, 1),
            (1064558560, 'shops', 9.0, 1), (1064558561, 'tall', 37.1, 9), (878894508, 'drum', 24.3, 6), (64218542, 'mega', 24.4, 4), (187777191, 'megawest', 24.4, 3))},  # the last two: sandstone at the metro, after a photograph
        1343882037: dict(form='hall', x=198.8, y=1057.9, a=0.0, z=100.28, h=19.3, floors=3, src=7),  # the Public Service Hall: axes and heights after two photographs and its shadow in a satellite picture (src/hall)
+       352513657: dict(form='market', x=63.6, y=99.8, a=-.4999, z=72.75, h=10.9, floors=1, src=7),  # shopping centre with Carrefour (src/vekua): outline of the map data, heights and roof after four photographs and a satellite picture
+       471661781: dict(form='college', x=152.4, y=178.7, a=1.0829, z=77.9, h=14.5, floors=2, src=7), 184272570: dict(form='pool', x=226.1, y=140.9, a=-1.6298, z=74.6, h=11.2, floors=2, src=7),  # the college behind it, the swimming pool across the street
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 RING = {1343882037: [(205.4, 1042.2), (220.5, 1060.6), (211.8, 1068.8), (198.8, 1057.9), (160.1, 1056.9), (160.2, 1040.8)]}

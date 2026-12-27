@@ -1,5 +1,6 @@
 // Loads the packed board data. Sections are typed arrays behind a JSON header, gzip-compressed.
 import { smooth } from './util.js';
+import { PATCH, height } from './vekua/ground.js';
 const T = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array, i4: Int32Array, u4: Uint32Array, f4: Float32Array };
 
 async function gunzip(res) {
@@ -23,14 +24,15 @@ export function undelta(d, nx, k) {
 export async function loadBoard(base = './data/') {
   const [bin, s] = await Promise.all([get(base + 'gldani.bin.gz').then(gunzip).then(unpack), get(base + 'gldani.json').then((r) => r.json())]);
   const { nx, ny, x0, y0, z0 } = s.meta, z = undelta(bin.z, nx, 0.01), D = 10;
-  for (const l of s.lakes) { l.ring = soften(soften(l.ring, 4), 2); shore(z, l.ring, l.level - z0, { nx, ny, x0, y0, D }); } level(z, bin, { nx, x0, y0, D });
+  for (const l of s.lakes) { l.ring = soften(soften(l.ring, 4), 2); shore(z, l.ring, l.level - z0, { nx, ny, x0, y0, D }); } level(z, bin, { nx, x0, y0, D }); const fine = refine(z, bin, { nx, x0, y0, D }, s.models), { x0: X0, y0: Y0, x1: X1, y1: Y1, D: F0, nx: N, z: zf } = fine;
   /** ground height in metres above the board datum */
   const ground = (x, y) => {
+    if (x > X0 && x < X1 && y > Y0 && y < Y1) { const u = (x - X0) / F0, v = (y - Y0) / F0, i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return (zf[k] * (1 - a) + zf[k + 1] * a) * (1 - b) + (zf[k + N] * (1 - a) + zf[k + N + 1] * a) * b; }
     const u = Math.min(Math.max((x - x0) / D, 0), nx - 1.001), v = Math.min(Math.max((y - y0) / D, 0), ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * nx + i;
     return (z[k] * (1 - a) + z[k + 1] * a) * (1 - b) + (z[k + nx] * (1 - a) + z[k + nx + 1] * a) * b;
   };
   const F = s.frame, inside = (x, y) => pip(F, x, y);
-  return { ...s, bin, z, D, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
+  return { ...s, bin, z, D, fine, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
 }
 /** Ground that the satellite heights have too low, seen on the spot: metres to add, and where the rise begins, is whole, ends and is over, along x and along y */
 const LOW = [
@@ -40,8 +42,17 @@ const LOW = [
 function level(z, b, { nx, x0, y0, D }) {
   for (const { up, x: X, y: Y } of LOW) {
     const on = (E, v) => smooth(E[0], E[1], v) * (1 - smooth(E[2], E[3], v)), lift = (x, y) => up * on(X, x) * on(Y, y); for (let j = Math.ceil((Y[0] - y0) / D); y0 + j * D < Y[3]; j++) for (let i = Math.ceil((X[0] - x0) / D); x0 + i * D < X[3]; i++) z[j * nx + i] += lift(x0 + i * D, y0 + j * D);
-    for (let i = 0, r = 0, k = 0; i < b.b_rings.length; i++) { let x = 0, y = 0; const n = b.b_rn[r]; for (let e = 0; e < n; e++) { x += b.b_xy[(k + e) * 2] / 10 / n; y += b.b_xy[(k + e) * 2 + 1] / 10 / n; } for (let e = 0; e < b.b_rings[i]; e++) k += b.b_rn[r++]; const h = Math.round(lift(x, y) * 10); b.b_base[i] += h; b.b_top[i] += h; }
+    raise(b, lift);
   }
+}
+/** Moves the buildings with the ground under their middle; those with a model of their own (`own`) know their height */
+function raise(b, lift, own = {}) { for (let i = 0, r = 0, k = 0; i < b.b_rings.length; i++) { let x = 0, y = 0; const n = b.b_rn[r]; for (let e = 0; e < n; e++) { x += b.b_xy[(k + e) * 2] / 10 / n; y += b.b_xy[(k + e) * 2 + 1] / 10 / n; } for (let e = 0; e < b.b_rings[i]; e++) k += b.b_rn[r++]; const h = Math.round(lift(x, y) * 10); b.b_base[i] += h; if (!own[i]) b.b_top[i] += h; } }
+/** The part of the board whose banks and terraces are too small for the 10 m grid gets a finer one. Its edge follows the coarse grid */
+function refine(z, b, { nx, x0, y0, D }, own) {
+  const { x0: X0, y0: Y0, x1, y1, D: F } = PATCH, n = (x1 - X0) / F + 1, m = (y1 - Y0) / F + 1, f = new Float32Array(n * m), was = (x, y) => { const u = (x - x0) / D, v = (y - y0) / D, i = u | 0, j = v | 0, a = u - i, c = v - j, k = j * nx + i; return (z[k] * (1 - a) + z[k + 1] * a) * (1 - c) + (z[k + nx] * (1 - a) + z[k + nx + 1] * a) * c; };
+  for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) { const x = X0 + i * F, y = Y0 + j * F, w = was(x, y); f[k] = i && j && i < n - 1 && j < m - 1 ? height(x, y, w) : w; }
+  raise(b, (x, y) => (x > X0 && x < x1 && y > Y0 && y < y1 ? height(x, y, was(x, y)) - was(x, y) : 0), own); for (let y = Y0; y <= y1; y += D) for (let x = X0; x <= x1; x += D) z[((y - y0) / D) * nx + (x - x0) / D] = f[((y - Y0) / F) * n + (x - X0) / F];
+  return { x0: X0, y0: Y0, x1, y1, D: F, nx: n, ny: m, z: f };
 }
 /** Distance from a spot to the outline of a ring */
 const edge = (R, x, y) => { let m = 1e9; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[j], ux = R[i][0] - a, uy = R[i][1] - b, k = Math.min(Math.max(((x - a) * ux + (y - b) * uy) / (ux * ux + uy * uy || 1), 0), 1); m = Math.min(m, Math.hypot(x - a - ux * k, y - b - uy * k)); } return m; };

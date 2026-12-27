@@ -12,7 +12,8 @@ import { Art, FS as BRIDGE, DEPTH as BRIDGE_DEPTH } from '../bridge/bridge.js';
 import { MALLS, MALL_TOP } from '../mall/index.js';
 import { Sheet, FS as MALL, DEPTH as MALL_DEPTH } from '../mall/look.js';
 import { shed, SHED_TOP, TIN } from '../lane/shed.js';
-import { HALLS } from '../hall/index.js';
+import { HALLS as HALL } from '../hall/index.js';
+import { VEKUA } from '../vekua/index.js';
 
 /** The stair, shared with the people who use it: steps, first and last, front and back */
 export const STAIR = { n: 13, x0: -1.1, x1: 1.6, y0: 3.05, y1: 3.95 }, FLOOR_AT = 0.46, LOFT_AT = 3.58;
@@ -81,6 +82,8 @@ export function aframe() {
 /** Lamps and television of the house, set by the people who live there */
 export const HOME = { value: new THREE.Vector4(1, 1, 0, 0) };
 const each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[f]]));
+/** Buildings with a shader and a sheet of names of their own */
+const HALLS = { ...HALL, ...VEKUA };
 /** The shapes by name: ground height around the model -> kits of solid parts and of glass */
 export const FORM = { aframe, dkd: east, dkdwest: west, dkdramp: ramp, shell, shed: () => shed(S), ...MALLS, ...each(HALLS, 'make') }, TOP = { ...TOPS, ...MALL_TOP, ...each(HALLS, 'top'), shell: SHELL_TOP, shed: SHED_TOP, aframe: (x) => Math.max(0.3, H - Math.abs(x) / K, x > 1 && x <= TX ? eave(x) + 0.2 : 0, x > TX && x <= WX ? 6.5 : 0) };
 /** Height of the model above a spot, for picking, shade and sight lines */
@@ -121,10 +124,10 @@ const GLASS_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, v
 /** Places the models and keeps them in step with selection, paint and the year */
 export class Own {
   constructor(e, city, list, ground) {
-    this.e = e; this.city = city; this.all = []; const HOUSE = 'precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vec4(1.); }';
+    this.e = e; this.city = city; this.all = []; this.sheets = new Map(); const HOUSE = 'precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vec4(1.); }';
     for (const b of list) {
       if (!b.model) continue; const { form, x, y, z, a } = b.model, ca = Math.cos(a), sa = Math.sin(a), { k, g } = FORM[form]((u, v) => ground(x + u * ca - v * sa, y + u * sa + v * ca) - z), A = new Float32Array([x, y, z, a]), B = new Float32Array([1, 1, 1, 0]), at = [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)];
-      const hall = HALLS[form], mall = hall || form in MALLS, art = form === 'aframe' || form === 'shed' ? null : hall ? new Sheet(tier.fine, hall.paint) : mall ? (this.sheet ??= new Sheet(tier.fine)) : (this.art ??= new Art(tier.fine)), [fs, ds] = mall ? [hall ? hall.FS : MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(art ? art.u : { uHome: form === 'aframe' ? HOME : { value: new THREE.Vector4() } }) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, o);
+      const hall = HALLS[form], mall = hall || form in MALLS, art = form === 'aframe' || form === 'shed' ? null : hall ? (this.sheets.get(hall.paint) ?? this.sheets.set(hall.paint, new Sheet(tier.fine, hall.paint)).get(hall.paint)) : mall ? (this.sheet ??= new Sheet(tier.fine)) : (this.art ??= new Art(tier.fine)), [fs, ds] = mall ? [hall ? hall.FS : MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(art ? art.u : { uHome: form === 'aframe' ? HOME : { value: new THREE.Vector4() } }) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, o);
       this.all.push({ b, u, A, art, solid: e.add(k.geo(at, A, B), material(KIT_VS, fs, u, o), { depth: dep, order: 1 }), glass: g && e.add(g.geo(at, A, B), material(KIT_VS, hall ? hall.VEIL_FS : GLASS_FS, {}, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 12 }) }); }
   }
   update(eye) {

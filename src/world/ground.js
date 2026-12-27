@@ -11,6 +11,8 @@ import { FIELD_FS, STRIP_FS, field, strip as lane } from '../lane/place.js';
 import { CAST_FS, SURFACES, marks } from '../hall/place.js';
 import { BAND, ODD, PITCH_FS, PITCH_VS, sheets } from '../sport/place.js';
 import { LIP, PIT } from '../under/place.js';
+import { covered } from '../vekua/ground.js';
+import { LINES, SURFACES as BLOCK } from '../vekua/place.js';
 
 // surface colour (display values) and class: 0 asphalt, .33 concrete and slabs, .66 soil, 1 grass
 const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', 0.05], service: ['#6d6c6b', 0.06], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#5d5b5b', 0.01], cycle: ['#74524c', 0.03] };
@@ -84,13 +86,16 @@ export class Ground {
     // surfaces
     const by = Object.fromEntries(st.surf.map((n) => [n, []])); { const B = st.bin; let q = 0, v = 0; for (let i = 0; i < B.s_c.length; i++) { const name = st.surf[B.s_c[i]], rings = []; for (let j = 0; j < B.s_r[i]; j++, q++) { const o = []; for (let n = 0; n < B.s_rn[q]; n++, v++) o.push([st.s_xy[v * 2], st.s_xy[v * 2 + 1]]); rings.push(o); } by[name].push({ rings, col: lin(SURF[name][0]), a: SURF[name][1] }); } }
     const hard = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, `in vec4 vC; in vec2 vP; layout(location=0) out vec4 o; void main(){ float n = texture(uNoise,vP*.017).r, m = texture(uNoise,vP*.083+.3).g; vec3 c = vC.rgb*(.86+.28*n)*(.94+.12*m); if (vC.a < .1) { float q = texture(uNoise,vP*.006+.7).a; c *= .93+.12*smoothstep(.2,.5,q); } o = vec4(c, vC.a); }`, {}, { blending: THREE.NoBlending });
-    for (const n of ['dirt', 'trail', 'walk', 'parking', 'service', 'sidewalk', 'road', 'buslane', 'cycle']) if (by[n].length) add(fill(by[n]), hard);
+    // the ground of the shopping centre, the college and the swimming pool lies under the pavements of the two avenues
+    const own = () => { const look = { asphalt: [...SURF.parking, hard], slabs: ['#a39e95', SURF.sidewalk[1], hard], concrete: ['#aaa69c', 0.465, hard], grass: ['#66733f', 0.95, area] }; for (const [k, ring] of BLOCK) { const [col, al, mat] = look[k]; add(fill([{ rings: [ring], col: lin(col), a: al }]), mat); } };
+    for (const n of ['dirt', 'trail', 'walk', 'parking', 'service', 'sidewalk', 'road', 'buslane', 'cycle']) { if (n === 'sidewalk') own(); if (by[n].length) add(fill(by[n]), hard); }
     add(fill([{ rings: [SQUARE], col: lin(SURF.service[0]), a: SURF.service[1] }]), hard); // the square round the traffic circle
     { const h = Object.values(d.models || {}).find((m) => m.form === 'aframe'); if (h) for (const [ring, col, a] of EARTH) add(fill([{ rings: [ring.map(([x, y]) => [h.x + x * Math.cos(h.a) - y * Math.sin(h.a), h.y + x * Math.sin(h.a) + y * Math.cos(h.a)])], col: lin(col), a }]), hard); }
     { const f = field(); add(geometry({ position: [new Float32Array(f.P), 2], aT: [new Float32Array(f.T), 1] }, new Uint32Array(f.I)), M(`in vec2 position; in float aT; out float vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, FIELD_FS, {}, { blending: THREE.NoBlending })); }
     { const s = lane(); add(geometry({ position: [new Float32Array(s.P), 2], aT: [new Float32Array(s.T), 3] }, new Uint32Array(s.I)), M(`in vec2 position; in vec3 aT; out vec3 vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, STRIP_FS, {}, { blending: THREE.NoBlending })); }
     // the corner at the Public Service Hall: lawns, poured concrete, the bus parking with its yellow marks
     { const cast = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, CAST_FS, {}, { blending: THREE.NoBlending }); for (const { ring, col, kind } of SURFACES) add(fill([{ rings: [ring], col: lin(col), a: kind || 0.95 }]), kind ? cast : area); strip(ribbon(marks()), 0.18, '#f0b023', 0.465); }
+    strip(ribbon(LINES.map((pts) => ({ pts, w: 0.11 }))), 0.11, '#d2d2cc', 0.05, 'paint'); // bays by the shopping centre, the college and the swimming pool
     add(fill([{ rings: [LIP], col: lin('#a39d92'), a: 0.465 }]), hard); // poured concrete along the top of the stairs to the underground passage
     // pitches and courts, each with its lines; the band of rubber round a garden
     if (band.length) strip(ribbon(band, false), BAND[1], BAND[0], 0.53); if (d.sport) { const s = sheets(d.sport.list), f = (a, n) => [new Float32Array(a), n]; add(geometry({ position: f(s.P, 2), aU: f(s.U, 2), aH: f(s.H, 2), aK: f(s.K, 4), aA: f(s.A, 3), aB: f(s.B, 3) }, new Uint16Array(s.I)), M(PITCH_VS, PITCH_FS, {}, { blending: THREE.NoBlending })); }
@@ -110,9 +115,13 @@ export class Ground {
     const mat = material(`in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`, GROUND_FS, tex), dep = plain(`${HEAD} in vec3 position; out vec2 vQ; void main(){ vQ = position.xy; gl_Position = uVP*vec4(position-vec3(0.,0.,.25),1.); }`, `precision highp float; in vec2 vQ; out vec4 o; ${PIT} void main(){ if (pit(vQ)) discard; o = vec4(1.); }`, e.depthUniforms(), { side: THREE.DoubleSide });
     for (let tj = 0; tj < ny - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) { // tiles, so that only what is in view is drawn
       const w = Math.min(T, nx - 1 - ti) + 1, h = Math.min(T, ny - 1 - tj) + 1, p = new Float32Array(w * h * 3), n = new Float32Array(w * h * 3), ix = []; let lo = 1e9, hi = -1e9;
-      for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 3) { const I = ti + i, J = tj + j, v = at(I, J), dx = (at(I + 1, J) - at(I - 1, J)) / (2 * D), dy = (at(I, J + 1) - at(I, J - 1)) / (2 * D), l = Math.hypot(dx, dy, 1); p.set([x0 + I * D, y0 + J * D, v], k); n.set([-dx / l, -dy / l, 1 / l], k); lo = Math.min(lo, v); hi = Math.max(hi, v); if (i < w - 1 && j < h - 1) { const a = j * w + i; ix.push(a, a + 1, a + w + 1, a, a + w + 1, a + w); } }
+      for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 3) { const I = ti + i, J = tj + j, v = at(I, J), dx = (at(I + 1, J) - at(I - 1, J)) / (2 * D), dy = (at(I, J + 1) - at(I, J - 1)) / (2 * D), l = Math.hypot(dx, dy, 1); p.set([x0 + I * D, y0 + J * D, v], k); n.set([-dx / l, -dy / l, 1 / l], k); lo = Math.min(lo, v); hi = Math.max(hi, v); if (i < w - 1 && j < h - 1 && !covered(d, I, J)) { const a = j * w + i; ix.push(a, a + 1, a + w + 1, a, a + w + 1, a + w); } }
       const cx = x0 + (ti + w / 2) * D, cy = y0 + (tj + h / 2) * D; mirrored(e.add(geometry({ position: [p, 3], normal: [n, 3] }, new Uint32Array(ix), [cx, cy, (lo + hi) / 2, Math.hypot(w * D, h * D, hi - lo) / 2 + 5]), mat, { depth: dep, maps: [true, true, true], order: 5 }));
-    } this.mat = mat; void ctx;
+    }
+    { const { x0: X, y0: Y, D: F, nx: w, ny: h, z: f } = d.fine, p = new Float32Array(w * h * 3), n = new Float32Array(w * h * 3), ix = []; let lo = 1e9, hi = -1e9; // the part with the finer grid
+      for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 3) { const x = X + i * F, y = Y + j * F, v = f[k / 3], dx = (d.ground(x + F, y) - d.ground(x - F, y)) / (2 * F), dy = (d.ground(x, y + F) - d.ground(x, y - F)) / (2 * F), l = Math.hypot(dx, dy, 1); p.set([x, y, v], k); n.set([-dx / l, -dy / l, 1 / l], k); lo = Math.min(lo, v); hi = Math.max(hi, v); if (i < w - 1 && j < h - 1) { const a = j * w + i; ix.push(a, a + 1, a + w + 1, a, a + w + 1, a + w); } }
+      mirrored(e.add(geometry({ position: [p, 3], normal: [n, 3] }, new Uint16Array(ix), [X + (w * F) / 2, Y + (h * F) / 2, (lo + hi) / 2, Math.hypot(w * F, h * F, hi - lo) / 2 + 5]), mat, { depth: dep, maps: [true, true, true], order: 5 })); }
+    this.mat = mat; void ctx;
   }
   /** Repaints the maps whose window no longer fits: `dir` is where the camera looks, the rest see nest(). One per frame while moving, all when `force` */
   update(eye, dir, high, low, px, force) { return this.lay(nest(high, low, px, this.lv[0].rt.width, this.whole).map((f) => f && [eye[0] + dir[0] * f[0], eye[1] + dir[1] * f[0], f[1]]), force); }

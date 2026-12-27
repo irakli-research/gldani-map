@@ -4,6 +4,7 @@ import { buildBuildings, FACE } from '../world/buildings.js';
 import { FORM } from '../world/own.js';
 import { SPECIES, crownOf } from './crowns.js';
 import { form, railing } from '../under/form.js';
+import { covered } from '../vekua/ground.js';
 import { build } from './bvh.js';
 import { hash } from '../util.js';
 
@@ -41,7 +42,8 @@ export function makeScene(d, st, blocks) {
   // ---- the stairs to the underground passage. The ground above them is hit from above only, so light still falls in on them
   for (const k of [form(d.ground), railing(d.ground)]) for (let i = 0; i < k.i.length; i += 3) S.tri(...[0, 1, 2].map((e) => [0, 1, 2].map((q) => k.p[k.i[i + e] * 3 + q])), K.two, pack(...[0, 1, 2].map((e) => k.c[k.i[i] * 4 + e] / 255)));
   // ---- the ground, on the grid of the terrain
-  { const { nx, ny, x0, y0 } = d.meta, D = d.D, v = (i, j) => [x0 + i * D, y0 + j * D, d.z[j * nx + i]]; for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) { const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), e = v(i, j + 1); S.tri(a, b, c, K.ground, 0); S.tri(a, c, e, K.ground, 0); } }
+  { const { nx, ny, x0, y0 } = d.meta, D = d.D, v = (i, j) => [x0 + i * D, y0 + j * D, d.z[j * nx + i]]; const lay = (v, i, j) => { const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), e = v(i, j + 1); S.tri(a, b, c, K.ground, 0); S.tri(a, c, e, K.ground, 0); }; for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) if (!covered(d, i, j)) lay(v, i, j);
+    const f = d.fine; for (let j = 0; j + 1 < f.ny; j++) for (let i = 0; i + 1 < f.nx; i++) lay((i, j) => [f.x0 + i * f.D, f.y0 + j * f.D, f.z[j * f.nx + i]], i, j); }
   // ---- plot walls and fences, in the measures of props.js
   { const B = st.bin, W = pack(0.66, 0.65, 0.62), R = pack(0.55, 0.56, 0.55); let o = 0; for (let i = 0; i < B.w_k.length; i++) { const n = B.w_n[i], k = B.w_k[i], H = k === 3 ? 1.6 : k === 4 ? 0.42 : 1.75 + hash(i * 5) * 0.55; for (let j = 0; k !== 3 && j + 1 < n; j++) { const [ax, ay, bx, by] = [0, 1, 2, 3].map((q) => st.w_xy[(o + j) * 2 + q]), L = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.round(L / 9)); if (L < 0.2) continue; for (let q = 0; q < m; q++) { const f = (q + 0.5) / m, x = ax + (bx - ax) * f, y = ay + (by - ay) * f; S.box(x, y, d.ground(x, y) + (H - 0.3) / 2, L / m / 2 + 0.02, 0.1, (H + 0.3) / 2, Math.atan2(by - ay, bx - ax), k === 2 ? R : W); } } o += n; } }
   // ---- parked cars: a body off the ground and a cabin
