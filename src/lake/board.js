@@ -16,7 +16,7 @@ export const parse = (s) => s.split(/(\[[a-z0-9]+\|[^\]]+\])/).filter(Boolean).m
 const say = (L, s) => parse(s).map((q) => (typeof q === 'string' ? q : place(L, ...q)));
 const text = (L, s, cls = 'say') => el('p', { class: cls }, say(L, s));
 /** Heading of a card with where its facts come from */
-const cap = (L, title, how) => el('h3', { class: 'cap' }, el('span', {}, title), how ? el('i', { class: `how h-${how}`, title: L.t.how[how][1] }, L.t.how[how][0]) : null);
+const cap = (L, title, how) => el('h3', { class: 'cap' }, el('span', {}, title), how ? el('i', { class: `whence h-${how}`, title: L.t.how[how][1] }, L.t.how[how][0]) : null);
 /** Bars that run to the right. list: [{name, v, text, on, cls}] */
 const runs = (list, top = Math.max(...list.map((q) => q.v)), mark) => el('ul', { class: 'runs', style: mark ? `--mark:${((mark / top) * 100).toFixed(2)}%` : null }, list.map((q, k) => el('li', { class: q.cls || '', style: `--w:${clamp((q.v / top) * 100, 0.6, 100).toFixed(2)}%;--k:${k}` }, el('span', {}, q.name), el('b', {}, q.text), el('i', {}))));
 
@@ -25,7 +25,7 @@ const story = (L, list) => el('ol', { class: 'tl' }, list.map(([y, s, src, yr]) 
 /** The lake then and now, and who says so */
 function todayCard(L) {
   const K = L.t.today, Y = L.data.sat.years, G = L.data.sat.green, last = L.year0, low = Object.entries(Y).filter((q) => +q[0] > 1990).reduce((a, b) => (b[1].ha < a[1].ha ? b : a)), top = (y) => Math.max(...G[y].slice(5, 9).filter((v) => v != null)), V = [num(low[1].ha, 1), num(Y[last].ha, 1), low[0], last, top(low[0]), top(last)], w = (q) => (typeof q === 'function' ? q(...V) : q);
-  return card('today', cap(L, K.t), el('p', { class: 'out ok' }, K.s), el('ul', { class: 'then' }, K.list.map(([i, h, was, is, by]) => el('li', {}, el('div', {}, icon(i, 15), el('b', {}, h), [...by].map((k) => el('i', { class: `how h-${k}`, title: L.t.how[k][1] }, K.by[k]))), el('dl', {}, el('dt', { title: K.was }, say(L, w(was))), icon('chevron', 12), el('dd', { title: K.is }, say(L, w(is))))))), note(K.n), srcLine(L.app, ['tpost_lake', 'palitra25_lake', 'ibsu_lake', 'gamma_lake', 'landsat_lake', 'sentinel_lake', 'lab_lake']));
+  return card('today', cap(L, K.t), el('p', { class: 'out ok' }, K.s), el('ul', { class: 'then' }, K.list.map(([i, h, was, is, by]) => el('li', {}, el('div', {}, icon(i, 15), el('b', {}, h), [...by].map((k) => el('i', { class: `whence h-${k}`, title: L.t.how[k][1] }, K.by[k]))), el('dl', {}, el('dt', { title: K.was }, say(L, w(was))), icon('chevron', 12), el('dd', { title: K.is }, say(L, w(is))))))), note(K.n), srcLine(L.app, ['tpost_lake', 'palitra25_lake', 'ibsu_lake', 'gamma_lake', 'landsat_lake', 'sentinel_lake', 'lab_lake']));
 }
 
 // ---- pieces with a chart
@@ -53,7 +53,7 @@ function levelCard(L) {
   return card('level', cap(L, K.t, 'm'), el('div', { class: 'lv' }, el('div', {}, big, sub), el('dl', {}, el('div', {}, el('dt', {}, K.add), el('dd', {}, add)), el('div', {}, el('dt', {}, K.shore), el('dd', {}, sh)))), s, el('div', { class: 'pre four' }, B), note(K.s));
 }
 /** Months across, years down: how much of the lake was green */
-function greenCard(L) { const t = L.t, K = t.green, M = MONTHS[L.app.s.lang], out = el('p', { class: 'sub' }, K.of(M[6], 2023, L.data.sat.green[2023][6])), tell = (e) => { const c = e.target.closest('[data-v]'); if (c) out.textContent = c.dataset.v; }; return card('green2', cap(L, K.t, 'o'), el('div', { class: 'heat', onpointerover: tell, onpointerdown: tell }, el('div', { class: 'hm' }, el('span', {}), M.map((m, i) => el('span', {}, i % 2 ? '' : m))), Object.entries(L.data.sat.green).map(([y, V]) => el('div', { class: 'hm' }, el('span', {}, y), V.map((v, i) => { const s = v == null ? `${M[i]} ${y}: ${K.none}` : K.of(M[i], y, v); return el('i', { class: v == null ? 'nil' : '', style: `--v:${v == null ? 0 : Math.sqrt(v / 100).toFixed(2)}`, title: s, 'data-v': s }); })))), out, note(`${K.s} ${K.n}`), srcLine(L.app, ['sentinel_lake'])); }
+function greenCard(L) { const t = L.t, K = t.green, M = MONTHS[L.app.s.lang], out = el('p', { class: 'sub' }, K.of(M[6], 2023, L.data.sat.green[2023][6])), tell = (e) => { const c = e.target.closest('[data-v]'); if (c) out.textContent = c.dataset.v; }; return card('green2', cap(L, K.t, 'o'), el('div', { class: 'greens', onpointerover: tell, onpointerdown: tell }, el('div', { class: 'hm' }, el('span', {}), M.map((m, i) => el('span', {}, i % 2 ? '' : m))), Object.entries(L.data.sat.green).map(([y, V]) => el('div', { class: 'hm' }, el('span', {}, y), V.map((v, i) => { const s = v == null ? `${M[i]} ${y}: ${K.none}` : K.of(M[i], y, v); return el('i', { class: v == null ? 'nil' : '', style: `--v:${v == null ? 0 : Math.sqrt(v / 100).toFixed(2)}`, title: s, 'data-v': s }); })))), out, note(`${K.s} ${K.n}`), srcLine(L.app, ['sentinel_lake'])); }
 /** One sampling point at a time, chosen here or on the map */
 function pointsCard(L) {
   const t = L.t, K = t.points, keys = ['p1', 'p2', 'p3', 'mouth', 'n1', 'n2'], box = el('div', {}), B = keys.map((k) => el('button', { type: 'button', onclick: () => L.go(k), onpointerenter: () => L.peek(k) }, K[k]));

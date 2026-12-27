@@ -4,7 +4,7 @@ import { clamp } from '../util.js';
 const FAR = 320, HEAD = 1.94; // metres from which it can be read; how high over the ground it hangs
 
 export class Speech {
-  constructor(under) { this.el = document.createElement('div'); this.el.className = 'say'; this.el.setAttribute('aria-hidden', 'true'); this.a = document.createElement('span'); this.b = document.createElement('i'); this.el.append(this.a, this.b); document.body.insertBefore(this.el, under); this.on = false; }
+  constructor(under) { this.el = document.createElement('div'); this.el.className = 'speech'; this.el.setAttribute('aria-hidden', 'true'); this.a = document.createElement('span'); this.b = document.createElement('i'); this.el.append(this.a, this.b); document.body.insertBefore(this.el, under); this.on = false; }
   /** trio: who speaks and what (trio.js); w: the world; lang: 0 Georgian, 1 English; quiet: nothing is to be shown */
   draw(trio, w, lang, quiet) {
     const q = quiet || !trio ? null : trio.said, m = q?.man, E = w.eye, z = m && (m.z ?? w.gz(m.x, m.y)), D = m ? Math.hypot(m.x - E[0], m.y - E[1], z + HEAD - E[2]) : 1e9; let at = D < FAR ? w.e.project(m.x, m.y, z + HEAD) : null; if (at && (at[0] < -60 || at[0] > w.e.W + 60 || at[1] < 0 || at[1] > w.e.H + 40)) at = null;
