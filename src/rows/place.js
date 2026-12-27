@@ -17,14 +17,17 @@ const TREES = [
 ];
 /** Ground under the great plane trees, where people walk and cars stand: no shrubs there */
 const BARE = [[-118.8, -1177, -111, -1098], [-139.5, -1072, -133, -1060]];
-/** Pay terminals on the west pavement of Khizanishvili street */
-const TERMINALS = [[-133.1, -1217.6, 0], [-133.3, -1252.5, 0]], STREETS = [-141, -1620, -2, -230], FRONT = [[-139.5, -1385, -131.9, -1166], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161]];
+/** Pay terminals on the west pavement of Khizanishvili street and the east pavement of Vekua street */
+const TERMINALS = [[-133.1, -1217.6, 0], [-133.3, -1252.5, 0], [-7.8, -1168, Math.PI], [-7.5, -1228, Math.PI], [-7.7, -1273, Math.PI], [-7.6, -1290, Math.PI]], STREETS = [-141, -1620, -2, -230], FRONT = [[-139.5, -1385, -131.9, -1166], [-12, -1360, 12, -1160], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161]];
+/** Lamps on the east pavement of Vekua street, 30 m apart, their arms over the road; on the west side there are none. LAMPED: where the lamps set by rule go */
+export const LAMPS = [[-9.5, -1323], [-9.5, -1293.2], [-9.4, -1264.3], [-9.3, -1235], [-8.7, -1204.6], [-7.9, -1173], [-7.6, -1147.2]];
+const LAMPED = [[-24, -1357, -6, -1140]];
 export const SURFACES = [['slabs', [[-131.9, -1166.6], [-133.4, -1166.6], [-136, -1181], [-136, -1249], [-138.2, -1250], [-140.2, -1275], [-140.2, -1296], [-138, -1300], [-138.2, -1358], [-139.2, -1360], [-139.2, -1385], [-134.2, -1385], [-133.8, -1319]]]];
 const PANEL = 2, inside = ([a, b, c, d], x, y) => x > a && x < c && y > b && y < d;
-/** Takes the railings and terminals set by rule out of the two streets and puts in those of the photographs */
+/** Takes the railings, terminals and lamps set by rule out of the two streets and puts in those of the photographs */
 export function kerbs(st) {
-  const B = st.bin, rail = st.furn.indexOf('rail'), pay = st.furn.indexOf('terminal'), keep = [...B.f_k.keys()].filter((i) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1], k = B.f_k[i]; return !((k === rail && inside(STREETS, x, y)) || (k === pay && FRONT.some((b) => inside(b, x, y)))); });
-  const more = TERMINALS.map(([x, y, a]) => [x, y, a, pay, 17]), h = B.f_h[B.f_k.indexOf(rail)] || 0;
+  const B = st.bin, rail = st.furn.indexOf('rail'), pay = st.furn.indexOf('terminal'), lamp = st.furn.indexOf('lamp'), keep = [...B.f_k.keys()].filter((i) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1], k = B.f_k[i]; return !((k === rail && inside(STREETS, x, y)) || (k === pay && FRONT.some((b) => inside(b, x, y))) || (k === lamp && LAMPED.some((b) => inside(b, x, y)))); });
+  const more = [...TERMINALS.map(([x, y, a]) => [x, y, a, pay, 17]), ...LAMPS.map(([x, y]) => [x, y, Math.PI, lamp, 95])], h = B.f_h[B.f_k.indexOf(rail)] || 0;
   for (const [x0, y0, x1, y1] of RAILS) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / PANEL), a = Math.atan2(y1 - y0, x1 - x0); for (let i = 0; i < n; i++) more.push([x0 + ((x1 - x0) * i * PANEL) / L, y0 + ((y1 - y0) * i * PANEL) / L, a, rail, h]); }
   st.f_xy = Float32Array.from([...keep.flatMap((i) => [st.f_xy[i * 2], st.f_xy[i * 2 + 1]]), ...more.flatMap((m) => [m[0], m[1]])]); st.f_a = Float32Array.from([...keep.map((i) => st.f_a[i]), ...more.map((m) => m[2])]);
   B.f_k = B.f_k.constructor.from([...keep.map((i) => B.f_k[i]), ...more.map((m) => m[3])]); B.f_h = B.f_h.constructor.from([...keep.map((i) => B.f_h[i]), ...more.map((m) => m[4])]); return st;

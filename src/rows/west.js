@@ -2,28 +2,13 @@
 // Fronts measured on street photographs of June 2024 (KartaView, CC BY-SA 4.0) as in white.js. Back walls and roofs are assumed. Boards carry the names
 // seen there in plain letters; telephone numbers, prices, people and characters are left out, the pictures on the pink wall of the stairs are free drawings.
 // Axes of every building: x along the street from its south corner, y into the building, heights above the sea of the map.
-import { FORMS, Row, S } from './kit.js';
+import { FORMS, S } from './kit.js';
+import { badge, hall, leaf, opener, plate, round, tooth } from './parts.js';
 import { WEST } from './sheet.js';
 import { C, film, led, rates } from './signs.js';
 
 const GREY = '#b4b6b5', LIGHT = '#c4c6c5', DARK = '#2b2d30', ROOF = '#8d8a84', RENDER = '#b3aa9c', PVC = '#e6e6e2', ZERO = 30;
-const start = (ground) => { const k = new Row((u, v) => ground(u, v) + ZERO, WEST); k.from(0, 0, -ZERO); return k; };
-/** Back, sides and roof of a hall L wide and D deep; low: down to where; windows in the back wall */
-function hall(k, L, D, low, top, { col = RENDER, m = S.plaster, sill = top - 2.9, north = true, south = true, edge = 0.25 } = {}) {
-  const W = []; for (let x = 1.4; x + 1.9 < L; x += 3.4) W.push([x, sill, x + 1.8, sill + 1.5]); k.wall([L, D], [0, D]); k.holed(0, low, L, top, W, 0, 0.16, col, m); for (const [a, b, c, d] of W) k.glaze(a, b, c, d, 0.16, 2, 1, PVC, S.glass);
-  if (north) { k.wall([L, 0], [L, D]); k.sheet(0, low, D, top, 0, col, m); } if (south) { k.wall([0, D], [0, 0]); k.sheet(0, low, D, top, 0, col, m); } k.at(); const t = top - edge, R = [[0, 0.2], [L, 0.2], [L, D], [0, D]]; k.flat(R, t, ROOF, S.roof);
-  if (edge > 0.06) { k.box(0, D - 0.22, t, L, D - 0.001, top, col, S.plaster, 'db'); k.box(0.001, 0.2, t, 0.22, D - 0.22, top, col, S.plaster, 'dl'); k.box(L - 0.22, 0.2, t, L - 0.001, D - 0.22, top, col, S.plaster, 'dr'); }
-}
-const leaf = (k, a, z0, b, z1, o, y = 0) => k.board(a, z0, b, z1, y - 0.03, { ...o, d: 0.01 });
-/** A tooth cut out of a board that stands out from the wall, with names on it */
-function tooth(k, x, z0, z1, reach, t, { col = '#e9e8e4', gap = 0.12, y = 0 } = {}) {
-  const p = [...k.o], h = z1 - z0, O = [[0.3, 0], [0.42, 0.34], [0.5, 0.4], [0.58, 0.34], [0.72, 0], [0.82, 0.08], [0.88, 0.45], [1, 0.72], [0.93, 0.94], [0.72, 1], [0.5, 0.93], [0.28, 1], [0.07, 0.94], [0, 0.72], [0.12, 0.45], [0.18, 0.08]].map(([a, b]) => [a * reach, z0 + b * h]);
-  for (const s of [1, -1]) { s > 0 ? k.at0(p, x, y - gap - reach, Math.PI / 2) : k.at0(p, x, y - gap, -Math.PI / 2); k.plate(O, 0, 0.06, col, S.metal); if (t) k.board(reach * 0.14, z0 + h * 0.5, reach * 0.86, z0 + h * 0.93, -0.064, { g: col, d: 0.004, t }); } k.o = p; k.box(x - 0.02, y - gap - 0.05, z0 + h * 0.75, x + 0.02, y, z0 + h * 0.78, '#2b2d2f', S.metal);
-}
-/** A flat tooth on a wall */
-const badge = (k, x, z, w, h, y, col = '#e9e8e4') => k.plate([[0.3, 0], [0.42, 0.34], [0.5, 0.4], [0.58, 0.34], [0.72, 0], [0.84, 0.1], [0.88, 0.45], [1, 0.72], [0.93, 0.94], [0.72, 1], [0.5, 0.93], [0.28, 1], [0.07, 0.94], [0, 0.72], [0.12, 0.45], [0.16, 0.1]].map(([a, b]) => [x + a * w, z + b * h]), y, 0.08, col, S.metal);
-const plate = (k, x, z, no, y = 0) => k.board(x - 0.25, z - 0.14, x + 0.25, z + 0.14, y, { g: '#3d7fc2', d: 0.03, t: [[no, 0.28, 0.2, 0.44, 0.6, '#f0f3f5']] });
-const round = (k, x, z, r, y, d, o) => { const P = Array.from({ length: 24 }, (_, i) => [x + Math.cos(i * 0.2618) * r, z + Math.sin(i * 0.2618) * r]); k.plate(P, y, d, o.rim ?? o.g, S.metal); if (o.draw || o.t) k.board(x - r * 0.7, z - r * 0.7, x + r * 0.7, z + r * 0.7, y - d - 0.004, { ...o, d: 0.004 }); };
+const start = opener(WEST, ZERO);
 
 /** Number 26 to 28: pawnshops under grey panels with small deep windows */
 export function pawnhouse(ground) {

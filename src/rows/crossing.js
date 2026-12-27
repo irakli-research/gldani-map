@@ -3,13 +3,13 @@
 // Fronts measured on street photographs of June 2024 (KartaView, CC BY-SA 4.0) as in white.js; backs, roofs and what the photographs do not show are assumed.
 // Boards carry names in plain letters; prices, percentages, telephone numbers, people and film characters are left out.
 // Axes of every building: x along its street front, left to right, y into the building, heights above the sea of the map.
-import { Row, S } from './kit.js';
+import { S } from './kit.js';
+import { leaf, opener } from './parts.js';
 import { CROSSING } from './sheet.js';
 import { rates } from './signs.js';
 
 const ZERO = 35, ROOF = '#8d8a84', RENDER = '#b3aa9c', PVC = '#e6e6e2', WOOD = '#96694a', VIOLET = '#8a4a9a', PURPLE = '#4a2f52', INK = '#1f1f24', GREEN = '#3f9a35';
-const start = (ground) => { const k = new Row((u, v) => ground(u, v) + ZERO, CROSSING); k.from(0, 0, -ZERO); return k; };
-const leaf = (k, a, z0, b, z1, o, y = 0) => k.board(a, z0, b, z1, y - 0.03, { ...o, d: 0.01 });
+const start = opener(CROSSING, ZERO);
 const ringed = (k, x, z, r, y, d, text) => { const P = (q) => Array.from({ length: 28 }, (_, i) => [x + Math.cos(i * 0.2244) * q, z + Math.sin(i * 0.2244) * q]); k.plate(P(r), y, d, VIOLET, S.metal); k.poly(P(r * 0.66), y - d - 0.006, '#dddce0', S.metal); k.poly(P(r * 0.6), y - d - 0.01, INK, S.metal); k.board(x - r * 0.42, z - r * 0.16, x + r * 0.42, z + r * 0.16, y - d - 0.014, { g: INK, d: 0.004, t: [[text, 0.06, 0.1, 0.88, 0.8, '#e6e4e8']] }); };
 
 /** The corner: a credit office on Khizanishvili street, fins with a black band round the corner, a kiosk, toys, a narrow tower of yellow glass */

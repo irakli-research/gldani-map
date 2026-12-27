@@ -10,10 +10,14 @@ BUILT = {1247791909: 12, 1343570509: 11}
 BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 64959540: 9, 292573628: 9, 292573640: 9, 292677722: 9, 293014461: 9, 293014465: 9, 377885349: 9, 377885350: 9, 377885361: 9, 377885362: 9,
           476042082: 9, 476042083: 16, 476042086: 16, 482731960: 5, 482731961: 5, 482731962: 5, 482731963: 5, 836413560: 9, 836413561: 9, 836413564: 9, 836413569: 9, 836413571: 9, 836413572: 9, 836413575: 9, 1061630094: 9, 1213808183: 9, 64941800: 16}
 KNOWN = {292695074, 292695076, 64941800}
-# Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise
-FLOORS = {1073291700: 11, 188462635: 16, 190556207: 5, 1342982960: 10}
+# Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
+FLOORS = {1073291700: 11, 188462635: 16, 190556207: 5, 1342982960: 10, 1073350048: (5, 18.8), 1073350050: (5, 20.0)}
 # Lake shores that OpenStreetMap draws over the path beside them: from which corner to which, and the water's edge on satellite pictures between the two
 SHORE = {'პატარა ტბა': ((-246.1, 860.8), (-436.2, 813.6), [(-272, 834.5), (-286, 820.5), (-297, 813.5), (-318, 812), (-345, 811.5), (-372, 812.5), (-400, 814), (-420, 814.5)])}
+
+def storeys(way):
+    """Storeys and, where it was worked out, the height in metres of a building in FLOORS"""
+    f = FLOORS[way]; return f if isinstance(f, tuple) else (f, None)
 
 def shore(name, ring):
     if name not in SHORE: return ring
@@ -28,7 +32,7 @@ EDGE = {587717099: dict(kind=7, floors=2, h=16.0, src=7), 1071336223: dict(kind=
         1062295690: dict(kind=7), 1351917867: dict(kind=7, floors=4)}
 SPAN = dict(x=-6.0, y=-384.2, a=0.0, z=59.8)                                    # the building that crosses both avenues: three parts, one set of axes (src/bridge/form.js)
 ROW = dict(x=-40.0, y=-1500.0, a=0.0, z=20.0)
-WHITE = dict(x=-133.4, y=-1247.2, a=1.5708, z=34.0, src=7)                    # the white building opposite the shopping centre Eurasia: two parts, one set of axes (src/rows/white.js)
+WHITE = dict(x=-133.4, y=-1247.2, a=1.5708, z=34.5, src=7)                    # the white building opposite the shopping centre Eurasia: two parts, one set of axes (src/rows/white.js)
 LOMISI = dict(x=-100.45, y=-315.55, a=-1.0555, z=63.5)  # the church beside Khizanishvili street and its bell tower share one set of axes (src/solo/church.js)
 OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors=2, year=2026),
        187776667: dict(SPAN, form='dkd', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']), 187776659: dict(SPAN, form='dkdwest', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']),
@@ -47,11 +51,16 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
        1073291673: dict(form='ramp', x=-115.7, y=-1297.95, a=0.0, z=31.45, h=3.3, floors=1, src=7), 1073291677: dict(form='louvre', x=-114.4, y=-1302.1, a=-1.5708, z=31.3, h=2.6, floors=1, src=7),  # way out of the car park under the mall, slatted hut beside it
        # west side of Khizanishvili street opposite the malls (src/rows): outlines of the map data, fronts measured on street photographs whose cameras were worked out
        1073291694: dict(WHITE, form='whitesouth', h=12.0, floors=3), 1073291695: dict(WHITE, form='whitenorth', h=16.2, floors=4),
-       **{way: dict(form=form, x=x, y=y, a=1.5708, z=30.0, h=h, floors=floors, src=7) for way, form, x, y, h, floors in (
+       # z: 30 or 35 m and what the heights of the cameras were off the ground of the map there, so that doors stand on the pavement
+       **{way: dict(form=form, x=x, y=y, a=1.5708, z={'pawnhouse': 30.3, 'brownhouse': 30.2, 'longhouse': 30.15}.get(form, 30.0), h=h, floors=floors, src=7) for way, form, x, y, h, floors in (
            (377885358, 'pawnhouse', -137.3, -1273.3, 11.0, 2), (1346061301, 'brownhouse', -139.7, -1297.3, 9.1, 2), (1073291697, 'longhouse', -137.3, -1335.4, 9.8, 2), (1073291696, 'salons', -137.4, -1359.0, 8.6, 2), (377885363, 'branch', -138.4, -1381.0, 5.6, 2))},
-       **{way: dict(form=form, x=x, y=y, a=a, z=35.0, h=h, floors=floors, src=7) for way, form, x, y, a, h, floors in (
+       **{way: dict(form=form, x=x, y=y, a=a, z=35.45 if y < -1155 else 35.0, h=h, floors=floors, src=7) for way, form, x, y, a, h, floors in (
            (377885351, 'corner', -133.2, -1181.3, 1.5708, 10.9, 3), (1073291691, 'purple', -143.8, -1162.7, 3.1416, 9.2, 2), (1073291692, 'orange', -154.4, -1161.0, 3.1416, 7.3, 1), (1346061302, 'lowshop', -134.0, -1191.7, 1.5708, 3.7, 1),
            (1342983122, 'onehall', -133.5, -1124.7, 1.5708, 13.8, 2), (1066980485, 'oneround', -133.5, -1141.3, 1.5708, 7.2, 1), (1342983121, 'stripes', -139.3, -1098.7, 1.5708, 17.4, 4), (1342983115, 'oldshed', -135.7, -1080.1, 1.5708, 8.9, 1))},
+       # east side of Vekua street; z: what the heights of the cameras were off the ground of the map there, so that every shop stands on its pavement
+       **{way: dict(form=form, x=x, y=y, a=-1.5708, z=z, h=h, floors=floors, src=7) for way, form, x, y, z, h, floors in (
+           (1073350070, 'bowcorner', -6.0, -1164.5, 31.3, 15.8, 4), (1073350069, 'dentist', -6.0, -1175.2, 31.45, 12.8, 3), (1073350068, 'burnt', -6.1, -1185.0, 31.5, 16.4, 3), (1073350067, 'blackfront', -5.3, -1202.5, 31.4, 11.7, 2), (1073350051, 'bays', -5.3, -1225.9, 31.0, 12.3, 3),
+           (1073350052, 'lowshops', -5.2, -1275.0, 30.5, 7.1, 2), (1073350053, 'tealcorner', -4.9, -1295.5, 30.25, 7.8, 2), (1073350054, 'bentrow', -4.1, -1303.7, 30.0, 7.3, 2), (1073350055, 'clinic', -1.8, -1338.6, 29.85, 5.8, 2))},
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 RING = {1343882037: [(205.4, 1042.2), (220.5, 1060.6), (211.8, 1068.8), (198.8, 1057.9), (160.1, 1056.9), (160.2, 1040.8)]}

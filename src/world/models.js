@@ -6,7 +6,7 @@ export function bellows(L = 1.35, W = 2.4, H = 2.95) { const k = new Kit(), xs =
 
 const STEEL = '#1d1f21', CONC = '#a5a39c';
 export const FURNITURE = {
-  lamp95: () => lampPost(9.5, 1.9), lamp8: () => lampPost(8, 1.6), lamp65: () => lampPost(6.5, 1.1), lamp36: () => new Kit().pole(0, 0, 0, 0.5, 0.09, 0.07, 8, '#141516', M.pole).pole(0, 0, 0.5, 3.3, 0.05, 0.04, 8, '#141516', M.pole).pole(0, 0, 3.3, 3.42, 0.16, 0.19, 10, '#141516', M.pole).pole(0, 0, 3.42, 3.62, 0.15, 0.15, 10, '#fff6e2', M.lamp).pole(0, 0, 3.62, 3.7, 0.21, 0.05, 10, '#141516', M.pole),
+  lamp95: () => mainLamp(8.2, 2.3), lamp8: () => lampPost(8, 1.6), lamp65: () => lampPost(6.5, 1.1), lamp36: () => new Kit().pole(0, 0, 0, 0.5, 0.09, 0.07, 8, '#141516', M.pole).pole(0, 0, 0.5, 3.3, 0.05, 0.04, 8, '#141516', M.pole).pole(0, 0, 3.3, 3.42, 0.16, 0.19, 10, '#141516', M.pole).pole(0, 0, 3.42, 3.62, 0.15, 0.15, 10, '#fff6e2', M.lamp).pole(0, 0, 3.62, 3.7, 0.21, 0.05, 10, '#141516', M.pole),
   bollard: () => new Kit().pole(0, 0, 0, 0.78, 0.055, 0.055, 8, '#0f4a34', M.pole).pole(0, 0, 0.6, 0.7, 0.058, 0.058, 8, '#e6e8e4', M.metal).pole(0, 0, 0.36, 0.46, 0.058, 0.058, 8, '#e6e8e4', M.metal).pole(0, 0, 0.78, 0.81, 0.055, 0.02, 8, '#0f4a34', M.pole).pole(0, 0, 0, 0.05, 0.11, 0.1, 8, '#1a1a1a', M.rubber),
   bin: () => new Kit().pole(0, 0, 0, 0.85, 0.22, 0.24, 10, '#3b4a40', M.pole).pole(0, 0, 0.85, 0.9, 0.26, 0.18, 10, '#26302a', M.pole),
   dumpster: () => { const k = new Kit(); for (const y of [-1.55, 0, 1.55]) { k.box(-0.52, y - 0.68, 0.18, 0.52, y + 0.68, 1.15, '#858783', M.pole); k.box(-0.56, y - 0.72, 1.15, 0.56, y + 0.72, 1.24, '#6b6e6c', M.pole); for (const x of [-0.42, 0.42]) for (const e of [-0.55, 0.55]) k.box(x - 0.06, y + e - 0.05, 0, x + 0.06, y + e + 0.05, 0.18, '#111', M.rubber); } return k; },
@@ -35,10 +35,10 @@ export const FURNITURE = {
     k.box(-1.42, -2, 2.5, 1.4, 2, 2.66, D, M.pole); k.box(-0.9, 1.85, 0.2, -0.1, 1.87, 2.2, '#8f9698', M.paint).box(-0.22, 1.87, 1.1, -0.16, 1.9, 1.24, D, M.metal); k.box(-1.6, -0.5, 1.55, -1.28, 0.35, 2.1, '#e6e6e2', M.paint).box(-1.61, -0.4, 1.62, -1.6, 0.1, 2.03, '#33383a', M.pole); return k;
   },
 };
-function lampPost(h, arm) { return h > 9 ? mainLamp(h, arm) : bentLamp(h, arm); }
-/** The pole of the main streets: stepped foot, thick shaft with a collar, thinner top, an arm on a small bracket and a flat lamp */
+const lampPost = (h, arm) => bentLamp(h, arm);
+/** The pole of the main streets: stepped foot, thick shaft with a collar, thinner top, an arm on a small bracket and a flat lamp. Height, collar and arm measured on several street photographs of the same poles */
 function mainLamp(h, arm) {
-  const k = new Kit(), C = '#17181a', q = (z, r) => [z, r], P = [q(0, 0.2), q(0.07, 0.2), q(0.09, 0.185), q(0.16, 0.18), q(0.2, 0.155), q(0.31, 0.15), q(0.36, 0.125), q(0.48, 0.118), q(0.52, 0.098), q(0.9, 0.094), q(6.74, 0.082), q(6.76, 0.112), q(6.80, 0.122), q(6.90, 0.122), q(6.95, 0.105), q(6.98, 0.074), q(h + 0.02, 0.068), q(h + 0.03, 0.076), q(h + 0.09, 0.074), q(h + 0.13, 0.045), q(h + 0.14, 0.002)];
+  const k = new Kit(), C = '#17181a', q = (z, r) => [z, r], P = [q(0, 0.2), q(0.07, 0.2), q(0.09, 0.185), q(0.16, 0.18), q(0.2, 0.155), q(0.31, 0.15), q(0.36, 0.125), q(0.48, 0.118), q(0.52, 0.098), q(0.9, 0.094), q(5.4, 0.082), q(5.42, 0.112), q(5.46, 0.122), q(5.56, 0.122), q(5.61, 0.105), q(5.64, 0.074), q(h + 0.02, 0.068), q(h + 0.03, 0.076), q(h + 0.09, 0.074), q(h + 0.13, 0.045), q(h + 0.14, 0.002)];
   k.tube(P.map(([z]) => [0, 0, z]), (t) => P[Math.round(t * (P.length - 1))][1], 14, C, M.pole); const n = 8, z0 = h - 0.52, A = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [0.05 + t * (arm - 0.05), 0, z0 + 0.44 * (1 - (1 - t) ** 1.7)]; }); k.tube(A, (t) => 0.038 - 0.008 * t, 8, C, M.pole); const e = A[3]; k.tube([[0.09, 0, z0 + 0.34], [e[0], 0, e[2] + 0.03]], 0.012, 5, C, M.pole).tube([[0.09, 0, z0 + 0.03], [0.09, 0, z0 + 0.34]], 0.012, 5, C, M.pole);
   k.box(arm - 0.08, -0.05, h - 0.12, arm + 0.12, 0.05, h - 0.03, C, M.pole); k.box(arm + 0.08, -0.13, h - 0.10, arm + 0.62, 0.13, h - 0.03, C, M.pole); for (let i = 0; i < 5; i++) k.box(arm + 0.16 + i * 0.08, -0.11, h - 0.03, arm + 0.175 + i * 0.08, 0.11, h - 0.01, C, M.pole); k.quad([arm + 0.13, -0.11, h - 0.104], [arm + 0.13, 0.11, h - 0.104], [arm + 0.58, 0.11, h - 0.104], [arm + 0.58, -0.11, h - 0.104], '#fff4dc', M.lamp, undefined, [0, 0, -1]); return k;
 }

@@ -1,17 +1,23 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { ROWS } from '../src/rows/index.js'; import { RAILS, avenue, kerbs } from '../src/rows/place.js'; import { CROSSING, WEST, WHITE } from '../src/rows/sheet.js'; import { LOOKS } from '../src/world/looks.js'; import { clear } from '../src/solo/place.js';
+import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { ROWS } from '../src/rows/index.js'; import { RAILS, avenue, kerbs } from '../src/rows/place.js'; import { CROSSING, EAST, WEST, WHITE } from '../src/rows/sheet.js'; import { MALLS } from '../src/mall/index.js'; import { VEKUA } from '../src/vekua/index.js'; import { SOLO } from '../src/solo/index.js'; import { LOOKS } from '../src/world/looks.js'; import { clear } from '../src/solo/place.js';
 
 const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = buildBuildings(d, json('blocks')), own = Object.fromEntries(Object.keys(ROWS).map((f) => [f, model.list.find((q) => q.model?.form === f)]));
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
 
+/** Metres that lamp boards, umbrellas and kiosks stand before these buildings */
+const FRONT = { blackfront: 5, bays: 5, bentrow: 7, clinic: 8 };
 for (const f of Object.keys(ROWS)) test(`${f}: a whole shape on its footprint, as high as the data say`, () => {
   const b = own[f]; assert.ok(b); assert.equal(LOOKS[b.osm], undefined, 'a front by rule would hide the model'); const m = b.model, { k } = ROWS[f].make((u, v) => { const [x, y] = from(m, u, v); return d.ground(x, y) - m.z; });
   for (const a of [k.p, k.n, k.u]) assert.ok(a.every(Number.isFinite)); assert.ok(k.v > 200 && k.v < 65536 && k.i.length % 3 === 0 && k.i.every((i) => i < k.v));
   const R = b.rings[0].map(([x, y]) => to(m, x, y)), U = R.map((p) => p[0]), V = R.map((p) => p[1]), at = (e) => Array.from({ length: k.p.length / 3 }, (_, i) => k.p[i * 3 + e]), tall = Math.max(...at(2)); assert.ok(Math.abs(b.top - m.z - tall) < 2.6, `${b.top - m.z} and ${tall}`);
   let hi = 0; for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) hi = Math.max(hi, ROWS[f].top(Math.min(...U) + ((Math.max(...U) - Math.min(...U)) * i) / 40, Math.min(...V) + ((Math.max(...V) - Math.min(...V)) * j) / 40)); assert.ok(Math.abs(hi - tall) < 2.6, `${hi} and ${tall}`);
-  const X = at(0), Y = at(1); assert.ok(Math.min(...X) > Math.min(...U) - 9 && Math.max(...X) < Math.max(...U) + 8 && Math.min(...Y) > Math.min(...V) - 4 && Math.max(...Y) < Math.max(...V) + 4, `${[Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)].map((v) => v.toFixed(1))} on ${[Math.min(...U), Math.max(...U), Math.min(...V), Math.max(...V)].map((v) => v.toFixed(1))}`);
+  const X = at(0), Y = at(1); assert.ok(Math.min(...X) > Math.min(...U) - 9 && Math.max(...X) < Math.max(...U) + 8 && Math.min(...Y) > Math.min(...V) - (FRONT[f] ?? 4) && Math.max(...Y) < Math.max(...V) + 4, `${[Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)].map((v) => v.toFixed(1))} on ${[Math.min(...U), Math.max(...U), Math.min(...V), Math.max(...V)].map((v) => v.toFixed(1))}`);
 });
-test('the boards find room on their sheets', () => { for (const p of [WHITE, WEST, CROSSING]) assert.ok(p.used > 0.1 && p.used <= 1, `${p.used}`); });
+test('no other building has a form of the same name', () => { for (const f of Object.keys(ROWS)) for (const o of [MALLS, VEKUA, SOLO]) assert.ok(!(f in o), f); });
+test('the boards find room on their sheets, and every one can be painted', () => {
+  globalThis.Path2D ??= class {}; const g = new Proxy({}, { get: (_, k) => k === 'measureText' ? (t) => ({ actualBoundingBoxAscent: 70, actualBoundingBoxDescent: 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 60 * t.length }) : () => ({ addColorStop() {} }), set: () => true });
+  for (const p of [WHITE, WEST, CROSSING, EAST]) { assert.ok(p.used > 0.1 && p.used <= 1, `${p.used}`); p.paint(() => ({ getContext: () => g }), 0.5); }
+});
 test('railings stand where the photographs have them, trees and posts keep out of the buildings', () => {
   const rail = st.furn.indexOf('rail'), B = st.bin; let n = 0; for (let i = 0; i < B.f_k.length; i++) if (B.f_k[i] === rail) n += RAILS.some(([a, b, c, e]) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1]; return Math.abs(x - (a + ((c - a) * (y - b)) / (e - b))) < 0.05 && y > b - 0.1 && y < e + 0.1; });
   const sum = RAILS.reduce((s, [a, b, c, e]) => s + Math.hypot(c - a, e - b), 0); assert.ok(Math.abs(n * 2 - sum) < RAILS.length * 2, `${n * 2} m of ${sum}`);

@@ -8,7 +8,7 @@ test('the Christmas lights are up from 15 December to 31 January, Tbilisi time',
 test('the angel is sound, hangs clear of the ground and points its trumpet over the road', () => {
   let last = Infinity; for (const lod of [0, 1, 2]) {
     const { p } = angel(lod); assert.ok(p.length > 0); let z0 = 99, z1 = -99, x1 = -99; for (let i = 0; i < p.length; i += 3) { assert.ok(Number.isFinite(p[i] + p[i + 1] + p[i + 2])); z0 = Math.min(z0, p[i + 2]); z1 = Math.max(z1, p[i + 2]); x1 = Math.max(x1, p[i]); }
-    assert.ok(z0 > 4 && z1 < 7.2 && x1 > 1.5 && x1 < 2.4, `${lod}: ${z0} ${z1} ${x1}`); assert.ok(p.length < last); last = p.length;
+    assert.ok(z0 > 3.2 && z1 < 5.7 && x1 > 1.3 && x1 < 2.4, `${lod}: ${z0} ${z1} ${x1}`); assert.ok(p.length < last); last = p.length;
   }
 });
 test('angels hang on the main street only, not inside the microdistricts', async () => {

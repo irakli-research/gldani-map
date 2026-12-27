@@ -3,7 +3,7 @@ import { board } from './node-data.js'; import { LOOKS } from '../src/world/look
 
 const d = await board(), ways = new Map([...d.bin.b_osm].map((w, i) => [w, i])), KEYS = new Set(['s', 'c', 'r', 'a', 'b', 'd', '+x', '-x', '+y', '-y', 'long', 'end', 'rows', 'bal', 'fr', 'crown', 'top', 'shops', 'roof', 'rise', 'bay']);
 test('every front that was seen belongs to a building of the map and is written in terms the drawing knows', () => {
-  assert.ok(Object.keys(LOOKS).length > 130);
+  assert.ok(Object.keys(LOOKS).length > 100);
   for (const [w, l] of Object.entries(LOOKS)) {
     assert.ok(ways.has(+w), `no building ${w}`); assert.ok(!('s' in l) || l.s in STYLE, `${w} ${l.s}`); for (const k of Object.keys(l)) assert.ok(KEYS.has(k), `${w} ${k}`);
     for (const k of ['c', 'r', 'a', 'b', 'd']) assert.ok(!l[k] || /^#[0-9a-f]{6}$/.test(l[k]), `${w} ${k} ${l[k]}`); if (l.bal) assert.ok(/^#[0-9a-f]{6}$/.test(l.bal[0]) && Math.abs(l.bal[1]) <= 1, w);

@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter as gf, maximum_filter, map_coordinates
 from common import *
 import heights as H, terrain as T
 from match import CARS, follow, graph
-from models import BLOCKS, BUILT, FLOORS, KNOWN, OWN, RING, SHAPE, entry, footprint, height, shore
+from models import BLOCKS, BUILT, FLOORS, KNOWN, OWN, RING, SHAPE, entry, footprint, height, shore, storeys
 
 t0 = time.time(); OUT = os.path.join(HERE, '..', 'public', 'data')
 allj, relj = load('all'), load('rel'); STAMP = allj['osm3s']['timestamp_osm_base']
@@ -48,8 +48,9 @@ for i, (e, t, p, d, k) in enumerate(B):
     try: tag = float(re.match(r'[\d.]+', t.get('height', ''))[0])
     except TypeError: tag = None
     if e['id'] in BLOCKS: L, src = BLOCKS[e['id']], 6 if e['id'] in KNOWN else 2
-    if e['id'] in FLOORS: L, src, tag = FLOORS[e['id']], 7, None
-    h = tag or height(k, L); own = OWN.get(e['id'])
+    told_h = None
+    if e['id'] in FLOORS: L, told_h = storeys(e['id']); src, tag = 7, None
+    h = tag or told_h or height(k, L); own = OWN.get(e['id'])
     if tag: src = 1
     if own: h, L, src = own['h'], own['floors'], own.get('src', 4)
     if e['id'] in EDGE: m = EDGE[e['id']]; k, L, src = m.get('kind', k), m.get('floors', L), m.get('src', src); h = m.get('h') or height(k, L)
