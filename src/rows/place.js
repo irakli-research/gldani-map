@@ -1,0 +1,37 @@
+// The pavement in front of the rows of shops, and the railings on the kerbs of the two avenues, read off street photographs of June 2024 (KartaView,
+// CC BY-SA 4.0) that were laid flat on the plane of the kerb. Elsewhere in the district the railings stand by rule.
+import { KIND, join } from '../banks/plants.js';
+/** Where railings stand along Khizanishvili and Vekua streets: [x0, y0, x1, y1]; between the runs there is none */
+export const RAILS = [
+  // Khizanishvili street, west and east kerb
+  [-134.05, -1384, -133.95, -1331], [-133.75, -1319, -131.75, -1166], [-125.4, -1478, -122.75, -1388.5], [-122.65, -1384, -122.55, -1373], [-121.6, -1283, -120.5, -1182.5], [-120.3, -1163, -118.05, -1031],
+  // Vekua street, west and east kerb
+  [-40.2, -1444, -31, -1424], [-23.55, -1383, -22.6, -1352], [-22.1, -1341, -21.9, -1331], [-21.4, -1310, -21.35, -1303], [-21.35, -1299, -21.2, -1287.5], [-21, -1277, -19.8, -1166], [-19.7, -1160, -19.5, -1145], [-19.3, -1126, -19, -1104], [-18.85, -1087, -18.8, -1081],
+  [-11.6, -1379, -10.7, -1338], [-10.15, -1303, -8.3, -1168], [-8.1, -1145, -7.15, -1062], [-6.85, -1038, -6.05, -908],
+];
+/** Trees along both pavements whose trunks two or more photographs show, so that their places could be worked out: [x, y, kind in banks/plants.js, height] */
+const TREES = [
+  [-115.3, -1099.6, 'B', 17], [-115, -1119.2, 'B', 18.5], [-115.6, -1124.7, 'B', 9], [-116.2, -1143, 'B', 18], [-115.9, -1162, 'B', 17.5], [-117, -1174.7, 'B', 13],
+  [-142.4, -1147, 'B', 24], [-150, -1141.2, 'B', 23], [-151.5, -1149.5, 'B', 21], [-156, -1126, 'N', 13], [-139.4, -1188.2, 'N', 11.5], [-150.4, -1181.5, 'N', 21], [-158.5, -1371, 'N', 12], [-152.4, -1321, 'N', 14],
+  [-134.2, -1064.6, 'C', 7], [-136.1, -1068.2, 'C', 8.5], [-138.4, -1069.6, 'C', 8], [-137.4, -1065.2, 'C', 11], [-136, -1061.6, 'C', 11], [-138.6, -1060.6, 'N', 12], [-140.8, -1064.6, 'N', 14], [-147.5, -1073.5, 'B', 18], [-151, -1066, 'B', 17],
+];
+/** Ground under the great plane trees, where people walk and cars stand: no shrubs there */
+const BARE = [[-118.8, -1177, -111, -1098], [-139.5, -1072, -133, -1060]];
+/** Pay terminals on the west pavement of Khizanishvili street */
+const TERMINALS = [[-133.1, -1217.6, 0], [-133.3, -1252.5, 0]], STREETS = [-141, -1620, -2, -230], FRONT = [[-139.5, -1385, -131.9, -1166], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161]];
+export const SURFACES = [['slabs', [[-131.9, -1166.6], [-133.4, -1166.6], [-136, -1181], [-136, -1249], [-138.2, -1250], [-140.2, -1275], [-140.2, -1296], [-138, -1300], [-138.2, -1358], [-139.2, -1360], [-139.2, -1385], [-134.2, -1385], [-133.8, -1319]]]];
+const PANEL = 2, inside = ([a, b, c, d], x, y) => x > a && x < c && y > b && y < d;
+/** Takes the railings and terminals set by rule out of the two streets and puts in those of the photographs */
+export function kerbs(st) {
+  const B = st.bin, rail = st.furn.indexOf('rail'), pay = st.furn.indexOf('terminal'), keep = [...B.f_k.keys()].filter((i) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1], k = B.f_k[i]; return !((k === rail && inside(STREETS, x, y)) || (k === pay && FRONT.some((b) => inside(b, x, y)))); });
+  const more = TERMINALS.map(([x, y, a]) => [x, y, a, pay, 17]), h = B.f_h[B.f_k.indexOf(rail)] || 0;
+  for (const [x0, y0, x1, y1] of RAILS) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / PANEL), a = Math.atan2(y1 - y0, x1 - x0); for (let i = 0; i < n; i++) more.push([x0 + ((x1 - x0) * i * PANEL) / L, y0 + ((y1 - y0) * i * PANEL) / L, a, rail, h]); }
+  st.f_xy = Float32Array.from([...keep.flatMap((i) => [st.f_xy[i * 2], st.f_xy[i * 2 + 1]]), ...more.flatMap((m) => [m[0], m[1]])]); st.f_a = Float32Array.from([...keep.map((i) => st.f_a[i]), ...more.map((m) => m[2])]);
+  B.f_k = B.f_k.constructor.from([...keep.map((i) => B.f_k[i]), ...more.map((m) => m[3])]); B.f_h = B.f_h.constructor.from([...keep.map((i) => B.f_h[i]), ...more.map((m) => m[4])]); return st;
+}
+/** Plants those trees and clears the shrubs that stood there by rule */
+export function avenue(st) {
+  const B = st.bin; for (let i = 0; i < B.v_k.length; i++) { const x = st.v_xy[i * 2], y = st.v_xy[i * 2 + 1]; if (BARE.some((b) => inside(b, x, y)) || TREES.some((t) => Math.hypot(t[0] - x, t[1] - y) < 2.5)) B.v_h[i] = 0; }
+  const add = TREES.map(([x, y, k, h]) => [x, y, KIND[k][0], (h / KIND[k][2]) * 10, (h * KIND[k][1] * 10) / 1.22]); st.v_xy = join(st.v_xy, add.flatMap((v) => [v[0], v[1]]));
+  for (const [key, i] of [['v_k', 2], ['v_h', 3], ['v_r', 4]]) B[key] = join(B[key], add.map((v) => Math.round(v[i]))); return st;
+}

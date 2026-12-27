@@ -5,7 +5,7 @@ import { pip } from '../data.js';
 import { BANKS, ROW, foot, share } from './place.js';
 
 /** Letters for the kinds of world/trees.js: [number there, share of the height that the crown is wide to one side, factor by which that file makes this kind taller] */
-const KIND = { B: [0, 0.36, 1.5], P: [1, 0.13, 1.25], N: [2, 0.3, 1.5], C: [3, 0.11, 1.6], S: [5, 0.62, 1], E: [6, 0.5, 1], L: [7, 0.42, 1.2], D: [8, 0.33, 1] };
+export const KIND = { B: [0, 0.36, 1.5], P: [1, 0.13, 1.25], N: [2, 0.3, 1.5], C: [3, 0.11, 1.6], S: [5, 0.62, 1], E: [6, 0.5, 1], L: [7, 0.42, 1.2], D: [8, 0.33, 1] };
 /** Stretches: line of the foot, y from and to, metres behind the foot from and to, metres between trees, kinds as often as they are named, height from and to */
 export const GROVES = [
   ['west', -1062, -1040, 3, 12, 4.4, 'CCN', 6, 10], ['west', -1038, -958, 2, 17, 4.3, 'BBBBBBN', 9, 14],
@@ -24,7 +24,7 @@ const ROWS = [[[-101.5, -256.4], [-60.5, -255.8], 2.5, 9, 13], [[-59.6, -258.5],
 /** Rows of three large bins on wheels in front of the walls: line of the foot, y */
 const BINS = [['west', -258], ['west', -491], ['west', -787], ['west', -871], ['west', -998], ['east', -744], ['east', -608], ['east', -533]];
 
-const join = (a, b) => { const o = new a.constructor(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
+export const join = (a, b) => { const o = new a.constructor(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
 /** Trees of the groves as [x, y, kind, height, radius], in metres; free(x, y, r): may something as wide as r stand there? */
 export function trees(free) {
   const o = SINGLE.map(([x, y, k, h]) => [x, y, k, h]); GROVES.forEach(([at, y0, y1, t0, t1, gap, kinds, h0, h1], q) => {

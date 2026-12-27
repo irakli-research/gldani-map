@@ -8,7 +8,7 @@ import { clamp, smooth } from '../util.js';
 export const ROW = 2.5;
 /** Foot of the walls at the back of the pavements, [y, x], and to which side the ground rises */
 const FOOT = {
-  west: { s: -1, line: [[-1062.5, -132.9], [-930, -131.9], [-780, -130.1], [-740, -130.1], [-670, -130.4], [-640, -130.4], [-570, -129.5], [-420, -127.4], [-380, -126.8], [-340, -125.6], [-300, -125.9], [-262.5, -126.5], [-245, -125.2], [-222.5, -120.8], [-200, -111.2], [-165, -95.4], [-150, -88.5]] },
+  west: { s: -1, line: [[-1080, -133], [-1062.5, -132.9], [-930, -131.9], [-780, -130.1], [-740, -130.1], [-670, -130.4], [-640, -130.4], [-570, -129.5], [-420, -127.4], [-380, -126.8], [-340, -125.6], [-300, -125.9], [-262.5, -126.5], [-245, -125.2], [-222.5, -120.8], [-200, -111.2], [-165, -95.4], [-150, -88.5]] },
   inner: { s: 1, line: [[-880, -113.6], [-780, -111.5], [-760, -111.8], [-650, -112.6], [-575, -111.4], [-530, -109.3], [-260, -105.7]] },
   east: { s: 1, line: [[-1130, -5.2], [-920, -3.4], [-860, -2.4], [-800, -1.8], [-670, 3.1], [-650, 4.1], [-440, 3.3], [-400, 2.7], [-350, 3], [-290, 1.6]] },
   middle: { s: -1, line: [[-760, -20.1], [-700, -17.9], [-650, -16.4], [-400, -15], [-290, -16]] },
@@ -16,7 +16,7 @@ const FOOT = {
 /** at: the line of its foot; y: from, to; ends: metres over which it rises at both ends; wall: height of the wall, up: of the slope above it, run: how far the slope reaches back,
  *  back: where the raised ground begins to sink again and where it has met the map's own heights; stairs: where flights lead up; cut: [from, to, depth] of a place dug into the slope at the height of the street; dry: how yellow the grass is in summer */
 export const BANKS = [
-  { at: 'west', y: [-1062.5, -957.5], ends: [5, 5], wall: 1, up: 3.6, run: 13, stairs: [-1021, -971] },
+  { at: 'west', y: [-1080, -957.5], ends: [2.5, 5], wall: 1, up: 3.6, run: 13, stairs: [-1021, -971] },
   { at: 'west', y: [-882.5, -670], ends: [14, 4], wall: 1.2, up: 3.8, run: 12, stairs: [-831, -774.7], cut: [[-862.5, -842.5, 12]] },
   { at: 'west', y: [-650, -572.5], ends: [5, 3], wall: 1.1, up: 3.4, run: 11, stairs: [-576] },
   { at: 'west', y: [-527.5, -420], ends: [7, 3], wall: 1, up: 3.4, run: 11, stairs: [-477.4] },
@@ -57,6 +57,6 @@ export function shape(z, bin, { nx, ny, x0, y0, D }) {
   });
   const ground = (x, y) => { const i = clamp((x - x0) / D, 0, nx - 1.001) | 0, j = clamp((y - y0) / D, 0, ny - 1.001) | 0, q = on[j * nx + i] - 1; if (q < 0) return mix(z, x, y); const b = BANKS[q], r = row(y), t = (x - foot(b, y)) * b.s; return height(q, r, x, y, t <= 0 || t < has(q, r).deep); };
   // buildings stand on the new ground
-  for (let i = 0, r = 0, k = 0; i < bin.b_rings.length; i++) { const n = bin.b_rn[r], x = bin.b_xy[k * 2] / 10, y = bin.b_xy[k * 2 + 1] / 10; if (BANKS.some((b) => y > b.y[0] - 90 && y < b.y[1] + 90 && Math.abs(x - foot(b, y)) < b.back[1] + 90)) { let sum = 0, low = 1e9; for (let e = 0; e < n; e++) { const p = bin.b_xy[(k + e) * 2] / 10, c = bin.b_xy[(k + e) * 2 + 1] / 10, h = ground(p, c) - nat(p, c); sum += h / n; low = Math.min(low, h); } bin.b_base[i] += Math.round(low * 10); bin.b_top[i] += Math.round(sum * 10); } for (let e = 0; e < bin.b_rings[i]; e++) k += bin.b_rn[r++]; }
+  for (let i = 0, r = 0, k = 0; i < bin.b_rings.length; i++) { const n = bin.b_rn[r], x = bin.b_xy[k * 2] / 10, y = bin.b_xy[k * 2 + 1] / 10; if (BANKS.some((b) => y > b.y[0] - 90 && y < b.y[1] + 90 && Math.abs(x - foot(b, y)) < b.back[1] + 90)) { let sum = 0, low = 1e9; for (let e = 0; e < n; e++) { const p = bin.b_xy[(k + e) * 2] / 10, c = bin.b_xy[(k + e) * 2 + 1] / 10, h = ground(p, c) - nat(p, c); sum += h / n; low = Math.min(low, h); } bin.b_base[i] += Math.round(low * 10); if (bin.b_roof[i] !== 4) bin.b_top[i] += Math.round(sum * 10); } for (let e = 0; e < bin.b_rings[i]; e++) k += bin.b_rn[r++]; }
   return { flat, on, ground, height, has, row, nat, z, grid: { nx, ny, x0, y0, D } };
 }

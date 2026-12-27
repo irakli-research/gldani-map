@@ -14,6 +14,7 @@ import { LIP, PIT } from '../under/place.js';
 import { covered } from '../vekua/ground.js';
 import { LINES, SURFACES as BLOCK } from '../vekua/place.js';
 import { SURFACES as SOLO } from '../solo/place.js';
+import { SURFACES as ROWS } from '../rows/place.js';
 import { earth } from '../banks/form.js';
 import { BANKS, foot } from '../banks/place.js';
 import { onMain } from './festive.js';
@@ -94,7 +95,7 @@ export class Ground {
     const by = Object.fromEntries(st.surf.map((n) => [n, []])); { const B = st.bin; let q = 0, v = 0; for (let i = 0; i < B.s_c.length; i++) { const name = st.surf[B.s_c[i]], rings = []; for (let j = 0; j < B.s_r[i]; j++, q++) { const o = []; for (let n = 0; n < B.s_rn[q]; n++, v++) o.push([st.s_xy[v * 2], st.s_xy[v * 2 + 1]]); rings.push(o); } by[name].push({ rings, col: lin(SURF[name][0]), a: SURF[name][1] }); } }
     const hard = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, `in vec4 vC; in vec2 vP; layout(location=0) out vec4 o; void main(){ float n = texture(uNoise,vP*.017).r, m = texture(uNoise,vP*.083+.3).g; vec3 c = vC.rgb*(.86+.28*n)*(.94+.12*m); if (vC.a < .1) { float q = texture(uNoise,vP*.006+.7).a; c *= .93+.12*smoothstep(.2,.5,q); } o = vec4(c, vC.a); }`, {}, { blending: THREE.NoBlending });
     // the ground of the shopping centre, the college and the swimming pool lies under the pavements of the two avenues
-    const own = () => { const look = { asphalt: [...SURF.parking, hard], slabs: ['#a39e95', SURF.sidewalk[1], hard], concrete: ['#aaa69c', 0.465, hard], grass: ['#66733f', 0.95, area] }; for (const [k, ring] of [...BLOCK, ...SOLO]) { const [col, al, mat] = look[k]; add(fill([{ rings: [ring], col: lin(col), a: al }]), mat); } };
+    const own = () => { const look = { asphalt: [...SURF.parking, hard], slabs: ['#a39e95', SURF.sidewalk[1], hard], concrete: ['#aaa69c', 0.465, hard], grass: ['#66733f', 0.95, area] }; for (const [k, ring] of [...BLOCK, ...SOLO, ...ROWS]) { const [col, al, mat] = look[k]; add(fill([{ rings: [ring], col: lin(col), a: al }]), mat); } };
     for (const n of ['dirt', 'trail', 'walk', 'parking', 'service', 'sidewalk', 'road', 'buslane', 'cycle']) { if (n === 'sidewalk') own(); if (by[n].length) add(fill(by[n]), hard); }
     add(fill([{ rings: [SQUARE], col: lin(SURF.service[0]), a: SURF.service[1] }]), hard); // the square round the traffic circle
     { const h = Object.values(d.models || {}).find((m) => m.form === 'aframe'); if (h) for (const [ring, col, a] of EARTH) add(fill([{ rings: [ring.map(([x, y]) => [h.x + x * Math.cos(h.a) - y * Math.sin(h.a), h.y + x * Math.sin(h.a) + y * Math.cos(h.a)])], col: lin(col), a }]), hard); }

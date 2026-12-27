@@ -31,20 +31,8 @@ export const LOOKS = {
   1073296878: { s: 'modern', c: '#b7b7b4', a: '#e4e2dc', long: 'b1 w0 b1 x0', end: 'x0 b1 x0', bal: ['#e9e8e3', 1], fr: 'white', rows: [[1, 1, 'r0 r0 w0']], top: 'plain' },
   1073291700: { s: 'modern', c: '#d9d7d2', a: '#ae685c', b: '#a5a6a5', d: '#d5c4a1', '+x': 'b1 w0 b1 x0', '-x': 'b1 w0 w2 b1', '+y': 'x2', '-y': 'x2', bal: ['#e4e2dc', 0.95], fr: 'white', rows: [[1, 2, 'T3', '+x']], top: 'plain' },
   878896615: { s: 'modern', c: '#dedcd6', a: '#ae685c', b: '#a3a6a8', long: 'b1 x0 w1 b1 w2 w0', end: 'x0', bal: ['#e6e4de', 0.9], fr: 'white', top: 'plain' }, // no. 4
-  377885363: { s: 'paint', c: '#d6d0c3', a: '#874039', long: 'r0 r0 x0', crown: 1 },
-  1073291696: { s: 'clad', c: '#aeb1b3', '+x': 'T0 T0 x0 T0', fr: 'dark' },
-  1073291697: { s: 'clad', c: '#b4b7b9', '+x': 'r0 r0 r0 x0', fr: 'white' },
   377885354: { s: 'castle', c: '#cbb490', a: '#77533a', b: '#ab8b66', long: 'w5 g5 w5', end: 'w5 x5 w5', bal: ['#d8ccb4', 0.3], top: 'plain' }, // no. 48
-  1346061301: { s: 'paint', c: '#c5b291', a: '#3a322b', b: '#953d37', '+x': 'u1 r1 r1', fr: 'brown' },
   377885355: { s: 'castle', c: '#dcd5c2', a: '#60989e', b: '#ddd2ad', long: 'x6 w1 s6 w1', end: 'w1 x1 s1 w1', bal: ['#cfd8d2', 0.4], crown: 8, top: 'plain' }, // no. 50
-  377885358: { s: 'clad', c: '#b3b6b9', '+x': 'x0 w0 x0 T0 x0 w0', fr: 'dark' },
-  1073291694: { s: 'paint', c: '#dad6cc', '+x': 'r0 r0 r0 x0', fr: 'white' },
-  1073291695: { s: 'paint', c: '#dedad0', '+x': 'r0 r0 r0 x0', fr: 'white' },
-  377885351: { s: 'paint', c: '#8b8378', a: '#325599', b: '#4a4540', '+x': 'r0', rows: [[0, 0, 'h1', '+x'], [2, 2, 'u2', '+x']], fr: 'brown' },
-  1073291691: { s: 'brick', c: '#8d4f40', long: 'r0 r0 x0', fr: 'brown' },
-  1066980485: { s: 'paint', c: '#e0d6c0', a: '#6bab4b', long: 'c0 x1 c0', end: 'c0 x1' },
-  1342983122: { s: 'paint', c: '#dbd0b8', a: '#6bab4b', long: 'x0', end: 'x0', rows: [[0, 0, 'h1 h1 x0']], roof: 'gable', rise: 2.8, r: '#c6cacc', shops: false },
-  1342983121: { s: 'paint', c: '#dcdad4', a: '#34363a', b: '#a5a6a4', '+x': 'u1 c0 c0', '+y': 'x2', '-y': 'x2', fr: 'dark' },
   1344369877: { s: 'plaster', c: '#b9b3a6', a: '#b34e79', b: '#3e7aa7', d: '#764836', '+x': 'h1 h2 h0 h3 h0', shops: false },
   1344369880: { s: 'plaster', c: '#8f8c84', long: 'x0 s0 x0', end: 'x0' },
   293014467: { s: 'stone', c: '#d9cdb2', a: '#82a5c0', long: 'T0 x0 T0 c1', end: 'c1 c1 x0', fr: 'white' },

@@ -1,6 +1,7 @@
 // Shop fronts as solids. Local axes: x along the wall, the street at -y, z up from the shop's floor.
 import { Kit } from '../world/kit.js';
 import { hash } from '../util.js';
+import { brand } from './brands.js';
 
 /** Material codes of these models */
 export const S = { frame: 1, clad: 2, sign: 3, glass: 4, step: 5, awning: 6, lamp: 7, cross: 8, fruit: 9, board: 10, steel: 11, tile: 12, wood: 13, leaf: 14 };
@@ -16,8 +17,8 @@ const pick = (a, h) => a[Math.min(a.length - 1, Math.floor(h * a.length))];
 
 /** Measures of one front, shared by its solid, its drawing and the shader */
 export function measure(f) {
-  const r = (k) => hash(Math.round(f.seed * 1e6) + k * 977), H = f.top - f.z, sh = Math.min(Math.max(H * 0.19, 0.46), 0.7), zs = H - sh, inner = f.w - 0.3, n = Math.max(1, Math.round(inner / 1.42)), bw = inner / n, door = n === 1 ? 0 : Math.min(n - 1, Math.floor(r(1) * n)), stall = r(2) < 0.45 && n > 1 ? 0.34 : 0.06, [ground, ink] = pick(SIGNS[f.look], r(3)), kind = r(4) < 0.5 ? 0 : r(4) < 0.82 ? 1 : 2;
-  return { r, H, sh, zs, inner, n, bw, door, dx: -inner / 2 + (door + 0.5) * bw, stall, ground, ink, kind, awning: f.look === 7 ? r(5) < 0.7 : f.look === 3 ? r(5) < 0.45 : f.look === 0 || f.p.cat === 'flowers' ? r(5) < 0.3 : false, frame: pick(FRAMES, r(6)), clad: pick(CLAD, r(7)), shutter: r(8) < 0.5 && f.w < 6.5 && f.look !== 5 };
+  const r = (k) => hash(Math.round(f.seed * 1e6) + k * 977), H = f.top - f.z, sh = Math.min(Math.max(H * 0.19, 0.46), 0.7), zs = H - sh, inner = f.w - 0.3, n = Math.max(1, Math.round(inner / 1.42)), bw = inner / n, door = n === 1 ? 0 : Math.min(n - 1, Math.floor(r(1) * n)), stall = r(2) < 0.45 && n > 1 ? 0.34 : 0.06, known = brand(f.p), [ground, ink, frame] = known ?? pick(SIGNS[f.look], r(3)), kind = known ? 0 : r(4) < 0.5 ? 0 : r(4) < 0.82 ? 1 : 2;
+  return { r, H, sh, zs, inner, n, bw, door, dx: -inner / 2 + (door + 0.5) * bw, stall, ground, ink, kind, awning: f.look === 7 ? r(5) < 0.7 : f.look === 3 ? r(5) < 0.45 : f.look === 0 || f.p.cat === 'flowers' ? r(5) < 0.3 : false, frame: frame ?? pick(FRAMES, r(6)), clad: pick(CLAD, r(7)), shutter: r(8) < 0.5 && f.w < 6.5 && f.look !== 5 };
 }
 const ball = (k, x, y, z, r, col, m, sq = 1) => { const N = 7, Q = 4, ids = []; for (let i = 0; i <= Q; i++) for (let j = 0; j <= N; j++) { const a = (i / Q) * Math.PI, b = (j / N) * 6.28319, n = [Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b), Math.cos(a)]; ids.push(k.vert([x + n[0] * r, y + n[1] * r, z + n[2] * r * sq], n, col, m)); } for (let i = 0; i < Q; i++) for (let j = 0; j < N; j++) { const a = ids[i * (N + 1) + j], b = ids[i * (N + 1) + j + 1], c = ids[(i + 1) * (N + 1) + j], d = ids[(i + 1) * (N + 1) + j + 1]; k.i.push(a, c, d, a, d, b); } };
 

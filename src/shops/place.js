@@ -1,5 +1,6 @@
 // Finds a wall for every shop, pharmacy, cafe and bank on the map: the front goes where the place is mapped, on the nearest
 // outer wall, between the stair doors. Nothing is invented: a front exists only where a place is known.
+import { HUNG } from '../rows/index.js';
 import { clamp, hash } from '../util.js';
 
 /** Looks: how a front and its window are furnished */
@@ -21,7 +22,7 @@ export function placeShops(places, model, ground) {
   for (const p of places) {
     const T = TRADE[p.cat]; if (!T || p.pos_c === 'mall' || (p.level && Number(p.level) !== 0)) continue; let best = null;
     for (const b of around(p.x, p.y)) {
-      if (b.model || b.kind === 11 || b.kind === 12 || b.kind === 6) continue; const R = b.rings[0];
+      if (b.model || HUNG[b.osm] || b.kind === 11 || b.kind === 12 || b.kind === 6) continue; const R = b.rings[0];
       for (let i = 0; i < R.length; i++) {
         const a = R[i], e = R[(i + 1) % R.length], dx = e[0] - a[0], dy = e[1] - a[1], L = Math.hypot(dx, dy); if (L < MIN + 0.4) continue; const t = clamp(((p.x - a[0]) * dx + (p.y - a[1]) * dy) / (L * L)), d = Math.hypot(p.x - a[0] - dx * t, p.y - a[1] - dy * t); if (d > REACH) continue;
         const nx = dy / L, ny = -dx / L, mx = a[0] + dx * t + nx * 1.6, my = a[1] + dy * t + ny * 1.6, shut = model.grid.at(mx, my) ? 14 : 0, c = d + shut + (L < 4 ? 2 : 0); if (!best || c < best.c) best = { c, b, i, L, u: t * L, a, dx: dx / L, dy: dy / L, shut };
