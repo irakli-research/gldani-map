@@ -6,7 +6,7 @@ export function bellows(L = 1.35, W = 2.4, H = 2.95) { const k = new Kit(), xs =
 
 const STEEL = '#1d1f21', CONC = '#a5a39c';
 export const FURNITURE = {
-  lamp95: () => mainLamp(8.2, 2.3), lamp8: () => lampPost(8, 1.6), lamp65: () => lampPost(6.5, 1.1), lamp36: () => new Kit().pole(0, 0, 0, 0.5, 0.09, 0.07, 8, '#141516', M.pole).pole(0, 0, 0.5, 3.3, 0.05, 0.04, 8, '#141516', M.pole).pole(0, 0, 3.3, 3.42, 0.16, 0.19, 10, '#141516', M.pole).pole(0, 0, 3.42, 3.62, 0.15, 0.15, 10, '#fff6e2', M.lamp).pole(0, 0, 3.62, 3.7, 0.21, 0.05, 10, '#141516', M.pole),
+  lamp95: () => mainLamp(8.2, 2.3), lamp8: () => lampPost(8, 1.6), lamp65: () => lampPost(6.5, 1.1), post84: () => concretePost(), lamp36: () => new Kit().pole(0, 0, 0, 0.5, 0.09, 0.07, 8, '#141516', M.pole).pole(0, 0, 0.5, 3.3, 0.05, 0.04, 8, '#141516', M.pole).pole(0, 0, 3.3, 3.42, 0.16, 0.19, 10, '#141516', M.pole).pole(0, 0, 3.42, 3.62, 0.15, 0.15, 10, '#fff6e2', M.lamp).pole(0, 0, 3.62, 3.7, 0.21, 0.05, 10, '#141516', M.pole),
   // thick post of green plastic, grey with dust below its cap, with two waists for the reflecting bands, as between the market halls and the petrol station on Khizanishvili street
   bollard: () => { const G = '#1f6152', D = '#575d56', R = '#8b8d84'; return new Kit().pole(0, 0, 0, 0.1, 0.112, 0.112, 12, D, M.rubber).pole(0, 0, 0.1, 0.34, 0.1, 0.1, 12, D, M.rubber).pole(0, 0, 0.34, 0.47, 0.088, 0.088, 12, R, M.paint).pole(0, 0, 0.47, 0.58, 0.1, 0.1, 12, '#47594f', M.rubber).pole(0, 0, 0.58, 0.68, 0.088, 0.088, 12, R, M.paint).pole(0, 0, 0.68, 0.8, 0.1, 0.1, 12, G, M.rubber).pole(0, 0, 0.8, 0.82, 0.1, 0.07, 12, G, M.rubber); },
   // ball of cast iron on a flat foot, as they stand on the kerbs of Khizanishvili street
@@ -45,7 +45,14 @@ function mainLamp(h, arm) {
   k.box(arm - 0.08, -0.05, h - 0.12, arm + 0.12, 0.05, h - 0.03, C, M.pole); k.box(arm + 0.08, -0.13, h - 0.10, arm + 0.62, 0.13, h - 0.03, C, M.pole); for (let i = 0; i < 5; i++) k.box(arm + 0.16 + i * 0.08, -0.11, h - 0.03, arm + 0.175 + i * 0.08, 0.11, h - 0.01, C, M.pole); k.quad([arm + 0.13, -0.11, h - 0.104], [arm + 0.13, 0.11, h - 0.104], [arm + 0.58, 0.11, h - 0.104], [arm + 0.58, -0.11, h - 0.104], '#fff4dc', M.lamp, undefined, [0, 0, -1]); return k;
 }
 function bentLamp(h, arm) { const k = new Kit(), C = '#131415', pts = [], n = 7; for (let i = 0; i <= n; i++) { const t = i / n; pts.push([arm * (1 - Math.cos(t * 1.5708)), 0, h - 1.25 + 1.2 * Math.sin(t * 1.5708)]); } k.pole(0, 0, 0, 0.9, 0.12, 0.1, 8, C, M.pole).pole(0, 0, 0.9, h - 1.25, 0.075, 0.055, 8, C, M.pole).tube(pts, (t) => 0.05 - 0.018 * t, 7, C, M.pole); k.box(arm - 0.05, -0.12, h - 0.09, arm + 0.62, 0.12, h + 0.02, C, M.pole); k.quad([arm + 0.02, -0.1, h - 0.095], [arm + 0.02, 0.1, h - 0.095], [arm + 0.58, 0.1, h - 0.095], [arm + 0.58, -0.1, h - 0.095], '#fff4dc', M.lamp, undefined, [0, 0, -1]); return k; }
-export const farLamp = (h, arm) => new Kit().pole(0, 0, 0, h - 0.6, 0.09, 0.06, 3, '#131415', M.pole).tube([[0, 0, h - 0.6], [arm + 0.5, 0, h]], 0.04, 3, '#131415', M.pole).box(arm, -0.1, h - 0.1, arm + 0.55, 0.1, h, '#fff4dc', M.lamp, 'u');
+/** A post of the streets between the blocks after car photographs: tapered concrete with collars and hanging cables, a bent steel pipe on top, an oval lamp */
+function concretePost() {
+  const k = new Kit(), C = '#8f897d', I = '#5c5f60', top = 7.45; k.pole(0, 0, -0.3, top, 0.15, 0.088, 9, C, M.pole); for (const z of [2.55, 6.6, 6.95]) { const r = 0.158 - (z / top) * 0.06; k.pole(0, 0, z, z + 0.05, r, r, 9, '#4d4f4f', M.pole); }
+  k.tube([[0, 0, top - 0.45], [0, 0, top + 0.5], [0.09, 0, top + 0.78], [0.32, 0, top + 0.98], [0.72, 0, top + 1.1]], 0.032, 7, I, M.pole); k.box(-0.06, -0.3, top - 0.35, 0.06, 0.3, top - 0.29, I, M.pole); for (const y of [-0.26, 0.26]) k.pole(0, y, top - 0.29, top - 0.17, 0.03, 0.025, 6, '#3b3d3e', M.pole);
+  k.tube([[0.68, 0, top + 1.09], [0.8, 0, top + 1.13], [1, 0, top + 1.15], [1.2, 0, top + 1.14], [1.34, 0, top + 1.12]], (t) => 0.03 + 0.1 * Math.sin(Math.min(t * 1.15, 1) * 2.4), 8, '#8b8f90', M.pole); k.quad([0.86, -0.085, top + 1.035], [0.86, 0.085, top + 1.035], [1.28, 0.085, top + 1.05], [1.28, -0.085, top + 1.05], '#fff4dc', M.lamp, undefined, [0, 0, -1]);
+  k.box(-0.13, -0.27, 1.5, 0.13, -0.12, 1.95, '#a4a7a6', M.pole); k.tube([[0.02, -0.15, 1.95], [0.03, -0.15, 4], [0.01, -0.12, 6.9]], 0.014, 4, '#1f2021', M.pole); return k;
+}
+export const farLamp = (h, arm, col = '#131415') => new Kit().pole(0, 0, 0, h - 0.6, 0.09, 0.06, 3, col, M.pole).tube([[0, 0, h - 0.6], [arm + 0.5, 0, h]], 0.04, 3, col, M.pole).box(arm, -0.1, h - 0.1, arm + 0.55, 0.1, h, '#fff4dc', M.lamp, 'u');
 
 /** Cash and pay machines after street photographs; the screen looks along +x. `form` is one of FORMS in machines.js */
 export function machine(form) {

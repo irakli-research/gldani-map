@@ -18,7 +18,7 @@ OUT = os.path.join(HERE, '..', 'public', 'data')
 CARS = {'service', 'residential', 'living_street', 'tertiary', 'secondary', 'primary', 'unclassified'}
 STAIR, MARGIN = 15.5, 1.8
 SKIP = {1343570518, 1343570473}                  # an unfinished frame; a block whose entrance is part of its own model
-SEEN = {188511475: [(-366.4, 42.7)]}             # doors seen on street photographs (KartaView contributors, CC BY-SA 4.0): the nearest one of the rule stands there
+SEEN = {188511475: [(-366.4, 42.7)], 1342982814: [(-412.2, -70.8)], 1342982815: [(-444.6, -70.6)], 1213785769: [(-424.1, 16)], 188511474: [(-446.7, -18.4), (-444.4, -32.5)]}  # doors seen on street photographs (KartaView contributors; Mapillary, mapilarria; CC BY-SA 4.0): the nearest one of the rule stands there
 WAYS = dict(I=1, II=2, III=3, IV=4, V=5, VI=6, VII=7, VIII=8, IX=9, X=10, XI=11, XII=12)
 
 def corners(R, tol=6):

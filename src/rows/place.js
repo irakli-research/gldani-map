@@ -52,14 +52,20 @@ function gone(st, boxes) {
   const B = st.bin, keep = [], xy = []; for (let i = 0, v = 0; i < B.w_n.length; v += B.w_n[i++]) { const P = Array.from(st.w_xy.subarray(v * 2, (v + B.w_n[i]) * 2)); if (boxes.some((b) => P.every((_, j) => j % 2 || inside(b, P[j], P[j + 1])))) continue; keep.push(i); for (const q of P) xy.push(q); }
   st.w_xy = Float32Array.from(xy); for (const k of ['w_k', 'w_n']) B[k] = B[k].constructor.from(keep.map((i) => B[k][i]));
 }
+/** Takes out the painted middle lines of the streets that have none on the photographs */
+function unlined(st, boxes) {
+  const B = st.bin, kerb = st.lines.indexOf('kerb'), xy = [], keep = []; for (let i = 0, v = 0; i < B.l_n.length; v += B.l_n[i++]) { const P = Array.from(st.l_xy.subarray(v * 2, (v + B.l_n[i]) * 2)); if (B.l_k[i] !== kerb && boxes.some((b) => P.every((_, j) => j % 2 || inside(b, P[j], P[j + 1])))) continue; keep.push(i); for (const q of P) xy.push(q); }
+  st.l_xy = Float32Array.from(xy); for (const k of ['l_k', 'l_n']) B[k] = B[k].constructor.from(keep.map((i) => B[k][i]));
+}
 /** Takes the railings, terminals and lamps set by rule out of the two streets and puts in the railings and lamps of the photographs */
 export function kerbs(st) {
   const B = st.bin, rail = st.furn.indexOf('rail'), pay = st.furn.indexOf('terminal'), lamp = st.furn.indexOf('lamp'), ball = st.furn.indexOf('ball') + 1 ? st.furn.indexOf('ball') : st.furn.push('ball') - 1, keep = [...B.f_k.keys()].filter((i) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1], k = B.f_k[i]; return !((k === rail && (inside(STREETS, x, y) || [...HILL.OPEN, ...KETS.OPEN, ...TEMKA.OPEN, ...CREST.OPEN].some((b) => inside(b, x, y)))) || (k === pay && FRONT.some((b) => inside(b, x, y))) || (k === st.furn.indexOf('dumpster') && [...JABIDZE.BARE, ...HILL.BARE, ...KETS.BARE, ...CREST.BARE].some((b) => inside(b, x, y))) || (k === lamp && LAMPED.some((b) => inside(b, x, y)))); });
-  const more = [...LAMPS.map(([x, y, a = Math.PI]) => [x, y, a, lamp, 95]), ...BINS.map(([x, y, a]) => [x, y, a, st.furn.indexOf('dumpster'), 12]), ...BALLS.map(([x, y]) => [x, y, 0, ball, 4])], h = B.f_h[B.f_k.indexOf(rail)] || 0;
+  const more = [...LAMPS.map(([x, y, a = Math.PI, h = 95]) => [x, y, a, lamp, h]), ...BINS.map(([x, y, a]) => [x, y, a, st.furn.indexOf('dumpster'), 12]), ...BALLS.map(([x, y]) => [x, y, 0, ball, 4])], h = B.f_h[B.f_k.indexOf(rail)] || 0;
   for (const [x0, y0, x1, y1] of RAILS) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / PANEL), a = Math.atan2(y1 - y0, x1 - x0); for (let i = 0; i < n; i++) more.push([x0 + ((x1 - x0) * i * PANEL) / L, y0 + ((y1 - y0) * i * PANEL) / L, a, rail, h]); }
   st.f_xy = Float32Array.from([...keep.flatMap((i) => [st.f_xy[i * 2], st.f_xy[i * 2 + 1]]), ...more.flatMap((m) => [m[0], m[1]])]); st.f_a = Float32Array.from([...keep.map((i) => st.f_a[i]), ...more.map((m) => m[2])]);
   B.f_k = B.f_k.constructor.from([...keep.map((i) => B.f_k[i]), ...more.map((m) => m[3])]); B.f_h = B.f_h.constructor.from([...keep.map((i) => B.f_h[i]), ...more.map((m) => m[4])]);
   gone(st, [...HILL.AWAY, ...KETS.AWAY, ...TEMKA.AWAY, ...CREST.AWAY]); for (let i = 0, v = 0; i < B.w_n.length; v += B.w_n[i++]) { const n = B.w_n[i], w = st.w_xy, on = (j) => JABIDZE.GONE.find((b) => inside(b, w[j * 2], w[j * 2 + 1])); for (const [a, b] of [[v, v + 1], [v + n - 1, v + n - 2]]) if (on(a) && on(a) === on(b)) { w[a * 2] = w[b * 2]; w[a * 2 + 1] = w[b * 2 + 1]; } } // the first or last length of a wall
+  unlined(st, TEMKA.UNLINED); const own = [...st.c_a.keys()].filter((i) => !TEMKA.CLEAR.some((b) => inside(b, st.c_xy[i * 2], st.c_xy[i * 2 + 1]))); st.c_xy = own.flatMap((i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); st.c_a = own.map((i) => st.c_a[i]);
   st.c_xy = Float32Array.from([...st.c_xy, ...CARS.flatMap((c) => [c[0], c[1]])]); st.c_a = Float32Array.from([...st.c_a, ...CARS.map((c) => c[2])]); return st;
 }
 /** Plants those trees and clears the shrubs that stood there by rule */

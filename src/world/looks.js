@@ -175,4 +175,17 @@ export const LOOKS = {
   1343570420: { s: 'paint', c: '#d8d6cf', long: 'x0 w0 x0', end: 'w0 x0', fr: 'white', top: 'plain', shops: false },
   1343570421: { s: 'paint', c: '#c9c1b0', long: 'x0 w0 x0', end: 'x0', fr: 'white', top: 'plain', shops: false },
   1345760215: { s: 'garage', c: '#7c5142', r: '#7f8c98' },
+  // Khergiani and Moreti streets in the 4th microdistrict
+  1342982816: { s: 'modern', c: '#e0d3b8', a: '#86625b', '+x': '=b0 b1 w0 s0 b0 s1 b0 b0 v1 b0 b0 w0', '-x': '=b0 x0 b0 b0 x0 b0 b0 x0 b0 b0 v1 x1', '+y': 'w0 b0 w0 w0 b0', '-y': 'b0 w0 v1 w0 b0', bal: ['#55585a', -0.98], shops: false, fr: 'dark', top: 'plain' },
+  1342982812: { s: 'modern', c: '#cdb98a', '-x': 'b0 x0 w0 b0 x0', long: 'b0 w0 w0 b0', end: 'w0 b0 w0', rows: [[0, 0, 'x0', '-x']], bal: ['#3a3c3e', -0.9], shops: false, top: 'plain' },
+  1342982814: { s: 'modern', c: '#b9afa0', '+x': 'W0 x0', '-x': 'w0 b0 w0', '+y': 'b0 w0', '-y': 'w0 x0 w0', bal: ['#cfc6b4', 0.7], shops: false, fr: 'white', top: 'plain' },
+  1342982815: { s: 'modern', c: '#b9afa0', '-x': 'b0 w0 b0', '+x': 'w0 b0', '+y': 'w0 b0 w0', '-y': 's0 x0 x0 x0', bal: ['#cfc6b4', 0.7], shops: false, fr: 'white', top: 'plain' },
+  1213785769: { s: 'modern', c: '#dedbd5', a: '#a98a7b', b: '#b9bcc0', '-x': 'w1 b0 b0 x1 w0', '+y': 'x1 w0 w1 w0 x1', '+x': 'w1 b0 w0', '-y': 'x2', rows: [[0, 0, 'x2 s2 x2', '+y']], bal: ['#232527', -0.95], shops: false, fr: 'dark', top: 'plain' },
+  1342982881: { s: 'modern', c: '#d9d8d4', a: '#a58273', b: '#a9adb0', '-x': 'x1 b1 x1 b1 x1 b1', '+x': 'x1 b0 w0 x1 b0', '+y': 'w0 b0 w0 x1', '-y': 'x0 x0 x2 s2 x2 x2 x2', bal: ['#232527', -0.95], shops: false, fr: 'dark', top: 'plain' },
+  1343481659: { s: 'unfinished', c: '#c4b395', long: 'b0', end: 'b0', bal: ['#d3c4a6', 1], shops: false, top: 'plain' }, // a tower in building in June 2024
+  188511474: { s: 'lattice', c: '#d9c9b4', '-x': '=x0 w0 w0 w0 t0 w0 b0 b0 w0 x0', '-y': 'x0 s0 x0 x0', '+y': 'x0 s0 x0' },
+  188511475: { s: 'white', c: '#d6c7b5', a: '#b9a895', '-x': '=b0 x0 b0', long: 'w0 b0 w0 w0 b0 w0', bal: ['#b9aa98', 0.75] },
+  184877844: { s: 'white', c: '#cbb9a6', a: '#aa9b8d', '-x': 'x1 s0 x1 x0', '+y': 'w0 s0 w0 w0 w0 x1', '-y': 'w0 b0 w0 b0 s0 w0', bal: ['#c2b3a2', 0.75], top: 'crown' },
+  293014948: { s: 'white', c: '#b3a995', a: '#5f9a98', b: '#a0634f', long: 'w0 b0 w0 b0 w0 w0', bal: ['#a39c8d', 0.6] },
+  293014949: { s: 'white', c: '#cfc2a8', long: 'w0 w0 b0 w0 s0 w0', bal: ['#c9bda4', 0.7], top: 'crown' },
 };

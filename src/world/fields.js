@@ -26,7 +26,7 @@ export class Fields {
   /** Light of the street lamps, those under the bridge (warmth above 2: no shadows, as they hang below what the height map holds), the lamps over the entrances and the shop windows, as it falls on every place: its sum, where it comes from, its warmth. Buildings throw shadows in it. */
   lamps(st, porches, shops, list, more) {
     const { W, H, e } = this, B = st.bin, L = st.furn.indexOf('lamp'), P = [], K = []; const put = (x, y, z, R, k, warm, nx = 0, ny = 0) => { P.push(x, y, z, R); K.push(k, warm, nx, ny); };
-    for (let i = 0; i < B.f_k.length; i++) { if (B.f_k[i] !== L) continue; const c = B.f_h[i] / 10, main = c > 9, h = main ? 8.2 : c, arm = main ? 2.6 : h > 5 ? 1.75 : 0, q = hash(i * 7 + 3), x = st.f_xy[i * 2] + Math.cos(st.f_a[i]) * arm, y = st.f_xy[i * 2 + 1] + Math.sin(st.f_a[i]) * arm; put(x, y, h, c * 3.6, h > 5 ? 1.25 : 0.75, main ? 0.12 : q < 0.42 ? 0.85 : 0.3); }
+    for (let i = 0; i < B.f_k.length; i++) { if (B.f_k[i] !== L) continue; const t = B.f_h[i] / 10, post = t > 10, c = post ? 8.5 : t, main = c > 9, h = main ? 8.2 : c, arm = main ? 2.6 : post ? 1.05 : h > 5 ? 1.75 : 0, q = hash(i * 7 + 3), x = st.f_xy[i * 2] + Math.cos(st.f_a[i]) * arm, y = st.f_xy[i * 2 + 1] + Math.sin(st.f_a[i]) * arm; put(x, y, h, c * 3.6, h > 5 ? 1.25 : 0.75, main ? 0.12 : q < 0.42 ? 0.85 : 0.3); }
     for (const p of porches) { if (!p.lamp) continue; const nx = Math.sin(p.a), ny = -Math.cos(p.a); put(p.x + nx * 1.1, p.y + ny * 1.1, 2.7, 9, 0.5 + 0.3 * p.h, p.seed < 0.45 ? 0.8 : 0.15, nx, ny); }
     for (const p of shops) { const nx = Math.sin(p.a), ny = -Math.cos(p.a); put(p.x + nx * 0.7, p.y + ny * 0.7, 2.2, 8, 0.32, 0.25, nx, ny); }
     for (const l of more) put(...l); // floodlights

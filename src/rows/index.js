@@ -20,6 +20,8 @@ import { bakery, bakeryTop, bowglass, bowTop, grill, grillTop, leaning, leaningT
 import { curtainTop, curtainhouse, ovenTop, ovenrow, redblue, stallTop, stallrow, yardline } from './kets.js';
 import { boardhut, filmfence, muralTop, muralbox, pharmacyTop as plotTop, playyard, plotpharmacy, slategarage, slatTop, slatpavilion, temkabread, yardTop, yardshops } from './temka.js';
 import { branch, branchTop, brownhouse, brownTop, longhouse, longTop, pawnhouse, pawnTop, salons, salonTop } from './west.js';
+import { cheapmarket, khergieast, khergilane, khergiwest, overTop, overfloor, sheetterrace, terraceRoof, towershops } from './khergiani.js';
+import { beigeTop, beigewall, blockTop, blockhouse, clinkerTop, clinkermarket, garageTop, moretieast, moretisouth, moretiwest, redgarage, redkiosk, tinTop, tinroofshop } from './moreti.js';
 import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js';
 
 const of = (page, make, top) => ({ make, top, FS, VEIL_FS, paint: page.paint });
@@ -38,6 +40,8 @@ export const ROWS = {
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
   ovenrow: of(HILLS, ovenrow, ovenTop), stallrow: of(HILLS, stallrow, stallTop), curtainhouse: of(HILLS, curtainhouse, curtainTop),
   redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop),
+  clinkermarket: of(TEMKA, clinkermarket, clinkerTop), tinroofshop: of(TEMKA, tinroofshop, tinTop), blockhouse: of(TEMKA, blockhouse, blockTop), redgarage: of(TEMKA, redgarage, garageTop), beigewall: of(TEMKA, beigewall, beigeTop),
+  sheetterrace: of(CREST, sheetterrace, terraceRoof), overfloor: of(CREST, overfloor, overTop),
   yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), muralbox: of(TEMKA, muralbox, muralTop),
   ...Object.fromEntries(Object.entries({ redhouse, slathouse, blockkiosk, finhall, tyrehut, sheds, leanhouse, brickhouse }).map(([f, make]) => [f, of(UPPER, make, TOPS[f])])) };
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
@@ -53,6 +57,10 @@ export const HUNG = {
   // Kurdadze street
   1342982935: [[-240.4, -143.6, 80, Math.PI, of(TEMKA, temkabread), 16]], 1342982933: [[-210.6, -145.2, 80, Math.PI, of(TEMKA, filmfence), 48]], 1342982930: [[-298.6, -143.2, 80, Math.PI, of(TEMKA, playyard), 56]],
   293014948: [[-378.4, -138.9, 80, Math.PI, of(TEMKA, slategarage), 14]], 293014466: [[-134.2, -147.2, 74, Math.PI, of(TEMKA, boardhut), 12]],
+  // Moreti street
+  1213785770: [[-405, 0, 80, 0, of(TEMKA, moretiwest), 48]], 1342982814: [[-395, 0, 80, 0, of(TEMKA, moretieast), 70]], 1342982816: [[-410, -105, 80, 0, of(TEMKA, moretisouth), 42], [-446, -116, 80, 0, of(CREST, towershops), 30]], 1342982810: [[-408, -136, 80, 0, of(TEMKA, redkiosk), 8]],
+  // Khergiani street and the lane between the two
+  1343499109: [[-460, -45, 80, 0, of(CREST, khergiwest), 114]], 1342982812: [[-462, -146, 80, 0, of(CREST, cheapmarket), 20]], 188511474: [[-448, -20, 80, 0, of(CREST, khergieast), 86]], 1213785769: [[-420, 41, 80, 0, of(CREST, khergilane), 54]],
   // the side street that climbs by the footbridge over Vekua street, and the way behind the row; day: only by day and in dry weather
   1075028634: [[0, -900, 44, 0, of(CREST, climb), 34]], 1075028632: [[0, -900, 44, 0, of(CREST, backs), 122], [0, -900, 44, 0, { ...of(CREST, goods), day: true }, 108]],
   // Jabidze street
