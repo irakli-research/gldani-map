@@ -9,6 +9,8 @@ import { hall, leaf, opener, rails, round, umbrella } from './parts.js';
 
 const start = opener(UPPER, 100), DARK = '#2a2c2e', STEEL = '#3a3e41', TIN = '#b7b8b3', PVC = '#dfdfda', RED = '#b1454a';
 export const strokes = (n, col, a = 0.1, w = 0.8, y = 0.26, h = 0.48) => (p) => { for (let i = 0; i < n; i++) if (i % 6 !== 4) p.rect(a + (i * w) / n, y, (w / n) * 0.62, h, col); };
+/** Height of the ground at a spot of the axes that are in use now */
+export const here = (k, u, v = 0) => { const [x, y, , a] = k.o, c = Math.cos(a), t = Math.sin(a); return k.ground(x + u * c - v * t, y + u * t + v * c); };
 export const low = (k, a, b, y = 0) => Math.min(k.ground(a, y), k.ground(b, y)), high = (k, a, b, y = 0) => Math.max(k.ground(a, y), k.ground(b, y));
 /** Both sides of a thin surface */
 export const two = (k, Q, col, m = S.plaster) => { k.quad(...Q, col, m); k.quad(...[...Q].reverse(), col, m); };

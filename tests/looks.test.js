@@ -13,6 +13,7 @@ test('every front that was seen belongs to a building of the map and is written 
 });
 test('a pattern falls on the bays as it was written, and floors that differ keep their own', () => {
   const b = (osm, floors) => ({ id: 7, osm, kind: 1, floors, area: 600 }), wall = (n) => ({ L: 34, i: 0, long: 1, n, doors: [], street: false }), at = (p, f, k) => p.cells[(f * p.nb + k) * 4];
-  const id = 1073291700, st = styleOf(b(id, 11), null, 1), blank = planWall(b(id, 11), st, wall([0, 1]), 11), front = planWall(b(id, 11), st, wall([1, 0]), 11); assert.equal(st, STYLE.modern);
-  for (let k = 0; k < blank.nb; k++) assert.equal(at(blank, 6, k), CELL.blank | (2 << 5)); assert.equal(at(front, 1, 0) & 31, CELL.tall); assert.equal(at(front, 1, 0) >> 5, 3); assert.equal(at(front, 5, 0) & 31, CELL.balc); assert.ok(front.balc.length > 20);
+  const id = 933972521, st = styleOf(b(id, 9), null, 1), front = planWall(b(id, 9), st, wall([0, 1]), 9); assert.equal(st, STYLE.modern);
+  assert.equal(at(front, 0, 0), CELL.blank | (1 << 5)); assert.equal(at(front, 0, 1), CELL.curtain | (1 << 5)); assert.equal(at(front, 5, 0) & 31, CELL.balc); assert.equal(at(front, 5, 1), CELL.win | (1 << 5)); assert.ok(front.balc.length > 20);
+  const side = planWall(b(830709657, 9), st, wall([0, -1]), 9); for (let k = 0; k < side.nb; k++) assert.equal(at(side, 6, k), CELL.blank | ((k + 0.5) / side.nb > 0.6 ? 1 << 5 : 0));
 });

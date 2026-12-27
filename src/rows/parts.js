@@ -69,5 +69,5 @@ export function rack(k, x0, x1, z0, z1, y, { step = 1.6, back = 0.7, col = '#8f9
 }
 /** Railing: posts, a rail on top and thin rails under it; P: its line seen from above, each point with its height */
 export function rails(k, P, h = 1, { n = 3, col = '#2f3133', step = 1.6, r = 0.022 } = {}) {
-  P.slice(1).forEach((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / step)); for (let j = i ? 1 : 0; j <= m; j++) { const q = a.map((v, e) => v + ((b[e] - v) * j) / m); k.tube([[q[0], q[1], q[2] - 0.05], [q[0], q[1], q[2] + h]], r, 4, col, S.metal); } for (let j = 0; j <= n; j++) { const z = h * (1 - (j * 0.82) / n); k.tube([[a[0], a[1], a[2] + z], [b[0], b[1], b[2] + z]], j ? r * 0.6 : r * 1.15, 4, col, S.metal); } });
+  P.slice(1).forEach((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / step)); for (let j = i ? 1 : 0; j <= m; j++) { const q = a.map((v, e) => v + ((b[e] - v) * j) / m); k.tube([[q[0], q[1], q[2] - 0.05], [q[0], q[1], q[2] + h]], r, 4, col, S.metal); } for (let j = 0; j <= n; j++) { const z = h * (1 - (j * 0.82) / (n || 1)); k.tube([[a[0], a[1], a[2] + z], [b[0], b[1], b[2] + z]], j ? r * 0.6 : r * 1.15, 4, col, S.metal); } });
 }
