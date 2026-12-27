@@ -22,14 +22,15 @@ export class Rig {
     page.addEventListener('keydown', (e) => {
       const q = e.target ?? el, k = keyOf(e), r = this.walk?.bike, own = q === el; if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || (!own && (!this.walk || busy(q)))) return;
       if (r) { if (k === 'q' || k === 'e') { if (!e.repeat) this.gear(k === 'e' ? 1 : -1); return e.preventDefault(); } if (k >= '1' && k <= String(SPEEDS.length) && k.length === 1) return this.gear(0, +k); if (k === 'b') { if (!e.repeat) r.bell(); return; } if (k === ' ' && (own || !q.closest?.('button, a, summary'))) { this.keys.add(k); return e.preventDefault(); } }
-      if (KEYS.includes(k)) { this.keys.add(k); if (k !== 'shift') { this.fly = null; e.preventDefault(); if (!own) back(); } }
+      if (KEYS.includes(k)) { this.keys.add(k); if (k !== 'shift') { this.stop(); e.preventDefault(); if (!own) back(); } }
     });
     page.addEventListener('keyup', (e) => this.keys.delete(keyOf(e))); page.addEventListener('blur', () => this.keys.clear());
     page.addEventListener('click', (e) => { const a = el.ownerDocument?.activeElement; if (this.walk && e.detail && a && a !== el && !busy(a)) back(); }); // a button pressed with the mouse gives the keys back, so that the space bar brakes and does not press it again
   }
   get view() { return this.w.view; }
-  get busy() { return !!(this.fly || this.v || this.p.size || this.wheel || this.keys.size || this.follow || this.vw); }
-  stop() { this.fly = null; this.v = null; this.vw = null; }
+  get busy() { return !!(this.fly || this.film || this.v || this.p.size || this.wheel || this.keys.size || this.follow || this.vw); }
+  /** A film (src/tour) leads the camera until someone takes the map in hand */
+  stop() { this.fly = null; this.v = null; this.vw = null; if (this.film) { this.film = null; this.cb.taken?.(); } }
   /** A chosen place beyond the usual edge moves the edge out, so that one can look around there and come back */
   reach({ x, y }, room = 350) { const E = this.edge; if (!E) return; E[0] = Math.min(E[0], x < E[0] ? Math.max(x - room, -4600) : E[0]); E[1] = Math.max(E[1], x > E[1] ? Math.min(x + room, 4600) : E[1]); E[2] = Math.min(E[2], y < E[2] ? Math.max(y - room, -4600) : E[2]); E[3] = Math.max(E[3], y > E[3] ? Math.min(y + room, 4600) : E[3]); }
   /** Sets the view, kept inside the board and above the ground */
@@ -118,6 +119,7 @@ export class Rig {
       const at = this.w.under?.foot(k, true) ?? this.w.paths?.floor(k.x, k.y, k.z ?? this.w.gz(k.x, k.y)) ?? this.w.gz(k.x, k.y); k.z = at; k.up = lerp(k.up ?? at, at, Math.min(dt * 12, 1)); k.k = Math.min(1, k.k + dt / 1.2); const q = ease(k.k), a = k.yaw * D, p = k.pitch * D, L = 14, e = [k.x, k.y, k.up + EYE + (calm() ? 0 : Math.sin(k.bob * 4.2) * 0.018)], o = k.from.eye, eye = q < 1 ? [lerp(o[0], e[0], q), lerp(o[1], e[1], q), lerp(o[2], e[2], q ** 0.8)] : e, c = Math.cos(p); this.w.e.cam.fov = lerp(k.from.fov, FOV.walk, q);
       if (q < 1) { const s0 = (1 - q) * 0.9; void s0; this.moved = t; } Object.assign(v, { low: this.w.under?.under(k), x: eye[0] + Math.sin(a) * c * L, y: eye[1] + Math.cos(a) * c * L, z: eye[2] + Math.sin(p) * L, dist: L, az: ((k.yaw + 180) % 360 + 360) % 360, el: -k.pitch }); return;
     }
+    if (this.film) { const f = this.film(t); if (f) return this.set(f); }
     if (this.fly) { const { a, b, da, t0, ms, hop } = this.fly, k = clamp((t - t0) / ms), q = ease(k), up = Math.sin(Math.PI * q) * hop; Object.assign(v, { z: lerp(a.z, b.z, q) }); this.set({ x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q), z: v.z, dist: Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), q)) + up, az: a.az + da * q, el: lerp(a.el, b.el, q) }); if (k >= 1) this.fly = null; }
     if (this.wheel) { const k = this.wheel.k * Math.min(dt * 13, 1); this.wheel.k -= k; this.zoom(Math.exp(k), ...this.wheel.at); if (Math.abs(this.wheel.k) < 0.002) this.wheel = null; }
     if (this.v && !this.p.size) { const f = Math.exp(-dt * 4.2); this.v.x *= f; this.v.y *= f; this.set({ x: v.x + this.v.x * dt * 1000, y: v.y + this.v.y * dt * 1000 }); if (Math.hypot(this.v.x, this.v.y) * 1000 < v.dist * 0.01) this.v = null; }

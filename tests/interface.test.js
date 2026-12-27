@@ -45,3 +45,7 @@ test('a microdistrict lists only its own city projects', async () => {
   const { inside } = await import('../src/ui/hub.js'), d = await board(), P = json('district').projects, named = P.filter((p) => / მიკრორაიონში/.test(p.ka)); assert.ok(named.length > 7);
   for (const m of d.md) assert.deepEqual(inside(m, P).map((p) => p.id), named.filter((p) => p.ka.split(' ').at(p.ka.split(' ').findIndex((w) => /^მიკრორაიონში/.test(w)) - 1) === m.ka).map((p) => p.id), m.ka);
 });
+test('the map names its rights holder in one language at a time', () => {
+  assert.equal(T.ka.rights, '2026 ფოში გეტოში'); assert.equal(T.en.rights, '2026 Poshi Getoshi');
+  for (const l of ['ka', 'en']) assert.ok(T[l].about[0].includes(`© ${T[l].rights}`), l);
+});

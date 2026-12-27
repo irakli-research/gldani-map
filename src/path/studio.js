@@ -76,10 +76,10 @@ export class Studio {
   }
   show(target = null) { const { e } = this.app; this.out.run(e.cam, e.sky.exposure, false, target); e.r.setRenderTarget(null); }
   tell(k) { if (!this.word) return; const s = ((performance.now() - this.paced) / 1000 / k) * (1 - k), p = Math.floor(k * 100); this.fill.style.transform = `scaleX(${k})`; this.fill.parentNode.setAttribute('aria-valuenow', String(p)); const text = `${p}%${k > 0.02 ? `, ${this.t.left(s)}` : ''}`; if (text !== this.said && performance.now() - (this.at || 0) > 900) { this.at = performance.now(); this.word.textContent = this.said = text; } }
-  /** The finished picture as a file, with the credit that the map's data ask for */
+  /** The finished picture as a file, with the map's own rights and the credit that its data ask for */
   async png() {
     const { W, H } = this, r = this.app.e.r, rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false }), a = new Uint8Array(W * H * 4); this.show(rt); r.readRenderTargetPixels(rt, 0, 0, W, H, a); rt.dispose(); const c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), I = g.createImageData(W, H), row = W * 4; for (let y = 0; y < H; y++) I.data.set(a.subarray((H - 1 - y) * row, (H - y) * row), y * row); for (let i = 3; i < I.data.length; i += 4) I.data[i] = 255; g.putImageData(I, 0, 0);
-    const s = Math.max(Math.round(H / 130), 11); g.font = `500 ${s}px 'Google Sans', sans-serif`; g.textAlign = 'right'; g.shadowColor = 'rgb(0 0 0 / .6)'; g.shadowBlur = s / 3; g.fillStyle = 'rgb(255 255 255 / .85)'; g.fillText('© OpenStreetMap', W - s, H - s); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); if (!b) throw new Error('png'); return b;
+    const s = Math.max(Math.round(H / 130), 11); g.textAlign = 'right'; g.shadowColor = 'rgb(0 0 0 / .6)'; g.shadowBlur = s / 3; g.fillStyle = 'rgb(255 255 255 / .85)'; let x = W - s; for (const [q, f] of [['OpenStreetMap'], ['© ', 1], [`${this.app.t.rights}    `], ['© ', 1]]) { g.font = f ? `${s}px Arial, sans-serif` : `500 ${s}px 'Google Sans', sans-serif`; g.fillText(q, x, H - s); x -= g.measureText(q).width; } const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); if (!b) throw new Error('png'); return b;
   }
   save() { const d = new Date(this.app.s.time + 4 * 36e5).toISOString(), url = URL.createObjectURL(this.file), a = el('a', { href: url, download: `gldani-${d.slice(0, 10)}-${d.slice(11, 16).replace(':', '')}-${this.W}x${this.H}.png` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
 }
