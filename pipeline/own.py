@@ -2,13 +2,23 @@
 import gzip, json, sys
 from pathlib import Path
 import numpy as np
-from common import pack, shapes
-from models import BLOCKS, FLOORS, KNOWN, OWN, PLAY, RING, SHAPE, TOLD, block, entry, height, told, shore, storeys
+import shapely
+from shapely.geometry import Polygon
+from common import X0, Y0, pack, shapes
+from models import ADDED, BLOCKS, FLOORS, KNOWN, OWN, PLAY, RING, SHAPE, SITES, TOLD, block, entry, height, told, shore, storeys
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'public/data')
 
 b = gzip.open(OUT / 'gldani.bin.gz').read(); n = int.from_bytes(b[:4], 'little')
 G = {k: np.frombuffer(b, '<' + t, ln, 4 + n + off).copy() for k, t, off, ln in json.loads(b[4:4 + n])}; S = json.loads((OUT / 'gldani.json').read_text())
+M = S['meta']; z = (np.cumsum(G['z'].reshape(M['ny'], M['nx']).astype(np.int64), 1) & 0xffff) * .01  # heights above the zero of the map, 10 m apart
+def ground(p): x, y = np.clip((np.asarray(p)[:, 0] - X0) / 10, 0, M['nx'] - 1.001), np.clip((np.asarray(p)[:, 1] - Y0) / 10, 0, M['ny'] - 1.001); i, j = x.astype(int), y.astype(int); u, v = x - i, y - j; return (z[j, i] * (1 - u) + z[j, i + 1] * u) * (1 - v) + (z[j + 1, i] * (1 - u) + z[j + 1, i + 1] * u) * v
+B = json.loads((OUT / 'blocks.json').read_text())
+for q in ADDED:  # at the end of the list, so that every other building keeps its number
+    if q['id'] in G['b_osm']: continue
+    g, r = ground(q['ring']), np.array(q['ring'])
+    for k, v in dict(b_rings=1, b_base=round(g.min() * 10), b_top=round((g.min() + q['h']) * 10), b_floors=q['floors'], b_kind=q['kind'], b_md=0, b_src=7, b_roof=0, b_osm=q['id'], b_num=S['num'].index(''), b_st=S['st'].index('|'), b_rel=0, b_rn=len(r), b_xy=np.rint(r * 10).astype(int).ravel()).items(): G[k] = np.concatenate([G[k], np.atleast_1d(v).astype(G[k].dtype)])
+    B['z'] += '.'
 for way, m in OWN.items():
     if m['form'] in SHAPE: continue
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_roof'][i] = 4; G['b_top'][i] = round((m['z'] + m['h']) * 10); G['b_floors'][i] = m['floors']; G['b_src'][i] = m.get('src', 4)
@@ -19,7 +29,9 @@ S['poi'] = [q for q in S['poi'] if not (q[0] == 'playground' and any(np.hypot(q[
 first, start = (np.concatenate([[0], np.cumsum(G[k].astype(int))]) for k in ('b_rings', 'b_rn'))
 for way, r in RING.items():
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); j = first[i]; assert G['b_rings'][i] == 1 and G['b_rn'][j] == len(r); G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(r) * 10).astype(int).ravel()
-B = json.loads((OUT / 'blocks.json').read_text()); ring, roads = shapes(G)
+ring, roads = shapes(G); inside = shapely.union_all([Polygon(r).buffer(.6) for r in [*RING.values(), *(q['ring'] for q in ADDED)]]); xy = G['t_xy'].reshape(-1, 2) * .1; keep = ~shapely.contains_xy(inside, xy[:, 0], xy[:, 1])  # no tree stands inside a house
+G['t_xy'], G['t_h'], G['t_r'] = G['t_xy'].reshape(-1, 2)[keep].ravel(), G['t_h'][keep], G['t_r'][keep]; print('trees taken away', int((~keep).sum()))
+for way, (F, H) in SITES.items(): i = int(np.flatnonzero(G['b_osm'] == way)[0]); g = ground(ring[i]).min(); G['b_kind'][i], G['b_floors'][i], G['b_src'][i], G['b_roof'][i], G['b_base'][i], G['b_top'][i] = 12, F, 7, 0, round(g * 10), round((g + H) * 10)
 for way, F in BLOCKS.items():
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_top'][i] = round(int(G['b_top'][i]) + (height(1, F) - height(int(G['b_kind'][i]), int(G['b_floors'][i]))) * 10)
     G['b_kind'][i], G['b_floors'][i], G['b_src'][i] = 1, F, 6 if way in KNOWN else 2; B['b'][str(i)] = {**B['b'].get(str(i), {}), **block(way, ring[i], roads)}
