@@ -88,13 +88,12 @@ export function settle(st) {
   const keep = Array.from(st.c_a.keys()).filter((i) => !(st.c_xy[i * 2] > 156 && st.c_xy[i * 2] < 262 && st.c_xy[i * 2 + 1] > 1010 && st.c_xy[i * 2 + 1] < 1076)); st.c_xy = Float32Array.from([...keep.flatMap((i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]), ...CARS.flatMap((c) => [c[0], c[1]])]); st.c_a = Float32Array.from([...keep.map((i) => st.c_a[i]), ...CARS.map((c) => c[2])]);
   // plot walls that stood where cars now drive in
   for (let i = 0, v = 0; i < B.w_k.length; v += B.w_n[i++]) if (ours(st.w_xy[v * 2], st.w_xy[v * 2 + 1])) for (let k = v; k < v + B.w_n[i]; k++) { st.w_xy[k * 2] = -999; st.w_xy[k * 2 + 1] = -1759; }
-  // lamps out of the way of cars, new ones round the parking; no posts in the middle of the street where buses turn in and out
-  const lamp = st.furn.indexOf('lamp'), post = st.furn.indexOf('bollard'), put = (i, x, y, a) => { st.f_xy[i * 2] = x; st.f_xy[i * 2 + 1] = y; st.f_a[i] = a; }, gone = new Set();
+  // lamps out of the way of cars, new ones round the parking
+  const lamp = st.furn.indexOf('lamp'), put = (i, x, y, a) => { st.f_xy[i * 2] = x; st.f_xy[i * 2 + 1] = y; st.f_a[i] = a; };
   for (let i = 0; i < B.f_k.length; i++) {
     const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1]; if (B.f_k[i] === lamp && ours(x, y)) x > 215 ? put(i, 238.9, 1053, Math.PI) : put(i, 210.4, 1024, Math.PI / 2); else if (B.f_k[i] === lamp && x > 320 && x < 327 && y > 1042 && y < 1060) put(i, EDGE(1062.6) + 0.5, 1062.6, 5.98);
-    else if (B.f_k[i] === post && ((x > 318 && x < 332 && y > 1040 && y < 1060) || (y > 1078 && y < 1082 && x > 246 && x < 261))) gone.add(i);
   }
-  const more = [[WEST - 0.5, 1027, 0], [WEST - 0.5, 1050, 0], [276, NORTH + 0.7, 4.71], [301, NORTH + 0.7, 4.71], [268, SOUTH - 0.7, 1.57], [293, SOUTH - 0.7, 1.57]], left = Array.from(B.f_k.keys()).filter((i) => !gone.has(i));
-  st.f_xy = Float32Array.from([...left.flatMap((i) => [st.f_xy[i * 2], st.f_xy[i * 2 + 1]]), ...more.flatMap((m) => [m[0], m[1]])]); st.f_a = Float32Array.from([...left.map((i) => st.f_a[i]), ...more.map((m) => m[2])]); B.f_k = B.f_k.constructor.from([...left.map((i) => B.f_k[i]), ...more.map(() => lamp)]); B.f_h = B.f_h.constructor.from([...left.map((i) => B.f_h[i]), ...more.map(() => 95)]);
+  const more = [[WEST - 0.5, 1027, 0], [WEST - 0.5, 1050, 0], [276, NORTH + 0.7, 4.71], [301, NORTH + 0.7, 4.71], [268, SOUTH - 0.7, 1.57], [293, SOUTH - 0.7, 1.57]];
+  st.f_xy = join(st.f_xy, more.flatMap((m) => [m[0], m[1]])); st.f_a = join(st.f_a, more.map((m) => m[2])); B.f_k = join(B.f_k, more.map(() => lamp)); B.f_h = join(B.f_h, more.map(() => 95));
   open(st); st.l_xy = join(st.l_xy, KERBS.flat(2)); B.l_n = join(B.l_n, KERBS.map((k) => k.length)); B.l_k = join(B.l_k, KERBS.map(() => 0)); return st;
 }

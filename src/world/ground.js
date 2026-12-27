@@ -21,9 +21,12 @@ import { SURFACES as ROWS } from '../rows/place.js';
 import { earth } from '../banks/form.js';
 import { BANKS, foot, form } from '../banks/place.js';
 import { onMain } from './festive.js';
+import { lanePaint } from './lanes.js';
 
 // surface colour (display values) and class: 0 asphalt, .33 concrete and slabs, .66 soil, 1 grass
-const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', 0.05], service: ['#6d6c6b', 0.06], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#5d5b5b', 0.01], cycle: ['#5e5c5c', 0.03] };
+const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', 0.05], service: ['#6d6c6b', 0.06], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#625f5c', 0.01], cycle: ['#6b6762', 0.03] /* dust gathers where no cars drive */ };
+/** Yellow of the double line beside the bus lane, and of the marks inside that lane */
+const AMBER = '#cf9330', LEMON = '#ccb541';
 const AREA = { yard: null, garden: ['#686f48', 0.95], grassland: null, industrial: ['#8b8780', 0.5], commercial: ['#98948d', 0.36], bare: ['#9a8c76', 0.66], campus: ['#7f8560', 0.86], scrub: ['#667046', 0.97], wood: ['#5b6440', 0.93], park: ['#58693d', 1], cemetery: ['#6d7a50', 0.95], wetland: ['#7a7a4d', 0.95], parking: null, playground: ['#4f7266', 0.3], pitch: ['#3f7a4a', 0.28], water: null };
 
 const F32 = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n);
@@ -111,8 +114,11 @@ export class Ground {
     // pitches and courts, each with its lines; the band of rubber round a garden
     if (band.length) strip(ribbon(band, false), BAND[1], BAND[0], 0.53); if (d.sport) { const s = sheets(d.sport.list), f = (a, n) => [new Float32Array(a), n]; add(geometry({ position: f(s.P, 2), aU: f(s.U, 2), aH: f(s.H, 2), aK: f(s.K, 4), aA: f(s.A, 3), aB: f(s.B, 3) }, new Uint16Array(s.I)), M(PITCH_VS, PITCH_FS, {}, { blending: THREE.NoBlending })); }
     // paint and kerbs
-    const L = [[], [], [], [], [], [], []]; { const B = st.bin; let v = 0; for (let i = 0; i < B.l_k.length; i++) { const o = []; for (let n = 0; n < B.l_n[i]; n++, v++) o.push([st.l_xy[v * 2], st.l_xy[v * 2 + 1]]); L[B.l_k[i]].push(o); } } this.kerbs = L[0]; const W = (l, w) => l.map((pts) => ({ pts, w }));
-    strip(ribbon(W(L[0], 0.62), false), 0.62, '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), 0.2, '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), 0.14, '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), 0.14, '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.13), false), 0.13, '#d9a21c', 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), 0.4, '#d9d9d4', 0.02, 'paint');
+    const L = st.lines.map(() => []); { const B = st.bin; let v = 0; for (let i = 0; i < B.l_k.length; i++) { const o = []; for (let n = 0; n < B.l_n[i]; n++, v++) o.push([st.l_xy[v * 2], st.l_xy[v * 2 + 1]]); L[B.l_k[i]].push(o); } } this.kerbs = L[0]; const W = (l, w) => l.map((pts) => ({ pts, w }));
+    strip(ribbon(W(L[0], 0.62), false), 0.62, '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), 0.2, '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), 0.14, '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), 0.14, '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.15), false), 0.15, AMBER, 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), 0.4, '#d9d9d4', 0.02, 'paint');
+    // bus lane and bicycle lane: yellow lines broken where cars turn across, two white lines, white blocks where cars cross the bicycle lane; then arrows, zigzags and words
+    strip(ribbon(W(L[5], 0.15), false), 0.15, AMBER, 0.02, 'dash', { uDash: { value: new THREE.Vector2(0.9, 0.6) } }); strip(ribbon(W(L[6], 0.14), false), 0.14, '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[7], 0.45), false), 0.45, '#d9d9d4', 0.02, 'dash', { uDash: { value: new THREE.Vector2(0.45, 0.5) } });
+    { const { arrows, zigzags, words } = lanePaint(st.marks); add(fill(arrows.map((r) => ({ rings: [r], col: lin(LEMON), a: 0.02 }))), hard); strip(ribbon(W(zigzags, 0.12), false), 0.12, LEMON, 0.02, 'paint'); strip(ribbon(W(words, 0.2), false), 0.2, LEMON, 0.02, 'paint'); }
     const zebra = [], red = []; for (const [x, y, a, w] of [...d.cross, ...JABIDZE, ...KETS, ...TEMKA]) { const c = Math.cos(a), s = Math.sin(a), n = Math.max(3, Math.round(w / 1.0)), bar = (i) => { const t = ((i + 0.5) / n - 0.5) * (w - 0.6), q = [x - s * t, y + c * t]; return { pts: [[q[0] - c * 1.6, q[1] - s * 1.6], [q[0] + c * 1.6, q[1] + s * 1.6]], w: 0.48 }; }; for (let i = 0; i < n; i++) { zebra.push(bar(i)); if (i && onMain(x, y)) red.push(bar(i - 0.5)); } } strip(ribbon(red, false), 0.48, '#a8615c', 0.02, 'paint'); /* on the two avenues the gaps are painted red */ strip(ribbon(zebra, false), 0.48, '#d6d6d1', 0.02, 'paint');
     strip(ribbon(d.streams.map((s) => ({ pts: Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2] / 10, s[i * 2 + 1] / 10]), w: 2.2 }))), 2.2, '#5a6256', 0.4);
     // microdistrict colours, shown on demand

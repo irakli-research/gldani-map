@@ -1,7 +1,7 @@
 """Real street surfaces and street furniture for the 3D view. Writes public/data/streets.bin.gz and streets.json.
 
 Mapped in OpenStreetMap: road lines, lanes, bus and cycle lanes, crossings, signals, entrances, benches, bins, playgrounds, fences.
-Drawn by rule from them: kerbs, pavements, lane marks, lamp posts, bollards, parked cars, plot walls. streets.json says which is which.
+Drawn by rule from them: kerbs, pavements, lane marks, lamp posts, parked cars, plot walls. streets.json says which is which. Run lanes.py after it: posts and paint of the bus and bicycle lanes.
 """
 import collections, gzip, json, math, re
 import numpy as np
@@ -119,11 +119,7 @@ print('lines', collections.Counter(lk))
 
 # ---- furniture
 P = collections.defaultdict(list); hardp, mainp, servp, sidep, builtpp = prep(hard), prep(main), prep(serv), prep(side), prep(builtp); crossp = prep(crossings)
-for q in car:                                                          # bollards between the bus lane and the other lanes
-    if not q['bus']: continue
-    s = q['g'].offset_curve(q['w'] / 2 - 3.65).difference(keep)
-    for u in getattr(s, 'geoms', [s]):
-        for d in np.arange(1, u.length, 2.1): p = u.interpolate(d); P['bollard'].append((p.x, p.y, 0))
+P['bollard'] = []                                                      # lanes.py puts the one real row there, and the paint of the bus and bicycle lanes
 # pedestrian railings at the kerb of the two main streets, along the shops
 MAIN = ('Ilia Vekua Street', 'Omar Khizanishvili Street'); shopz = unary_union([p.buffer(16) for p, k in zip(B, KIND) if k == 7]); halts = unary_union([Point(x[3], x[4]).buffer(13) for x in S['stops']]); rails = 0
 for q in car:
@@ -266,4 +262,4 @@ sect = dict(s_c=np.array(pc, 'u1'), s_r=np.array(pr, 'u2'), s_rn=np.array(prn, '
             w_k=np.array([w[0] for w in walls], 'u1'), w_n=np.array([len(w[1]) for w in walls], 'u2'), w_xy=q16(np.concatenate([w[1] for w in walls])), v_xy=q16(xy[tk]), v_h=np.round(h[tk] * 10).astype('u1'), v_r=np.round(rad[tk] * 10).astype('u1'), v_k=kind[tk])
 fk = sorted(P); fi = [(i, *p[:3], p[3] if len(p) > 3 else 0) for i, n in enumerate(fk) for p in P[n]]; sect['f_k'] = np.array([f[0] for f in fi], 'u1'); sect['f_xy'] = q16([f[1:3] for f in fi]); sect['f_a'] = ang([f[3] for f in fi]); sect['f_h'] = np.round(np.array([f[4] for f in fi]) * 10).astype('u1')
 print({n: len(P[n]) for n in fk}); print('streets.bin', pack(f'{OUT}/streets.bin.gz', sect))
-json.dump(dict(surf=[s[0] for s in SURF], lines=['kerb', 'solid', 'dash', 'yellow', 'stop'], furn=fk, entr={str(i): v for i, v in ent.items()}, rule=dict(lamps='by rule', cars='by rule', walls=nrule, bollards='bus lanes mapped in OpenStreetMap', rails='by rule, along the shops of Vekua and Khizanishvili streets'), osm=load('all')['osm3s']['timestamp_osm_base']), open(f'{OUT}/streets.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+json.dump(dict(surf=[s[0] for s in SURF], lines=['kerb', 'solid', 'dash', 'yellow', 'stop'], furn=fk, entr={str(i): v for i, v in ent.items()}, rule=dict(lamps='by rule', cars='by rule', walls=nrule, rails='by rule, along the shops of Vekua and Khizanishvili streets'), osm=load('all')['osm3s']['timestamp_osm_base']), open(f'{OUT}/streets.json', 'w'), separators=(',', ':'), ensure_ascii=False)
