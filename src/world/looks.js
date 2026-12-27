@@ -44,8 +44,6 @@ export const LOOKS = {
   878896615: { s: 'modern', c: '#dedcd6', a: '#ae685c', b: '#a3a6a8', long: 'b1 x0 w1 b1 w2 w0', end: 'x0', bal: ['#e6e4de', 0.9], fr: 'white', top: 'plain' }, // no. 4
   377885354: { s: 'castle', c: '#cbb490', a: '#77533a', b: '#ab8b66', long: 'w5 g5 w5', end: 'w5 x5 w5', bal: ['#d8ccb4', 0.3], top: 'plain' }, // no. 48
   377885355: { s: 'castle', c: '#dcd5c2', a: '#60989e', b: '#ddd2ad', long: 'x6 w1 s6 w1', end: 'w1 x1 s1 w1', bal: ['#cfd8d2', 0.4], crown: 8, top: 'plain' }, // no. 50
-  1344369877: { s: 'plaster', c: '#b9b3a6', a: '#b34e79', b: '#3e7aa7', d: '#764836', '+x': 'h1 h2 h0 h3 h0', shops: false },
-  1344369880: { s: 'plaster', c: '#8f8c84', long: 'x0 s0 x0', end: 'x0' },
   293014467: { s: 'stone', c: '#d9cdb2', a: '#82a5c0', long: 'T0 x0 T0 c1', end: 'c1 c1 x0', fr: 'white' },
   1344369892: { s: 'clad', c: '#364f93', long: 'c0', end: 'c0', fr: 'dark' },
   // Blocks above Khizanishvili street, west side
@@ -249,6 +247,6 @@ export const LOOKS = {
   184259818: { c: '#e2ddd3' }, 184340090: { c: '#d8ccc1' }, 184914282: { c: '#cab99e' }, 188512814: { c: '#cbbda6' }, 188566145: { c: '#ebdfb8' }, // nos. 132, 167, 177, 115, 191
   291902974: { c: '#ebdbb0' }, 1062628560: { c: '#eadab6', r: '#8a7f74' }, 3889134: { c: '#e2ddaf' }, 102845348: { c: '#dacdb6' }, // nos. 39, 79, 173, 160
   64953050: { c: '#dbdad4' }, 79812739: { c: '#b06f5e', r: '#b9b5ae' }, 1061630095: { c: '#dfd6c6' },
-  1062295687: { r: '#a9443c' }, 1062295688: { r: '#7f4a50' }, 1062295689: { r: '#7d4d55' }, // the long market halls east of the station: red and dark red sheet roofs
+  1062295687: { r: '#93281f' }, 1062295688: { r: '#93281f' }, 1062295689: { r: '#93281f' }, // the long market halls east of the station: red and dark red sheet roofs
   933972519: { c: '#d3d1c6', r: '#cbcac0' }, 64941204: { r: '#a4abb3' }, 480147879: { r: '#8b5e5a' }, // light, blue-grey and red roofs in the north and the west
 };

@@ -31,6 +31,7 @@ import { bakery, bakeryTop, bowglass, bowTop, grill, grillTop, leaning, leaningT
 import { curtainTop, curtainhouse, ovenTop, ovenrow, redblue, stallTop, stallrow, yardline } from './kets.js';
 import { boardhut, filmfence, muralTop, muralbox, pharmacyTop as plotTop, playyard, plotpharmacy, slategarage, slatTop, slatpavilion, temkabread, yardTop, yardshops } from './temka.js';
 import { fuelCornerTop, fuelShopTop, fuelbits, fuelcorner, fuelshop, redFramesTop, redframes } from './southwest.js';
+import { breadTop, breadkiosk, bridgefoot, greyTop as greyLowTop, greylow, pinkTop, pinkrow } from './bridgerow.js';
 import { branch, branchTop, brownhouse, brownTop, longhouse, longTop, pawnhouse, pawnTop, salons, salonTop } from './west.js';
 import { cheapmarket, khergieast, khergilane, khergiwest, overTop, overfloor, sheetterrace, terraceRoof, towershops } from './khergiani.js';
 import { beigeTop, beigewall, blockTop, blockhouse, clinkerTop, clinkermarket, garageTop, moretieast, moretisouth, moretiwest, redgarage, redkiosk, tinTop, tinroofshop } from './moreti.js';
@@ -57,7 +58,7 @@ export const ROWS = {
   whitedental: of(NORTH, whitedental, dentalTop), grill: of(NORTH, grill, grillTop), yellowrow: of(NORTH, yellowrow, yellowTop), bakery: of(NORTH, bakery, bakeryTop), bowglass: of(NORTH, bowglass, bowTop), longyellow: of(NORTH, longyellow, longYellowTop),
   woodribs: of(NORTH, woodribs, ribsTop), redrow: of(NORTH, redrow, redrowTop), redlong: of(NORTH, redlong, redlongTop), leaning: of(NORTH, leaning, leaningTop), partyrow: of(NORTH, partyrow, partyTop),
   lowterrace: of(PLANES, lowterrace, terraceTop), violetband: of(PLANES, violetband, violetTop), slabhouse: of(PLANES, slabhouse, slabTop), whiteportal: of(PLANES, portal, portalTop),
-  skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop),
+  skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop), pinkrow: of(SKY, pinkrow, pinkTop), breadkiosk: of(SKY, breadkiosk, breadTop), greylow: of(SKY, greylow, greyLowTop),
   greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop), gasshop: of(JABIDZE, gasshop, shopTop), gascanopy: of(JABIDZE, gascanopy, canopyTop),
   bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
@@ -84,6 +85,8 @@ export const HUNG = {
   184259766: [[310, 570, 90, 0, of(HILLS, playbank), 73]], 1343570410: [[309, 608, 90, 0, of(HILLS, caryard), 20]], 127758204: [[345, 1045, 90, 0, of(HILLS, endgarden), 34]],
   // Ketskhoveli street
   1343594247: [[239.5, -148.2, 68, 0, of(HILLS, redblue), 40]], 1343585587: [[290, -60, 68, 0, of(HILLS, yardline), 74]],
+  // both sides of the footbridge over Khizanishvili street, west pavement
+  184345341: [[-133.3, -910, 44, Math.PI / 2, of(SKY, bridgefoot), 48]],
   // the south end of Khizanishvili street
   1073295581: [[-137, -1424, 25, Math.PI / 2, of(SOUTH, fuelbits), 34]],
   1073317716: [[-138.2, -1681.6, 14, -2.053, of(SOUTH, autofront), 32], [-171.1, -1689.3, 17, 0, of(SOUTH, clinicyard), 70]], 1073373813: [[-125, -1640, 14, 0, of(SOUTH, malledge), 62]], 1073317720: [[-170, -1740, 10, 0, of(SOUTH, southcorner), 34]],

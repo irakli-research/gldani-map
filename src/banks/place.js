@@ -22,7 +22,7 @@ const FOOT = {
  *  back: where the raised ground begins to sink again and where it has met the map's own heights; stairs: where flights lead up; cut: [from, to, depth] of a place dug into the slope at the height of the street; dry: how yellow the grass is in summer */
 export const BANKS = [
   { at: 'west', y: [-1080, -957.5], ends: [2.5, 5], wall: 1, up: 3.6, run: 13, stairs: [-1021, -971] },
-  { at: 'west', y: [-882.5, -670], ends: [14, 4], wall: 1.2, up: 3.8, run: 12, stairs: [-831, -774.7], cut: [[-862.5, -842.5, 12]] },
+  { at: 'west', y: [-890, -670], ends: [5, 4], wall: 1.2, up: 3.8, run: 12, stairs: [-831, -774.7], cut: [[-862.5, -840, 12]] },
   { at: 'west', y: [-650, -572.5], ends: [5, 3], wall: 1.1, up: 3.4, run: 11, stairs: [-576] },
   { at: 'west', y: [-527.5, -420], ends: [7, 3], wall: 1, up: 3.4, run: 11, stairs: [-477.4] },
   { at: 'west', y: [-317.5, -237.5], ends: [6, 3], wall: 1, up: 3.2, run: 13, stairs: [-251.2] },
