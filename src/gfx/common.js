@@ -9,17 +9,22 @@ export const U = {
   uVP: m4(), uCam: v3(), uTime: v(0), uPx: v(0.001),
   uSunDir: v3(0, 0, 1), uSunCol: v3(1, 1, 1), uSkyTex: v(null), uSH: v(Array.from({ length: 9 }, () => new THREE.Vector3())), uGroundCol: v3(0.2, 0.2, 0.18), uFog: v4(),
   uNight: v(0), uLit: v(0.4), uSnow: v(0), uWet: v(0), uSummer: v(0), uWind: v2(),
-  uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v([new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]), uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
+  uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v(Float32Array.from({ length: 48 }, (_, i) => +!((i % 16) % 5))), /* three matrices as plain numbers, see FLAT */ uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
   uNoise: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uHov: v(-1), uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0), uExpo: v(1),
   uGiA: v(null), uGiB: v(null), uGiG: v(null), uGiS: v4(), uLampT: v(null), uCloudS: v3(), uSeason: v4(),
   uNear: v([new THREE.Vector4(), new THREE.Vector4()]), uNearC: v([new THREE.Vector3(), new THREE.Vector3()]), uTab: v4(), uTabH: v3(), // lights in a garden: place and reach, colour; the table that throws a shadow under the first: middle and turn, half its sides and height
 };
+// Lists of vectors and matrices go to the graphics card as plain numbers. three.js sends every uniform again at every change of material, some hundred times a frame, and a list of vectors
+// it first copies number by number; a list of numbers goes as it is. `U` keeps the vectors for those who write and read them, the materials are given FLAT, and flatten() carries one over to the other.
+const FLAT = Object.fromEntries(['uSH', 'uNear', 'uNearC'].map((k) => [k, v(new Float32Array(U[k].value.length * (U[k].value[0].isVector4 ? 4 : 3)))]));
+/** Brings the numbers that the materials hold up to date with the vectors in `U`; the engine calls it before every picture and when the light has changed */
+export function flatten() { for (const k in FLAT) { const a = FLAT[k].value, l = U[k].value, n = a.length / l.length; for (let i = 0; i < l.length; i++) l[i].toArray(a, i * n); } }
 
 /** Quality step the materials are made for; set by the engine before any of them exist */
 export const tier = { level: 2, lean: !!globalThis.matchMedia?.('(pointer: coarse)').matches, get fine() { return this.level > 0 && !this.lean; } }; // lean: a phone or tablet, whose browser closes a page that takes too much memory, however fast the chip
 /** How far a thing is drawn, in metres: on a phone only as far as it matters, elsewhere until it is about three pixels large, so that nothing is seen to vanish */
 export const reach = (phone, far) => (tier.lean ? phone : far);
-export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ defines: { TIER: tier.level }, glslVersion: THREE.GLSL3, vertexShader: HEAD + vs, fragmentShader: HEAD + LIGHT + fs, uniforms: { ...U, ...uniforms }, ...o });
+export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ defines: { TIER: tier.level }, glslVersion: THREE.GLSL3, vertexShader: HEAD + vs, fragmentShader: HEAD + LIGHT + fs, uniforms: { ...U, ...FLAT, ...uniforms }, ...o });
 export const plain = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms, ...o });
 
 export const HEAD = /* glsl */ `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;

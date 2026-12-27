@@ -1,6 +1,6 @@
 // Frame graph of the 3D view: shadows, scene, post. Holds the camera and everything drawable.
 import * as THREE from 'three';
-import { U, makeNoise, tier } from './common.js';
+import { U, flatten, makeNoise, tier } from './common.js';
 import { Shadows } from './shadows.js';
 import { Sky } from './sky.js';
 import { Post } from './post.js';
@@ -25,15 +25,29 @@ export function guessQuality(gl) {
 export class Engine {
   constructor(canvas, { quality } = {}) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false })); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.sortObjects = true;
-    this.level = tier.level = quality ?? guessQuality(r.getContext()); this.q = { ...QUALITY[this.level] }; if (tier.lean) { for (const k in LEAN) this.q[k] = Math.min(this.q[k], LEAN[k]); if (this.level) this.q.dpr = 1.6; } this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(38, 1, 1, 30000); this.cam.up.set(0, 0, 1); this.sh = new Shadows(this.q.shadow, tier.lean); this.sky = new Sky(r); this.sky.changed = () => (this.dirty = true); this.post = new Post(r); this.zone = new Zone(); this.glass = new Glass(this); U.uNoise.value = makeNoise(); this.scene.add(this.sky.dome); this.sky.dome.layers.enable(1); this.sh.scene.matrixWorldAutoUpdate = false;
-    this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.pace = new Pace(tier.lean ? 600 : 3000); this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.quiet = true; /* the view rests, so there is time to fetch and build things */ this.wx = null; this.pad = [0, 0]; // pad: shift of the picture's centre in half screens, for panels that cover a side
+    this.level = tier.level = quality ?? guessQuality(r.getContext()); this.q = { ...QUALITY[this.level] }; if (tier.lean) { for (const k in LEAN) this.q[k] = Math.min(this.q[k], LEAN[k]); if (this.level) this.q.dpr = 1.6; } this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(38, 1, 1, 30000); this.cam.up.set(0, 0, 1); this.sh = new Shadows(this.q.shadow, tier.lean); this.sky = new Sky(r); this.sky.changed = () => { flatten(); this.dirty = true; }; this.post = new Post(r); this.zone = new Zone(); this.glass = new Glass(this); U.uNoise.value = makeNoise(); this.scene.add(this.sky.dome); this.sky.dome.layers.enable(1); this.sh.scene.matrixWorldAutoUpdate = false;
+    this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.pace = new Pace(tier.lean ? 600 : 3000); this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.late = false; this.cold = []; this.quiet = true; /* the view rests, so there is time to fetch and build things */ this.wx = null; this.pad = [0, 0]; // pad: shift of the picture's centre in half screens, for panels that cover a side
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.fell?.(); });
   }
   /** Adds a drawable; `depth` is its material for the shadow maps, `maps` which of the three it is drawn in, live: it moves by itself */
   add(geo, mat, { depth, maps = [true, true, true], order = 0, cull = true, live = false } = {}) {
-    const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; s.userData.live = live; this.sh.scene.add(s); m.userData.shadow = s; } return m;
+    const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; s.userData.live = live; this.sh.put(s, live); m.userData.shadow = s; } if (this.late) this.warm(m); return m;
   }
   show(m, on) { m.visible = on; if (m.userData.shadow) m.userData.shadow.userData.on = on; }
+  /** Takes a drawable and its twin in the shadow maps out again; its geometry and materials stay the caller's */
+  remove(m) { this.scene.remove(m); m.userData.shadow?.removeFromParent(); }
+  /** A drawable that comes after the start: its shaders are sent to the graphics card at once, and where the browser can build them aside, it stays unseen until they are built.
+   *  Else its first picture would hold up the whole page for as long as the building takes, up to a second and more. A shader that some other drawable already uses is ready at once */
+  warm(m) {
+    const { r } = this, s = m.userData.shadow, ready = (o) => { const p = r.properties.get(o.material).currentProgram; return !p || p.isReady(); }, back = r.getRenderTarget();
+    try { r.setRenderTarget(this.post.col); r.compile(m, this.cam); if (s) { r.setRenderTarget(this.sh.c[0].rt); r.compile(s, this.cam); } } catch { r.setRenderTarget(back); return; } r.setRenderTarget(back); if (ready(m) && (!s || ready(s))) return;
+    m.layers.disable(0); s?.layers.disable(0); this.cold.push({ m, s, ready, t: performance.now() }); this.poll ??= setInterval(() => this.thaw(), 50);
+  }
+  /** Lets those in that waited for their shaders */
+  thaw() {
+    const c = this.cold, t = performance.now(); for (let i = c.length - 1; i >= 0; i--) { const { m, s, ready } = c[i]; if (t - c[i].t < 8000 && !(ready(m) && (!s || ready(s)))) continue; m.layers.enable(0); if (s) { s.layers.enable(0); if (!s.userData.live) this.sh.invalidate(); } c.splice(i, 1); this.dirty = true; }
+    if (!c.length && this.poll) { clearInterval(this.poll); this.poll = null; }
+  }
   /** Uniforms for a depth material: the shadow map's matrix in place of the camera's */
   depthUniforms(extra) { return { ...U, ...extra, uVP: this.sh.vp, uR: this.sh.right, uU: this.sh.upv, uMap: this.sh.index }; }
   resize() {
@@ -42,10 +56,11 @@ export class Engine {
   }
   /** eye and target in board coordinates */
   look(eye, target, near, roll = 0) { const c = this.cam; c.position.set(...eye); c.lookAt(target[0], target[1], target[2]); if (roll) c.rotateZ(-roll); c.near = near; c.far = 42000; c.updateProjectionMatrix(); if (this.pad[0] || this.pad[1]) { const m = c.projectionMatrix.elements; m[8] = -this.pad[0]; m[9] = -this.pad[1]; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); } c.updateMatrixWorld(true); this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); this.inv.copy(this.vp).invert(); U.uVP.value.copy(this.vp); U.uCam.value.copy(c.position); U.uPx.value = (2 * Math.tan((c.fov * Math.PI) / 360)) / (this.H * this.dpr); this.sky.du.uInv.value.copy(this.inv); }
-  light(L, w, bearing) { this.sky.update(L, w, bearing); this.L = L; this.wx = w; this.dirty = true; }
+  light(L, w, bearing) { this.sky.update(L, w, bearing); flatten(); this.L = L; this.wx = w; this.dirty = true; }
   /** Compiles every shader up front, side by side where the browser can, so nothing hitches when it first comes into view */
-  async compile() { const { r } = this; this.resize(); r.setRenderTarget(this.post.col); const a = r.compileAsync(this.scene, this.cam); r.setRenderTarget(this.sh.c[0].rt); const b = r.compileAsync(this.sh.scene, this.cam); r.setRenderTarget(null); await Promise.race([Promise.all([a, b]), new Promise((q) => setTimeout(q, 6000))]); }
-  render(t) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); this.sh.update(r, this.focus, this.fr, this.moving, this.whole); this.mirror?.draw(this); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); this.post.run(this.cam, this.sky.exposure, this.q.ao, null, this.zone.on || this.zone.warm ? this.zone : null); this.zone.warm = false; this.dirty = false; }
+  async compile() { const { r } = this; this.resize(); r.setRenderTarget(this.post.col); const a = r.compileAsync(this.scene, this.cam); r.setRenderTarget(this.sh.c[0].rt); const b = r.compileAsync(this.sh.scene, this.cam), c = r.compileAsync(this.sh.live, this.cam); r.setRenderTarget(null); this.late = true; /* what is added from now on looks after its own shaders, see warm() */ await Promise.race([Promise.all([a, b, c]), new Promise((q) => setTimeout(q, 6000))]); }
+  /** all: every shadow map that is out of date is redrawn in this frame, for a picture that must be final at once; else one of them per frame, and `sh.pending` says that one still waits, so the loop draws on */
+  render(t, all) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); flatten(); if (this.cold.length) this.thaw(); this.sh.update(r, this.focus, this.fr, this.moving, this.whole, all ? 3 : 1); this.mirror?.draw(this); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); this.post.run(this.cam, this.sky.exposure, this.q.ao, null, this.zone.on || this.zone.warm ? this.zone : null); this.zone.warm = false; this.dirty = false; }
 
   /** Direction from the eye through a screen position */
   ray(px, py) { const v = new THREE.Vector3((px / this.W) * 2 - 1, 1 - (py / this.H) * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(); return [v.x, v.y, v.z]; }
