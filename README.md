@@ -28,7 +28,7 @@ npm run dev
 
 ## How it is drawn
 
-Plain WebGL 2 through three.js with its own shaders: nested ground maps painted from vector streets, fitted to the view so that their pixels are about as fine as the screen's (5 cm close by), windows, loggias and balconies planned per wall from the building's series, instanced trees and street furniture, three sun shadow maps with edges that widen with distance, light bounced between buildings, a physical sky, ambient occlusion and bloom. A view costs 1 to 2 million triangles in about 300 draw calls. Small things are drawn until they are about three pixels large (`reach()` in `src/gfx/common.js`, shorter on phones), and what replaces a model farther away keeps its colours. Resolution adapts to keep the frame rate, and there are four quality steps in the settings.
+Plain WebGL 2 through three.js with its own shaders: nested ground maps painted from vector streets, fitted to the view so that their pixels are about as fine as the screen's (5 cm close by), windows, loggias and balconies planned per wall from the building's series, instanced trees and street furniture, three sun shadow maps with edges that widen with distance, light bounced between buildings, a physical sky, ambient occlusion and bloom. A view costs 1 to 2 million triangles in about 300 draw calls. Small things are drawn until they are about three pixels large (`reach()` in `src/gfx/common.js`, shorter on phones), and what replaces a model farther away keeps its colours. Resolution adapts to keep the frame rate while the view moves and comes back when there is room (`src/gfx/pace.js`); on a computer a resting view is always drawn in full, and there are four quality steps in the settings.
 
 ## Interface and marks
 

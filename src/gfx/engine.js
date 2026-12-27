@@ -6,13 +6,13 @@ import { Sky } from './sky.js';
 import { Post } from './post.js';
 import { Zone } from './zone.js';
 import { Glass } from './glass.js';
-import { clamp } from '../util.js';
+import { Pace } from './pace.js';
 
 /** What each quality step costs: pixels, shadow size, multisampling, ground map size, draw distances */
 export const QUALITY = [
   { name: 'low', px: 1.0e6, dpr: 1, shadow: 1024, msaa: 0, map: 1024, ao: false, near: 0.55, trees: 0.45 },
   { name: 'medium', px: 1.9e6, dpr: 1.35, shadow: 2048, msaa: 2, map: 1536, ao: true, near: 0.8, trees: 0.75 },
-  { name: 'high', px: 3.6e6, dpr: 2, shadow: 2048, msaa: 4, map: 2048, ao: true, near: 1, trees: 1 },
+  { name: 'high', px: 4.2e6, dpr: 2, shadow: 2048, msaa: 4, map: 2048, ao: true, near: 1, trees: 1 },
   { name: 'ultra', px: 7.5e6, dpr: 2, shadow: 4096, msaa: 4, map: 3072, ao: true, near: 1.5, trees: 1 },
 ];
 /** Most that a phone or a tablet is given of each: there the browser closes a page that takes too much memory, however fast the chip is */
@@ -26,7 +26,7 @@ export class Engine {
   constructor(canvas, { quality } = {}) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false })); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.sortObjects = true;
     this.level = tier.level = quality ?? guessQuality(r.getContext()); this.q = { ...QUALITY[this.level] }; if (tier.lean) { for (const k in LEAN) this.q[k] = Math.min(this.q[k], LEAN[k]); if (this.level) this.q.dpr = 1.6; } this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(38, 1, 1, 30000); this.cam.up.set(0, 0, 1); this.sh = new Shadows(this.q.shadow, tier.lean); this.sky = new Sky(r); this.sky.changed = () => (this.dirty = true); this.post = new Post(r); this.zone = new Zone(); this.glass = new Glass(this); U.uNoise.value = makeNoise(); this.scene.add(this.sky.dome); this.sky.dome.layers.enable(1); this.sh.scene.matrixWorldAutoUpdate = false;
-    this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.quiet = true; /* the view rests, so there is time to fetch and build things */ this.wx = null; this.pad = [0, 0]; // pad: shift of the picture's centre in half screens, for panels that cover a side
+    this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.pace = new Pace(tier.lean ? 600 : 3000); this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.quiet = true; /* the view rests, so there is time to fetch and build things */ this.wx = null; this.pad = [0, 0]; // pad: shift of the picture's centre in half screens, for panels that cover a side
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.fell?.(); });
   }
   /** Adds a drawable; `depth` is its material for the shadow maps, `maps` which of the three it is drawn in, live: it moves by itself */
@@ -37,7 +37,7 @@ export class Engine {
   /** Uniforms for a depth material: the shadow map's matrix in place of the camera's */
   depthUniforms(extra) { return { ...U, ...extra, uVP: this.sh.vp, uR: this.sh.right, uU: this.sh.upv, uMap: this.sh.index }; }
   resize() {
-    const c = this.r.domElement, W = c.clientWidth || innerWidth, H = c.clientHeight || innerHeight; let dpr = Math.min(devicePixelRatio || 1, this.q.dpr) * this.scale; if (W * H * dpr * dpr > this.q.px) dpr = Math.sqrt(this.q.px / (W * H)) * Math.min(this.scale * 1.0, 1);
+    const c = this.r.domElement, W = c.clientWidth || innerWidth, H = c.clientHeight || innerHeight; const dpr = Math.min(devicePixelRatio || 1, this.q.dpr, Math.sqrt(this.q.px / (W * H))) * this.scale;
     if (this.W === W && this.H === H && Math.abs((this.dpr || 0) - dpr) < 0.01) return; Object.assign(this, { W, H, dpr }); this.r.setPixelRatio(dpr); this.r.setSize(W, H, false); const w = Math.floor(W * dpr), h = Math.floor(H * dpr); this.post.size(w, h, this.q.msaa); this.cam.aspect = W / H; this.dirty = true;
   }
   /** eye and target in board coordinates */
@@ -51,9 +51,6 @@ export class Engine {
   ray(px, py) { const v = new THREE.Vector3((px / this.W) * 2 - 1, 1 - (py / this.H) * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(); return [v.x, v.y, v.z]; }
   /** Screen position and distance of a point; null behind the eye */
   project(x, y, z) { const e = this.vp.elements, w = e[3] * x + e[7] * y + e[11] * z + e[15]; if (w < 0.1) return null; return [((e[0] * x + e[4] * y + e[8] * z + e[12]) / w * 0.5 + 0.5) * this.W, (0.5 - ((e[1] * x + e[5] * y + e[9] * z + e[13]) / w) * 0.5) * this.H, w]; }
-  /** Keeps the frame rate: lowers the resolution, and raises it again when there is room. `still`: fingers are off the map. The new size is only taken then, as every buffer has to be made anew */
-  adapt(dt, still = true) {
-    this.ema = (this.ema ?? 16) * 0.94 + Math.min(dt, 250) * 0.06; this.k = (this.k || 0) + 1; if (this.k < 50 && !(this.k > 12 && this.ema > 60)) return false; if (!still) return false; const s = this.scale;
-    if (this.ema > 30 && s > 0.5) this.scale = clamp(s * (this.ema > 60 ? 0.7 : 0.85), 0.5, 1); else if (this.ema < 14 && s < 1 && !(this.raised > 2)) { this.scale = clamp(s * 1.12, 0.5, 1); this.raised = (this.raised || 0) + 1; } else return false; this.k = 0; this.ema = 20; this.resize(); return true;
-  }
+  /** Takes the resolution that suits the moment: all of it when the view rests on a computer, else what `pace` found. A phone changes it only while no finger is on the map (`still`), as every buffer has to be made anew. Returns true when it changed */
+  settle(rest, still = true) { const s = rest && !tier.lean ? 1 : this.pace.scale; if (s === this.scale || (tier.lean && !still)) return false; this.scale = s; return (this.dirty = true); }
 }
