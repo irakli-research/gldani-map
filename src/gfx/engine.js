@@ -22,6 +22,8 @@ export function guessQuality(gl) {
   if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return 0; if (phone) return /apple gpu|adreno \(tm\) [78]|mali-g7[1-9]|mali-g[89]/i.test(name) ? 1 : 0; if (/apple m\d|rtx|radeon rx|geforce gtx 1[06]|arc/i.test(name)) return 2; return /apple/i.test(name) ? 2 : 1;
 }
 
+/** Longest that a thing waits unseen for its shaders, in ms; after that it is shown, whatever that costs */
+const WAIT = 45000;
 export class Engine {
   constructor(canvas, { quality } = {}) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false })); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.sortObjects = true;
@@ -43,9 +45,16 @@ export class Engine {
     try { r.setRenderTarget(this.post.col); r.compile(m, this.cam); if (s) { r.setRenderTarget(this.sh.c[0].rt); r.compile(s, this.cam); } } catch { r.setRenderTarget(back); return; } r.setRenderTarget(back); if (ready(m) && (!s || ready(s))) return;
     m.layers.disable(0); s?.layers.disable(0); this.cold.push({ m, s, ready, t: performance.now() }); this.poll ??= setInterval(() => this.thaw(), 50);
   }
+  /** After the first picture: what it did not need and whose shaders are still being built waits unseen until they are, as in warm(). On the first visit after shaders
+   *  have changed a graphics card on Windows builds for a minute and more (ten seconds for the largest shader alone), and each one that is used before it is done stops the page for the rest of its time */
+  chill() {
+    const { r } = this, ready = (o) => { const p = r.properties.get(o.material).currentProgram; return !p || p.isReady(); }, t = performance.now(), wait = (m, s) => { m.layers.disable(0); s?.layers.disable(0); this.cold.push({ m, s, ready, t }); };
+    for (const m of this.scene.children) { if (!m.isMesh || !m.material || !m.layers.isEnabled(0)) continue; const s = m.userData.shadow; if (!ready(m)) wait(m, s); else if (s && s.layers.isEnabled(0) && !ready(s)) wait(s, null); /* seen already, only its shadow waits */ }
+    if (this.cold.length) this.poll ??= setInterval(() => this.thaw(), 50);
+  }
   /** Lets those in that waited for their shaders */
   thaw() {
-    const c = this.cold, t = performance.now(); for (let i = c.length - 1; i >= 0; i--) { const { m, s, ready } = c[i]; if (t - c[i].t < 8000 && !(ready(m) && (!s || ready(s)))) continue; m.layers.enable(0); if (s) { s.layers.enable(0); if (!s.userData.live) this.sh.invalidate(); } c.splice(i, 1); this.dirty = true; }
+    const c = this.cold, t = performance.now(); for (let i = c.length - 1; i >= 0; i--) { const { m, s, ready } = c[i]; if (t - c[i].t < WAIT && !(ready(m) && (!s || ready(s)))) continue; m.layers.enable(0); const twin = s || (m.userData.maps ? m : null); if (twin) { twin.layers.enable(0); if (!twin.userData.live) this.sh.invalidate(); } c.splice(i, 1); this.dirty = true; }
     if (!c.length && this.poll) { clearInterval(this.poll); this.poll = null; }
   }
   /** Uniforms for a depth material: the shadow map's matrix in place of the camera's */

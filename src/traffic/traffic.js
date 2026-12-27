@@ -1,7 +1,7 @@
 // Cars on the move: the flow of flow.js drawn with the car models, with turning wheels, brake lamps, indicators and headlights on the road.
 // They are made up, to give the streets life. How many there are follows the hour. Buses and minibuses never come from here.
 import * as THREE from 'three';
-import { U, material, geometry } from '../gfx/common.js';
+import { U, material, geometry, tier } from '../gfx/common.js';
 import { BODY, BUS } from '../cars/form.js'; import { LORRY, drawCab, drawBox } from '../cars/lorry.js'; import { drawCar, drawVan } from '../cars/sheet.js'; import { Model } from '../cars/cars.js';
 import { paint } from '../world/props.js';
 import { network } from './net.js';
@@ -25,7 +25,7 @@ const NONE = [], send = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n
 
 export class Traffic {
   constructor(e, d, ways, ground) {
-    this.e = e; this.g = ground; this.m = {}; this.all = []; this.list = []; this.pool = []; this.bike = { id: 'bicycle', x: 0.5, y: 0.5, a: 0.5, L: 2, soft: true }; this.p = { x: 0.5, y: 0.5, a: 0.5, steer: 0.5, tow: null, hook: null }; this.q = { x: 0.5, y: 0.5, a: 0.5 }; this.models = {}; this.on = true; this.hour = 12; this.near = 1e9; this.flow = new Flow(network(ways, d.meta, d.signals, d.cross)); this.full = COUNT[Math.min(e.level | 0, 2)]; this.close = [16, 30, 44][Math.min(e.level | 0, 2)]; this.fresh = true;
+    this.e = e; this.g = ground; this.m = {}; this.all = []; this.ahead = tier.lean ? null : [0, 1].flatMap((l) => [...new Set(Object.values(MADE).flat().map((q) => q[0])), 'tilt'].map((n) => [n, l])); /* the models still to be made while the view rests, the nearest last; a phone makes them when they are needed, to save memory */ this.list = []; this.pool = []; this.bike = { id: 'bicycle', x: 0.5, y: 0.5, a: 0.5, L: 2, soft: true }; this.p = { x: 0.5, y: 0.5, a: 0.5, steer: 0.5, tow: null, hook: null }; this.q = { x: 0.5, y: 0.5, a: 0.5 }; this.models = {}; this.on = true; this.hour = 12; this.near = 1e9; this.flow = new Flow(network(ways, d.meta, d.signals, d.cross)); this.full = COUNT[Math.min(e.level | 0, 2)]; this.close = [16, 30, 44][Math.min(e.level | 0, 2)]; this.fresh = true;
     const P = [], I = []; for (let i = 0; i <= 8; i++) for (const y of [-1, -0.4, 0.4, 1]) P.push(i / 8, y, 0); for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) { const a = i * 4 + j; I.push(a, a + 4, a + 5, a, a + 5, a + 1); } for (const k of [1, 2, 3, 4]) { const n = P.length / 3; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.push(x, y, k); I.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     this.GA = new Float32Array(CAP * 4); this.GB = new Float32Array(CAP * 2); this.gg = geometry({ position: [new Float32Array(P), 3], iA: [this.GA, 4, false, true], iB: [this.GB, 2, false, true] }, new Uint16Array(I), null, CAP); for (const a of ['iA', 'iB']) this.gg.attributes[a].usage = THREE.DynamicDrawUsage; this.glow = e.add(this.gg, material(GLOW_VS, GLOW_FS, {}, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, side: THREE.DoubleSide }), { order: 25, cull: false }); e.show(this.glow, false);
   }
@@ -52,6 +52,8 @@ export class Traffic {
       if (p.tow) { const o = p.tow, k = 5.5, a1 = g(o.x + Math.cos(o.a) * k, o.y + Math.sin(o.a) * k), a2 = g(o.x - Math.cos(o.a) * 2.2, o.y - Math.sin(o.a) * 2.2), s = Math.atan2(a1 - a2, 7.7); this.put('tilt', l, o.x, o.y, a2 + Math.sin(s) * 2.2 + 0.02, o.a, s, tone[M.length], chance, brake, c.roll, c.turnBy, g2, ind); }
     }
     this.near = near; for (const m of this.all) { m.g.instanceCount = m.n; if (m.n) for (const a of m.L) send(m.g.attributes[a], m.n); this.e.show(m.mesh, m.n > 0); } this.gg.instanceCount = n; send(this.gg.attributes.iA, n); send(this.gg.attributes.iB, n); this.e.show(this.glow, n > 0 && U.uNight.value > 0.2);
+    // A model for a kind and a distance is made when the first such car comes that near: some milliseconds in the middle of a zoom. On a computer they are made one by one, every eighth picture, while the view rests
+    if (this.ahead && this.e.quiet && !this.e.moving && (this.beat = (this.beat || 0) + 1) % 8 === 0) { const [k, l] = this.ahead.pop(); if (!this.m[k]?.[l]) this.e.show(this.mesh(k, l).mesh, false); if (!this.ahead.length) this.ahead = null; }
   }
 }
 export { KINDS };

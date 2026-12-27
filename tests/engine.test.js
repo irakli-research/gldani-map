@@ -28,7 +28,15 @@ test('a new shader keeps the drawable and its twin unseen until both are built, 
 
 test('what moves by itself needs no new shadow maps, and nothing waits for ever', () => {
   const { e, log, mesh } = rig(), car = mesh(false, false, true); e.warm(car); car.material.done = car.userData.shadow.material.done = true; log.length = 0; e.thaw(); assert.deepEqual(log, []); assert.ok(seen(car));
-  const stuck = mesh(false); e.warm(stuck); e.thaw(); assert.ok(!seen(stuck)); e.cold[0].t -= 9000; e.thaw(); assert.ok(seen(stuck), 'after eight seconds it is shown whatever the card says'); assert.equal(e.poll, null);
+  const stuck = mesh(false); e.warm(stuck); e.thaw(); assert.ok(!seen(stuck)); e.cold[0].t -= 9000; e.thaw(); assert.ok(!seen(stuck), 'a large shader takes a graphics card on Windows ten seconds and more'); e.cold[0].t -= 40000; e.thaw(); assert.ok(seen(stuck), 'after three quarters of a minute it is shown whatever the card says'); assert.equal(e.poll, null);
+});
+
+test('after the first picture, what it did not need and is not built yet waits unseen; of a thing already seen only the shadow waits', () => {
+  const { e, log, mesh } = rig(), far = mesh(false, false), near = mesh(true, false), done = mesh(true, true), bare = mesh(false); e.scene = { children: [far, near, done, bare, new THREE.Object3D()] }; e.chill = Engine.prototype.chill; e.chill();
+  assert.ok(!seen(far) && !seen(far.userData.shadow) && !seen(bare)); assert.ok(seen(near) && !seen(near.userData.shadow), 'what the first picture showed stays'); assert.ok(seen(done) && seen(done.userData.shadow)); assert.equal(e.cold.length, 3); assert.ok(e.poll);
+  near.userData.shadow.userData.maps = [true, true, true]; near.userData.shadow.material.done = true; log.length = 0; e.thaw(); assert.ok(seen(near.userData.shadow)); assert.deepEqual(log, [['invalidate']], 'its shadow comes into the maps'); assert.equal(e.cold.length, 2);
+  far.material.done = far.userData.shadow.material.done = bare.material.done = true; e.thaw(); assert.ok(seen(far) && seen(far.userData.shadow) && seen(bare)); assert.equal(e.poll, null); clearInterval(e.poll);
+  const again = rig(); again.e.scene = { children: [again.mesh(true, true)] }; again.e.chill = Engine.prototype.chill; again.e.chill(); assert.equal(again.e.cold.length, 0); assert.equal(again.e.poll, undefined, 'nothing to wait for on a later visit');
 });
 
 test('lists of vectors reach the materials as plain numbers, kept in step with the vectors that the code writes', () => {
