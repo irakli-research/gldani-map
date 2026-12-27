@@ -12,6 +12,7 @@ import { NAME } from '../dogs/place.js';
 import { SPEEDS } from '../bike/ride.js';
 import { runUp } from './board.js';
 import { BOARD } from './boards.js';
+import { MiniMap } from './minimap.js';
 
 const MODES = [['district', 'block'], ['places', 'pin'], ['transport', 'bus'], ['weather', 'cloud'], ['rain', 'rain'], ['sun', 'sun'], ['build', 'crane'], ['layers', 'layers']], phone = () => innerWidth <= 900, /* room for a column on each side of the district in focus */ broad = () => innerWidth >= 1180, touch = () => matchMedia('(pointer: coarse)').matches;
 
@@ -70,7 +71,7 @@ export class Interface {
   /** The free part of the picture once something of this kind is chosen, in pixels */
   room(kind) { const W = innerWidth, H = innerHeight; return phone() ? [W, H - 118 - Math.min(H * 0.46, 430)] : BOARD[kind] && broad() ? [W - this.wide[0] - this.wide[1] - 120, H - 164] : [W - 448, H - 164]; }
   pads() { const { app } = this; if (app.rig.walk || app.studio?.state) return [0, 0]; if (phone()) return [0, clamp((this.sheetH() - 110 - (/^(building|place|stop|build)$/.test(app.s.sel?.kind) ? 56 : 0)) / innerHeight, -0.2, 0.55)]; /* room above a chosen thing for its mark */ const [a, b, c, d] = this.clear(), W = innerWidth, H = innerHeight; return [(a - (W - c)) / W, (H - d - b) / H]; }
-  covers() { const W = innerWidth, H = innerHeight, [a, b, c, d] = this.clear(); return [[-50, -50, a, H + 50], [-50, -50, W + 50, b], [-50, d, W + 50, H + 50], ...(this.two ? [[c, 0, W, H]] : phone() ? [[W - 58, H - this.sheetH() - 230, W, H], [-50, d - 66, 250, d]] : [[W - 72, 0, W, 520]])]; }
+  covers() { const W = innerWidth, H = innerHeight, [a, b, c, d] = this.clear(); return [...(this.mini ? [this.mini.box] : []), [-50, -50, a, H + 50], [-50, -50, W + 50, b], [-50, d, W + 50, H + 50], ...(this.two ? [[c, 0, W, H]] : phone() ? [[W - 58, H - this.sheetH() - 230, W, H], [-50, d - 66, 250, d]] : [[W - 72, 0, W, 520]])]; }
 
   // ---- phone sheet
   sheetH() { return this.drag ?? [78, Math.min(innerHeight * 0.46, 430), innerHeight - 74][this.snap]; }
@@ -81,7 +82,7 @@ export class Interface {
 
   // ---- walking
   walk(on) {
-    const { app } = this, r = on && app.rig.walk?.bike, t = r ? app.t.bike : app.t.walk; this.hud.hidden = !on; this.dash = null; app.rig.stick = null; app.rig.rush = false; if (!on) { this.hud.replaceChildren(); return; } this.street = el('div', { class: 'here' }); const stick = el('div', { class: 'stick', 'aria-hidden': 'true' }, el('i', {})); this.hud.replaceChildren(this.street, el('p', { class: 'how' }, touch() ? t.touch : t.keys), el('div', { class: 'exit' }, btn(app.t.walk.exit, () => app.rig.leave(), { icon: 'back', text: 1, class: 'btn main' }), btn(r ? t.off : app.t.bike.on, () => (r ? app.rig.dismount() : app.rig.mount()), { icon: r ? 'walk' : 'bike', text: 1, class: 'btn' }), tier.lean || r ? '' : btn(app.t.shot.open, () => app.render(), { icon: 'shot', text: 1, class: 'btn' })), touch() ? stick : '', ...(r ? this.dashboard() : [])); this.walkStreet(app.streetHere()); setTimeout(() => this.hud.querySelector('.how')?.classList.add('gone'), 9000);
+    const { app } = this, r = on && app.rig.walk?.bike, t = r ? app.t.bike : app.t.walk; this.hud.hidden = !on; this.dash = null; this.mini?.free(); this.mini = r ? new MiniMap(app, t.map) : null; app.rig.stick = null; app.rig.rush = false; if (!on) { this.hud.replaceChildren(); return; } this.street = el('div', { class: 'here' }); const stick = el('div', { class: 'stick', 'aria-hidden': 'true' }, el('i', {})); this.hud.replaceChildren(this.street, el('p', { class: 'how' }, touch() ? t.touch : t.keys), el('div', { class: 'exit' }, btn(app.t.walk.exit, () => app.rig.leave(), { icon: 'back', text: 1, class: 'btn main' }), btn(r ? t.off : app.t.bike.on, () => (r ? app.rig.dismount() : app.rig.mount()), { icon: r ? 'walk' : 'bike', text: 1, class: 'btn' }), tier.lean || r ? '' : btn(app.t.shot.open, () => app.render(), { icon: 'shot', text: 1, class: 'btn' })), touch() ? stick : '', ...(r ? [this.mini.el, ...this.dashboard()] : [])); this.walkStreet(app.streetHere()); setTimeout(() => this.hud.querySelector('.how')?.classList.add('gone'), 9000);
     const at = (e) => { const r = stick.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), y = clamp(1 - ((e.clientY - r.top) / r.height) * 2, -1, 1); app.rig.stick = [x, y]; stick.firstChild.style.transform = `translate(${x * 32}px, ${-y * 32}px)`; }, end = () => { app.rig.stick = null; stick.firstChild.style.transform = ''; }; stick.addEventListener('pointerdown', (e) => { stick.setPointerCapture(e.pointerId); at(e); }); stick.addEventListener('pointermove', (e) => app.rig.stick && at(e)); stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end); document.querySelector('#gl').focus({ preventScroll: true });
   }
   /** Speed, gears, and on a touch screen the buttons for a sprint and the bell */
@@ -90,7 +91,7 @@ export class Interface {
     const D = el('div', { class: 'dash' }, el('div', { class: 'spd' }, num, el('small', {}, t.unit[0])), el('div', { class: 'gears', role: 'group', 'aria-label': t.gears }, gears)); if (!touch()) return [D]; const rush = el('button', { type: 'button', class: 'rush', 'aria-label': t.sprint }, icon('bolt', 30)), hold = (on) => { rig.rush = on; rush.classList.toggle('on', on); }; rush.addEventListener('pointerdown', (e) => { e.preventDefault(); rush.setPointerCapture(e.pointerId); hold(true); }); for (const n of ['pointerup', 'pointercancel']) rush.addEventListener(n, () => hold(false)); rush.addEventListener('contextmenu', (e) => e.preventDefault());
     return [D, rush, btn(t.bell, () => rig.walk?.bike?.bell(), { icon: 'bell', class: 'ring', size: 22 })];
   }
-  ride(r) { const d = this.dash; if (!d || !r) return; const v = Math.round(r.kmh); if (v !== d.v) d.num.textContent = String((d.v = v)); if (r.gear !== d.g) { d.g = r.gear; d.gears.forEach((b, i) => { b.classList.toggle('on', i < r.gear); b.setAttribute('aria-pressed', String(i + 1 === r.gear)); }); } }
+  ride(r) { const d = this.dash; if (!d || !r) return; this.mini.draw(r, this.app.rig.walk.look.yaw, performance.now()); const v = Math.round(r.kmh); if (v !== d.v) d.num.textContent = String((d.v = v)); if (r.gear !== d.g) { d.g = r.gear; d.gears.forEach((b, i) => { b.classList.toggle('on', i < r.gear); b.setAttribute('aria-pressed', String(i + 1 === r.gear)); }); } }
   walkStreet(s) { if (!this.street) return; const n = s ? this.app.nm({ ka: s[0], en: s[1] }) : this.app.t[this.dash ? 'bike' : 'walk'].title; if (this.street.textContent !== n) this.street.textContent = n; }
 
   // ---- messages, settings
