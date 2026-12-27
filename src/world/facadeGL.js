@@ -123,7 +123,7 @@ void main(){
   else { alb = vec3(.30,.26,.20)*(.8+.4*tn.r); rough = .35; metal = .5; }
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
   alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); c = mix(c, bal.rgb, bal.a*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
-  if (vNw > 0.) c = mix(c, vec3(1.25,.62,.10)*(dot(c,vec3(.33))*1.25+.03), vNw*.62);
+  if (vNw > 0.) { vec3 t = srgb(pt.rgb), nw = uDim <= 0. ? vec3(1.25,.62,.10) : pt.a > 0. ? t/max(dot(t,vec3(.33)),.02)*1.2 : vec3(1.1); /* among coloured buildings a new one glows in its own colour */ c = mix(c, nw*(dot(c,vec3(.33))*1.25+.03), vNw*.62); }
   float hi = float(id) == uSel ? .34 : float(id) == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
   if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*length(uCam-vP)*1.6,.16); c = mix(c, vec3(1.,.09,.04)*flat_()*1.25, 1.-smoothstep(w*.6,w*1.2,l)); }
   o = vec4(fog(c,vP),soft_); }`;

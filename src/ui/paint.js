@@ -2,12 +2,11 @@
 import * as THREE from 'three';
 import { hex, clamp } from '../util.js';
 import { MAPS } from './maps.js';
-import { ghosts, plots } from './growth.js';
+import { ghosts, plots, YEARS, era } from './growth.js';
 
 const SEQ = ['#d8e6ea', '#a9cbd6', '#6fa9bf', '#3b7fa3', '#1f5583', '#122f5a'], FAR = ['#2c7a56', '#83b266', '#ecd674', '#e8964b', '#bd4530'], CATS = { 'P9-slab': '#2f6db3', 'P9-stepped': '#58a6c9', 'P9-angled': '#7f7fc4', 'P9-point': '#a56fb0', 'T16-75': '#c8542f', 'T16-96': '#e39a3b', 'T16-64': '#8c3b4a', 'Monolit-1': '#5d8a3a', 'NS-77': '#8f7a3a' };
 const USE = ['#8d979c', '#4b80b8', '#c99b5a', '#9b9488', '#d6b02f', '#e2853a', '#8a5fa8', '#c3477f', '#6d7780', '#cc3b3b', '#2f8f86', '#b5b5ae', '#d8773f', '#7a848a'];
 export const MD_COLORS = ['#c8542f', '#3b7fa3', '#e0a73a', '#4f9a5b', '#8a5fa8', '#d1698c', '#2f8f86', '#b5763a', '#5b6fc0', '#9aa83a'];
-const YEARS = [[1960, '#5a3d6e'], [1970, '#8c4a7a'], [1975, '#c0586a'], [1980, '#e08650'], [1986, '#eeb94f'], [1992, '#8fbf6a'], [2005, '#3f9f8c'], [2015, '#2a6f9e']];
 
 export class Paint {
   constructor(app) {
@@ -18,7 +17,7 @@ export class Paint {
   /** id -> {f: building -> colour or null, legend: [[colour, label, count]]} */
   scheme(k) {
     const { t, w, d } = this.app, L = w.model.list, count = (f) => L.reduce((a, b) => a + (f(b) ? 1 : 0), 0); if (k === 'floors') { const S = [[1, 2], [3, 4], [5, 8], [9, 9], [10, 15], [16, 99]], N = ['1–2', '3–4', '5–8', '9', '10–15', '16+'], i = (b) => S.findIndex(([a, c]) => b.floors >= a && b.floors <= c); return { f: (b) => SEQ[i(b)], legend: N.map((n, j) => [SEQ[j], `${n} ${t.m.fl}`, count((b) => i(b) === j)]) }; }
-    if (k === 'year') { const i = (b) => { const y = this.year(b); if (!y) return -1; let j = 0; while (j < YEARS.length - 1 && y >= YEARS[j + 1][0]) j++; return j; }; return { f: (b) => YEARS[i(b)]?.[1], legend: [...YEARS.map(([y, c], j) => [c, `${y}–${(YEARS[j + 1]?.[0] ?? 2027) - 1}`, count((b) => i(b) === j)]).filter((q) => q[2]), [null, t.l.unknown, count((b) => i(b) < 0)]] }; }
+    if (k === 'year') { const i = (b) => { const y = this.year(b); return y ? era(y) : -1; }; return { f: (b) => YEARS[i(b)]?.[1], legend: [...YEARS.map(([y, c], j) => [c, `${y}–${(YEARS[j + 1]?.[0] ?? 2027) - 1}`, count((b) => i(b) === j)]).filter((q) => q[2]), [null, t.l.unknown, count((b) => i(b) < 0)]] }; }
     if (k === 'series') { const S = w.blocks.series; return { f: (b) => CATS[b.info?.series], legend: Object.keys(S).map((s) => [CATS[s], this.app.nm({ ka: S[s].ka, en: S[s].name }), count((b) => b.info?.series === s)]).filter((q) => q[2]) }; } if (k === 'use') return { f: (b) => USE[b.kind], legend: USE.map((c, i) => [c, t.l.use_[i], count((b) => b.kind === i)]).filter((q) => q[2]).sort((a, b) => b[2] - a[2]) };
     if (k === 'md') return { f: (b) => MD_COLORS[b.md - 1], legend: d.md.map((m, i) => [MD_COLORS[i], t.md(m.ka), count((b) => b.md === i + 1)]) }; if (this.dist[k]) { const D = this.dist[k], E = [100, 200, 300, 500], i = (b) => { const j = E.findIndex((e) => D[b.id] < e); return j < 0 ? 4 : j; }, ok = (b) => b.kind === 1 || b.kind === 2; return { f: (b) => (ok(b) ? FAR[i(b)] : null), legend: ['< 100', '100–200', '200–300', '300–500', '> 500'].map((n, j) => [FAR[j], `${n} ${t.m.m}`, count((b) => ok(b) && i(b) === j)]) }; } return null;
   }
