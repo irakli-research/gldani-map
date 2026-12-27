@@ -34,6 +34,9 @@ GONE = {'ov:bb910291-22da-4836-8867-38827c311961', 'ov:dabb80d3-4032-4da6-a546-8
 GONE |= {'ov:a2f91a7a-5ef7-45d5-9b86-ec27edcac234', 'ov:249bb06b-9c67-43e7-a0d3-dd2c86402498', 'ov:1ef2ca61-4f97-44a0-9ec2-ccfc60cb0387'}  # only a business page put them at the Carrefour building; its front shows no such sign (photograph, November 2023)
 GONE |= {'ov:c19b02d1-1941-43cc-99e3-d02ed99ce80c'}  # a business page of the amusement park, which OpenStreetMap already has
 CALLED = {'w184340081': dict(ka='ვარდების რევოლუციის პარკი', en='Rose Revolution Park', also=['გლდანის პარკი', 'Gldani Park'])}  # the name cut into the sign over its gate (photograph of 2013); newer signs say Gldani Park
+CALLED['n12448648902'] = dict(en='Portal')  # the gas station by the padel courts: the sign on its roof in an aerial photograph of 2024 or later; OpenStreetMap still has the older name
+MORE = [dict(cat='sport', sub='sports_centre', ka='პადელ გლდანი', en='Padel Gldani', web='https://padelgldani.ge', hours='Mo-Su 08:00-02:00', addr='ილია ვეკუას ქუჩა 56', checked='2026-12-27', sport='padel', id='z:padel', x=263.6, y=461.5, src=['padel_site'], hs='padel_site', hc='2026-12-27')]  # not in the sources yet: from the club's own page
+CLUB = {'padel_site': {'title': 'Padel Gldani, address, courts and hours, read 27 December 2026', 'url': 'https://padelgldani.ge/', 'licence': 'facts cited'}}
 P = []
 for q in json.load(open(f'{SRC}/places.json'))['places']:
     if q['id'] in GONE: continue
@@ -50,6 +53,7 @@ for q in json.load(open(f'{SRC}/places.json'))['places']:
     m = name(q.get('md')) if q.get('md') else next((m['ka'] for m in S['md'] if pip(m['ring'], x, y)), None)
     if m: e['md'] = m
     P.append(e)
+for q in MORE: m = next((m['ka'] for m in S['md'] if pip(m['ring'], q['x'], q['y'])), None); P.append({**q, **({'md': m} if m else {})})
 dump('places', dict(p=P))
 def reword(o):  # neutral wording for what open sources do not give
     if isinstance(o, dict): return {k: reword(v) for k, v in o.items()}
@@ -76,7 +80,7 @@ for q in PH:
         im = ImageOps.exif_transpose(Image.open(f"{SRC}/{q['file']}")).convert('RGB'); im.thumbnail((1280, 1280)); q['file'] = os.path.basename(q['file']).replace('.jpg', '.webp'); im.save(f"{OUT}/../photos/{q['file']}", quality=74, method=6); q['size'] = im.size
     q.pop('original', None); q['b'] = [idx[k] for k in q.pop('buildings', []) if k in idx]; keep.append(q)
 BARK = {'bark': {'title': 'BigSoundBank, barking dogs (sounds 0916 and 2954), Joseph Sardin', 'url': 'https://bigsoundbank.com/barking-dog-s0916.html', 'licence': 'CC0 1.0', 'attribution': 'Joseph Sardin, BigSoundBank.com'}, 'meow': {'title': 'BigSoundBank, cats (sounds 0436, 0494, 0817, 1473, 1881, 1885, 1886, 1887, 1889, 1890 and 1901), Joseph Sardin', 'url': 'https://bigsoundbank.com/meow-cat-1-s1889.html', 'licence': 'CC0 1.0', 'attribution': 'Joseph Sardin, BigSoundBank.com'}}
-dump('photos', keep); dump('sources', {k: v for k, v in reword(json.load(open(f'{SRC}/sources.json'))).items() if k != 'user_photos'} | BARK)
+dump('photos', keep); dump('sources', {k: v for k, v in reword(json.load(open(f'{SRC}/sources.json'))).items() if k != 'user_photos'} | BARK | CLUB)
 def ring(o): return [r1(q) for q in (o[:-1] if len(o) > 2 and o[0] == o[-1] else o)]
 # What is being built, and where the city plan leaves room for more
 import layers

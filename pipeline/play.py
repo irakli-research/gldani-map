@@ -1,4 +1,4 @@
-"""Builds public/data/play.bin.gz: how young people move at football and basketball, taken from recordings of real people.
+"""Builds public/data/play.bin.gz: how young people move at football, basketball and padel, taken from recordings of real people.
 
 Same source and same form as motion.py: recordings of the Carnegie Mellon University Graphics Lab in the BVH form made by B. Hahne. Get the files named in
 LOOPS and ONCE, then run:  python3 -I pipeline/play.py FOLDER OUT
@@ -21,9 +21,11 @@ LOOPS = {
 }
 # runs of motion.py whose right arm bounces a ball as in the loop named
 BOTH = {'jogball': ('35_22', 'bounce'), 'runball': ('09_01', 'bounce')}
-# name: file, from, the moment the ball leaves, to, the part that sends it; the last three leave the ground
+# name: file, from, the moment the ball leaves, to, the part that sends it; jumper, layup and leap leave the ground
 ONCE = {
     'strike': ('11_01', 2.75, 3.46, 4.15, 'RightFoot'), 'pass': ('10_06', 3.0, 3.48, 4.0, 'RightFoot'), 'push': ('10_03', .72, 1.18, 1.7, 'RightFoot'),
+    # with a racket: a baseball swing serves as the forehand, a frisbee throw as the backhand, the end of a pitch as the smash, an underhand toss as the serve
+    'fore': ('124_07', 8.1, 8.45, 9.2, 'Racket'), 'back': ('79_92', 2.92, 3.27, 3.95, 'Racket'), 'smash': ('124_01', 3.35, 3.68, 4.5, 'Racket'), 'serve': ('124_12', 11.15, 11.58, 12.15, 'Racket'),
     'jumper': ('06_15', 1.85, 2.83, 3.75, 'RightHand'), 'set': ('124_03', 3.45, 4.2, 5.1, 'RightHand'), 'layup': ('124_06', 2.35, 3.4, 4.35, 'RightHand'), 'leap': ('16_01', .6, 1.4, 2.6, None),
 }
 
@@ -62,7 +64,8 @@ def loop(name, file, t0, t1, lo, hi, look, mirror=False):
 
 def once(name, file, t0, hit, t1, by):
     Q, P, at, dt, rest = load(file); hip = P[:, at['Hips']]; f = 1 / dt
-    if by:                                                                                     # the moment itself: where the foot is fastest, or the hand at its highest
+    if by == 'Racket': j = int(hit * f); h = 0.                                                # all four recordings send the thing along +y
+    elif by:                                                                                   # the moment itself: where the foot is fastest, or the hand at its highest
         b = P[:, at[by.replace('Foot', 'ToeBase')]]; i = np.arange(int((hit - .15) * f), int((hit + .15) * f)); v = np.linalg.norm(b[i + 3] - b[i - 3], axis=1); j = i[np.argmax(v if 'Foot' in by else b[i, 2])]
         d = b[j + 4] - b[j - 4] if 'Foot' in by else (P[j, at['RightArm']] - P[j, at['LeftArm']])[[1, 0, 2]] * [-1, 1, 0]; h = np.arctan2(-d[0], d[1])
         if name == 'layup': d = hip[j] - hip[int(t0 * f)]; h = np.arctan2(-d[0], d[1])
