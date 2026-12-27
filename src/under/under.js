@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { HEAD, material, plain, geometry, tier } from '../gfx/common.js';
 import { HAZE } from '../world/trees.js';
-import { S, form, railing } from './form.js';
+import { S, form, railing, railingSteps } from './form.js';
 import { DOWN, END, FLOOR, FORK, HIGH, SKY, bars, branch, foot, inPit, into, out, ray, stair, stops } from './place.js';
 import { clamp, smooth } from '../util.js';
+import { again, job, work } from '../porches/ahead.js';
 
 const VS = /* glsl */ `in vec3 position; in vec4 aN, aCol; in vec2 aUv; out vec3 vP, vN; out vec2 vU; flat out vec4 vC; void main(){ vP = position; vN = aN.xyz; vU = aUv; vC = vec4(aCol.rgb/255.,aCol.a); gl_Position = uVP*vec4(position,1.); }`;
 /** Share of a pixel that the bars of the railing cover, for the flat sheets that stand for them from afar: equally dark at every distance. u: 0 to 1 over a panel of two metres, height; k: how much wider upright and level bars look because they have a side and a top */
@@ -41,7 +42,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   if (below && m == ${S.trim}) lamp = .5; c += alb*vec3(1.,.93,.80)*on*lamp*1.5+em*on; o = vec4(fog(c,vP),below ? .5 : soft_); }`;
 const FAR = COVER + /* glsl */ `in vec3 vP, vN; in vec2 vU; flat in vec4 vC; out vec4 o; void main(){ vec3 n = normalize(vN), v = normalize(vP-uCam); if (dot(n,v) > 0.) n = -n; float f = max(abs(dot(n,v)),.05), a = 1.-bars(vU,1.+min(vec2(abs(v.y*n.x-v.x*n.y),abs(v.z))/f,3.)); a = min(1.-a*a,.99); /* squared, as the edges of the near bars are smoothed after the light has become a colour */ if (a < .004) discard; vec3 alb = srgb(vC.rgb); o = vec4(fog(shade(alb,n,vP,.5,.15,1.,sunShadow(vP,n)),vP),a); }`;
 const DEPTH = `precision highp float; out vec4 o; void main(){ o = vec4(1.); }`, SHEER = /* glsl */ `precision highp float; ${COVER} in vec2 vU; out vec4 o; void main(){ if (fract(52.9829189*fract(dot(floor(gl_FragCoord.xy), vec2(.06711056,.00583715)))) > bars(vU,vec2(1.))) discard; o = vec4(1.); }`;
-const CLOSE = 105, HERE = [0, -1355];
+const CLOSE = 105, AHEAD = 40, HERE = [0, -1355]; // AHEAD: metres before the railing is seen with every bar at which it is begun
 
 export class Under {
   /** gz: height of the ground on the board */
@@ -61,8 +62,10 @@ export class Under {
   /** Where one comes out at the top of the stairs */
   get exit() { return out(3, -1); }
   ray(o, d) { return ray(o, d, this.gz); }
-  update(w) {
-    const [x, y, z] = w.eye, D = Math.hypot(x - HERE[0], y - HERE[1], z - 28) - 25, by = D < CLOSE * (tier.lean ? 0.6 : 1); if (by && !this.near) this.near = this.add(railing(this.gz, false), [-1, -1349, 28, 34]); if (this.near) this.e.show(this.near, by); this.e.show(this.far, !by);
+  update(w, t) {
+    const [x, y, z] = w.eye, e = this.e, R = CLOSE * (tier.lean ? 0.6 : 1), D = Math.hypot(x - HERE[0], y - HERE[1], z - 28) - 25, by = D < R;
+    if (!this.near && D < R + AHEAD) { this.job ??= job(railingSteps(this.gz, false)); if (work(this.job, e, t, by)) { this.near = this.add(this.job.value, [-1, -1349, 28, 34]); this.job = null; } else if (by) again(e); } // made in pieces and begun early (porches/ahead.js); until it stands the flat one is seen
+    if (this.near) e.show(this.near, by); e.show(this.far, !(by && this.near));
     this.deep = !!w.view.low && z < this.gz(x, y);
     // the eye gets used to the dim passage
     let k = 0; if (w.view.low) { const [, t] = into(x, y); k = inPit(x, y) ? smooth(6, END, t) * 0.4 : 0.4 + 0.6 * smooth(0, 5, branch(x, y).s < 13 ? t - END : 9); } this.u.uIn.value = clamp(k);

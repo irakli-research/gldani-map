@@ -8,6 +8,7 @@ import { placeStops } from '../model/stops.js';
 import { hash } from '../util.js';
 import { form, distant, S, G, LED } from './form.js';
 import { drawStop, drawBoard, drawPosters, boardRows, bound, town } from './sheet.js';
+import { warm } from '../porches/ahead.js';
 
 const VS = /* glsl */ `in vec3 position; in vec4 aN, aCol; in vec2 aUv; uniform vec4 uStop, uFlag; out vec3 vP, vN, vL; out vec2 vUv; flat out vec4 vC;
 void main(){ bool f = aN.w > .5; vec4 at = f ? uFlag : uStop; float c = cos(at.w), s = sin(at.w); vec3 p = position, n = aN.xyz; vL = f ? p+vec3(0.,9.,0.) : p; vP = at.xyz+vec3(p.x*c-p.y*s, p.x*s+p.y*c, p.z); vN = vec3(n.x*c-n.y*s, n.x*s+n.y*c, n.z); vUv = aUv; vC = vec4(aCol.rgb/255., aCol.a); gl_Position = uVP*vec4(vP,1.); }`;
@@ -50,6 +51,8 @@ export class Stops {
     this.list.forEach((s, i) => { const o = info[d.stops[i][0]] || {}, yaw = s.side < 0 ? s.a + Math.PI : s.a, on = o.shelter ?? s.sh, x = s.x + Math.cos(s.a) * 2.95, y = s.y + Math.sin(s.a) * 2.95; Object.assign(s, { yaw, z: g(s.x, s.y), kind: { sh: on, led: o.board !== 'timetable' && (on || o.board === 'realtime'), bench: !!o.bench && !on }, flag: [x, y, g(x, y), s.a + Math.PI / 2], ad: hash(i * 7) < 0.5 ? 0 : 1 }); s.far = [on ? sh.push([s.x, s.y, s.z, yaw, hash(i * 7) * 9]) - 1 : -1, fl.push([...s.flag, 0]) - 1]; });
     const kits = distant(M), all = [145, 185, 40, 3200]; this.far = [sh, fl].map((rows, j) => { const A = new Float32Array(rows.flatMap((r) => r.slice(0, 4))), B = new Float32Array(rows.flatMap((r) => [1, 1, 1, r[4]])); return e.add(kits[j].geo(all, A, B), kitMaterial(), { depth: kitDepth(e), maps: [true, true, false], order: 2 }); });
     this.post = canvas(tier.fine ? 1024 : 512, tier.fine ? 850 : 425); this.uPost = { value: texture(this.post) }; this.ready = !document.fonts?.load; document.fonts?.load(`600 20px "Noto Sans Georgian"`, 'ა1').finally(() => (this.ready = true));
+    { const u = { uStop: { value: new THREE.Vector4() }, uFlag: { value: new THREE.Vector4() }, uSheet: { value: null }, uLed: { value: null }, uPost: this.uPost, uAd: { value: 0 }, uOn: { value: 1 } }, o = { side: THREE.DoubleSide }; // the three shaders of a full model, which slot() makes only when a stop is near
+      this.warm = [warm(e, material(VS, FS, u, o), plain(HEAD + VS, DEEP, { ...e.depthUniforms(), uStop: u.uStop, uFlag: u.uFlag }, o)), warm(e, material(VS, GLASS, u, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }))]; }
   }
   setRoutes(list) { for (const r of list) this.routes.set(r.ref, r); (globalThis.requestIdleCallback || setTimeout)(() => town(this.d)); }
   /** The season's poster hangs as long as the Christmas lights do */
@@ -76,7 +79,7 @@ export class Stops {
   update(w, t) {
     const eye = w.eye, e = this.e, near = NEAR[this.level]; if (this.redo && this.slots.length) { this.redo = false; drawPosters(this.post, this.festive); this.uPost.value.needsUpdate = true; }
     const on = eye[2] < 700 && Math.hypot(eye[0] - 145, eye[1] - 185) < 4200; for (const m of this.far) e.show(m, on && !this.off); if (!this.ready || this.off || !this.routes.size) return;
-    const D = (p) => Math.hypot(p.x - eye[0], p.y - eye[1], p.z + 1.5 - eye[2]), want = this.list.map((p, i) => [D(p), i]).filter((q) => q[0] < near).sort((a, b) => a[0] - b[0]).slice(0, SLOTS[this.level]), ids = new Set(want.map((q) => q[1]));
+    const D = (p) => Math.hypot(p.x - eye[0], p.y - eye[1], p.z + 1.5 - eye[2]), want = []; for (let i = 0; i < this.list.length; i++) { const q = D(this.list[i]); if (q < near) want.push([q, i]); } want.sort((a, b) => a[0] - b[0]); want.length = Math.min(want.length, SLOTS[this.level]); const ids = new Set(want.map((q) => q[1]));
     for (const s of this.slots) if (s.i >= 0 && !ids.has(s.i) && D(this.list[s.i]) > near * 1.1) this.take(s, -1);
     const have = new Set(this.slots.map((s) => s.i)), next = want.find((q) => !have.has(q[1])); if (next) { const s = this.slots.find((q) => q.i < 0) || (this.slots.length < SLOTS[this.level] ? this.slot() : this.slots.reduce((a, b) => (D(this.list[a.i]) > D(this.list[b.i]) ? a : b))); this.take(s, next[1]); } // one a frame
     if (t - (this.at || 0) < 1000) return; this.at = t; let best = null; for (const s of this.slots) if (s.i >= 0) { this.write(s); const q = D(this.list[s.i]); if (s.kind.led && q < REACH && (!best || q < best[0])) best = [q, s]; } if (best) this.read(best[1]);

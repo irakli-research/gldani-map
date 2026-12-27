@@ -1,11 +1,14 @@
 // ფოშის ჩიხი after a photograph and a film: fences, netting, gates, pole and switch box, hedges and fruit trees with every twig,
 // grass between two ruts, stones and dead leaves.
+// All of it is made when someone comes, in pieces (porches/ahead.js): no picture waits for a tree. The shaders are compiled at the start with all others.
 import * as THREE from 'three';
 import { HEAD, material, plain, geometry, reach } from '../gfx/common.js';
-import { addGrove } from './grove.js';
-import { GROUPS, ORIGIN, S, STEP, STRETCHES, form, grove, turf } from './form.js';
+import { addGrove, groveArrays, groveMats } from './grove.js';
+import { GROUPS, ORIGIN, S, STEP, STRETCHES, formSteps, groveSteps, turfSteps } from './form.js';
 import { PLANTS, TRACK, rise } from './place.js';
 import { TIN } from './shed.js';
+import { Grove } from './plants.js';
+import { again, job, typed, warm, work } from '../porches/ahead.js';
 
 const VS = /* glsl */ `in vec3 position; in vec4 aN, aCol; in vec2 aUv; uniform vec4 uAt; out vec3 vP, vN; out vec2 vU; flat out vec4 vC; void main(){ vP = uAt.xyz+position; vN = aN.xyz; vU = aUv; vC = vec4(aCol.rgb/255.,aCol.a); gl_Position = uVP*vec4(vP,1.); }`;
 const FS = TIN + /* glsl */ `in vec3 vP, vN; in vec2 vU; flat in vec4 vC; out vec4 o;
@@ -27,20 +30,32 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == ${S.cable}) rough = .6;
   float ao = groundAO(vP.xy+n.xy*.6)*mix(.8,1.,low), sun = sunShadow(vP,n); alb *= low*(1.-.28*uWet); alb = snowy(alb,m == ${S.cable} || m == ${S.link} ? n.z*.4 : n.z,vP.xy,rough); vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.blade}) c += alb*uSunCol*sun*max(-dot(n,uSunDir),0.)*.4; o = vec4(fog(c,vP),soft_); }`;
 const FAR = reach(430, 800), NEAR = [17, 36, 62], TURF = [11, 20, 30], SHARE = [0.35, 0.65, 1], TWIGS = [0.45, 0.75, 1]; // metres to the eye by quality; share of the grass and of the twigs' cards
+const AHEAD = 12; // metres before plants and grass are seen with every twig and blade at which they are begun, so that they stand when someone walks up
+/** A Kit's lists as arrays for the graphics card, in pieces */
+function* kitArrays(k) { const p = yield* typed(Float32Array, k.p), n = yield* typed(Int8Array, k.n), c = yield* typed(Uint8Array, k.c), u = yield* typed(Float32Array, k.u), i = yield* typed(k.v > 65535 ? Uint32Array : Uint16Array, k.i); return { p, n, c, u, i }; }
 
 export class Lane {
   /** gz: height of the ground on the board */
-  constructor(e, gz) { this.e = e; this.gz = (x, y) => gz(x, y) + rise(x, y); this.at = new THREE.Vector4(ORIGIN[0], ORIGIN[1], 0, 0); this.jobs = []; this.groups = GROUPS.map(([a, b]) => { const P = PLANTS.filter((p) => p[0] >= a && p[0] < b), c = [0, 1].map((i) => P.reduce((s, p) => s + p[i], 0) / P.length); return { x: c[0], y: c[1], r: Math.max(...P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))) }; }); this.runs = Array.from({ length: STRETCHES }, (_, i) => { const { p } = TRACK.at((i + 0.5) * STEP); return { x: p[0], y: p[1] }; }); }
-  add(k, mat, depth, order = 2) { const x = new Float32Array(k.p); return this.e.add(geometry({ position: [x, 3], aN: [new Int8Array(k.n), 4, true], aCol: [new Uint8Array(k.c), 4], aUv: [new Float32Array(k.u), 2] }, k.v > 65535 ? new Uint32Array(k.i) : new Uint16Array(k.i)), mat, { depth, maps: [true, true, false], order, cull: false }); }
+  constructor(e, gz) {
+    this.e = e; this.gz = (x, y) => gz(x, y) + rise(x, y); this.at = new THREE.Vector4(ORIGIN[0], ORIGIN[1], 0, 0); this.jobs = []; this.groups = GROUPS.map(([a, b]) => { const P = PLANTS.filter((p) => p[0] >= a && p[0] < b), c = [0, 1].map((i) => P.reduce((s, p) => s + p[i], 0) / P.length); return { x: c[0], y: c[1], r: Math.max(...P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))) }; }); this.runs = Array.from({ length: STRETCHES }, (_, i) => { const { p } = TRACK.at((i + 0.5) * STEP); return { x: p[0], y: p[1] }; });
+    const o = { side: THREE.DoubleSide }, u = { uAt: { value: this.at } }; this.mat = material(VS, FS, u, o); this.dep = plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms(), ...u }, o); this.plants = groveMats(e, this.at); // one pair of materials for every plant and blade of the lane
+    this.warm = [warm(e, this.mat, this.dep), addGrove(e, new Grove(), this.at, { mats: this.plants })]; e.show(this.warm[1], false); // nothing to draw yet, but the shaders are in the scene when the engine compiles them
+  }
+  /** k: a Kit's lists or what kitArrays made of them */
+  add(k, mat, depth, order = 2) { return this.e.add(geometry({ position: [k.p, 3], aN: [k.n, 4, true], aCol: [k.c, 4], aUv: [k.u, 2] }, k.i), mat, { depth, maps: [true, true, false], order, cull: false }); }
+  /** A piece of work: the nearest is done first. it: what makes it, d: metres to it now (far away for what is not near), done: what to do with what it made */
+  queue(it, d, done) { this.jobs.push({ j: job(it), d, done }); }
   /** Fence, gate, poles and the rest, with the plants as they look from far away */
   load() {
-    const { e, gz } = this, o = { side: THREE.DoubleSide }, u = { uAt: { value: this.at } }, r = form(gz); this.mat = material(VS, FS, u, o); this.dep = plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms(), ...u }, o);
-    this.solid = [this.add(r.solid, this.mat, this.dep), this.add(r.flat, this.mat, null)]; this.jobs.push(...this.groups.map((q, i) => () => { q.far = addGrove(e, grove(i, gz, 1, true), this.at); })); e.dirty = true;
+    const { e, gz } = this, far = this.groups.map((q, i) => () => this.queue((function* () { return yield* groveArrays(yield* groveSteps(i, gz, 1, true)); })(), () => 1e6 + i, (g) => { q.far = addGrove(e, g, this.at, { mats: this.plants }); }));
+    this.begun = true; this.queue((function* () { const r = yield* formSteps(gz); return [yield* kitArrays(r.solid), yield* kitArrays(r.flat)]; })(), () => -1, ([a, b]) => { this.solid = [this.add(a, this.mat, this.dep), this.add(b, this.mat, null)]; for (const f of far) f(); });
   }
-  update(w) {
-    const v = w.eye, e = this.e, L = Math.min(Math.max(e.level | 0, 0), 2), dist = (q) => Math.hypot(v[0] - q.x, v[1] - q.y, v[2] - this.gz(q.x, q.y)), D = Math.max(dist({ x: 832, y: 760 }) - 30, 0), on = !this.off && D < FAR; this.near = D; if (on && !this.solid && e.quiet) this.load(); if (!this.solid) return; for (const m of this.solid) e.show(m, on);
-    this.groups.forEach((q, i) => { const by = on && dist(q) - q.r < NEAR[L]; if (by && !q.near && !q.wait) { q.wait = true; this.jobs.unshift(() => { q.near = addGrove(e, grove(i, this.gz, TWIGS[L] * (i > 2 ? 0.75 : 1)), this.at, { shadow: L > 0 }); }); } if (q.near) e.show(q.near, by); if (q.far) e.show(q.far, on && !(by && q.near)); });
-    this.runs.forEach((q, i) => { const by = on && dist(q) - STEP / 2 < TURF[L]; if (by && !q.m && !q.wait) { q.wait = true; this.jobs.unshift(() => { const r = turf(i, this.gz, SHARE[L]); q.m = [addGrove(e, r.grass, this.at, { shadow: false }), this.add(r.stones, this.mat, null, 3)]; }); } if (q.m) for (const m of q.m) e.show(m, by); });
-    if (on && this.jobs.length && e.quiet) { this.jobs.shift()(); e.dirty = true; } // one piece per picture, so that nothing stops
+  update(w, t) {
+    const v = w.eye, e = this.e, L = Math.min(Math.max(e.level | 0, 0), 2), dist = (q) => Math.hypot(v[0] - q.x, v[1] - q.y, v[2] - this.gz(q.x, q.y)), D = Math.max(dist({ x: 832, y: 760 }) - 30, 0), on = !this.off && D < FAR; this.near = D; if (on && !this.begun && e.quiet) this.load();
+    // as before only while the view rests or someone walks: the nearest piece of work gets the time this picture can spare
+    if (on && e.quiet) while (this.jobs.length) { let n = this.jobs[0]; for (const j of this.jobs) if (j.d() < n.d()) n = j; const now = n.d() < 0 || n.d() >= 1e6; if (!work(n.j, e, t, now)) { if (now) again(e); break; } this.jobs.splice(this.jobs.indexOf(n), 1); n.done(n.j.value); }
+    if (!this.solid) return; for (const m of this.solid) e.show(m, on);
+    this.groups.forEach((q, i) => { const d = dist(q) - q.r, by = on && d < NEAR[L]; q.d = d - NEAR[L]; if (on && q.d < AHEAD && !q.near && !q.wait) { q.wait = true; const k = TWIGS[L] * (i > 2 ? 0.75 : 1), gz = this.gz; this.queue((function* () { return yield* groveArrays(yield* groveSteps(i, gz, k)); })(), () => q.d, (g) => { q.near = addGrove(e, g, this.at, { shadow: L > 0, mats: this.plants }); }); } if (q.near) e.show(q.near, by); if (q.far) e.show(q.far, on && !(by && q.near)); });
+    this.runs.forEach((q, i) => { const d = dist(q) - STEP / 2, by = on && d < TURF[L]; q.d = d - TURF[L]; if (on && q.d < AHEAD && !q.m && !q.wait) { q.wait = true; const gz = this.gz; this.queue((function* () { const r = yield* turfSteps(i, gz, SHARE[L]); return [yield* groveArrays(r.grass), yield* kitArrays(r.stones)]; })(), () => q.d, ([a, b]) => { q.m = [addGrove(e, a, this.at, { shadow: false, mats: this.plants }), this.add(b, this.mat, null, 3)]; }); } if (q.m) for (const m of q.m) e.show(m, by); });
   }
 }

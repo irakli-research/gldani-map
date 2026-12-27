@@ -2,6 +2,7 @@
 import { Kit } from '../world/kit.js';
 import { DOOR, FORM, RISER, SIZE, TREAD } from './place.js';
 import { hash } from '../util.js';
+import { finish } from './ahead.js';
 
 /** Material codes of these models */
 export const S = { house: 1, concrete: 2, step: 3, paint: 4, steel: 5, grille: 6, hall: 7, lamp: 8, plate: 9, paper: 10, film: 11, sheet: 12, brick: 13, stone: 14, wood: 15, keys: 16, boxes: 17 };
@@ -93,13 +94,15 @@ export function lampOf(p) { const s = SIZE[p.form]; return p.form === F.tower ||
 /**
  * All entrances of one square in world coordinates: { k: kit, s: for every corner its own number, light of the lamp, open sky (0 to 255), b: number of the building }
  */
-export function build(list, near = true) {
+export function build(list, near = true) { return finish(steps(list, near)); }
+/** The same in pieces: a job that can be put down after every entrance (see ahead.js) */
+export function* steps(list, near = true) {
   const k = new Kit(), s = [], b = []; for (const p of list) {
     const from = k.v, L = lampOf(p), c = Math.cos(p.a), o = Math.sin(p.a), { half, deep, roof: R } = SIZE[p.form], dark = p.form === F.vault ? 0.86 : 0.66; k.at(p.x, p.y, p.z, p.a); entrance(k, p, near);
     for (let i = from; i < k.v; i++) {
       const X = k.p[i * 3] - p.x, Y = k.p[i * 3 + 1] - p.y, u = X * c + Y * o, v = -X * o + Y * c, z = k.p[i * 3 + 2] - p.z, nx = k.n[i * 4] / 127, ny = k.n[i * 4 + 1] / 127, n = [nx * c + ny * o, -nx * o + ny * c, k.n[i * 4 + 2] / 127], d = [L[0] - u, L[1] - v, L[2] - z], q = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, l = Math.sqrt(q) || 1, face = Math.max((n[0] * d[0] + n[1] * d[1] + n[2] * d[2]) / l, 0);
       const under = Math.abs(u) < half + 0.05 && v > -deep && z < R + 0.02 && z > -0.02, sky = n[2] < -0.5 ? 0.55 : under ? dark + (1 - dark) * Math.min(1, Math.max(0, -v / deep)) ** 2 : 1; s.push(p.seed * 255, p.lamp ? Math.min(255, (255 * (face * 0.85 + 0.15)) / (q * 0.8 + 0.5)) : 0, sky * 255, 0); b.push(p.id);
-    }
+    } yield;
   } return { k, s, b };
 }
 /** The large parts of an entrance as plain boxes, for the path traced still: [x0, y0, z0, x1, y1, z1, colour] */

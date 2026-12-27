@@ -1,9 +1,10 @@
-// Entrances on screen: plain solids for the whole town, and near the camera solids with every rail, plate and notice, built as one
-// comes near and let go again. Behind the bars over a door the stairwell is found by following the eye's ray, as in the shops.
+// Entrances on screen: plain solids for the whole town in a few meshes, and near the camera solids with every rail, plate and notice, built in small
+// pieces a little before one comes near and let go again. Behind the bars over a door the stairwell is found by following the eye's ray, as in the shops.
 import * as THREE from 'three';
 import { material, plain, HEAD, MIRROR, geometry, once, reach, tier } from '../gfx/common.js';
 import { GROW } from '../world/facadeGL.js';
-import { build, S } from './form.js';
+import { build, steps, S } from './form.js';
+import { again, job, work } from './ahead.js';
 import { drawPlates, PLATES } from './sheet.js';
 
 const VS = GROW + /* glsl */ `in vec3 position; in vec4 aN, aCol, aS; in vec2 aUv; in float aB; out vec3 vP, vN; out vec2 vUv, vL; flat out vec4 vC; flat out float vS;
@@ -39,19 +40,38 @@ void main(){
   }
   if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim); o = vec4(fog(c,vP),soft_); }`;
 
-const SIZE = 120, FAR = reach(360, 1500), NEAR = reach(80, 170), KEEP = 16;
+const SIZE = 120, FAR = reach(360, 1500), NEAR = reach(80, 170), KEEP = 16, AHEAD = 40, MOST = 65535; // AHEAD: metres beyond NEAR at which the fine solids of a square are begun, so that they stand when they are needed; MOST: corners in one far mesh
+/** What form.js made, as arrays for the graphics card */
+const arrays = ({ k, s, b }) => [{ position: [new Float32Array(k.p), 3], aN: [new Int8Array(k.n), 4, true], aCol: [new Uint8Array(k.c), 4], aUv: [new Float32Array(k.u), 2], aS: [new Uint8Array(s), 4, true], aB: [new Uint16Array(b), 1] }, k.v > 65535 ? new Uint32Array(k.i) : new Uint16Array(k.i)];
 export class Porches {
   constructor(e, list, uniforms) {
-    this.e = e; this.list = list; this.squares = []; if (!list.length) return; const by = new Map(); for (const p of list) { const k = `${Math.floor(p.x / SIZE)},${Math.floor(p.y / SIZE)}`; by.has(k) ? by.get(k).push(p) : by.set(k, [p]); }
+    this.e = e; this.list = list; this.squares = []; this.groups = []; if (!list.length) return; const by = new Map(); for (const p of list) { const k = `${Math.floor(p.x / SIZE)},${Math.floor(p.y / SIZE)}`; by.has(k) ? by.get(k).push(p) : by.set(k, [p]); }
     const c = document.createElement('canvas'), s = tier.fine ? 1 : 0.5; c.width = PLATES[0] * 128 * s; c.height = PLATES[1] * 144 * s; drawPlates(c); const t = new THREE.CanvasTexture(c); t.format = THREE.RedFormat; t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = tier.fine ? 6 : 3; once(t);
     const u = { uPlates: { value: t }, uDim: uniforms.uDim, uYr: uniforms.uYr, uYear: uniforms.uYear }; this.mat = material(VS, FS, u, { side: THREE.DoubleSide }); this.dep = plain(`${HEAD}${GROW} in vec3 position; in float aB; void main(){ float s = sink(int(aB+.5)); gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(position-vec3(0.,0.,s),1.); }`, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', e.depthUniforms({ uYr: uniforms.uYr, uYear: uniforms.uYear }), { side: THREE.DoubleSide });
-    for (const q of by.values()) { let x = 0, y = 0, z = 0; for (const p of q) { x += p.x; y += p.y; z += p.z; } x /= q.length; y /= q.length; z /= q.length; const o = { q, x, y, z, R: Math.max(...q.map((p) => Math.hypot(p.x - x, p.y - y, p.z - z))) + 6, near: null }; o.far = this.mesh(o, false); this.squares.push(o); }
+    for (const q of by.values()) { let x = 0, y = 0, z = 0; for (const p of q) { x += p.x; y += p.y; z += p.z; } x /= q.length; y /= q.length; z /= q.length; this.squares.push({ q, x, y, z, R: Math.max(...q.map((p) => Math.hypot(p.x - x, p.y - y, p.z - z))) + 6, near: null, job: null, far: false, fresh: false }); } this.join();
   }
-  mesh(o, near) { const { k, s, b } = build(o.q, near); return this.e.add(geometry({ position: [new Float32Array(k.p), 3], aN: [new Int8Array(k.n), 4, true], aCol: [new Uint8Array(k.c), 4], aUv: [new Float32Array(k.u), 2], aS: [new Uint8Array(s), 4, true], aB: [new Uint16Array(b), 1] }, k.v > 65535 ? new Uint32Array(k.i) : new Uint16Array(k.i), [o.x, o.y, o.z + 1, o.R]), this.mat, { depth: this.dep, maps: [true, true, false], order: 2 }); }
+  /**
+   * The plain solids of all squares, joined into as few meshes as corners can be counted in 16 bits: one draw call each in the picture and in a shadow map
+   * instead of one for every square. Which squares are drawn is said by the list of triangles of a mesh, which fill() writes anew when a square comes or goes
+   */
+  join() {
+    let g = null; const shut = () => { if (!g) return; const src = new (g.v > 65535 ? Uint32Array : Uint16Array)(g.n); for (const o of g.sq) { src.set(o.ix, o.i0); o.ix = null; } const ix = new THREE.BufferAttribute(new src.constructor(g.n), 1); ix.setUsage(THREE.DynamicDrawUsage); const geo = geometry({ position: [g.P.slice(0, g.v * 3), 3], aN: [g.N.slice(0, g.v * 4), 4, true], aCol: [g.C.slice(0, g.v * 4), 4], aUv: [g.T.slice(0, g.v * 2), 2], aS: [g.S.slice(0, g.v * 4), 4, true], aB: [g.B.slice(0, g.v), 1] }, ix); geo.setDrawRange(0, 0); const m = this.e.add(geo, this.mat, { depth: this.dep, maps: [true, true, false], order: 2, cull: false }); this.e.show(m, false); this.groups.push({ m, ix, src, sq: g.sq, stale: false }); for (const o of g.sq) o.g = this.groups.at(-1); g = null; };
+    for (const o of this.squares) { const { k, s, b } = build(o.q, false); if (g && g.v + k.v > g.cap) shut(); if (!g) { const cap = Math.max(MOST, k.v); g = { cap, v: 0, n: 0, sq: [], P: new Float32Array(cap * 3), N: new Int8Array(cap * 4), C: new Uint8Array(cap * 4), T: new Float32Array(cap * 2), S: new Uint8Array(cap * 4), B: new Uint16Array(cap) }; }
+      g.P.set(k.p, g.v * 3); g.N.set(k.n, g.v * 4); g.C.set(k.c, g.v * 4); g.T.set(k.u, g.v * 2); g.S.set(s, g.v * 4); g.B.set(b, g.v); o.ix = Uint32Array.from(k.i, (i) => i + g.v); o.i0 = g.n; o.n = k.i.length; g.sq.push(o); g.v += k.v; g.n += o.n; } shut();
+  }
+  /** Writes the triangles of the squares that are to be seen at the head of a far mesh's list */
+  fill(g) { g.stale = false; const a = g.ix.array; let n = 0; for (const o of g.sq) if (o.far) { a.set(g.src.subarray(o.i0, o.i0 + o.n), n); n += o.n; } g.m.geometry.setDrawRange(0, n); if (n) { g.ix.clearUpdateRanges(); g.ix.addUpdateRange(0, n); g.ix.needsUpdate = true; } this.e.show(g.m, n > 0); }
+  /** The fine solids of a square as a job in pieces: every entrance is one, the arrays for the graphics card another */
+  *make(o) { const r = yield* steps(o.q, true); yield; return arrays(r); }
+  mesh(o, [a, ix]) { return this.e.add(geometry(a, ix, [o.x, o.y, o.z + 1, o.R]), this.mat, { depth: this.dep, maps: [true, true, false], order: 2 }); }
   drop(o) { const m = o.near; if (!m) return; o.near = null; this.e.scene.remove(m); this.e.sh.scene.remove(m.userData.shadow); m.geometry.dispose(); }
-  update(w) {
-    const eye = w.eye, k = w.e.q.near; let next = null, have = 0; for (const o of this.squares) { o.D = Math.hypot(eye[0] - o.x, eye[1] - o.y, eye[2] - o.z) - o.R; if (o.near) have++; else if (o.D < NEAR * k && (!next || o.D < next.D)) next = o; }
-    if (next) { if (have >= KEEP) { const old = this.squares.filter((o) => o.near).reduce((a, b) => (a.D > b.D ? a : b)); if (old.D > next.D) this.drop(old); else next = null; } if (next) { next.near = this.mesh(next, true); this.e.sh.invalidate(); this.e.dirty = true; } }
-    for (const o of this.squares) { const near = !!o.near && o.D < NEAR * k; this.e.show(o.far, !this.off && !near && o.D < FAR * k); if (o.near) this.e.show(o.near, !this.off && near); }
+  update(w, t) {
+    const eye = w.eye, e = this.e, k = e.q.near, R = NEAR * k, own = this.squares.filter((o) => o.near); for (const o of this.squares) o.D = Math.hypot(eye[0] - o.x, eye[1] - o.y, eye[2] - o.z) - o.R;
+    // the fine solids: the nearest square that has none gets the time that this picture can spare, and one that is farther than all the KEEP that stand is not made
+    for (;;) { let next = null; for (const o of this.squares) { if (o.near) continue; if (o.D >= R + AHEAD) o.job = null; else if (!next || o.D < next.D) next = o; } if (!next) break; let old = null; if (own.length >= KEEP) { old = own.reduce((a, b) => (a.D > b.D ? a : b)); if (old.D <= next.D || (next.D >= R && old.D < R + AHEAD)) break; } // one that is only begun ahead does not push out another that is
+      next.job ??= job(this.make(next)); if (!work(next.job, e, t, next.D < R)) { if (next.D < R && !this.off) again(e); break; } if (old) { this.drop(old); own.splice(own.indexOf(old), 1); } next.near = this.mesh(next, next.job.value); next.job = null; next.fresh = true; e.show(next.near, false); own.push(next); }
+    let cast = false; for (const o of this.squares) { const near = !!o.near && o.D < R, far = !this.off && !near && o.D < FAR * k; if (o.near) { e.show(o.near, !this.off && near); if (near && !this.off && o.fresh) { o.fresh = false; cast = true; } } if (far !== o.far) { o.far = far; o.g.stale = true; } }
+    for (const g of this.groups) if (g.stale) this.fill(g);
+    if (cast) { const c = e.sh.c; if (c?.[1]) c[0].key = c[1].key = ''; else e.sh.invalidate(); e.dirty = true; } // a square shows its fine solids for the first time: its shadows change in the two nearer maps, the third holds no entrances
   }
 }
