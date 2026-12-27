@@ -4,7 +4,8 @@ import { FS, VEIL_FS } from '../solo/look.js';
 import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, glassrow, glassTop, gymhouse, gymTop, whiterow, whiteRowTop } from './cafes.js';
 import { corner, cornerTop, gable, gableTop, lowshop, lowTop, orange, orangeTop, purple, purpleTop, round, roundTop, shed, shedTop, stripes, stripesTop } from './crossing.js';
 import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
-import { CAFES, CROSSING, EAST, NORTH, PLAZA, WEST, WHITE } from './sheet.js';
+import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
+import { CAFES, CROSSING, EAST, NORTH, PLANES, PLAZA, WEST, WHITE } from './sheet.js';
 import { bays, baysTop, bentrow, bentTop, blackfront, blackTop, burnt, burntTop, clinic, clinicTop, dentist, dentistTop, drum, drumTop, lowshops, lowTop as lowsTop, tealcorner, tealTop } from './vekuaeast.js';
 import { bakery, bakeryTop, bowglass, bowTop, grill, grillTop, leaning, leaningTop, longyellow, longYellowTop, partyrow, partyTop, redlong, redlongTop, redrow, redrowTop, ribsTop, whitedental, dentalTop, woodribs, yellowrow, yellowTop } from './vekuanorth.js';
 import { branch, branchTop, brownhouse, brownTop, longhouse, longTop, pawnhouse, pawnTop, salons, salonTop } from './west.js';
@@ -18,5 +19,6 @@ export const ROWS = {
   plaza: of(PLAZA, plaza, plazaTop), loggias: of(PLAZA, loggias, loggiasTop),
   cornershop: of(CAFES, cornershop, cornerShopTop), whiterow: of(CAFES, whiterow, whiteRowTop), diamondrow: of(CAFES, diamondrow, diamondTop), gymhouse: of(CAFES, gymhouse, gymTop), cafes: of(CAFES, cafes, cafesTop), glassrow: of(CAFES, glassrow, glassTop),
   whitedental: of(NORTH, whitedental, dentalTop), grill: of(NORTH, grill, grillTop), yellowrow: of(NORTH, yellowrow, yellowTop), bakery: of(NORTH, bakery, bakeryTop), bowglass: of(NORTH, bowglass, bowTop), longyellow: of(NORTH, longyellow, longYellowTop),
-  woodribs: of(NORTH, woodribs, ribsTop), redrow: of(NORTH, redrow, redrowTop), redlong: of(NORTH, redlong, redlongTop), leaning: of(NORTH, leaning, leaningTop), partyrow: of(NORTH, partyrow, partyTop) };
+  woodribs: of(NORTH, woodribs, ribsTop), redrow: of(NORTH, redrow, redrowTop), redlong: of(NORTH, redlong, redlongTop), leaning: of(NORTH, leaning, leaningTop), partyrow: of(NORTH, partyrow, partyTop),
+  lowterrace: of(PLANES, lowterrace, terraceTop), violetband: of(PLANES, violetband, violetTop), slabhouse: of(PLANES, slabhouse, slabTop), whiteportal: of(PLANES, portal, portalTop) };
 export const HUNG = {}, hung = of;

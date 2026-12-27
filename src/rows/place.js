@@ -4,14 +4,14 @@ import { KIND, join } from '../banks/plants.js';
 /** Where railings stand along Khizanishvili and Vekua streets: [x0, y0, x1, y1]; between the runs there is none */
 export const RAILS = [
   // Khizanishvili street, west and east kerb
-  [-134.05, -1384, -133.95, -1331], [-133.75, -1319, -131.75, -1166], [-125.4, -1478, -122.75, -1388.5], [-122.65, -1384, -122.55, -1373], [-121.6, -1283, -120.5, -1182.5], [-120.3, -1163, -118.05, -1031],
+  [-134.05, -1384, -133.95, -1331], [-133.75, -1319, -131.75, -1166], [-125.4, -1478, -122.75, -1388.5], [-122.65, -1384, -122.55, -1373], [-121.6, -1283, -120.55, -1184.4], [-120.5, -1177.3, -118.05, -1031],
   // Vekua street, west and east kerb
   [-40.2, -1444, -31, -1424], [-23.55, -1383, -22.6, -1352], [-22.1, -1341, -21.9, -1331], [-21.4, -1310, -21.35, -1303], [-21.35, -1299, -21.2, -1287.5], [-21, -1277, -19.8, -1166], [-19.7, -1160, -19.5, -1145], [-19.3, -1126, -19, -1104], [-18.85, -1087, -18.8, -1081],
   [-11.6, -1379, -10.7, -1338], [-10.15, -1303, -8.3, -1168], [-8.1, -1145, -7.15, -1062], [-6.85, -1038, -6.05, -908],
 ];
 /** Trees along both pavements whose trunks two or more photographs show, so that their places could be worked out: [x, y, kind in banks/plants.js, height] */
 const TREES = [
-  [-115.3, -1099.6, 'B', 17], [-115, -1119.2, 'B', 18.5], [-115.6, -1124.7, 'B', 9], [-116.2, -1143, 'B', 18], [-115.9, -1162, 'B', 17.5], [-117, -1174.7, 'B', 13],
+  [-115.3, -1099.6, 'B', 17], [-115, -1119.2, 'B', 18.5], [-115.6, -1124.7, 'B', 9], [-116.2, -1143, 'B', 18], [-115.9, -1160.4, 'B', 17.5], [-117.6, -1173, 'B', 9.5],
   [-142.4, -1147, 'B', 24], [-150, -1141.2, 'B', 23], [-151.5, -1149.5, 'B', 21], [-156, -1126, 'N', 13], [-139.4, -1188.2, 'N', 11.5], [-150.4, -1181.5, 'N', 21], [-158.5, -1371, 'N', 12], [-152.4, -1321, 'N', 14],
   [-134.2, -1064.6, 'C', 7], [-136.1, -1068.2, 'C', 8.5], [-138.4, -1069.6, 'C', 8], [-137.4, -1065.2, 'C', 11], [-136, -1061.6, 'C', 11], [-138.6, -1060.6, 'N', 12], [-140.8, -1064.6, 'N', 14], [-147.5, -1073.5, 'B', 18], [-151, -1066, 'B', 17],
   [-49.8, -1138.4, 'N', 19], [-53.4, -1141.6, 'N', 18.5],
@@ -20,20 +20,22 @@ const TREES = [
   [-25, -1013, 'D', 20], [-26, -1002, 'N', 21], [-24.5, -987, 'D', 18], [-25.5, -966, 'D', 20.5], [-24.5, -956, 'N', 18], [-25, -944, 'D', 18.5], [-21.5, -931, 'N', 15], [-21.3, -921, 'N', 14],
 ];
 /** Ground under the great plane trees, where people walk and cars stand: no shrubs there */
-const BARE = [[-118.8, -1177, -111, -1098], [-139.5, -1072, -133, -1060]];
+const BARE = [[-119.5, -1200, -101.5, -1097], [-139.5, -1072, -133, -1060]];
 /** Pay terminals on the west pavement of Khizanishvili street and the east pavement of Vekua street */
-const TERMINALS = [[-133.1, -1217.6, 0], [-133.3, -1252.5, 0], [-7.8, -1168, Math.PI], [-7.5, -1228, Math.PI], [-7.7, -1273, Math.PI], [-7.6, -1290, Math.PI], [-6.3, -1138.6, Math.PI]], STREETS = [-141, -1620, -2, -230], FRONT = [[-139.5, -1385, -131.9, -1166], [-12, -1360, 12, -905], [-60, -1275, -18, -1045], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161]];
-/** Cars before the long glass front on Vekua street, where the photographs show a row of them; which cars is made up */
-const CARS = [-1181.2, -1177.8, -1174.4, -1171, -1164.2, -1160.8, -1150.6, -1147.2, -1143.8, -1137].map((y, i) => [-23.4 + 0.14 * Math.sin(i * 2.1), y, 1.02 + 0.05 * Math.sin(i * 1.7)]);
-/** Lamps on the east pavement of Vekua street, 30 m apart, their arms over the road; on the west side there are none. LAMPED: where the lamps set by rule go */
-export const LAMPS = [[-9.5, -1323], [-9.5, -1293.2], [-9.4, -1264.3], [-9.3, -1235], [-8.7, -1204.6], [-7.9, -1173], [-7.6, -1147.2], [-7.3, -1117], [-6.9, -1087], [-6.7, -1054], [-6.4, -1021.5], [-6.2, -990.5], [-5.9, -958], [-5.7, -926]];
-const LAMPED = [[-24, -1357, -4, -905]];
+const TERMINALS = [[-133.1, -1217.6, 0], [-133.3, -1252.5, 0], [-7.8, -1168, Math.PI], [-7.5, -1228, Math.PI], [-7.7, -1273, Math.PI], [-7.6, -1290, Math.PI], [-6.3, -1138.6, Math.PI], [-112.4, -1140.9, Math.PI], [-112.3, -1141.9, Math.PI]], STREETS = [-141, -1620, -2, -230], FRONT = [[-139.5, -1385, -131.9, -1166], [-12, -1360, 12, -905], [-60, -1275, -18, -1045], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161], [-119, -1222, -50, -1097]];
+/** Cars before the long glass front on Vekua street and under the plane trees on Khizanishvili street, where the photographs show rows of them; which cars is made up */
+const CARS = [...[-1181.2, -1177.8, -1174.4, -1171, -1164.2, -1160.8, -1150.6, -1147.2, -1143.8, -1137].map((y, i) => [-23.4 + 0.14 * Math.sin(i * 2.1), y, 1.02 + 0.05 * Math.sin(i * 1.7)]),
+  ...[-1126.9, -1131.6, -1137.2].map((y, i) => [-114.6, y, 3.1 + 0.05 * i]), ...[-1147.6, -1150.6, -1153.4, -1156.5, -1165, -1167.9, -1170.8, -1173.6, -1176.6, -1179.5].map((y, i) => [-109.4 + 0.2 * Math.sin(i * 2.3), y, 3.14 + 0.05 * Math.sin(i * 1.9)]), [-107.4, -1190, 3.12], [-113, -1190.8, 3.05]];
+/** Lamps on the east pavement of Vekua street and of Khizanishvili street, 30 m apart, their arms over the road; the west pavements have a few: [x, y, turn]. LAMPED: where the lamps set by rule go */
+export const LAMPS = [[-9.5, -1323], [-9.5, -1293.2], [-9.4, -1264.3], [-9.3, -1235], [-8.7, -1204.6], [-7.9, -1173], [-7.6, -1147.2], [-7.3, -1117], [-6.9, -1087], [-6.7, -1054], [-6.4, -1021.5], [-6.2, -990.5], [-5.9, -958], [-5.7, -926],
+  [-125, -1497.5], [-124.7, -1480], [-123.9, -1452], [-122.9, -1420.5], [-122, -1389.5], [-121.5, -1347], [-121.2, -1322], [-120.7, -1270], [-120.3, -1236.5], [-119.9, -1204.5], [-119.6, -1172], [-119.1, -1140], [-118.7, -1112.5], [-118.1, -1080], [-117.6, -1051.5], [-130.6, -1047, 0], [-130.4, -1020, 0], [-135, -1507, 0]];
+const LAMPED = [[-24, -1357, -4, -905], [-138, -1512, -112, -1010]];
 export const SURFACES = [['slabs', [[-131.9, -1166.6], [-133.4, -1166.6], [-136, -1181], [-136, -1249], [-138.2, -1250], [-140.2, -1275], [-140.2, -1296], [-138, -1300], [-138.2, -1358], [-139.2, -1360], [-139.2, -1385], [-134.2, -1385], [-133.8, -1319]]]];
 const PANEL = 2, inside = ([a, b, c, d], x, y) => x > a && x < c && y > b && y < d;
 /** Takes the railings, terminals and lamps set by rule out of the two streets and puts in those of the photographs */
 export function kerbs(st) {
   const B = st.bin, rail = st.furn.indexOf('rail'), pay = st.furn.indexOf('terminal'), lamp = st.furn.indexOf('lamp'), keep = [...B.f_k.keys()].filter((i) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1], k = B.f_k[i]; return !((k === rail && inside(STREETS, x, y)) || (k === pay && FRONT.some((b) => inside(b, x, y))) || (k === lamp && LAMPED.some((b) => inside(b, x, y)))); });
-  const more = [...TERMINALS.map(([x, y, a]) => [x, y, a, pay, 17]), ...LAMPS.map(([x, y]) => [x, y, Math.PI, lamp, 95])], h = B.f_h[B.f_k.indexOf(rail)] || 0;
+  const more = [...TERMINALS.map(([x, y, a]) => [x, y, a, pay, 17]), ...LAMPS.map(([x, y, a = Math.PI]) => [x, y, a, lamp, 95])], h = B.f_h[B.f_k.indexOf(rail)] || 0;
   for (const [x0, y0, x1, y1] of RAILS) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / PANEL), a = Math.atan2(y1 - y0, x1 - x0); for (let i = 0; i < n; i++) more.push([x0 + ((x1 - x0) * i * PANEL) / L, y0 + ((y1 - y0) * i * PANEL) / L, a, rail, h]); }
   st.f_xy = Float32Array.from([...keep.flatMap((i) => [st.f_xy[i * 2], st.f_xy[i * 2 + 1]]), ...more.flatMap((m) => [m[0], m[1]])]); st.f_a = Float32Array.from([...keep.map((i) => st.f_a[i]), ...more.map((m) => m[2])]);
   B.f_k = B.f_k.constructor.from([...keep.map((i) => B.f_k[i]), ...more.map((m) => m[3])]); B.f_h = B.f_h.constructor.from([...keep.map((i) => B.f_h[i]), ...more.map((m) => m[4])]);

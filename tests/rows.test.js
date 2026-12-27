@@ -1,11 +1,11 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { ROWS } from '../src/rows/index.js'; import { RAILS, avenue, kerbs } from '../src/rows/place.js'; import { CAFES, CROSSING, EAST, NORTH, PLAZA, WEST, WHITE } from '../src/rows/sheet.js'; import { MALLS } from '../src/mall/index.js'; import { VEKUA } from '../src/vekua/index.js'; import { SOLO } from '../src/solo/index.js'; import { LOOKS } from '../src/world/looks.js'; import { clear } from '../src/solo/place.js';
+import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { ROWS } from '../src/rows/index.js'; import { RAILS, avenue, kerbs } from '../src/rows/place.js'; import { CAFES, CROSSING, EAST, NORTH, PLANES, PLAZA, WEST, WHITE } from '../src/rows/sheet.js'; import { MALLS } from '../src/mall/index.js'; import { VEKUA } from '../src/vekua/index.js'; import { SOLO } from '../src/solo/index.js'; import { LOOKS } from '../src/world/looks.js'; import { clear } from '../src/solo/place.js';
 
 const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = buildBuildings(d, json('blocks')), own = Object.fromEntries(Object.keys(ROWS).map((f) => [f, model.list.find((q) => q.model?.form === f)]));
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
 
 /** Metres that lamp boards, umbrellas and kiosks stand before these buildings */
-const FRONT = { blackfront: 5, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9 };
+const FRONT = { blackfront: 5, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, lowterrace: 5 };
 /** The yard of the cafés to the south of their house; the stair tower behind the white house */
 const SOUTH = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7 };
 for (const f of Object.keys(ROWS)) test(`${f}: a whole shape on its footprint, as high as the data say`, () => {
@@ -18,7 +18,7 @@ for (const f of Object.keys(ROWS)) test(`${f}: a whole shape on its footprint, a
 test('no other building has a form of the same name', () => { for (const f of Object.keys(ROWS)) for (const o of [MALLS, VEKUA, SOLO]) assert.ok(!(f in o), f); });
 test('the boards find room on their sheets, and every one can be painted', () => {
   globalThis.Path2D ??= class {}; const g = new Proxy({}, { get: (_, k) => k === 'measureText' ? (t) => ({ actualBoundingBoxAscent: 70, actualBoundingBoxDescent: 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 60 * t.length }) : () => ({ addColorStop() {} }), set: () => true });
-  for (const p of [WHITE, WEST, CROSSING, EAST, PLAZA, CAFES, NORTH]) { assert.ok(p.used > 0.1 && p.used <= 1, `${p.used}`); p.paint(() => ({ getContext: () => g }), 0.5); }
+  for (const p of [WHITE, WEST, CROSSING, EAST, PLAZA, CAFES, NORTH, PLANES]) { assert.ok(p.used > 0.1 && p.used <= 1, `${p.used}`); p.paint(() => ({ getContext: () => g }), 0.5); }
 });
 test('railings stand where the photographs have them, trees and posts keep out of the buildings', () => {
   const rail = st.furn.indexOf('rail'), B = st.bin; let n = 0; for (let i = 0; i < B.f_k.length; i++) if (B.f_k[i] === rail) n += RAILS.some(([a, b, c, e]) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1]; return Math.abs(x - (a + ((c - a) * (y - b)) / (e - b))) < 0.05 && y > b - 0.1 && y < e + 0.1; });
