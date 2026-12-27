@@ -43,7 +43,7 @@ struct Hit { float t; vec3 n; int kind; float col, ref; };
 const ivec2 W4 = ivec2(${WIDE}, ${Math.floor(WIDE / 3)});
 vec2 slab(vec3 lo, vec3 hi, vec3 o, vec3 i){ vec3 a = (lo-o)*i, b = (hi-o)*i, s = min(a,b), e = max(a,b); return vec2(max(max(s.x,s.y),s.z), min(min(e.x,e.y),e.z)); }
 /** Share of light a crown stops per metre: leaves, bare twigs, needles */
-float dense(int k){ return k == 2 || k == 3 || k == 6 ? 1.1 : mix(uLeaf.x,uLeaf.y,uLeaf.z)*(k == 5 ? 1.7 : 1.); }
+float dense(int k){ return k == 2 || k == 3 || k == 6 || k == 8 ? 1.1 : mix(uLeaf.x,uLeaf.y,uLeaf.z)*(k == 5 ? 1.7 : 1.); }
 Hit meet(vec3 o, vec3 d, float far){
   Hit h; h.t = far; h.kind = -1; h.n = vec3(0.,0.,1.); h.col = h.ref = 0.; vec3 inv = 1./(d+vec3(equal(d,vec3(0.)))*1e-9); int stack[${DEEP}]; int top = 0, at = 0;
   for (int guard = 0; guard < 700; guard++) {
@@ -60,7 +60,7 @@ vec3 unpack3(float c){ return srgb(vec3(floor(c/65536.), mod(floor(c/256.),256.)
 /** Colour and own light of what a ray has met */
 vec3 skin(Hit h, vec3 p, out vec3 em, out float glassy){ em = vec3(0.); glassy = 0.; vec3 a;
   if (h.kind == 3) { vec2 q = (p.xy-uBoard.xy)/uBoard.zw; a = srgb(textureLod(uMapG,q,1.).rgb); }
-  else if (h.kind == 5) { int k = int(h.ref); vec3 q = p*.06; float v = noise(q.xy+q.z*.7).r*.6+noise((q.xz+q.y*.6)*3.1).g*.4; return (k == 2 || k == 3 || k == 6 ? vec3(.056,.080,.045) : mix(vec3(.13,.11,.09), uLeafC, uLeaf.z))*(.35+1.3*v); }
+  else if (h.kind == 5) { int k = int(h.ref); vec3 q = p*.06; float v = noise(q.xy+q.z*.7).r*.6+noise((q.xz+q.y*.6)*3.1).g*.4; return (k == 2 || k == 3 || k == 6 || k == 8 ? vec3(.056,.080,.045) : mix(vec3(.13,.11,.09), uLeafC, uLeaf.z))*(.35+1.3*v); }
   else a = unpack3(h.col);
   if (h.kind == 2) { int i = int(h.ref)*3; ivec2 c = ivec2(i%W4.x, i/W4.x); vec4 A = texelFetch(uWalls,c,0), B = texelFetch(uWalls,ivec2((i+1)%W4.x,(i+1)/W4.x),0), C = texelFetch(uWalls,ivec2((i+2)%W4.x,(i+2)/W4.x),0); float u = dot(p.xy-A.xy,A.zw), y = p.z-C.x, bw = B.x/B.y, bk = clamp(floor(u/bw),0.,B.y-1.), fl = floor(y/C.y); if (y < 0.) return a*.7; if (fl >= C.z) return a;
     vec4 cell = texelFetch(uCells, ivec2(int(B.z+bk), int(B.w+fl)), 0); int t = int(cell.r*255.+.5)&31; vec2 q = vec2((u/bw-bk-.5)*bw, y-fl*C.y); vec4 r = t == 1 || t == 2 || t == 13 || t == 19 ? vec4(-.7,.86,.7,2.28) : t == 3 ? vec4(-1.1,.5,.9,2.28) : t == 5 || t == 11 || t == 16 ? vec4(-bw*.5+.2,1.,bw*.5-.2,C.y-.3) : t == 10 ? vec4(-bw*.5+.14,.35,bw*.5-.14,C.y-.4) : vec4(0.);

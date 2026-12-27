@@ -1,6 +1,8 @@
 // Loads the packed board data. Sections are typed arrays behind a JSON header, gzip-compressed.
 import { smooth } from './util.js';
 import { PATCH, height } from './vekua/ground.js';
+import { shape } from './banks/place.js';
+import { plant } from './banks/plants.js';
 const T = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array, i4: Int32Array, u4: Uint32Array, f4: Float32Array };
 
 async function gunzip(res) {
@@ -24,15 +26,14 @@ export function undelta(d, nx, k) {
 export async function loadBoard(base = './data/') {
   const [bin, s] = await Promise.all([get(base + 'gldani.bin.gz').then(gunzip).then(unpack), get(base + 'gldani.json').then((r) => r.json())]);
   const { nx, ny, x0, y0, z0 } = s.meta, z = undelta(bin.z, nx, 0.01), D = 10;
-  for (const l of s.lakes) { l.ring = soften(soften(l.ring, 4), 2); shore(z, l.ring, l.level - z0, { nx, ny, x0, y0, D }); } level(z, bin, { nx, x0, y0, D }); const fine = refine(z, bin, { nx, x0, y0, D }, s.models), { x0: X0, y0: Y0, x1: X1, y1: Y1, D: F0, nx: N, z: zf } = fine;
+  for (const l of s.lakes) { l.ring = soften(soften(l.ring, 4), 2); shore(z, l.ring, l.level - z0, { nx, ny, x0, y0, D }); } level(z, bin, { nx, x0, y0, D }); const banks = shape(z, bin, { nx, ny, x0, y0, D }), fine = refine(z, bin, { nx, x0, y0, D }, s.models), { x0: X0, y0: Y0, x1: X1, y1: Y1, D: F0, nx: N, z: zf } = fine;
   /** ground height in metres above the board datum */
   const ground = (x, y) => {
     if (x > X0 && x < X1 && y > Y0 && y < Y1) { const u = (x - X0) / F0, v = (y - Y0) / F0, i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return (zf[k] * (1 - a) + zf[k + 1] * a) * (1 - b) + (zf[k + N] * (1 - a) + zf[k + N + 1] * a) * b; }
-    const u = Math.min(Math.max((x - x0) / D, 0), nx - 1.001), v = Math.min(Math.max((y - y0) / D, 0), ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * nx + i;
-    return (z[k] * (1 - a) + z[k + 1] * a) * (1 - b) + (z[k + nx] * (1 - a) + z[k + nx + 1] * a) * b;
+    return banks.ground(x, y);
   };
   const F = s.frame, inside = (x, y) => pip(F, x, y);
-  return { ...s, bin, z, D, fine, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
+  return { ...s, bin, z, D, fine, banks, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
 }
 /** Ground that the satellite heights have too low, seen on the spot: metres to add, and where the rise begins, is whole, ends and is over, along x and along y */
 const LOW = [
@@ -88,7 +89,7 @@ export async function loadStreets(board, base = './data/') {
   // parked cars that would stand in a driving lane are left out
   const off = new Set(ways.c_off), keep = Array.from(b.c_a.keys()).filter((i) => !off.has(i)); b.c_xy = Uint16Array.from(keep.flatMap((i) => [b.c_xy[i * 2], b.c_xy[i * 2 + 1]])); b.c_a = Uint16Array.from(keep, (i) => b.c_a[i]);
   const xy = (a) => { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 2) { o[i] = a[i] / 16 + x0; o[i + 1] = a[i + 1] / 16 + y0; } return o; }, ang = (a) => Float32Array.from(a, (v) => (v / 65535) * Math.PI * 2);
-  return { ...s, bin: b, ways, s_xy: xy(b.s_xy), l_xy: xy(b.l_xy), c_xy: xy(b.c_xy), c_a: ang(b.c_a), w_xy: xy(b.w_xy), v_xy: xy(b.v_xy), f_xy: xy(b.f_xy), f_a: ang(b.f_a) };
+  return plant({ ...s, bin: b, ways, s_xy: xy(b.s_xy), l_xy: xy(b.l_xy), c_xy: xy(b.c_xy), c_a: ang(b.c_a), w_xy: xy(b.w_xy), v_xy: xy(b.v_xy), f_xy: xy(b.f_xy), f_a: ang(b.f_a) }, d);
 }
 /** Hills, neighbouring buildings and power lines outside the board (pipeline/context.py) */
 export async function loadContext(base = './data/') {

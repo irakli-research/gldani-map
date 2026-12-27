@@ -1,0 +1,62 @@
+// The earth beside the two avenues. The heights from satellites know the hills behind Khizanishvili and Vekua streets, but smooth away what
+// a passer-by sees first: a wall of concrete about as high as a table along the pavement, a grassy slope of three to four metres above it, and stairs
+// that lead up to the blocks. Where a wall or a slope begins and ends, and how high it is, was read off street photographs (KartaView, June 2024);
+// stairs stand where OpenStreetMap or the photographs have them. Heights are judged by eye, to about half a metre.
+import { clamp, smooth } from '../util.js';
+
+/** Length of a stretch in which the foot of a wall runs straight; a flight of stairs takes the place of one */
+export const ROW = 2.5;
+/** Foot of the walls at the back of the pavements, [y, x], and to which side the ground rises */
+const FOOT = {
+  west: { s: -1, line: [[-1062.5, -132.9], [-930, -131.9], [-780, -130.1], [-740, -130.1], [-670, -130.4], [-640, -130.4], [-570, -129.5], [-420, -127.4], [-380, -126.8], [-340, -125.6], [-300, -125.9], [-262.5, -126.5], [-245, -125.2], [-222.5, -120.8], [-200, -111.2], [-165, -95.4], [-150, -88.5]] },
+  inner: { s: 1, line: [[-880, -113.6], [-780, -111.5], [-760, -111.8], [-650, -112.6], [-575, -111.4], [-530, -109.3], [-260, -105.7]] },
+  east: { s: 1, line: [[-1130, -5.2], [-920, -3.4], [-860, -2.4], [-800, -1.8], [-670, 3.1], [-650, 4.1], [-440, 3.3], [-400, 2.7], [-350, 3], [-290, 1.6]] },
+  middle: { s: -1, line: [[-760, -20.1], [-700, -17.9], [-650, -16.4], [-400, -15], [-290, -16]] },
+};
+/** at: the line of its foot; y: from, to; ends: metres over which it rises at both ends; wall: height of the wall, up: of the slope above it, run: how far the slope reaches back,
+ *  back: where the raised ground begins to sink again and where it has met the map's own heights; stairs: where flights lead up; cut: [from, to, depth] of a place dug into the slope at the height of the street; dry: how yellow the grass is in summer */
+export const BANKS = [
+  { at: 'west', y: [-1062.5, -957.5], ends: [5, 5], wall: 1, up: 3.6, run: 13, stairs: [-1021, -971] },
+  { at: 'west', y: [-882.5, -670], ends: [14, 4], wall: 1.2, up: 3.8, run: 12, stairs: [-831, -774.7], cut: [[-862.5, -842.5, 12]] },
+  { at: 'west', y: [-650, -572.5], ends: [5, 3], wall: 1.1, up: 3.4, run: 11, stairs: [-576] },
+  { at: 'west', y: [-527.5, -420], ends: [7, 3], wall: 1, up: 3.4, run: 11, stairs: [-477.4] },
+  { at: 'west', y: [-317.5, -237.5], ends: [6, 3], wall: 1, up: 3.2, run: 13, stairs: [-251.2] },
+  { at: 'west', y: [-222.5, -152.5], ends: [3, 9], wall: 0.95, up: 3.2, run: 13 },
+  { at: 'inner', y: [-735, -577.5], ends: [9, 5], wall: 1, up: 0.5, run: 6, back: [9, 24] },
+  { at: 'inner', y: [-450, -380], ends: [5, 5], wall: 0.8, up: 0.2, run: 4, back: [8, 20] },
+  { at: 'east', y: [-847.5, -690], ends: [2, 2], wall: 1.05, up: 3.6, run: 12, stairs: [-842.5, -757] },
+  { at: 'east', y: [-647.5, -447.5], ends: [3, 4], wall: 1.1, up: 3.4, run: 12, stairs: [-515.4] },
+  { at: 'east', y: [-347.5, -252.5], ends: [6, 10], wall: 0, up: 1.6, run: 14 },
+  { at: 'middle', y: [-687.5, -590], ends: [7, 10], wall: 0, up: 2.4, run: 12, back: [16, 42] },
+  { at: 'middle', y: [-535, -432.5], ends: [4, 5], wall: 1.2, up: 2.6, run: 9, back: [13, 40], stairs: [-503.7] },
+].map((b) => ({ back: [42, 78], stairs: [], cut: [], dry: { west: 1, inner: 0.6, east: 0.4, middle: 0.35 }[b.at], ...b, ...FOOT[b.at] }));
+
+/** Where the foot of a bank is at y */
+export function foot({ line }, y) { let i = 1; while (i < line.length - 1 && y > line[i][0]) i++; const [a, b] = [line[i - 1], line[i]]; return a[1] + (b[1] - a[1]) * clamp((y - a[0]) / (b[0] - a[0])); }
+/** How far a bank has risen at y, from 0 at its ends to 1 */
+export const share = (b, y) => smooth(b.y[0], b.y[0] + b.ends[0], y) * (1 - smooth(b.y[1] - b.ends[1], b.y[1], y));
+/** Height above the street t metres behind the foot */
+const slope = (b, t) => { const u = clamp(t / b.run); return b.wall + b.up * (b.wall ? 1 - (1 - u) ** 1.6 : smooth(0, 1, u)); };
+/** The same on a flight of stairs: 1 up for 2 along, until it is as high as the ground above the slope */
+export const STEP = [0.32, 0.16];
+const flight = (b, t) => { const H = b.wall + b.up, k = STEP[1] / STEP[0]; return t * k < H ? t * k : Math.max(slope(b, t), H - (t - H / k) * 0.25); };
+/** Metres to add to the map's own height. n: how much that has risen since the foot; stair: on a flight of stairs */
+const lift = (b, y, t, n, stair) => (t < 0 || t > b.back[1] ? 0 : share(b, y) * Math.max((stair ? flight : slope)(b, t) - n, 0) * (1 - smooth(b.back[0], b.back[1], t)));
+
+/** Builds the banks into the heights z of the terrain. Close to the walls the grid of 10 m is too coarse: there the ground follows the banks themselves, cell by cell (`on`), and form.js draws it */
+export function shape(z, bin, { nx, ny, x0, y0, D }) {
+  const flat = z.slice(), on = new Uint8Array(z.length), mix = (Z, x, y) => { const u = clamp((x - x0) / D, 0, nx - 1.001), v = clamp((y - y0) / D, 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, c = v - j, k = j * nx + i; return (Z[k] * (1 - a) + Z[k + 1] * a) * (1 - c) + (Z[k + nx] * (1 - a) + Z[k + nx + 1] * a) * c; }, nat = (x, y) => mix(flat, x, y);
+  const row = (y) => Math.floor((y - y0) / ROW + 1e-6), rows = BANKS.map((b) => ({ stairs: new Set(b.stairs.map(row)), cut: b.cut.map(([a, c, deep]) => [row(a), row(c), deep]) }));
+  /** What a row of a bank has: a flight of stairs, a place dug into it */
+  const has = (q, r) => ({ stair: rows[q].stairs.has(r), deep: rows[q].cut.find(([a, c]) => r >= a && r < c)?.[2] || 0 });
+  /** Height at a spot of bank q as it is in row r; low: in front of the wall, or in the place dug into the slope */
+  const height = (q, r, x, y, low) => { const b = BANKS[q], n = nat(x, y); if (low) return n; const f = foot(b, y); return n + lift(b, y, Math.max((x - f) * b.s, 0), n - nat(f, y), has(q, r).stair); };
+  BANKS.forEach((b, q) => {
+    for (let j = Math.ceil((b.y[0] - y0) / D); y0 + j * D <= b.y[1]; j++) { const y = y0 + j * D, f = foot(b, y), i0 = clamp(Math.floor((f + Math.min(b.s * b.back[1], 0) - x0) / D), 0, nx - 1), i1 = clamp(Math.ceil((f + Math.max(b.s * b.back[1], 0) - x0) / D), 0, nx - 1); for (let i = i0; i <= i1; i++) { const x = x0 + i * D, t = (x - f) * b.s; if (t > 0) z[j * nx + i] += lift(b, y, t, nat(x, y) - nat(f, y)); } }
+    for (let j = Math.floor((b.y[0] - y0) / D); y0 + j * D < b.y[1]; j++) for (let i = 0; i < nx - 1; i++) { const X = x0 + i * D; let near = false; for (let e = 0; e <= D / ROW && !near; e++) { const f = foot(b, y0 + j * D + e * ROW), t = [(X - f) * b.s, (X + D - f) * b.s]; near = Math.max(...t) > 0.01 && Math.min(...t) < Math.max(b.run, ...b.cut.map((c) => c[2])) + 2; } if (near) on[j * nx + i] = q + 1; }
+  });
+  const ground = (x, y) => { const i = clamp((x - x0) / D, 0, nx - 1.001) | 0, j = clamp((y - y0) / D, 0, ny - 1.001) | 0, q = on[j * nx + i] - 1; if (q < 0) return mix(z, x, y); const b = BANKS[q], r = row(y), t = (x - foot(b, y)) * b.s; return height(q, r, x, y, t <= 0 || t < has(q, r).deep); };
+  // buildings stand on the new ground
+  for (let i = 0, r = 0, k = 0; i < bin.b_rings.length; i++) { const n = bin.b_rn[r], x = bin.b_xy[k * 2] / 10, y = bin.b_xy[k * 2 + 1] / 10; if (BANKS.some((b) => y > b.y[0] - 90 && y < b.y[1] + 90 && Math.abs(x - foot(b, y)) < b.back[1] + 90)) { let sum = 0, low = 1e9; for (let e = 0; e < n; e++) { const p = bin.b_xy[(k + e) * 2] / 10, c = bin.b_xy[(k + e) * 2 + 1] / 10, h = ground(p, c) - nat(p, c); sum += h / n; low = Math.min(low, h); } bin.b_base[i] += Math.round(low * 10); bin.b_top[i] += Math.round(sum * 10); } for (let e = 0; e < bin.b_rings[i]; e++) k += bin.b_rn[r++]; }
+  return { flat, on, ground, height, has, row, nat, z, grid: { nx, ny, x0, y0, D } };
+}

@@ -158,7 +158,7 @@ export const LOOKS = {
   292623956: { s: 'castle', c: '#b9ad98' }, // no. 84
   292623974: { s: 'castle', c: '#b6aa95' }, // no. 83
   292677724: { s: 'white', c: '#b5a88f', bal: ['#8c7a68', 0.3] }, // no. 13
-  1343585558: { s: 'modern', c: '#e4e4e1', a: '#4b4d52', b: '#9c594c', long: 'b0 w0 l1 w0 w0', end: 'x0', rows: [[-3, -1, 2]], crown: 2, bal: ['#e0dfdb', 0.5], top: 'plain' }, // no. 119
+  1343585558: { s: 'modern', c: '#e4e4e1', a: '#4b4d52', b: '#9c594c', long: 'b0 w0 l1 w0 w0', end: 'x0', rows: [[-3, -1, 2, '+x'], [-3, -1, 2, '-x']], crown: 2, bal: ['#e0dfdb', 0.5], top: 'plain' }, // no. 119
   184269584: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26b
   184269599: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26g
   184910613: { s: 'castle', c: '#d9cca8', bal: ['#3c4f78', 0.85], end: 'x0 s0 x0' }, // no. 2
