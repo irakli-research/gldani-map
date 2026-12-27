@@ -31,6 +31,7 @@ KA = {'177 Skola': '177-ე საჯარო სკოლა', 'Gimnaziis Serv
 idx = {('r' if rel else 'w') + str(o): i for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel']))}
 MOVED = {'n6259837785': (370.2, 689.3)}  # stands somewhere else than OpenStreetMap has it: the monument is in the middle of the traffic circle (photograph, satellite picture)
 GONE = {'ov:bb910291-22da-4836-8867-38827c311961', 'ov:dabb80d3-4032-4da6-a546-8de3da386114', 'ov:0b1ae8ab-7702-43c7-ae7c-bfb41dd668d4'}  # business pages of places that OpenStreetMap already has: the trampoline hall and, twice, the swimming pool
+GONE |= {'ov:a2f91a7a-5ef7-45d5-9b86-ec27edcac234', 'ov:249bb06b-9c67-43e7-a0d3-dd2c86402498', 'ov:1ef2ca61-4f97-44a0-9ec2-ccfc60cb0387'}  # only a business page put them at the Carrefour building; its front shows no such sign (photograph, November 2023)
 P = []
 for q in json.load(open(f'{SRC}/places.json'))['places']:
     if q['id'] in GONE: continue
