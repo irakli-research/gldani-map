@@ -1,6 +1,6 @@
 """Layers of the city's own map (ms.gov.ge/msmap, read 2026-12-26, gldani-data/city-maps): lanes and parking, restriction areas, public kindergartens, municipal offices.
 
-Writes public/data/layers/street.json and limits.json, and renews the kindergartens and offices in places.json. Left out: the cable car project (Irakli, 2026-12-26), hazards, zoning and
+Writes public/data/layers/street.json and limits.json, and renews the kindergartens and offices in places.json. Left out: the cable car project, hazards, zoning and
 next-phase areas, which the app already has from the official city plan, and tunnel portals, which the map gives without a name or a project. enrich.py calls add() near its end."""
 import json, os
 import numpy as np, shapely

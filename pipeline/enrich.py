@@ -29,9 +29,10 @@ def dump(name, o): p = f'{OUT}/{name}.json'; open(p, 'w').write(re.sub('მი�
 def name(k): return MD.get(k, k)
 KA = {'177 Skola': '177-ე საჯარო სკოლა', 'Gimnaziis Servantesi Aia-GESS': 'სერვანტესის გიმნაზია აია-GESS'}  # names that the sources give only in Latin letters
 idx = {('r' if rel else 'w') + str(o): i for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel']))}
+MOVED = {'n6259837785': (370.2, 689.3)}  # stands somewhere else than OpenStreetMap has it: the monument is in the middle of the traffic circle (photograph, satellite picture)
 P = []
 for q in json.load(open(f'{SRC}/places.json'))['places']:
-    x, y = r1(q['at'])
+    x, y = MOVED.get(q['id']) or r1(q['at'])
     if not pip(FR, x, y): continue
     e = {k: q[k] for k in ('cat', 'sub', 'ka', 'en', 'web', 'fb', 'phone', 'hours', 'addr', 'operator', 'brand', 'wheelchair', 'level', 'cuisine', 'checked', 'grades', 'religion', 'denomination', 'sport') if q.get(k) not in (None, '')}
     if e.get('brand') in (e.get('ka'), e.get('en')): e.pop('brand', None)

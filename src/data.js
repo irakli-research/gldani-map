@@ -63,6 +63,8 @@ export async function loadPeople(base = './data/') { const b = unpack(await gunz
 export const loadRider = async (base = './data/') => unpack(await gunzip(await get(base + 'rider.bin.gz')));
 /** Passers-by in clothes for the cold or the warm half of the year (pipeline/crowd.py), and the recorded movements (pipeline/motion.py) */
 export async function loadCrowd(name, base = './data/') { const b = unpack(await gunzip(await get(`${base}crowd-${name}.bin.gz`))), o = {}; for (const k in b) { const i = k.indexOf('_'); (o[k.slice(0, i)] ??= {})[k.slice(i + 1)] = b[k]; } return o; }
+/** The monument on the traffic circle, fine and coarse (pipeline/pomegranate.mjs) */
+export async function loadPomegranate(base = './data/') { const b = unpack(await gunzip(await get(base + 'pomegranate.bin.gz'))), sum = (a) => { for (let i = 3; i < a.length; i++) a[i] += a[i - 3]; return a; }; return ['near', 'far'].map((n) => ({ pos: sum(b[`${n}_pos`]), nor: b[`${n}_nor`], open: b[`${n}_open`], what: b[`${n}_what`], idx: sum(b[`${n}_idx`]) })); }
 /** The network of ways on foot (pipeline/walks.py) */
 export const loadWalks = async (base = './data/') => unpack(await gunzip(await get(base + 'walks.bin.gz')));
 export const loadMotion = async (base = './data/') => gunzip(await get(base + 'motion.bin.gz'));
