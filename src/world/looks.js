@@ -98,8 +98,6 @@ export const LOOKS = {
   184340089: { s: 'paint', c: '#e4e2dd', a: '#95322d', long: 'c0 x0', end: 'c0 x0', crown: 1 },
   184342105: { s: 'plaster', c: '#a99a80', b: '#3a3632', long: 'W0 x0', crown: 2 },
   // Blocks above Vekua street and round the microdistricts on that side
-  292052830: { s: 'paint', c: '#cab594', a: '#b3afa6', long: 'r0', end: 'r0', rows: [[0, 2, 1]], fr: 'brown' },
-  1075028636: { s: 'plaster', c: '#c7c9c8', long: 'W0 w0 W0 W0', end: 'W0' }, // no. 2ა
   880304573: { s: 'modern', c: '#d0bfaf', a: '#8d8078', '-x': '=x0 x0 x0 v0 x0 x0', '+x': 'b1 w0 w0 b1', '-y': 'b1 w1 b1', '+y': 'b1 w1 b1', bal: ['#d9d6d0', 0.8], top: 'plain' },
   880304575: { s: 'modern', c: '#e0d8c9', a: '#e8e5de', '-x': 'b1 w0 b1', '+x': 'b1 w0 b1', '-y': 'x0 x0 v0 x0 x0', '+y': 'b1 w0 w0', bal: ['#eae8e3', 1], top: 'plain' },
   830709657: { s: 'modern', c: '#dfddd7', a: '#5d6272', '-x': 'b0 w0 b0', '+x': 'b0 w0 b0', '-y': '=x0 x0 x0 x1 x1', '+y': 'b0 w0 w1 b0', bal: ['#e4e2dc', 0.8], top: 'plain' }, // no. 6
@@ -181,4 +179,19 @@ export const LOOKS = {
   184877844: { s: 'white', c: '#cbb9a6', a: '#aa9b8d', '-x': 'x1 s0 x1 x0', '+y': 'w0 s0 w0 w0 w0 x1', '-y': 'w0 b0 w0 b0 s0 w0', bal: ['#c2b3a2', 0.75], top: 'crown' },
   293014948: { s: 'white', c: '#b3a995', a: '#5f9a98', b: '#a0634f', long: 'w0 b0 w0 b0 w0 w0', bal: ['#a39c8d', 0.6] },
   293014949: { s: 'white', c: '#cfc2a8', long: 'w0 w0 b0 w0 s0 w0', bal: ['#c9bda4', 0.7], top: 'crown' },
+  // Blocks of the second row, seen from the two avenues over roofs and between trees: the walls that face the street are noted, the others follow them
+  64941808: { s: 'tower', c: '#cfc3ae', a: '#a9705c', '-y': 'g4 w4 s0 w0 s0 w0', long: 'w4 s0 w4 w0 s0 g4', bal: ['#c9bda8', 0.25] }, // no. 3
+  64941807: { s: 'tower', c: '#c6b294', a: '#a9705c', '-y': 'w0 s0 l0 w4 b0 s0', long: 'w4 s0 w4 w0 s0 g4', bal: ['#bfae93', 0.3] }, // no. 1
+  64941802: { s: 'castle', c: '#b5a892', a: '#d2c7b2', '-y': '=w0 x0 x0 x0', long: 'w4 s0 w4 g0', end: 'x0 s0 x0', bal: ['#c8bca6', 0.3] }, // no. 5a
+  377885364: { s: 'castle', c: '#dcd5c2', a: '#60989e', b: '#ddd2ad', '+y': 'w0 w0 s0', '+x': 'w1 x1 w1', long: 'x6 w1 s6 w1', end: 'w1 x1 s1 w1', bal: ['#cfd8d2', 0.4], crown: 8, top: 'plain' }, // no. 52
+  377885360: { s: 'castle', c: '#d9cdb8', a: '#b5694f', long: 'w4 b4 w4 w4 g4 s4', end: 'g4 w4 w4 g4', bal: ['#d9cdb8', 0.5] }, // no. 54
+  291880326: { s: 'tower', c: '#cfc3ae', a: '#8d6a55', '-x': 's0 x0 w0 x0 s0 w0', '-y': 'w0 b0 g0 b0 w0 s0', long: 'w0 b0 s0 b0 w0 s0', bal: ['#a58f78', -0.4] }, // no. 10
+  291880315: { s: 'castle', c: '#d5cab3', a: '#b5917f', '+x': '=w1 x1 w1', '-y': '=w1 b1 w1 w1 b1 w1 b1 w1 x0 x0', long: 'w1 w1 b1 w1', end: 'x0 s0 x0', bal: ['#d5cab3', 0.35] }, // no. 1, microdistrict 6
+  878896617: { s: 'modern', c: '#b07564', a: '#e2dfd8', '+x': 'b0 w0 w0 b0 w1 w1', long: 'b0 w0 w0', end: 'w1 b0 w0', bal: ['#4b4a4c', -0.95], fr: 'white', top: 'plain' }, // no. 2
+  878896616: { s: 'modern', c: '#dfddd7', a: '#b07564', long: 'w0 b0 w1 b0 w0 w0', end: 'w0 b0 w0', bal: ['#8c98a2', 0.9], fr: 'white', top: 'plain' }, // no. 2a
+  1293354823: { s: 'mono', c: '#b3a596', long: 'w0 b0 w0 w0', end: 'w0 b0', bal: ['#cbc0b0', 0.6], rows: [[-1, -1, 1]], a: '#5d564f', fr: 'dark' }, // no. 108
+  1293354820: { s: 'modern', c: '#6c737a', a: '#8a6459', long: 'w0 b1 w1 w0', end: 'w0 b1', bal: ['#8a6459', 0.5], fr: 'dark', top: 'plain' },
+  1213609611: { s: 'plaster', c: '#c3c5c1', '-y': '=w0 b0', '+x': 'w0 x0', long: 'w0', end: 'w0', bal: ['#bdbbb2', -0.8], fr: 'white', shops: false, top: 'plain' },
+  1071336224: { s: 'modern', c: '#dddcd8', a: '#9a9c9e', long: 'w0 b0 b0 w0', end: 'b0 w0', bal: ['#4c4f53', -0.95], crown: 1, fr: 'dark', top: 'plain' },
+  1071336227: { s: 'modern', c: '#dddcd8', a: '#9a9c9e', long: 'w0 b0 b0 w0', end: 'b0 w0', bal: ['#4c4f53', -0.95], crown: 1, fr: 'dark', top: 'plain' },
 };

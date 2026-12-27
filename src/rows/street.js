@@ -1,4 +1,4 @@
-// Three streets are wider than the lines of the map say, and lie nearer to the blocks: the upper street of the 7th microdistrict, with a lane for parked cars on its
+// Four streets differ from the lines of the map. Three are wider and lie nearer to the blocks: the upper street of the 7th microdistrict, with a lane for parked cars on its
 // south side and a broad shoulder before the houses on its north side, Jabidze street and Kurdadze street, with such a lane too. Their cross-sections were read off photographs of June 2024 (Mapillary, "mapilarria", CC BY-SA 4.0)
 // laid flat on the road. Everything that belongs to a street moves with it: kerbs, paint, pavements, driving lanes, ways on foot, stops.
 
@@ -14,15 +14,19 @@ const STREETS = [
   { band: [-150, -112], south: 9, north: 14, at: [
     [-392, -132.4, -136.3, -138.6, -132.4, -136.3, -138.6], [-384, -132.5, -136.3, -138.7, -130.6, -133.4, -136], [-371, -133.6, -137.4, -139.8, -128.7, -131.7, -134.9], [-352, -135.2, -139.1, -141.4, -128.7, -131.7, -136.5], [-340, -135.5, -139.4, -141.7, -128.6, -131.9, -137],
     [-300, -134.8, -138.7, -141, -129.6, -132.7, -137.9], [-237, -133.7, -137.6, -139.9, -130.9, -133.9, -139.1], [-200, -133.25, -137.1, -139.6, -131.1, -134.3, -139.7], [-160, -133.3, -137.2, -139.5, -131.2, -134.7, -140.2], [-110, -133.3, -137.1, -139.4, -131.4, -134.9, -140.6], [-95, -133.5, -137.3, -139.6, -133.5, -137.3, -139.6]] },
+  // The market street of the sixth microdistrict is narrower. Its last two numbers: how wide the pavement before the stalls is, and how far behind the north kerb people walk, where hedges and stands leave them room
+  { band: [-1178, -1143], south: 13, north: 9, at: [
+    [0, -1152.5, -1156.9, -1161.4, -1152.5, -1156.9, -1161.4, 3.5, 1.5], [14, -1152.6, -1157.1, -1161.6, -1152.4, -1156.8, -1161.3, 3.5, 1.5], [50, -1153.1, -1157.6, -1162.1, -1152.4, -1156.75, -1161.1, 3.5, 1.5], [57, -1153.2, -1157.7, -1162.2, -1152.4, -1156.75, -1161.1, 0.6, 1.5], [78, -1153.5, -1158, -1162.5, -1152.4, -1156.75, -1161.1, 0.6, 1.5], [86, -1153.6, -1158.1, -1162.6, -1152.4, -1156.75, -1161.1, 0.6, 4.6], [105, -1153.9, -1158.4, -1162.9, -1152.4, -1156.75, -1161.1, 0.6, 4.6], [111, -1154, -1158.5, -1163, -1152.4, -1156.75, -1161.1, 0.6, 2.4],
+    [128, -1154.1, -1158.6, -1163.2, -1152.4, -1156.75, -1161.1, 0.6, 2.4], [133, -1154.2, -1158.7, -1163.2, -1152.4, -1156.75, -1161.1, 0.6, 4.8], [143, -1154.3, -1158.8, -1163.4, -1152.4, -1156.75, -1161.1, 0.6, 4.8], [150, -1154.4, -1158.9, -1163.5, -1152.5, -1156.8, -1161.1, 0.6, 1.5], [169, -1154.7, -1159.1, -1163.7, -1153, -1157.2, -1161.4, 0.6, 1.5], [177, -1154.8, -1159.2, -1163.8, -1153.4, -1157.7, -1162, 3.5, 1.5], [200, -1155.2, -1159.7, -1164.1, -1155.2, -1159.7, -1164.1, 3.5, 1.5]] },
 ];
 /** Pavement beside the kerbs */
-const PAVE = 3.5, NORTH = 3.6;
+const PAVE = 3.5, NORTH = 3.6, WALK = 1.5;
 /** Ways on foot that meet a flight of stairs on Vekua street a little beside the place where it stands (src/banks/place.js): [x0, y0, x1, y1, how far along the street] */
 const AIM = [[300, 669, 325, 672.3, 1], [300, 696.2, 324.5, 699, 1.25], [300, 743.4, 313.3, 744.8, 5]];
 export const wide = (x, y) => {
   if (x > 299 && x < 326) for (const [x0, y0, x1, y1, by] of AIM) if (x > x0 && x < x1 && y > y0 && y < y1) return y + by;
-  const st = STREETS.find((o) => x > o.at[0][0] && x < o.at.at(-1)[0] && y >= o.band[0] && y <= o.band[1]); if (!st) return y; const AT = st.at, i = AT.findIndex((r) => r[0] > x), a = AT[i - 1], b = AT[i], f = (x - a[0]) / (b[0] - a[0]), [, n, c, s, N, C, S] = a.map((v, k) => v + (b[k] - v) * f);
-  const far = n + (st.north ?? NORTH), from = [s - st.south, s - PAVE, s, c, n, far], to = [s - st.south, S - PAVE, S, C, N, far]; if (y <= from[0] || y >= from[5]) return y; const k = from.findIndex((v) => v > y); return to[k - 1] + ((y - from[k - 1]) * (to[k] - to[k - 1])) / (from[k] - from[k - 1]);
+  const st = STREETS.find((o) => x > o.at[0][0] && x < o.at.at(-1)[0] && y >= o.band[0] && y <= o.band[1]); if (!st) return y; const AT = st.at, i = AT.findIndex((r) => r[0] > x), a = AT[i - 1], b = AT[i], f = (x - a[0]) / (b[0] - a[0]), [, n, c, s, N, C, S, p = PAVE, q] = a.map((v, k) => v + (b[k] - v) * f);
+  const far = n + (st.north ?? NORTH), path = q === undefined ? [] : [n + WALK], from = [s - st.south, s - PAVE, s, c, n, ...path, far], to = [s - st.south, S - p, S, C, N, ...path.map(() => N + q), far]; if (y <= from[0] || y >= far) return y; const k = from.findIndex((v) => v > y); return to[k - 1] + ((y - from[k - 1]) * (to[k] - to[k - 1])) / (from[k] - from[k - 1]);
 };
 /** The same for a list whose places begin at its k-th entry */
 export const shift = (list, k = 0) => { for (const p of list || []) p[k + 1] = +wide(p[k], p[k + 1]).toFixed(1); };

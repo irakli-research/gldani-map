@@ -5,7 +5,7 @@ import { pip } from '../data.js';
 import { BANKS, ROW, foot, form, share } from './place.js';
 
 /** Letters for the kinds of world/trees.js: [number there, share of the height that the crown is wide to one side, factor by which that file makes this kind taller] */
-export const KIND = { B: [0, 0.36, 1.5], P: [1, 0.13, 1.25], N: [2, 0.3, 1.5], C: [3, 0.11, 1.6], S: [5, 0.62, 1], E: [6, 0.5, 1], L: [7, 0.42, 1.2], D: [8, 0.33, 1] };
+export const KIND = { B: [0, 0.36, 1.5], P: [1, 0.13, 1.25], N: [2, 0.3, 1.5], C: [3, 0.11, 1.6], S: [5, 0.62, 1], E: [6, 0.5, 1], L: [7, 0.42, 1.2], D: [8, 0.33, 1], F: [4, 0.42, 1.2] };
 /** Stretches: line of the foot, y from and to, metres behind the foot from and to, metres between trees, kinds as often as they are named, height from and to */
 export const GROVES = [
   ['west', -1058, -1027, 1.2, 9.5, 5.4, 'BBBN', 15, 20], ['west', -1026, -958, 2, 17, 4.3, 'BBBBBBN', 9, 14],
