@@ -41,6 +41,7 @@ import { hallsTop, photoTop, photorow, redband } from './vekuashops.js';
 import { bumpTop, bumpercars, castle, castleTop, roundTop as roundHouseTop, yellowround } from './funcastle.js';
 import { roundTower, roundTowerTop } from './estates.js';
 import { tiledbow, tiledBowTop } from './tiledbow.js';
+import { flaremarket, flareTop } from './flaremarket.js';
 import { banners, canopyTop, gascanopy, gasshop, shopTop } from './gasshop.js';
 import { school6 } from './schools.js';
 import { funeast } from './funeast.js';
@@ -60,7 +61,7 @@ export const ROWS = {
   woodribs: of(NORTH, woodribs, ribsTop), redrow: of(NORTH, redrow, redrowTop), redlong: of(NORTH, redlong, redlongTop), leaning: of(NORTH, leaning, leaningTop), partyrow: of(NORTH, partyrow, partyTop),
   lowterrace: of(PLANES, lowterrace, terraceTop), violetband: of(PLANES, violetband, violetTop), slabhouse: of(PLANES, slabhouse, slabTop), whiteportal: of(PLANES, portal, portalTop),
   skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop), pinkrow: of(SKY, pinkrow, pinkTop), breadkiosk: of(SKY, breadkiosk, breadTop), greylow: of(SKY, greylow, greyLowTop),
-  greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop), gasshop: of(JABIDZE, gasshop, shopTop), gascanopy: of(JABIDZE, gascanopy, canopyTop),
+  flaremarket: of(JABIDZE, flaremarket, flareTop), greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop), gasshop: of(JABIDZE, gasshop, shopTop), gascanopy: of(JABIDZE, gascanopy, canopyTop),
   bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
   ovenrow: of(HILLS, ovenrow, ovenTop), stallrow: of(HILLS, stallrow, stallTop), curtainhouse: of(HILLS, curtainhouse, curtainTop),

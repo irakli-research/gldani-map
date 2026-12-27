@@ -157,7 +157,6 @@ export const LOOKS = {
   1343570445: { s: 'paint', c: '#dad8d1', long: 'x0 q0 x0', end: 'x0', fr: 'white', shops: false },
   142380848: { s: 'paint', c: '#6c7072', long: 'x0 x0 q0', end: 'x0 q0 x0', fr: 'dark', top: 'plain', shops: false },
   142380708: { s: 'paint', c: '#dcdad4', long: 'x0 q0', end: 'x0', fr: 'white' },
-  587716963: { s: 'paint', c: '#dddbd4', long: 'x0 x0 q0 x0', end: 'x0 q0 x0', fr: 'white', top: 'plain', shops: false },
   587716965: { s: 'paint', c: '#c9c1b1', long: 'x0 x0 q0 x0 x0', end: 'x0', fr: 'white', top: 'plain', shops: false },
   1343570489: { s: 'paint', c: '#c6b592', long: 'x0 q0 x0', end: 'x0 q0 x0', fr: 'white', top: 'plain', shops: false },
   // Behind the street along the lake side

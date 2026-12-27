@@ -110,7 +110,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
            (1344887405, 'tyrehut', 702.6, 1090.3, .06, 99.07, 4.7, 1), (1344887412, 'sheds', 718.3, 1088.8, .02, 99.05, 5.5, 1), (1344887408, 'leanhouse', 741.2, 1088.9, .1309, 99.03, 9.3, 2), (1344868268, 'brickhouse', 796.2, 1085.8, -2.664, 96.0, 16, 4))},
        # Jabidze street (src/rows/jabidze.js, src/rows/greenhall.js); z: the height of the map at which their own heights begin
        **{way: dict(form=form, x=x, y=y, a=a, z=z, h=h, floors=floors, src=7) for way, form, x, y, a, z, h, floors in (
-           (1342982789, 'greenhall', 272, 424, 1.5708, 82.4, 6.9, 1), (1342982774, 'cornerpharmacy', 311.5, 413, -.0135, 82.8, 8.4, 2), (1343570488, 'cakeshop', 754, 409.7, .0378, 76, 4.2, 1),
+           (587716963, 'flaremarket', 200, 365.4, -.0102, 81, 6.9, 1), (1342982789, 'greenhall', 272, 424, 1.5708, 82.4, 6.9, 1), (1342982774, 'cornerpharmacy', 311.5, 413, -.0135, 82.8, 8.4, 2), (1343570488, 'cakeshop', 754, 409.7, .0378, 76, 4.2, 1),
            (1342982786, 'gasshop', 267, 481.8, 3.1236, 84, 3.95, 1), (1342982785, 'gascanopy', 254.4, 488.4, -.0075, 84.3, 5.6, 1))},
        # the end of Vekua street and the street along the lake side (src/rows/lakeroad.js); heights are those of the map
        **{way: dict(form=form, x=x, y=y, a=a, z=100, h=h, floors=floors, src=7) for way, form, x, y, a, h, floors in (

@@ -34,8 +34,8 @@ export const CROSS = [[341.4, 408.4, 1.5708, 5], [414.4, 407.6, 1.5708, 5], [468
 /** Old concrete lamp posts on the south kerb, the only side that has any */
 export const LAMPS = [443, 470, 504, 552, 575, 623, 659, 688, 735].map((x) => [x, 392.5, HALF]);
 export const LAMPED = [[325, 384, 746, 407], [252, 486, 270, 500]];
-/** The parked row on the south kerb with its gaps before the side streets, faces to the east */
-export const CARS = [...Array.from({ length: 14 }, (_, i) => 354 + i * 5.9), 457, 463.2, 484, ...Array.from({ length: 14 }, (_, i) => 497 + i * 6), 603, 609.2, ...[660, 666.4, 673, 679.2, 686.4, 693, 699.6, 722].filter((x) => x !== 673)].filter((x) => x < 436 || (x > 450 && x < 586) || x > 600).map((x, i) => [x + 0.3 * Math.sin(i * 2.1), 394.5 + 0.12 * Math.sin(i * 2.3), 0.035 * Math.sin(i * 1.7)]);
+/** The parked row on the south kerb with its gaps before the side streets, faces to the east; five cars across the drive from the supermarket, made up */
+export const CARS = [...Array.from({ length: 14 }, (_, i) => 354 + i * 5.9), 457, 463.2, 484, ...Array.from({ length: 14 }, (_, i) => 497 + i * 6), 603, 609.2, ...[660, 666.4, 673, 679.2, 686.4, 693, 699.6, 722].filter((x) => x !== 673)].filter((x) => x < 436 || (x > 450 && x < 586) || x > 600).map((x, i) => [x + 0.3 * Math.sin(i * 2.1), 394.5 + 0.12 * Math.sin(i * 2.3), 0.035 * Math.sin(i * 1.7)]).concat([[207.6, 351.6, 1.55], [210.5, 351.9, 1.6], [213.3, 351.5, -1.58], [218.9, 351.8, 1.57], [221.6, 351.4, -1.55]]);
 export const BINS = [[403.4, 402.7, -HALF], [459, 402.7, -HALF], [499.4, 402.7, -HALF], [666, 402.7, -HALF]];
 const strip = (kind, x0, x1, y0, y1) => [kind, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], N = 403.6, OUT = 393;
 /** What lies beside the kerbs: bare earth under the trees, grass by the garden wall with a paved way along it, slabs before the shops, the asphalt of the gas station */
@@ -46,4 +46,9 @@ export const SURFACES = [
   strip('earth', 352, 438, 389.4, OUT), strip('earth', 449, 472, 389.4, OUT), strip('earth', 480.4, 588, 389.4, OUT), strip('earth', 603, 635, 389.4, OUT), strip('earth', 651, 667, 389.4, OUT), strip('earth', 692, 738, 389.4, OUT),
   ['earth', Array.from({ length: 14 }, (_, i) => [757.4 + 4.6 * Math.cos((i * Math.PI) / 7), 405 + 2.7 * Math.sin((i * Math.PI) / 7)])],
   strip('asphalt', 231, 279, 402.6, 424), strip('asphalt', 272.4, 279, 424, 447), strip('verge', 279, 288.4, 404, 449), strip('verge', 283, 288.4, 449, 475), strip('slabs', 283.4, 290, 454.2, 456), strip('asphalt', 242, 283, 473.6, 503),
+  ['asphalt', [[201, 361.4], [229, 361], [277, 360.6], [277.4, 362.7], [229, 363.2], [201, 363.5]]], ['asphalt', [[204, 330], [223, 329.4], [224.4, 356.9], [205.4, 357.4]]],
 ];
+/** The supermarket with the curled panels: machines mapped inside it stand behind its glass and have no body in the open */
+export const INSIDE = [[200, 365.2, 278.5, 394]];
+/** Its drive has no painted lines, and no kerb where the asphalt runs up to the raised pavement; no walls stand between it, its car park with the poles for flags and Vekua street */
+export const UNLINED = [[186, 355, 284, 363]], FLUSH = [[200, 359, 279, 364]], AWAY = [[242, 336, 284.6, 374]];
