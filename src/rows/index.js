@@ -4,18 +4,19 @@ import { FS, VEIL_FS } from '../solo/look.js';
 import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, glassrow, glassTop, gymhouse, gymTop, whiterow, whiteRowTop } from './cafes.js';
 import { corner, cornerTop, gable, gableTop, lowshop, lowTop, orange, orangeTop, purple, purpleTop, round, roundTop, shed, shedTop, stripes, stripesTop } from './crossing.js';
 import { cornerpharmacy, gasyard, greenTop, greenhall, pharmacyTop } from './greenhall.js';
-import { blackTop as flatsTop, blackwhite, caryard, cornerTop as whiteCornerTop, cornerwhite, endgarden, ivywall, oilTop, oilkiosk, playbank, silverTop, silvershed, stoneTop, stoneshop } from './hilleast.js';
+import { blackTop as flatsTop, blackwhite, caryard, cornerTop as whiteCornerTop, cornerwhite, endgarden, ivywall, oilTop, oilkiosk, playbank, silverTop, silvershed, stoneTop, stoneshop, tyreTop, tyreshop } from './hilleast.js';
 import { bankboard, carwash, creamfence, fuelTop, fuelroof, layerwall, oldTop, oldhouse, washTop } from './hillside.js';
 import { blockshops, cakeTop, cakeshop, clinicwall, darkkiosk, greyporch, parkedge } from './jabidze.js';
 import { blockfence, brickTowerTop, bricktower, carservice, frameHouseTop, framehouse, gablesTop, glassHallTop, glasshall, hotelTop, lakehotel, lakewall, serviceTop, twogables } from './lakeroad.js';
 import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
-import { CAFES, CROSSING, EAST, HILLS, JABIDZE, LAKE, NORTH, PLANES, PLAZA, SKY, UPPER, WEST, WHITE } from './sheet.js';
+import { CAFES, CROSSING, EAST, HILLS, JABIDZE, LAKE, NORTH, PLANES, PLAZA, SKY, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
 import { office21, officeTop, porch21, porchTop, skyplaza, skyTop } from './sky.js';
 import { TOPS, blockkiosk, brickhouse, creamwall, finhall, gardenwall, gateshed, lanesigns, screens, slabhut, leanhouse, ownbakery, redhouse, sheds, slathouse, tyrehut } from './upper.js';
 import { bays, baysTop, bentrow, bentTop, blackfront, blackTop, burnt, burntTop, clinic, clinicTop, dentist, dentistTop, drum, drumTop, lowshops, lowTop as lowsTop, tealcorner, tealTop } from './vekuaeast.js';
 import { bakery, bakeryTop, bowglass, bowTop, grill, grillTop, leaning, leaningTop, longyellow, longYellowTop, partyrow, partyTop, redlong, redlongTop, redrow, redrowTop, ribsTop, whitedental, dentalTop, woodribs, yellowrow, yellowTop } from './vekuanorth.js';
 import { curtainTop, curtainhouse, ovenTop, ovenrow, redblue, stallTop, stallrow, yardline } from './kets.js';
+import { boardhut, filmfence, muralTop, muralbox, pharmacyTop as plotTop, playyard, plotpharmacy, slategarage, slatTop, slatpavilion, temkabread, yardTop, yardshops } from './temka.js';
 import { branch, branchTop, brownhouse, brownTop, longhouse, longTop, pawnhouse, pawnTop, salons, salonTop } from './west.js';
 import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js';
 
@@ -32,8 +33,9 @@ export const ROWS = {
   skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop),
   greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop),
   bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
-  fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop),
+  fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
   ovenrow: of(HILLS, ovenrow, ovenTop), stallrow: of(HILLS, stallrow, stallTop), curtainhouse: of(HILLS, curtainhouse, curtainTop),
+  yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), muralbox: of(TEMKA, muralbox, muralTop),
   ...Object.fromEntries(Object.entries({ redhouse, slathouse, blockkiosk, finhall, tyrehut, sheds, leanhouse, brickhouse }).map(([f, make]) => [f, of(UPPER, make, TOPS[f])])) };
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
 /** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */
@@ -41,10 +43,13 @@ export const HUNG = {
   // the street along the lake side
   1344880851: [[340, 1100, 100, 0, of(LAKE, lakewall), 36]], 1344880849: [[250, 1090, 100, 0, of(LAKE, blockfence), 32]],
   // Vekua street between the 4th and the 7th microdistrict
-  587716967: [[284, 545, 90, 0, of(HILLS, creamfence), 50]], 2529135: [[284, 700, 90, 0, of(HILLS, layerwall), 66]], 1342982779: [[284, 860, 90, 0, of(HILLS, bankboard), 18]], 1343570468: [[309, 728, 90, -Math.PI / 2, of(HILLS, ivywall), 32]],
+  587716967: [[284, 545, 90, 0, of(HILLS, creamfence), 50]], 2529135: [[284, 700, 90, 0, of(HILLS, layerwall), 66]], 1342982779: [[284, 860, 90, 0, of(HILLS, bankboard), 18]], 1343570468: [[306, 722, 90, -Math.PI / 2, of(HILLS, ivywall), 32]],
   184259766: [[310, 570, 90, 0, of(HILLS, playbank), 73]], 1343570410: [[309, 608, 90, 0, of(HILLS, caryard), 20]], 127758204: [[345, 1045, 90, 0, of(HILLS, endgarden), 34]],
   // Ketskhoveli street
   1343594247: [[239.5, -148.2, 68, 0, of(HILLS, redblue), 40]], 1343585587: [[290, -60, 68, 0, of(HILLS, yardline), 74]],
+  // Kurdadze street
+  1342982935: [[-240.4, -143.6, 80, Math.PI, of(TEMKA, temkabread), 16]], 1342982933: [[-210.6, -145.2, 80, Math.PI, of(TEMKA, filmfence), 48]], 1342982930: [[-298.6, -143.2, 80, Math.PI, of(TEMKA, playyard), 56]],
+  293014948: [[-378.4, -138.9, 80, Math.PI, of(TEMKA, slategarage), 14]], 293014466: [[-134.2, -147.2, 74, Math.PI, of(TEMKA, boardhut), 12]],
   // Jabidze street
   1343570512: [[640, 408.5, 100, 0, of(JABIDZE, clinicwall), 116]], 64941940: [[424, 404, 100, 0, of(JABIDZE, parkedge), 162]], 208561344: [[614, 412.6, 100, 0, of(JABIDZE, greyporch), 22]], 179238311: [[351.2, 412.6, 100, 0, of(JABIDZE, blockshops), 70]],
   142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72]],

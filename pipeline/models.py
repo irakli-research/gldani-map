@@ -93,21 +93,28 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
        # Vekua street between the 4th and the 7th microdistrict (src/rows/hillside.js, src/rows/hilleast.js); heights are those of the map
        **{way: dict(form=form, x=x, y=y, a=a, z=90, h=h, floors=floors, src=7) for way, form, x, y, a, h, floors in (
            (587716968, 'fuelroof', 246, 537, 0, 3.1, 1), (291903387, 'oldhouse', 278, 562, 1.5708, 14.9, 5), (1342982778, 'carwash', 248.6, 836.3, 0, 11.5, 1), (1343570473, 'blackwhite', 305.7, 906.7, -1.5708, 19.4, 4),
-           (1343570471, 'cornerwhite', 306.9, 811.5, -1.5708, 11.4, 3), (1343570472, 'stoneshop', 313.3, 951.5, -1.5708, 15.1, 2), (1345760214, 'oilkiosk', 321.2, 987.3, -1.5708, 12.4, 1), (1343570470, 'silvershed', 311.5, 773, -1.5708, 7.8, 1))},
+           (1343570471, 'cornerwhite', 306.9, 811.5, -1.5708, 11.4, 3), (1343570472, 'stoneshop', 313.3, 951.5, -1.5708, 15.1, 2), (1345760214, 'oilkiosk', 321.2, 987.3, -1.5708, 12.4, 1), (1343570470, 'silvershed', 311.5, 773, -1.5708, 7.8, 1), (1343570467, 'tyreshop', 305.9, 707.6, -1.5708, 6.1, 1))},
        # Ketskhoveli street by its crossing in the 4th microdistrict (src/rows/kets.js)
        **{way: dict(form=form, x=x, y=y, a=a, z=68, h=h, floors=floors, src=7) for way, form, x, y, a, h, floors in (
            (1343594247, 'ovenrow', 283.5, -146.5, 3.14159, 4.8, 1), (1343594246, 'stallrow', 194.6, -149, 3.14159, 5.6, 1), (1343585587, 'curtainhouse', 297.1, -130.3, 0, 7.5, 2))},
+       # Kurdadze street in the 4th microdistrict (src/rows/temka.js)
+       **{way: dict(form=form, x=x, y=y, a=3.14159, z=z, h=h, floors=1, src=7) for way, form, x, y, z, h in (
+           (1342982935, 'yardshops', -251, -144.8, 80, 5.0), (1342982934, 'plotpharmacy', -193.5, -146.3, 76, 6.6), (1342982929, 'slatpavilion', -330.9, -147.6, 80, 6.6), (1342982930, 'muralbox', -293.2, -143.7, 80, 5.6))},
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 RING = {587716963: [(200, 365.4), (278.5, 364.6), (278.7, 378.6), (251.7, 378.8), (251.9, 393.8), (200.4, 394.2)],  # ends before the gas station
         1344880850: [(283.9, 1090.7), (314.1, 1090.1), (314.4, 1105.1), (284.2, 1105.7)], 1344880852: [(346.3, 1100.2), (368.4, 1100.2), (368.4, 1121.7), (346.3, 1121.7)],  # as long as on the photographs
-        # by the tower on Vekua street: a garage and a hut stand behind the wall, not on the pavement
+        # by the tower on Vekua street: a garage and a hut stand behind the wall, not on the pavement; the shop for tyres stands in the wall itself
+        1343570467: [(305.9, 700.4), (313.8, 700.4), (313.8, 707.6), (305.9, 707.6)],
         1343570470: [(311.5, 773), (311.5, 760.5), (320.5, 760.5), (320.5, 773)], 1343570414: [(311, 730.4), (320, 730.4), (320, 735.6), (311, 735.6)],
         # the houses on the upper street are as wide as on the photographs
         1344882996: [(567.6, 1088.85), (584.1, 1089.0), (584.0, 1097.5), (567.5, 1097.3)], 1344887404: [(682.2, 1091.8), (699.3, 1092.4), (698.8, 1106.2), (681.7, 1105.6)], 1344868268: [(777.3, 1065.9), (790.4, 1072.7), (804.0, 1071.9), (796.2, 1085.8), (773.2, 1073.9)],
         # the shops on Ketskhoveli street stand a few metres further east than on the map
         1343594247: [(254.9, -146.5), (254.9, -163.2), (261.9, -163.2), (261.9, -151.5), (283.5, -151.5), (283.5, -146.5)], 1343594246: [(169, -156.8), (194.6, -156.8), (194.6, -149), (169, -149)],
         1343585587: [(297.1, -130.3), (305.7, -130.3), (305.7, -119.3), (297.1, -119.3)],
+        # and the kiosks, the pharmacy and the painted box on Kurdadze street are smaller than on the map
+        1342982935: [(-251, -144.8), (-272.4, -144.8), (-272.4, -148.2), (-251, -148.2)], 1342982934: [(-193.5, -146.3), (-204.4, -146.3), (-204.4, -164.3), (-193.5, -164.3)], 1342982930: [(-293.2, -143.7), (-298.6, -143.7), (-298.6, -150.7), (-293.2, -150.7)],
+        1342982929: [(-330.9, -147.6), (-339.5, -147.6), (-339.5, -153.6), (-330.9, -153.6)],
         1343882037: [(205.4, 1042.2), (220.5, 1060.6), (211.8, 1068.8), (198.8, 1057.9), (160.1, 1056.9), (160.2, 1040.8)],
         # on Vekua street the map divides three houses at other places than the photographs show
         1075028642: [(-28.2, -1064.3), (-35.9, -1064.4), (-66.2, -1064.1), (-66.9, -1124.8), (-23.1, -1125.1), (-22.4, -1071.4), (-25, -1071.4), (-28.2, -1071.3)], 1346027560: [(-20.8, -1048.6), (-28, -1048.6), (-28, -1071.2), (-20.8, -1071.2)],

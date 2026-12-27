@@ -16,6 +16,7 @@ import { LINES, SURFACES as BLOCK } from '../vekua/place.js';
 import { SURFACES as SOLO } from '../solo/place.js';
 import { CROSS as JABIDZE } from '../rows/jabidzeplace.js';
 import { CROSS as KETS } from '../rows/ketsplace.js';
+import { CROSS as TEMKA } from '../rows/temkaplace.js';
 import { SURFACES as ROWS } from '../rows/place.js';
 import { earth } from '../banks/form.js';
 import { BANKS, foot, form } from '../banks/place.js';
@@ -112,7 +113,7 @@ export class Ground {
     // paint and kerbs
     const L = [[], [], [], [], [], [], []]; { const B = st.bin; let v = 0; for (let i = 0; i < B.l_k.length; i++) { const o = []; for (let n = 0; n < B.l_n[i]; n++, v++) o.push([st.l_xy[v * 2], st.l_xy[v * 2 + 1]]); L[B.l_k[i]].push(o); } } this.kerbs = L[0]; const W = (l, w) => l.map((pts) => ({ pts, w }));
     strip(ribbon(W(L[0], 0.62), false), 0.62, '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), 0.2, '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), 0.14, '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), 0.14, '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.13), false), 0.13, '#d9a21c', 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), 0.4, '#d9d9d4', 0.02, 'paint');
-    const zebra = [], red = []; for (const [x, y, a, w] of [...d.cross, ...JABIDZE, ...KETS]) { const c = Math.cos(a), s = Math.sin(a), n = Math.max(3, Math.round(w / 1.0)), bar = (i) => { const t = ((i + 0.5) / n - 0.5) * (w - 0.6), q = [x - s * t, y + c * t]; return { pts: [[q[0] - c * 1.6, q[1] - s * 1.6], [q[0] + c * 1.6, q[1] + s * 1.6]], w: 0.48 }; }; for (let i = 0; i < n; i++) { zebra.push(bar(i)); if (i && onMain(x, y)) red.push(bar(i - 0.5)); } } strip(ribbon(red, false), 0.48, '#a8615c', 0.02, 'paint'); /* on the two avenues the gaps are painted red */ strip(ribbon(zebra, false), 0.48, '#d6d6d1', 0.02, 'paint');
+    const zebra = [], red = []; for (const [x, y, a, w] of [...d.cross, ...JABIDZE, ...KETS, ...TEMKA]) { const c = Math.cos(a), s = Math.sin(a), n = Math.max(3, Math.round(w / 1.0)), bar = (i) => { const t = ((i + 0.5) / n - 0.5) * (w - 0.6), q = [x - s * t, y + c * t]; return { pts: [[q[0] - c * 1.6, q[1] - s * 1.6], [q[0] + c * 1.6, q[1] + s * 1.6]], w: 0.48 }; }; for (let i = 0; i < n; i++) { zebra.push(bar(i)); if (i && onMain(x, y)) red.push(bar(i - 0.5)); } } strip(ribbon(red, false), 0.48, '#a8615c', 0.02, 'paint'); /* on the two avenues the gaps are painted red */ strip(ribbon(zebra, false), 0.48, '#d6d6d1', 0.02, 'paint');
     strip(ribbon(d.streams.map((s) => ({ pts: Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2] / 10, s[i * 2 + 1] / 10]), w: 2.2 }))), 2.2, '#5a6256', 0.4);
     // microdistrict colours, shown on demand
     this.tints = d.md.map((m, i) => { const q = add(fill([{ rings: [m.ring], col: [1, 1, 1], a: 0 }]), M(`in vec2 position; void main(){ gl_Position = uVP*vec4(position,0.,1.); }`, `out vec4 o; uniform vec3 uC; uniform float uTint; void main(){ o = vec4(uC, uTint); }`, { uC: { value: new THREE.Vector3(0.5, 0.5, 0.5) } }, { blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })); q.visible = false; return q; });

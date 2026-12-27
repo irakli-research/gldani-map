@@ -172,7 +172,6 @@ export const LOOKS = {
   1343570410: { s: 'paint', c: '#cfcdc6', long: 'x0 q0 x0', end: 'x0', fr: 'white', top: 'plain', shops: false },
   1343570426: { s: 'garage', c: '#bcb9b0' },
   1343570414: { s: 'brick', c: '#a98672', long: 'x0 s0', end: 'x0', shops: false },
-  1343570467: { s: 'paint', c: '#b7a78a', long: 'x0 q0 x0', end: 'x0 q0', fr: 'white', top: 'plain', shops: false },
   1343570420: { s: 'paint', c: '#d8d6cf', long: 'x0 w0 x0', end: 'w0 x0', fr: 'white', top: 'plain', shops: false },
   1343570421: { s: 'paint', c: '#c9c1b0', long: 'x0 w0 x0', end: 'x0', fr: 'white', top: 'plain', shops: false },
   1345760215: { s: 'garage', c: '#7c5142', r: '#7f8c98' },

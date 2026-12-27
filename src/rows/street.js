@@ -1,8 +1,8 @@
-// Two streets are wider than the lines of the map say, and lie nearer to the blocks: the upper street of the 7th microdistrict, with a lane for parked cars on its
-// south side and a broad shoulder before the houses on its north side, and Jabidze street, with such a lane too. Their cross-sections were read off photographs of June 2024 (Mapillary, "mapilarria", CC BY-SA 4.0)
+// Three streets are wider than the lines of the map say, and lie nearer to the blocks: the upper street of the 7th microdistrict, with a lane for parked cars on its
+// south side and a broad shoulder before the houses on its north side, Jabidze street and Kurdadze street, with such a lane too. Their cross-sections were read off photographs of June 2024 (Mapillary, "mapilarria", CC BY-SA 4.0)
 // laid flat on the road. Everything that belongs to a street moves with it: kerbs, paint, pavements, driving lanes, ways on foot, stops.
 
-/** Along each street, x: north kerb, middle line and south kerb as mapped, then as they are; band: between which y it holds; south: how far off the south kerb nothing moves any more */
+/** Along each street, x: north kerb, middle line and south kerb as mapped, then as they are; band: between which y it holds; south and north: how far off the kerbs nothing moves any more */
 const STREETS = [
   { band: [1055, 1100], south: 13, at: [
     [430, 1085.2, 1081.3, 1077.9, 1085.2, 1081.3, 1077.9], [480, 1085.2, 1081.6, 1077.9, 1083.4, 1079.5, 1073.4], [556, 1085.8, 1082.1, 1078.4, 1083.4, 1079.5, 1073.4], [614, 1085.9, 1082.3, 1078.8, 1083.4, 1079.4, 1073.2],
@@ -10,19 +10,27 @@ const STREETS = [
   // Jabidze street between Vekua street and the baths: the south kerb lies almost 3 m further out, a row of parked cars stands along it
   { band: [381, 409], south: 12, at: [
     [322, 404.2, 400.8, 397.2, 404.2, 400.8, 397.2], [347, 403.8, 400.3, 396.7, 403.5, 399.1, 393.7], [415, 403.4, 400, 396.1, 403.3, 398.9, 393.3], [636, 403.5, 400, 396.2, 403.3, 398.9, 393.3], [736, 403.3, 399.9, 396.1, 403.3, 398.9, 393.3], [752, 403.3, 399.9, 396.2, 403.3, 399.9, 396.2]] },
+  // Kurdadze street: it bends less than its line on the map, so in the west both kerbs lie up to 7 m farther north; a lane of parked cars runs along its south side
+  { band: [-150, -112], south: 9, north: 14, at: [
+    [-392, -132.4, -136.3, -138.6, -132.4, -136.3, -138.6], [-384, -132.5, -136.3, -138.7, -130.6, -133.4, -136], [-371, -133.6, -137.4, -139.8, -128.7, -131.7, -134.9], [-352, -135.2, -139.1, -141.4, -128.7, -131.7, -136.5], [-340, -135.5, -139.4, -141.7, -128.6, -131.9, -137],
+    [-300, -134.8, -138.7, -141, -129.6, -132.7, -137.9], [-237, -133.7, -137.6, -139.9, -130.9, -133.9, -139.1], [-200, -133.25, -137.1, -139.6, -131.1, -134.3, -139.7], [-160, -133.3, -137.2, -139.5, -131.2, -134.7, -140.2], [-110, -133.3, -137.1, -139.4, -131.4, -134.9, -140.6], [-95, -133.5, -137.3, -139.6, -133.5, -137.3, -139.6]] },
 ];
 /** Pavement beside the kerbs */
 const PAVE = 3.5, NORTH = 3.6;
+/** Ways on foot that meet a flight of stairs on Vekua street a little beside the place where it stands (src/banks/place.js): [x0, y0, x1, y1, how far along the street] */
+const AIM = [[300, 669, 325, 672.3, 1], [300, 696.2, 324.5, 699, 1.25], [300, 743.4, 313.3, 744.8, 5]];
 export const wide = (x, y) => {
+  if (x > 299 && x < 326) for (const [x0, y0, x1, y1, by] of AIM) if (x > x0 && x < x1 && y > y0 && y < y1) return y + by;
   const st = STREETS.find((o) => x > o.at[0][0] && x < o.at.at(-1)[0] && y >= o.band[0] && y <= o.band[1]); if (!st) return y; const AT = st.at, i = AT.findIndex((r) => r[0] > x), a = AT[i - 1], b = AT[i], f = (x - a[0]) / (b[0] - a[0]), [, n, c, s, N, C, S] = a.map((v, k) => v + (b[k] - v) * f);
-  const from = [s - st.south, s - PAVE, s, c, n, n + NORTH], to = [s - st.south, S - PAVE, S, C, N, n + NORTH]; if (y <= from[0] || y >= from[5]) return y; const k = from.findIndex((v) => v > y); return to[k - 1] + ((y - from[k - 1]) * (to[k] - to[k - 1])) / (from[k] - from[k - 1]);
+  const far = n + (st.north ?? NORTH), from = [s - st.south, s - PAVE, s, c, n, far], to = [s - st.south, S - PAVE, S, C, N, far]; if (y <= from[0] || y >= from[5]) return y; const k = from.findIndex((v) => v > y); return to[k - 1] + ((y - from[k - 1]) * (to[k] - to[k - 1])) / (from[k] - from[k - 1]);
 };
 /** The same for a list whose places begin at its k-th entry */
 export const shift = (list, k = 0) => { for (const p of list || []) p[k + 1] = +wide(p[k], p[k + 1]).toFixed(1); };
 /** The broken line between the driving lane and the parked cars */
-export const PARKING = [[[478, 1076.3], [518, 1076.3]], [[537, 1076.3], [574, 1076.3]], [[606, 1076.1], [614, 1076.1], [719, 1075.6]], [[352, 395.7], [436, 395.6]], [[482, 395.6], [587, 395.6]], [[601, 395.6], [638, 395.6]], [[655, 395.6], [739, 395.6]]];
+export const PARKING = [[[478, 1076.3], [518, 1076.3]], [[537, 1076.3], [574, 1076.3]], [[606, 1076.1], [614, 1076.1], [719, 1075.6]], [[352, 395.7], [436, 395.6]], [[482, 395.6], [587, 395.6]], [[601, 395.6], [638, 395.6]], [[655, 395.6], [739, 395.6]],
+  [[-334, -134.9], [-300, -135.8], [-247, -136.9]], [[-239, -137], [-200, -137.6], [-160, -138.1], [-128, -138.4]]];
 /** The middle line of these streets and of Ketskhoveli street is broken too, not drawn through as the rule has it for streets with two lanes */
-const BROKEN = [[455, 1074, 770, 1084], [308, 397.5, 755, 402], [64, -141, 760, -133]];
+const BROKEN = [[455, 1074, 770, 1084], [308, 397.5, 755, 402], [64, -141, 760, -133], [-388, -140, -95, -128]];
 export function broken(xy, n, kind, [solid, dash]) { for (let i = 0, v = 0; i < n.length; v += n[i++]) { let on = kind[i] === solid; for (let k = v; k < v + n[i]; k++) on &&= BROKEN.some(([x0, y0, x1, y1]) => xy[k * 2] > x0 && xy[k * 2] < x1 && xy[k * 2 + 1] > y0 && xy[k * 2 + 1] < y1); if (on) kind[i] = dash; } }
-/** A car parked by rule in the lane beside the red house, for which the narrow drive has no room */
-export const tight = (x, y) => Math.hypot(x - 573.4, y - 1135.2) < 1;
+/** Cars parked by rule where there is no room: one in the narrow drive beside the red house, and those on the north kerb of Kurdadze street, where people park on the pavement instead */
+export const tight = (x, y) => Math.hypot(x - 573.4, y - 1135.2) < 1 || (x > -392 && x < -95 && y > -137.5 && y < -128 && wide(x, y) > -132.6);

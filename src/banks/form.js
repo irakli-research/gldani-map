@@ -2,7 +2,7 @@
 import { Build } from '../bridge/form.js';
 import { S } from '../walkway/form.js';
 import { hash } from '../util.js';
-import { BANKS, ROW, STEP, foot, form, share } from './place.js';
+import { BANKS, ROW, STEP, foot, form, share, steps } from './place.js';
 
 /** Thickness of a wall, how far it stands out of the earth behind it, half the width of a flight of stairs, height of its rails */
 const THICK = 0.28, LIP = 0.08, HALF = 1.05, RAIL = 0.95, CONC = [176, 169, 152], IRON = '#56524c';
@@ -45,7 +45,7 @@ export function works({ height, has, row, nat }) {
       // the sides of a place dug into the slope
       if (deep) for (const [open, y, f, z, d] of [[!has(q, r - 1).deep, ya, fa, za, r - 1], [!has(q, r + 1).deep, yb, fb, zb, r + 1]]) if (open) for (let t = 0; t < deep; t += 2) { const top = (t) => height(q, d, at(f, t), y, false) + LIP; wall([at(f, t), y], [at(f, t + 2), y], 0.24, [z - 0.4, top(t), z - 0.4, top(t + 2)], c); }
       if (!stair) continue;
-      const f = foot(b, ym), z = nat(f, ym), H = share(b, ym) * (form(b, ym).wall + form(b, ym).up), g = STEP[1] / STEP[0], step = shade(1.04), earth = (e, t) => height(q, r + e, at(f, t), ym + (e * ROW) / 2, false); let n = Math.max(Math.round(H / STEP[1]), 1); for (let i = 4; i < n; i++) if (z + (i + 1) * STEP[1] < Math.min(earth(1, i * STEP[0]), earth(-1, i * STEP[0])) - 0.05) { n = i; break; }
+      const f = foot(b, ym), z = nat(f, ym), g = STEP[1] / STEP[0], step = shade(1.04), n = steps(form(b, ym), share(b, ym)), earth = (e, t) => height(q, r + e, at(f, t), ym + (e * ROW) / 2, false);
       for (let i = 0; i < n; i++) { const t0 = i * STEP[0], t1 = t0 + STEP[0] + (i === n - 1 ? 0.9 : 0), z0 = z + i * STEP[1], z1 = z0 + STEP[1], [y0, y1] = [ym - HALF, ym + HALF], P = (t, y, h) => [at(f, t), y, h]; k.air(0.7).quad(P(t0, y0, i ? z0 : z0 - 0.4), P(t0, y1, i ? z0 : z0 - 0.4), P(t0, y1, z1), P(t0, y0, z1), shade(0.86), S.step); k.air(0.95).quad(P(t0, y0, z1), P(t0, y1, z1), P(t1, y1, z1), P(t1, y0, z1), step, S.step); }
       // a cheek of concrete on either side as high as the earth beside it, and a rail
       const L = n * STEP[0] + 0.3, m = Math.max(Math.round(L / 1.5), 1), line = (t) => z + Math.min(t * g, n * STEP[1]); for (const e of [-1, 1]) { const y = ym + e * (HALF + 0.1), top = (t) => Math.max(line(t) + 0.2, earth(e, t) + 0.06), rail = (t) => Math.max(line(t) + 0.2 + RAIL, top(t) + 0.35); for (let i = 0; i < m; i++) { const [t0, t1] = [(L * i) / m, (L * (i + 1)) / m], A = [at(f, t0), y], B = [at(f, t1), y]; wall(A, B, 0.2, [line(t0) - 0.6, top(t0), line(t1) - 0.6, top(t1)], c); veil.quad([...A, top(t0)], [...B, top(t1)], [...B, rail(t1)], [...A, rail(t0)], IRON, S.rail, [[t0, 0.5], [t1, 0.5], [t1, 1], [t0, 1]]); for (const h of [0, 0.45]) near.air(1).tube([[...A, rail(t0) - h], [...B, rail(t1) - h]], h ? 0.014 : 0.022, 5, IRON, S.metal); near.tube([[...A, top(t0) - 0.05], [...A, rail(t0)]], 0.02, 4, IRON, S.metal); if (i === m - 1) near.tube([[...B, top(t1) - 0.05], [...B, rail(t1)]], 0.02, 4, IRON, S.metal); } }

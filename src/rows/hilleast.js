@@ -1,5 +1,5 @@
 // Vekua street between the 4th and the 7th microdistrict, east side: the black and white house with the pharmacy, the white corner house, the shop clad in pale
-// stone, the kiosk with motor oil, ivy on the wall below the tower, the garage of tin, the playground, the car yard and the fenced garden at the end.
+// stone, the kiosk with motor oil, ivy on the wall below the tower, the garage of tin, the shop for tyres by the footbridge, the playground, the car yard and the fenced garden at the end.
 // Sources, axes and what is assumed as in hillside.js.
 import { S } from './kit.js';
 import { DARK, PVC, ribs, start } from './hillside.js';
@@ -82,16 +82,39 @@ export function silvershed(ground) {
 }
 export const silverTop = () => 7.82;
 
-/** Leaves of ivy on the wall: bunches of leaves over a dark green ground, hanging over the edge. Origin: foot of the wall at y 728, x to the south, y into the slope */
+/** Leaves of ivy on the wall: bunches of leaves over a dark green ground, hanging over the edge. Origin: foot of the wall at y 722, x to the south, y into the slope */
 export function ivywall(ground) {
   const k = start(ground); let n = 17; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647, GREEN = ['#4f6a3a', '#5a7741', '#456033', '#66834a', '#3d552f'];
-  const over = (x) => 96.1 + 0.5 * Math.sin(x * 0.7) + 0.35 * Math.sin(x * 1.9 + 1); for (let i = 0; i < 16; i++) { const a = -16.6 + i * 2.05, m = a + 1, t = over(m), b = 92.1 + 0.9 * rnd() + (i % 5 === 3 ? 1.4 : 0); k.box(a, -0.16 - 0.2 * rnd(), b, a + 2.07, 0.5 + 0.5 * rnd(), t, GREEN[i % 3], S.hedge); }
-  for (let i = 0; i < 1500; i++) { const x = -16.6 + 33 * rnd(), h = rnd(), t = over(x), z = 92 + (t + 0.35 - 92) * Math.sqrt(h), y = -0.2 - 0.3 * rnd(), w = 0.09 + 0.09 * rnd(), a = rnd() * 6.28, c = Math.cos(a) * w, d = Math.sin(a) * w, e = 0.1 * rnd(); k.quad([x - c, y, z - d], [x + d, y - e, z - c], [x + c, y, z + d], [x - d, y + e, z + c], GREEN[Math.floor(rnd() * 5)], S.plain); }
-  // the gable wall towards the tower, white above, grey below, two sheets of paper on it; bare wall by the footbridge
-  k.box(-20.6, -0.3, 91.5, -13.4, 0, 97.4, '#d5d3cc', S.plaster, 'd'); k.box(-20.6, -0.32, 91.5, -13.4, -0.3, 94.1, '#a6a49d', S.plaster, 'd'); k.box(-20.8, -0.42, 97.4, -13.2, 0.3, 97.55, '#5f8467', S.metal); for (const x of [-18.4, -16.9]) leaf(k, x, 94.4, x + 0.6, 95.25, { g: '#e4e2db', px: 40, name: `paper${x}`, draw: (p) => p.print(0.14, 0.12, 0.7, 0.7, 5, '#8d9096') }, -0.3);
-  for (const [x, z] of [[28.6, 90.7], [29.4, 90.75], [29, 91.05]]) for (const e of [0, 0.22]) k.tube(Array.from({ length: 11 }, (_, i) => [x + Math.cos(i * 0.6283) * 0.3, -0.7 + Math.sin(i * 0.6283) * 0.3, z + e]), 0.11, 6, '#26282a', S.metal);
+  const over = (x) => 96.1 + 0.5 * Math.sin(x * 0.7) + 0.35 * Math.sin(x * 1.9 + 1); for (let i = 0; i < 14; i++) { const a = -14.6 + i * 2.05, m = a + 1, t = over(m), b = 92.1 + 0.9 * rnd() + (i % 5 === 3 ? 1.4 : 0); k.box(a, -0.16 - 0.2 * rnd(), b, a + 2.07, 0.5 + 0.5 * rnd(), t, GREEN[i % 3], S.hedge); }
+  for (let i = 0; i < 1350; i++) { const x = -15.4 + 29.4 * rnd(), h = rnd(), t = over(x), z = 92 + (t + 0.35 - 92) * Math.sqrt(h), y = -0.2 - 0.3 * rnd(), w = 0.09 + 0.09 * rnd(), a = rnd() * 6.28, c = Math.cos(a) * w, d = Math.sin(a) * w, e = 0.1 * rnd(); k.quad([x - c, y, z - d], [x + d, y - e, z - c], [x + c, y, z + d], [x - d, y + e, z + c], GREEN[Math.floor(rnd() * 5)], S.plain); }
+  // the gable wall before the grass, white above, grey below, two sheets of paper on it, a green edge of sheet iron that rises to the south
+  { const a = -19.6, b = -14.4, y = -0.3, z = 91.4, m = 94, t0 = 95.8, t1 = 97.1, G = '#a6a49d', W = '#d5d3cc'; k.quad([a, y, z], [b, y, z], [b, y, m], [a, y, m], G, S.plaster); k.quad([a, y, m], [b, y, m], [b, y, t1], [a, y, t0], W, S.plaster); for (const [x, c, d, t] of [[a, 3, y, t0], [b, y, 3, t1]]) { k.quad([x, c, z], [x, d, z], [x, d, m], [x, c, m], G, S.plaster); k.quad([x, c, m], [x, d, m], [x, d, t], [x, c, t], W, S.plaster); } two(k, [[a - 0.15, y - 0.25, t0], [b + 0.1, y - 0.25, t1], [b + 0.1, 3, t1 + 0.1], [a - 0.15, 3, t0 + 0.1]], '#5f8467', S.metal); k.beam([a - 0.15, y - 0.25, t0 - 0.03], [b + 0.1, y - 0.25, t1 - 0.03], 0.05, 0.12, '#567a5e', S.metal); }
+  for (const x of [-18.6, -17.2]) leaf(k, x, 94.4, x + 0.6, 95.25, { g: '#e4e2db', px: 40, name: `paper${x}`, draw: (p) => p.print(0.14, 0.12, 0.7, 0.7, 5, '#8d9096') }, -0.3);
   return { k };
 }
+
+/** Shop for tyres that stands in the wall beside the stairs of the footbridge: a stained wall under a slanting edge of sheet iron, boards, a door with white frames, a thin awning */
+export function tyreshop(ground) {
+  const k = start(ground), L = 7.2, D = 7.9, g = 90.6, F = 91.05, T0 = 95.5, T1 = 96, TAN = '#b7a583', E = 3.1, top = (x) => T0 + ((T1 - T0) * x) / L; let n = 5; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  // Street, from the north: brick corner, plaster with stains and a few bare blocks, upright boards
+  k.quad([0, 0, g], [E, 0, g], [E, 0, top(E)], [0, 0, T0], TAN, S.plaster); for (const [a, b, c, d, col] of [[0.55, 93.9, 1.25, 94.9, '#c3b28f'], [1.3, 92.9, 1.6, 93.8, '#a08a4e'], [2, 91.5, 2.7, 93.2, '#c2b394'], [0.4, 91.2, 1.7, 92, '#a99879'], [2.2, 94, 2.9, 95.2, '#c4b087']]) k.sheet(a, b, c, d, -0.006, col, S.plaster);
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 3; i++) if (rnd() < 0.55) k.sheet(0.3 + i * 0.42 + (j % 2) * 0.2, 92.2 + j * 0.23, 0.69 + i * 0.42 + (j % 2) * 0.2, 92.41 + j * 0.23, -0.01, ['#ac9a78', '#b9a988', '#a49272'][Math.floor(rnd() * 3)], S.plaster); k.box(0, -0.03, g, 0.16, 0, T0, '#9a5a45', S.brick); k.box(0.02, -0.04, 92.2, 0.12, -0.03, 93.9, '#cfccc2', S.plaster);
+  for (let i = 0; i < 6; i++) k.box(E + i * 0.17, -0.05, g, E + 0.14 + i * 0.17, 0, top(E + i * 0.17) - 0.05, ['#a8966f', '#9d8b66', '#b1a07a'][i % 3], S.wood, 'd'); k.board(3.2, 91.6, 3.85, 93.75, -0.06, { g: '#c9cdb4', d: 0.03, px: 34, name: 'paledoor', draw: strokes(3, '#a9ae93', 0.2, 0.6, 0.1, 0.8) });
+  // the open part: dark inside, door and window with white frames and yellow foils, red and white cloth above the awning
+  const A = E + 1.05; k.sheet(A, g, L, 95, 2.6, '#3a3631', S.plaster); k.box(A, 0, F - 0.4, L, 2.6, F, '#8b877d', S.concrete, 'd'); k.sheet(A, 95, L, T1, 0, '#4a4640', S.metal); k.quad([A, 0, 95], [L, 0, 95], [L, 2.6, 95], [A, 2.6, 95], '#2f2c28', S.metal); k.quad([L, 2.6, g], [L, 0, g], [L, 0, 95], [L, 2.6, 95], '#6f675a', S.plaster); k.quad([A, 0, g], [A, 2.6, g], [A, 2.6, 95], [A, 0, 95], '#6f675a', S.plaster);
+  k.window(A + 0.1, F, A + 1.05, 93.7, 0.4, { n: 1, sub: 0.62, col: PVC, t: 0.09, pane: '#4a5450' }); k.window(A + 1.05, F, A + 2, 93.7, 0.4, { n: 1, sub: 0.62, col: PVC, t: 0.09, pane: '#4a5450' }); for (const x of [A + 0.18, A + 1.13]) k.sheet(x, F + 0.1, x + 0.78, F + 0.72, 0.33, '#cfb648', S.gloss); k.sheet(A, 93.7, L, 95, 0.42, '#5d5a50', S.plaster);
+  for (let i = 0; i < 8; i++) k.box(A + 0.05 + i * 0.36, -0.04, 95.1, A + 0.41 + i * 0.36, 0, 95.55, i % 2 ? '#c9b9a6' : '#a5604f', S.plaster); two(k, [[1.7, -1.25, 94.05], [L + 0.1, -1.25, 94.2], [L + 0.1, 0, 94.6], [1.7, 0, 94.45]], '#77797a', S.slat); k.beam([1.5, -1.25, 94.03], [L + 0.1, -1.25, 94.18], 0.05, 0.05, '#4b4d4e', S.metal); for (const x of [2.1, A + 0.1, L - 0.2]) k.beam([x, 0, 93.6], [x, -1.2, 94.05], 0.03, 0.03, '#4b4d4e', S.metal);
+  // sides towards the stairs and the ivy, back, roof
+  k.wall([L, 0], [L, D]); k.sheet(2.6, g, D, T1, 0, '#a99a7c', S.plaster); k.sheet(0, 95, 2.6, T1, 0, '#4a4640', S.metal); k.sheet(0, g, 2.6, 95, 0, '#a99a7c', S.plaster); k.wall([L, D], [0, D]); k.sheet(0, g, L, T0, 0, '#a99a7c', S.plaster); k.wall([0, D], [0, 0]); k.sheet(0, g, D, T0, 0, '#a99a7c', S.plaster); k.at();
+  two(k, [[-0.12, -0.3, T0 + 0.02], [L + 0.1, -0.3, T1 + 0.02], [L + 0.1, D + 0.1, T1 + 0.12], [-0.12, D + 0.1, T0 + 0.12]], '#6d6c67', S.slat); k.beam([-0.12, -0.3, T0], [L + 0.1, -0.3, T1], 0.04, 0.12, '#3f3e3a', S.metal);
+  // things before it: two stacks of tyres and a heap by the pale pier, the yellow board on the wall behind them, a rack with two tyres by the lamp
+  const ring = (x, y, z, r = 0.31, lean = null) => k.tube(Array.from({ length: 13 }, (_, i) => { const c = Math.cos(i * 0.5236) * r, s = Math.sin(i * 0.5236) * r; return lean ? [x + c, y + 0.12 * (s / r) * lean, z + r + s] : [x + c, y + s, z]; }), 0.1, 6, ['#26282a', '#2d2f31', '#232527'][Math.floor(rnd() * 3)], S.metal);
+  k.box(L + 2.9, 0.28, 90.6, L + 4.5, 1.4, 94.75, '#cbbf9f', S.plaster, 'd'); k.board(L + 4.75, 92.45, L + 7.5, 93.95, 0.68, { g: '#c9b23f', d: 0.04, px: 60, name: 'balance', t: [['ბალანსირება', 0.07, 0.1, 0.86, 0.34, '#2f4f86']], draw: (p) => { strokes(8, '#3f5f8e', 0.22, 0.62, 0.54, 0.12)(p); strokes(10, '#3f5f8e', 0.22, 0.68, 0.74, 0.12)(p); } });
+  for (const [x, c] of [[L + 4.35, 5], [L + 5.05, 6]]) for (let i = 0; i < c; i++) ring(x + 0.04 * (rnd() - 0.5), -0.1, k.ground(x, -0.1) + 0.1 + i * 0.2); for (const [x, y, h] of [[L + 5.8, 0, 0], [L + 6.35, 0.05, 0], [L + 6, 0.1, 0.45]]) ring(x, y, k.ground(x, y) + h, 0.3, 1.6);
+  { const x = 22.2, y = -3.7, z = k.ground(x, y); for (const s of [0, 0.72]) for (const e of [0, 0.62]) k.pole(x + s, y + e, z, z + 1.1, 0.02, 0.02, 5, '#b9b8b1', S.metal); for (const h of [0.12, 1.08]) for (const e of [0, 0.62]) k.beam([x, y + e, z + h], [x + 0.72, y + e, z + h], 0.03, 0.03, '#b9b8b1', S.metal); for (const s of [0.18, 0.5]) k.tube(Array.from({ length: 13 }, (_, i) => [x + s, y + 0.31 + Math.cos(i * 0.5236) * 0.28, z + 0.44 + Math.sin(i * 0.5236) * 0.28]), 0.09, 6, '#8a8a84', S.metal); }
+  return { k };
+}
+export const tyreTop = () => 6.1;
 
 /** Playground on the bank before block 162 behind a green picket fence with a wavy top, a hedge screen beside the stairs. Axes of the map, origin 310, 570 */
 export function playbank(ground) {

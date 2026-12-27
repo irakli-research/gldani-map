@@ -14,10 +14,10 @@ const FOOT = {
   middle: { s: -1, line: [[-760, -20.1], [-700, -17.9], [-650, -16.4], [-400, -15], [-290, -16]] },
   // Vekua street between the 4th and the 7th microdistrict
   hillwest: { s: -1, line: [[655, 284.3], [675, 285.2], [725, 284.6], [730, 284], [762.5, 284], [770, 284.6], [805, 285], [817.5, 286], [905, 286]] },
-  hilleast: { s: 1, line: [[490, 307], [535, 306.5], [560, 308], [590, 310], [627.5, 304.8], [682.5, 305.5], [685, 309], [745, 309], [750, 308], [785, 306], [797.5, 304], [812.5, 304], [822.5, 305.5], [830, 306], [880, 303.6], [907.5, 303.4], [930, 304.5], [960, 306.5]] },
+  hilleast: { s: 1, line: [[490, 307], [535, 306.5], [560, 308], [590, 310], [627.5, 304.8], [672.5, 305.4], [675, 306.6], [695, 306.6], [697.5, 306.3], [700, 306.3], [702.5, 306], [740, 306], [742.5, 304.7], [757.5, 304.7], [767.5, 306.2], [785, 306], [797.5, 304], [812.5, 304], [822.5, 305.5], [830, 306], [880, 303.6], [907.5, 303.4], [930, 304.5], [960, 306.5]] },
 };
 /** at: the line of its foot; y: from, to; ends: metres over which it rises at both ends; wall: height of the wall, up: of the slope above it, run: how far the slope reaches back,
- *  knots: [y, wall, up, run] where one bank changes along the street from one kind to another, in between it goes evenly from the one to the next;
+ *  knots: [y, wall, up, run, straight] where one bank changes along the street from one kind to another, in between it goes evenly from the one to the next; straight: 1 where a slope without a wall rises evenly from its foot, as beside stairs that lie on the grass;
  *  back: where the raised ground begins to sink again and where it has met the map's own heights; stairs: where flights lead up; cut: [from, to, depth] of a place dug into the slope at the height of the street; dry: how yellow the grass is in summer */
 export const BANKS = [
   { at: 'west', y: [-1080, -957.5], ends: [2.5, 5], wall: 1, up: 3.6, run: 13, stairs: [-1021, -971] },
@@ -25,7 +25,7 @@ export const BANKS = [
   { at: 'west', y: [-650, -572.5], ends: [5, 3], wall: 1.1, up: 3.4, run: 11, stairs: [-576] },
   { at: 'west', y: [-527.5, -420], ends: [7, 3], wall: 1, up: 3.4, run: 11, stairs: [-477.4] },
   { at: 'west', y: [-317.5, -237.5], ends: [6, 3], wall: 1, up: 3.2, run: 13, stairs: [-251.2] },
-  { at: 'west', y: [-222.5, -152.5], ends: [3, 9], wall: 0.95, up: 3.2, run: 13 },
+  { at: 'west', y: [-222.5, -160], ends: [3, 9], wall: 0.95, up: 3.2, run: 13 },
   { at: 'inner', y: [-735, -577.5], ends: [9, 5], wall: 1, up: 0.5, run: 6, back: [9, 24] },
   { at: 'inner', y: [-450, -380], ends: [5, 5], wall: 0.8, up: 0.2, run: 4, back: [8, 20] },
   { at: 'east', y: [-847.5, -690], ends: [2, 2], wall: 1.05, up: 3.6, run: 12, stairs: [-842.5, -757] },
@@ -36,22 +36,24 @@ export const BANKS = [
   // earth above a yard, a parapet with trees behind it, a tall wall of concrete in layers, a bank under pines
   { at: 'hillwest', y: [657.5, 805], ends: [2.5, 9], back: [12, 34], knots: [[657.5, 0, 2.4, 4], [672.5, 0, 2.1, 5], [675, 0.95, 1.2, 5.5], [725, 0.95, 1.3, 5.5], [727.5, 5.2, 0.3, 6], [737.5, 5.95, 0.3, 6], [750, 5.95, 0.3, 6], [760, 5.4, 0.4, 6], [762.5, 4.4, 0.8, 6], [765, 0, 2.9, 4.5], [805, 0, 2.9, 5]] },
   { at: 'hillwest', y: [817.5, 905], ends: [7, 8], back: [30, 46], knots: [[817.5, 0, 3.4, 8], [837.5, 0, 3.6, 8], [840, 1.4, 2.2, 8], [862.5, 1.4, 2.3, 8], [865, 0, 3.7, 8], [890, 0, 3.6, 8], [905, 0, 2.9, 8]] },
-  { at: 'hilleast', y: [492.5, 590], ends: [5, 5], wall: 0.75, up: 1.1, run: 7, back: [7.5, 14], stairs: [515] },
-  // earth under trees, a wall by the footbridge, a tall one under ivy, grass up to the tower, terraces before the houses
-  { at: 'hilleast', y: [627.5, 957.5], ends: [9, 8], back: [30, 62], knots: [[627.5, 0, 2, 8], [682.5, 0, 2.6, 8], [685, 3, 0.4, 5], [710, 3.1, 0.5, 5], [712.5, 4.5, 0.3, 5], [745, 4.5, 0.3, 5], [747.5, 0, 3.7, 9], [785, 0, 3.6, 9], [795, 0.5, 1.4, 4], [812.5, 0.5, 1.1, 3], [817.5, 0, 3.1, 9], [875, 0, 2.9, 9], [885, 0, 1.4, 3], [907.5, 0, 1.4, 3], [915, 0, 1.3, 7], [957.5, 0, 1.3, 7]] },
+  { at: 'hilleast', y: [492.5, 590], ends: [5, 5], wall: 0.75, up: 1.1, run: 7, back: [7.5, 14], stairs: [515, 551] },
+  // earth under trees, a wall of slabs by the footbridge, a tall one under ivy, grass up to the tower, terraces before the houses; stairs beside the wall, between the wall and the tyre shop, over the grass to the tower
+  { at: 'hilleast', y: [627.5, 957.5], ends: [9, 8], back: [30, 62], stairs: [671, 699, 749], cut: [[700, 707.5, 8]], knots: [[627.5, 0, 2, 8], [667.5, 0, 2.5, 8], [670, 0, 2.5, 5, 1], [672.5, 0, 2.5, 5, 1], [675, 3, 0.4, 5], [710, 3.1, 0.5, 5], [712.5, 4.5, 0.3, 5], [732.5, 4.5, 0.3, 5], [735, 3.8, 0.4, 5], [740, 3.8, 0.4, 5], [742.5, 0, 3.4, 6.8, 1], [757.5, 0, 3.4, 6.8, 1], [762.5, 0, 3.7, 9], [785, 0, 3.6, 9], [795, 0.5, 1.4, 4], [812.5, 0.5, 1.1, 3], [817.5, 0, 3.1, 9], [875, 0, 2.9, 9], [885, 0, 1.4, 3], [907.5, 0, 1.4, 3], [915, 0, 1.3, 7], [957.5, 0, 1.3, 7]] },
 ].map((b) => ({ back: [42, 78], stairs: [], cut: [], dry: { west: 1, inner: 0.6, east: 0.4, middle: 0.35, hillwest: 0.45, hilleast: 0.35 }[b.at], ...b, ...(b.knots && { run: Math.max(...b.knots.map((k) => k[3])) }), ...FOOT[b.at] }));
 
 /** Where the foot of a bank is at y */
 export function foot({ line }, y) { let i = 1; while (i < line.length - 1 && y > line[i][0]) i++; const [a, b] = [line[i - 1], line[i]]; return a[1] + (b[1] - a[1]) * clamp((y - a[0]) / (b[0] - a[0])); }
 /** Height of the wall and of the slope above it, and how far the slope reaches back, at y */
-export function form(b, y) { const K = b.knots; if (!K) return b; let i = 1; while (i < K.length - 1 && y > K[i][0]) i++; const [p, q] = [K[i - 1], K[i]], u = clamp((y - p[0]) / (q[0] - p[0])), [wall, up, run] = [1, 2, 3].map((e) => p[e] + (q[e] - p[e]) * u); return { wall, up, run }; }
+export function form(b, y) { const K = b.knots; if (!K) return b; let i = 1; while (i < K.length - 1 && y > K[i][0]) i++; const [p, q] = [K[i - 1], K[i]], u = clamp((y - p[0]) / (q[0] - p[0])), [wall, up, run, even] = [1, 2, 3, 4].map((e) => (p[e] ?? 0) + ((q[e] ?? 0) - (p[e] ?? 0)) * u); return { wall, up, run, even }; }
 /** How far a bank has risen at y, from 0 at its ends to 1 */
 export const share = (b, y) => smooth(b.y[0], b.y[0] + b.ends[0], y) * (1 - smooth(b.y[1] - b.ends[1], b.y[1], y));
 /** Height above the street t metres behind the foot */
-const slope = (b, t) => { const u = clamp(t / b.run); return b.wall + b.up * (b.wall ? 1 - (1 - u) ** 1.6 : smooth(0, 1, u)); };
-/** The same on a flight of stairs: 1 up for 2 along, until it is as high as the ground above the slope */
+const slope = (b, t) => { const u = clamp(t / b.run); const v = smooth(0, 1, u); return b.wall + b.up * (b.wall ? 1 - (1 - u) ** 1.6 : v + (u - v) * (b.even || 0)); };
+/** The same on a flight of stairs: 1 up for 2 along, until it meets the slope */
 export const STEP = [0.32, 0.16];
-const flight = (b, t) => { const H = b.wall + b.up, k = STEP[1] / STEP[0]; return t * k < H ? t * k : Math.max(slope(b, t), H - (t - H / k) * 0.25); };
+const flight = (b, t) => Math.min(Math.max((t * STEP[1]) / STEP[0] - 0.05, 0), slope(b, t));
+/** Number of its steps, on a bank that has risen by the share f */
+export const steps = (b, f = 1) => { let n = 1; while (n * STEP[1] < f * Math.min(slope(b, n * STEP[0]) + 0.02, b.wall + b.up - 0.03)) n++; return n; };
 /** Metres to add to the map's own height. n: how much that has risen since the foot; stair: on a flight of stairs */
 const lift = (b, y, t, n, stair) => (t < 0 || t > b.back[1] ? 0 : share(b, y) * Math.max((stair ? flight : slope)(form(b, y), t) - n, 0) * (1 - smooth(b.back[0], b.back[1], t)));
 
