@@ -3,6 +3,7 @@
 import { buildBuildings, FACE } from '../world/buildings.js';
 import { FORM } from '../world/own.js';
 import { SPECIES, crownOf } from './crowns.js';
+import { form, railing } from '../under/form.js';
 import { build } from './bvh.js';
 import { hash } from '../util.js';
 
@@ -37,6 +38,8 @@ export function makeScene(d, st, blocks) {
   for (const [x, y, z, a, r] of M.inst.porch) { const n = [Math.sin(a), -Math.cos(a)]; S.box(x + n[0] * 0.85, y + n[1] * 0.85, r + 2.63, 1.5, 0.85, 0.085, a, pack(0.63, 0.62, 0.6)); S.box(x + n[0] * 0.85, y + n[1] * 0.85, (z + r) / 2 - 0.05, 1.5, 0.85, Math.max((r - z) / 2, 0.05) + 0.05, a, pack(0.63, 0.62, 0.6)); }
   // ---- buildings with a model of their own
   for (const b of M.list) if (b.model && FORM[b.model.form]) { const { form, x, y, z, a } = b.model, c = Math.cos(a), s = Math.sin(a), { k } = FORM[form]((u, v) => d.ground(x + u * c - v * s, y + u * s + v * c) - z), put = (i) => { const [u, v, w] = [k.p[i * 3], k.p[i * 3 + 1], k.p[i * 3 + 2]]; return [x + u * c - v * s, y + u * s + v * c, z + w]; }; for (let i = 0; i < k.i.length; i += 3) S.tri(put(k.i[i]), put(k.i[i + 1]), put(k.i[i + 2]), K.two, pack(...[0, 1, 2].map((e) => k.c[k.i[i] * 4 + e] / 255))); }
+  // ---- the stairs to the underground passage. The ground above them is hit from above only, so light still falls in on them
+  for (const k of [form(d.ground), railing(d.ground)]) for (let i = 0; i < k.i.length; i += 3) S.tri(...[0, 1, 2].map((e) => [0, 1, 2].map((q) => k.p[k.i[i + e] * 3 + q])), K.two, pack(...[0, 1, 2].map((e) => k.c[k.i[i] * 4 + e] / 255)));
   // ---- the ground, on the grid of the terrain
   { const { nx, ny, x0, y0 } = d.meta, D = d.D, v = (i, j) => [x0 + i * D, y0 + j * D, d.z[j * nx + i]]; for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) { const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), e = v(i, j + 1); S.tri(a, b, c, K.ground, 0); S.tri(a, c, e, K.ground, 0); } }
   // ---- plot walls and fences, in the measures of props.js

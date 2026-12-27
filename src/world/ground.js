@@ -10,6 +10,7 @@ import { EARTH } from '../yard/place.js';
 import { FIELD_FS, STRIP_FS, field, strip as lane } from '../lane/place.js';
 import { CAST_FS, SURFACES, marks } from '../hall/place.js';
 import { BAND, ODD, PITCH_FS, PITCH_VS, sheets } from '../sport/place.js';
+import { LIP, PIT } from '../under/place.js';
 
 // surface colour (display values) and class: 0 asphalt, .33 concrete and slabs, .66 soil, 1 grass
 const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', 0.05], service: ['#6d6c6b', 0.06], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#5d5b5b', 0.01], cycle: ['#74524c', 0.03] };
@@ -90,6 +91,7 @@ export class Ground {
     { const s = lane(); add(geometry({ position: [new Float32Array(s.P), 2], aT: [new Float32Array(s.T), 3] }, new Uint32Array(s.I)), M(`in vec2 position; in vec3 aT; out vec3 vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, STRIP_FS, {}, { blending: THREE.NoBlending })); }
     // the corner at the Public Service Hall: lawns, poured concrete, the bus parking with its yellow marks
     { const cast = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, CAST_FS, {}, { blending: THREE.NoBlending }); for (const { ring, col, kind } of SURFACES) add(fill([{ rings: [ring], col: lin(col), a: kind || 0.95 }]), kind ? cast : area); strip(ribbon(marks()), 0.18, '#f0b023', 0.465); }
+    add(fill([{ rings: [LIP], col: lin('#a39d92'), a: 0.465 }]), hard); // poured concrete along the top of the stairs to the underground passage
     // pitches and courts, each with its lines; the band of rubber round a garden
     if (band.length) strip(ribbon(band, false), BAND[1], BAND[0], 0.53); if (d.sport) { const s = sheets(d.sport.list), f = (a, n) => [new Float32Array(a), n]; add(geometry({ position: f(s.P, 2), aU: f(s.U, 2), aH: f(s.H, 2), aK: f(s.K, 4), aA: f(s.A, 3), aB: f(s.B, 3) }, new Uint16Array(s.I)), M(PITCH_VS, PITCH_FS, {}, { blending: THREE.NoBlending })); }
     // paint and kerbs
@@ -105,7 +107,7 @@ export class Ground {
 
   build(ctx) {
     const { d, e } = this, { nx, ny, x0, y0 } = d.meta, D = d.D, z = shallow(d), at = (i, j) => z[clamp(j, 0, ny - 1) * nx + clamp(i, 0, nx - 1)], T = 26, tex = (this.gu = { uL0: { value: this.lv[0].rt.texture }, uL1: { value: this.lv[1].rt.texture }, uL2: { value: this.lv[2].rt.texture }, uL3: { value: this.lv[3].rt.texture }, uR: { value: this.lv.map((l) => l.rect) }, uContour: { value: 0 }, uHeat: { value: null }, uHeatK: { value: 0 }, uHeatP: { value: 0 }, uWaterM: { value: 0 }, uWater: { value: null }, uWaterK: { value: 0 }, uWaterR: { value: new THREE.Vector4() }, uCut: { value: new THREE.Vector4(0, 0, 0, 0) } });
-    const mat = material(`in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`, GROUND_FS, tex), dep = plain(`${HEAD} in vec3 position; void main(){ gl_Position = uVP*vec4(position-vec3(0.,0.,.25),1.); }`, `precision mediump float; out vec4 o; void main(){ o = vec4(1.); }`, e.depthUniforms(), { side: THREE.DoubleSide });
+    const mat = material(`in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`, GROUND_FS, tex), dep = plain(`${HEAD} in vec3 position; out vec2 vQ; void main(){ vQ = position.xy; gl_Position = uVP*vec4(position-vec3(0.,0.,.25),1.); }`, `precision highp float; in vec2 vQ; out vec4 o; ${PIT} void main(){ if (pit(vQ)) discard; o = vec4(1.); }`, e.depthUniforms(), { side: THREE.DoubleSide });
     for (let tj = 0; tj < ny - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) { // tiles, so that only what is in view is drawn
       const w = Math.min(T, nx - 1 - ti) + 1, h = Math.min(T, ny - 1 - tj) + 1, p = new Float32Array(w * h * 3), n = new Float32Array(w * h * 3), ix = []; let lo = 1e9, hi = -1e9;
       for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 3) { const I = ti + i, J = tj + j, v = at(I, J), dx = (at(I + 1, J) - at(I - 1, J)) / (2 * D), dy = (at(I, J + 1) - at(I, J - 1)) / (2 * D), l = Math.hypot(dx, dy, 1); p.set([x0 + I * D, y0 + J * D, v], k); n.set([-dx / l, -dy / l, 1 / l], k); lo = Math.min(lo, v); hi = Math.max(hi, v); if (i < w - 1 && j < h - 1) { const a = j * w + i; ix.push(a, a + 1, a + w + 1, a, a + w + 1, a + w); } }
@@ -130,7 +132,7 @@ export class Ground {
   }
 }
 
-const GROUND_FS = /* glsl */ `in vec3 vP, vN; out vec4 o; uniform sampler2D uL0, uL1, uL2, uL3, uHeat, uWater; uniform vec4 uR[4], uWaterR, uCut; uniform float uContour, uHeatK, uHeatP, uWaterK, uWaterM;
+const GROUND_FS = PIT + /* glsl */ `in vec3 vP, vN; out vec4 o; uniform sampler2D uL0, uL1, uL2, uL3, uHeat, uWater; uniform vec4 uR[4], uWaterR, uCut; uniform float uContour, uHeatK, uHeatP, uWaterK, uWaterM;
 vec4 lv(sampler2D t, int i, vec2 p, vec2 X, vec2 Y, float a, out float k){ vec2 s = 1./uR[i].zw, q = (p-uR[i].xy)*s, e = abs(q-.5); k = smoothstep(a,.495,max(e.x,e.y)); return k < 1. ? textureGrad(t,q,X*s,Y*s) : vec4(0.); }
 /** The sharpest map that covers a place, mixed into the next one at its edge; maps that do not reach it are not read */
 vec4 layer(vec2 p){ vec2 X = dFdx(p), Y = dFdy(p); float k0, k1, k2; vec4 c0 = lv(uL0,0,p,X,Y,.42,k0); if (k0 <= 0.) return c0; vec4 c1 = lv(uL1,1,p,X,Y,.44,k1); if (k1 <= 0.) return mix(c0,c1,k0); vec4 c2 = lv(uL2,2,p,X,Y,.44,k2); if (k2 > 0.) c2 = mix(c2,textureGrad(uL3,(p-uR[3].xy)/uR[3].zw,X/uR[3].zw,Y/uR[3].zw),k2); return mix(c0,mix(c1,c2,k1),k0); }
@@ -142,7 +144,7 @@ vec4 wat(vec2 q){ vec2 i = floor(q-.5), f = q-.5-i; ivec2 p = ivec2(i), m = text
 vec3 leaf(float t){ t = clamp(t,0.,1.); vec3 a = vec3(.62,.52,.42), b = vec3(.86,.80,.52), c = vec3(.35,.62,.28), d = vec3(.03,.28,.12); return t < .33 ? mix(a,b,t*3.) : t < .66 ? mix(b,c,(t-.33)*3.) : mix(c,d,(t-.66)*2.95); }
 vec3 deep_(float d){ vec3 a = vec3(.52,.76,.86), b = vec3(.19,.55,.76), c = vec3(.06,.30,.58), e = vec3(.015,.10,.30); return d < .15 ? mix(a,b,d/.15) : d < .5 ? mix(b,c,(d-.15)/.35) : mix(c,e,clamp((d-.5)/.8,0.,1.)); }
 vec3 heat(float t){ t = clamp(t,0.,1.); vec3 a = vec3(.10,.09,.22), b = vec3(.45,.16,.42), c = vec3(.90,.42,.28), d = vec3(1.,.86,.47); return t < .33 ? mix(a,b,t*3.) : t < .66 ? mix(b,c,(t-.33)*3.) : mix(c,d,(t-.66)*2.95); }
-void main(){ if (!inside(vP.xy)) discard; vec4 m = layer(vP.xy); vec3 alb = srgb(m.rgb); float k = m.a, dist = length(uCam-vP), nearK = 1.-smoothstep(25.,160.,dist), rough = .93; vec3 n = normalize(vN);
+void main(){ if (!inside(vP.xy) || pit(vP.xy)) discard; vec4 m = layer(vP.xy); vec3 alb = srgb(m.rgb); float k = m.a, dist = length(uCam-vP), nearK = 1.-smoothstep(25.,160.,dist), rough = .93; vec3 n = normalize(vN);
   float grass = smoothstep(.72,.95,k), slab = smoothstep(.15,.27,k)*(1.-smoothstep(.36,.45,k)), asph = 1.-smoothstep(.06,.2,k), pour = 1.-smoothstep(.008,.022,abs(k-.465)), court = 1.-smoothstep(.008,.022,abs(k-.53)), turf = 1.-smoothstep(.008,.022,abs(k-.58)), soil = clamp(1.-grass-slab-asph-pour-court-turf,0.,1.);
   if (nearK > .001) { vec4 a = noise(vP.xy*.9), b = noise(vP.xy*.21), f = noise(vP.xy*3.7); vec2 g = vec2(f.g-noise(vP.xy*3.7+vec2(.012,0.)).g, f.g-noise(vP.xy*3.7+vec2(0.,.012)).g);
     vec3 t = vec3(1.); t *= mix(1., .80+.42*f.b, asph*.9); float crack = 1.-smoothstep(.0035,.0085, abs(noise(vP.xy*.0137+.2).r+(b.r-.5)*.09+(a.g-.5)*.012-.47)); t *= 1.-.32*crack*asph; float patch_ = step(.74, noise(vP.xy*.011+.4).r); t *= 1.-.10*patch_*asph;
