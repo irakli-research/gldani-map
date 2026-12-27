@@ -6,7 +6,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { U, material, plain, HEAD, LIGHT, geometry, copy, tier } from '../gfx/common.js';
 import { mirrored } from '../gfx/mirror.js';
 import { batch, joins } from '../gfx/batch.js';
-import { hex, clamp } from '../util.js';
+import { hex, clamp, smooth } from '../util.js';
 import { EARTH } from '../yard/place.js';
 import { FIELD_FS, STRIP_FS, field, strip as lane } from '../lane/place.js';
 import { CAST_FS, SURFACES, marks } from '../hall/place.js';
@@ -24,9 +24,12 @@ import { earth } from '../banks/form.js';
 import { BANKS, foot, form } from '../banks/place.js';
 import { onMain } from './festive.js';
 import { lanePaint } from './lanes.js';
+import { OPEN, TRACK_FS, TRACK_VS, lanesOf } from './tracks.js';
+import { WET } from '../gfx/wet.js';
+import { Mirror } from '../gfx/mirror.js';
 
-// surface colour (display values) and class: 0 asphalt, .33 concrete and slabs, .66 soil, 1 grass
-const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', 0.05], service: ['#6d6c6b', 0.06], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#625f5c', 0.01], cycle: ['#6b6762', 0.03] /* dust gathers where no cars drive */ };
+// surface colour (display values) and class: 0 asphalt (its first 15 of 255 steps say where wheels run, see tracks.js), .33 concrete and slabs, .66 soil, 1 grass
+const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', OPEN / 255], service: ['#6d6c6b', OPEN / 255], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#625f5c', 0.01], cycle: ['#6b6762', OPEN / 255] /* dust gathers where no cars drive */ };
 /** Yellow of the double line beside the bus lane, and of the marks inside that lane */
 const AMBER = '#cf9330', LEMON = '#ccb541';
 const AREA = { yard: null, garden: ['#686f48', 0.95], grassland: null, industrial: ['#8b8780', 0.5], commercial: ['#98948d', 0.36], bare: ['#9a8c76', 0.66], campus: ['#7f8560', 0.86], scrub: ['#667046', 0.97], wood: ['#5b6440', 0.93], park: ['#58693d', 1], cemetery: ['#6d7a50', 0.95], wetland: ['#7a7a4d', 0.95], parking: null, playground: ['#4f7266', 0.3], pitch: ['#3f7a4a', 0.28], water: null };
@@ -112,7 +115,7 @@ export class Ground {
     { const s = lane(); add(geometry({ position: [new Float32Array(s.P), 2], aT: [new Float32Array(s.T), 3] }, new Uint32Array(s.I)), M(`in vec2 position; in vec3 aT; out vec3 vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, STRIP_FS, {}, { blending: THREE.NoBlending })); }
     // the corner at the Public Service Hall: lawns, poured concrete, the bus parking with its yellow marks
     { const cast = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, CAST_FS, {}, { blending: THREE.NoBlending }); for (const { ring, col, kind } of SURFACES) add(fill([{ rings: [ring], col: lin(col), a: kind || 0.95 }]), kind ? cast : area); strip(ribbon(marks()), 0.18, '#f0b023', 0.465); }
-    strip(ribbon(LINES.map((pts) => ({ pts, w: 0.11 }))), 0.11, '#d2d2cc', 0.05, 'paint'); // bays by the shopping centre, the college and the swimming pool
+    strip(ribbon(LINES.map((pts) => ({ pts, w: 0.11 }))), 0.11, '#d2d2cc', 0.02, 'paint'); // bays by the shopping centre, the college and the swimming pool
     add(fill([{ rings: [LIP], col: lin('#a39d92'), a: 0.465 }]), hard); // poured concrete along the top of the stairs to the underground passage
     // pitches and courts, each with its lines; the band of rubber round a garden
     if (band.length) strip(ribbon(band, false), BAND[1], BAND[0], 0.53); if (d.sport) { const s = sheets(d.sport.list), f = (a, n) => [new Float32Array(a), n]; add(geometry({ position: f(s.P, 2), aU: f(s.U, 2), aH: f(s.H, 2), aK: f(s.K, 4), aA: f(s.A, 3), aB: f(s.B, 3) }, new Uint16Array(s.I)), M(PITCH_VS, PITCH_FS, {}, { blending: THREE.NoBlending })); }
@@ -128,10 +131,25 @@ export class Ground {
     this.tints = d.md.map((m, i) => { const q = add(fill([{ rings: [m.ring], col: [1, 1, 1], a: 0 }]), M(`in vec2 position; void main(){ gl_Position = uVP*vec4(position,0.,1.); }`, `out vec4 o; uniform vec3 uC; uniform float uTint; void main(){ o = vec4(uC, uTint); }`, { uC: { value: new THREE.Vector3(0.5, 0.5, 0.5) } }, { blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })); q.visible = false; return q; });
   }
   setTint(cols, k) { this.tints.forEach((q, i) => { q.visible = k > 0; if (cols) q.material.uniforms.uC.value.set(...hex(cols[i])); }); if (this.u.uTint.value !== k) { this.u.uTint.value = k; this.refresh(); } }
+  /** Wheel tracks in the class of the maps, from the first rain or snow on; until then nothing asks for them */
+  roll() {
+    if (this.rolled) return; this.rolled = true; const { P, U: V, I } = lanesOf(this.d, this.st), q = new THREE.Mesh(geometry({ position: [P, 2], aU: [V, 3] }, I), plain(`precision highp float; uniform mat4 uVP; ${TRACK_VS}`, `precision highp float; uniform sampler2D uNoise; ${TRACK_FS}`, this.u, { depthTest: false, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendEquationAlpha: THREE.MaxEquation, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor }));
+    q.frustumCulled = false; q.matrixAutoUpdate = false; q.renderOrder = this.scene.children.length; this.scene.add(q); this.refresh();
+  }
+  /** Water on the streets for this picture: where their mirror lies, how much of it is needed. at: the place looked at, high: height of the eye over it, down: angle of the view below the horizon */
+  wet(wx, at, high, down) {
+    const { e, gu: g, d } = this, on = U.uWet.value > 0.003 || U.uSnow.value > 0, s = g.uStreet.value; if (g.uHeatK.value === 0) g.uHeat.value = U.uHgt.value; if (!on) { e.street?.lay(null); s.set(0, 0, 0, 0); return; } this.roll();
+    const deg = (down * 180) / Math.PI, K = !tier.level || tier.lean || U.uWet.value < 0.05 || g.uWaterK.value ? 0 : (1 - smooth(38, 50, deg)) * (1 - smooth(260, 420, high));
+    if (K > 0.004) {
+      if (!e.street) { const m = (e.street = new Mirror(tier.level > 1 ? 0.5 : 0.4, true, 3)), none = (this.none = new THREE.DataTexture(new Uint8Array(4), 1, 1)); none.needsUpdate = true; g.uMir.value = m.vp; let keep; /* while it is drawn nothing may read it */ m.begin = () => { keep = [s.w, g.uWater.value]; s.w = 0; g.uWater.value = none; U.uGleam.value = 1 + 15 * U.uNight.value; }; m.end = () => { s.w = keep[0]; g.uWater.value = keep[1]; U.uGleam.value = 1; }; }
+      const r = clamp(high * 0.5 + 14, 14, 60), z = (x, y) => d.ground(clamp(x, d.meta.x0 + 1, d.meta.x1 - 1), clamp(y, d.meta.y0 + 1, d.meta.y1 - 1)), [x, y] = at, a = z(x + r, y), b = z(x - r, y), c = z(x, y + r), f = z(x, y - r), dx = clamp((a - b) / (2 * r), -0.09, 0.09), dy = clamp((c - f) / (2 * r), -0.09, 0.09), l = Math.hypot(dx, dy, 1); e.street.lay([x, y, z(x, y)], [-dx / l, -dy / l, 1 / l]); g.uWater.value = e.street.rt.texture;
+    } else e.street?.lay(null);
+    s.set(K > 0.004 ? K : 0, +(g.uHeatK.value === 0), clamp((wx?.rain || 0) / 3), 1 / (U.uPx.value / (tier.level > 1 ? 0.5 : 0.4)));
+  }
   refresh() { for (const l of this.lv) l.x = 1e9; this.e.dirty = true; }
 
   build(ctx) {
-    const { d, e } = this, { nx, ny, x0, y0 } = d.meta, D = d.D, z = shallow(d), { on, flat } = d.banks, node = (i, j) => clamp(j, 0, ny - 1) * nx + clamp(i, 0, nx - 1), T = 26, tex = (this.gu = { uL0: { value: this.lv[0].rt.texture }, uL1: { value: this.lv[1].rt.texture }, uL2: { value: this.lv[2].rt.texture }, uL3: { value: this.lv[3].rt.texture }, uR: { value: this.lv.map((l) => l.rect) }, uContour: { value: 0 }, uHeat: { value: null }, uHeatK: { value: 0 }, uHeatP: { value: 0 }, uWaterM: { value: 0 }, uWater: { value: null }, uWaterK: { value: 0 }, uWaterR: { value: new THREE.Vector4() }, uCut: { value: new THREE.Vector4(0, 0, 0, 0) } });
+    const { d, e } = this, { nx, ny, x0, y0 } = d.meta, D = d.D, z = shallow(d), { on, flat } = d.banks, node = (i, j) => clamp(j, 0, ny - 1) * nx + clamp(i, 0, nx - 1), T = 26, tex = (this.gu = { uL0: { value: this.lv[0].rt.texture }, uL1: { value: this.lv[1].rt.texture }, uL2: { value: this.lv[2].rt.texture }, uL3: { value: this.lv[3].rt.texture }, uR: { value: this.lv.map((l) => l.rect) }, uContour: { value: 0 }, uHeat: { value: null }, uHeatK: { value: 0 }, uHeatP: { value: 0 }, uWaterM: { value: 0 }, uWater: { value: null }, uWaterK: { value: 0 }, uWaterR: { value: new THREE.Vector4() }, uCut: { value: new THREE.Vector4(0, 0, 0, 0) }, uStreet: { value: new THREE.Vector4() }, uMir: { value: new THREE.Matrix4() } });
     const mat = material(`in vec3 position, normal; out vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = uVP*vec4(position,1.); }`, GROUND_FS, tex), dep = plain(`${HEAD} in vec3 position; out vec2 vQ; void main(){ vQ = position.xy; gl_Position = uVP*vec4(position-vec3(0.,0.,.25),1.); }`, `precision highp float; in vec2 vQ; out vec4 o; ${PIT} void main(){ if (pit(vQ)) discard; o = vec4(1.); }`, e.depthUniforms(), { side: THREE.DoubleSide });
     const parts = [];
     for (let tj = 0; tj < ny - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) { // tiles, so that only what is in view is drawn
@@ -166,7 +184,7 @@ export class Ground {
 }
 
 const GROUND_FS = PIT + /* glsl */ `in vec3 vP, vN; out vec4 o; uniform sampler2D uL0, uL1, uL2, uL3, uHeat, uWater; uniform vec4 uR[4], uWaterR, uCut; uniform float uContour, uHeatK, uHeatP, uWaterK, uWaterM;
-vec4 lv(sampler2D t, int i, vec2 p, vec2 X, vec2 Y, float a, out float k){ vec2 s = 1./uR[i].zw, q = (p-uR[i].xy)*s, e = abs(q-.5); k = smoothstep(a,.495,max(e.x,e.y)); return k < 1. ? textureGrad(t,q,X*s,Y*s) : vec4(0.); }
+${WET}vec4 lv(sampler2D t, int i, vec2 p, vec2 X, vec2 Y, float a, out float k){ vec2 s = 1./uR[i].zw, q = (p-uR[i].xy)*s, e = abs(q-.5); k = smoothstep(a,.495,max(e.x,e.y)); return k < 1. ? textureGrad(t,q,X*s,Y*s) : vec4(0.); }
 /** The sharpest map that covers a place, mixed into the next one at its edge; maps that do not reach it are not read */
 vec4 layer(vec2 p){ vec2 X = dFdx(p), Y = dFdy(p); float k0, k1, k2; vec4 c0 = lv(uL0,0,p,X,Y,.42,k0); if (k0 <= 0.) return c0; vec4 c1 = lv(uL1,1,p,X,Y,.44,k1); if (k1 <= 0.) return mix(c0,c1,k0); vec4 c2 = lv(uL2,2,p,X,Y,.44,k2); if (k2 > 0.) c2 = mix(c2,textureGrad(uL3,(p-uR[3].xy)/uR[3].zw,X/uR[3].zw,Y/uR[3].zw),k2); return mix(c0,mix(c1,c2,k1),k0); }
 uniform vec4 uSeason;
@@ -190,8 +208,17 @@ void main(){ if (!inside(vP.xy) || pit(vP.xy)) discard; vec4 m = layer(vP.xy); v
   { vec4 T = texture(uAO,(vP.xy-uBoard.xy)/uBoard.zw); float dn = uSeason.w, open_ = 1.-asph*.55; if (dn > 0. && T.g > .02) { float far = smoothstep(14.,60.,dist), m = clamp(T.g*1.3,0.,1.)*dn*open_*(.45+.75*noise(vP.xy*.13).g); vec3 L = vec3(0.); float a = 0.; if (far < 1.) L = strewn(vP.xy, m*.92, 1., a); vec3 mean = mix(vec3(.36,.20,.055),vec3(.24,.14,.06),step(uSeason.z,.5)); alb = mix(alb, mix(L,mean*(.8+.4*noise(vP.xy*.6).g),far), mix(a,m*.62,far)); rough = mix(rough,.9,m); }
     if (dn < 0. && T.a > .02) { float far = smoothstep(9.,40.,dist), m = clamp(T.a*1.2,0.,1.)*-dn, a = 0.; vec3 L = vec3(0.); if (far < 1.) L = strewn(vP.xy*2.6, m*.62, 0., a); alb = mix(alb, mix(L,vec3(.74,.60,.64),far), mix(a,m*.30,far)); }
     if (uSeason.y > .05 && grass > .5 && dist < 90.) { vec2 g = vP.xy*7., c = floor(g); float h = hash2(c), z = smoothstep(.50,.72,noise(vP.xy*.045+.6).g); if (h < .16*z*uSeason.y) { vec2 f = fract(g)-.5-(hash22(c)-.5)*.6; float r = length(f); alb = mix(alb, h < .10*z ? vec3(.86,.58,.03) : h < .14*z ? vec3(.85,.84,.80) : vec3(.62,.04,.03), smoothstep(.24,.15,r)*(1.-smoothstep(35.,90.,dist))); } } } // flowers in the grass
-  rough = mix(mix(rough,.97,grass),.62,court); float dry = 1.-max(grass,turf), pud = smoothstep(.56,.72,noise(vP.xy*.021+.6).r)*uWet*dry; alb *= 1.-.42*uWet*(1.-.6*max(grass,turf)); rough = mix(rough, .42, uWet*dry); rough = mix(rough,.06,pud); n = normalize(mix(n, vec3(0.,0.,1.), pud*.8)); alb = snowy(alb, n.z*(1.-.45*asph), vP.xy, rough);
-  float sun = sunShadow(vP,normalize(vN)); vec3 c = shade(alb,n,vP,rough,0.,1.,sun);
+  rough = mix(mix(rough,.97,grass),.62,court); float K = k*255., tr = clamp((K-4.5)/10.,0.,1.)*(1.-smoothstep(16.,20.,K))*(1.-smoothstep(1.,1.6,fwidth(K)/(1.5+50.*uPx*dist))) /* not on the way from asphalt to another class */, edge = 1.-smoothstep(.5,3.4,K), dry = 1.-max(grass,turf), W = uWet;
+  if (uSnow > 0.) { // snow: patches of every size, thinner on the warmer asphalt; wheels melt two tracks in every lane, with grey slush beside them
+    float a = patchy(vP.xy), c = noise(vP.xy*.37+.2).g, f = noise(vP.xy*1.7+.3).b, drive = asph*smoothstep(3.,4.2,K), h = uSnow*1.5-.55+(a-.5)*1.5+.12*grass-asph*(.24-.20*edge)-(1.-n.z)*1.2, cut = tr*asph*(.95+.9*(c-.5)+.5*(a-.5)); h += ((c-.5)*.30+(f-.5)*.14)*(1.-.6*dry*(1.-asph)); h -= cut;
+    float s = smoothstep(.0,.20,h), thick = smoothstep(.05,.62,h), dirt = drive*(.45+.55*smoothstep(.0,.16,tr))*(.65+.7*c); vec3 snow = mix(vec3(.86,.89,.93)*(.93+.14*noise(vP.xy*.043+.5).g), vec3(.40,.385,.37)*(.8+.4*f), clamp(dirt*(1.-.35*thick)+(1.-thick)*.55*asph,0.,.92));
+    W = max(uWet, clamp(uSnow*2.5,0.,1.)*asph*(1.-s)); float sl = noise(mat2(.80,.60,-.60,.80)*vP.xy*.73).r*.45+f*.30+c*.25; alb = mix(alb, vec3(.33,.32,.31), .55*smoothstep(.15,.6,tr)*asph*(1.-s)*smoothstep(.3,.9,uSnow)*mix(.35, smoothstep(.44,.60,sl), nearK)); /* slush left in the tracks */ alb = mix(alb, snow, s); rough = mix(rough,.8,s); W *= 1.-s; vec2 g = noise(vP.xy*.23).rg-noise(vP.xy*.23+.011).rg+(noise(vP.xy*1.3).rg-noise(vP.xy*1.3+.015).rg)*.35; n = normalize(n+vec3(g*1.1*s*nearK,0.)); }
+  float film = 0., pud = 0., slope = .1, grain = 0.;
+  if (W > .003) { // rain: a film that the stones of the asphalt pierce, less of it where wheels press it out; standing water along the kerbs and in old dents
+    vec4 a = noise(vP.xy*.0193+.6), b = noise(mat2(.80,.60,-.60,.80)*vP.xy*.0071), c = noise(vP.xy*.117+.3), f = noise(vP.xy*2.9); float low = a.r*.50+b.r*.30+c.g*.20, h = low+(c.b-.5)*.10+(f.b-.5)*.06*nearK+edge*asph*.15-tr*asph*.09-soil*.05, top = mix(.86,.65,sqrt(W));
+    pud = smoothstep(top, top+.035, h)*dry*(1.-.4*slab)*smoothstep(.985,.999,vN.z/length(vN)); film = smoothstep(.05,.75,W)*(asph*.80+slab*.62+pour*.6+court*.85+soil*.18+turf*.12)*(.62+.76*b.g)*(1.-.38*tr*asph); grain = f.b*nearK; film = clamp(film*mix(1., .72+.56*smoothstep(.30,.66,f.b+(f.g-.5)*.3), nearK*asph),0.,1.);
+    slope = (.075*asph+.07*slab+.075*pour+.06*court+.25*soil+.2*turf+.2*grass)*(.75+.5*a.g)+.02*tr*asph; alb *= 1.-W*(.47*asph+.40*slab+.38*pour+.30*court+.36*soil+.17*max(grass,turf))*(.80+.40*low); alb *= 1.-.30*pud; rough = mix(rough,.8,W*dry); n = normalize(mix(n, vec3(0.,0.,1.), pud*.8)); }
+  float sun = sunShadow(vP,normalize(vN)); vec3 c = shade(alb,n,vP,rough,0.,1.,sun); if (uStreet.w > 0. && W > .003) c = gloss(c, vP, normalize(vN), film, pud, slope, grain, sun, dist);
   if (uHeatK > 0.) { float ao = skyAO(vP.xy); vec4 q = texture(uHeat,(vP.xy-uBoard.xy)/uBoard.zw); float h = q.r, lum = (.25+.75*ao)*flat_()*1.05*(.8+.4*sun); if (uHeatP > 1.5) c = c*(1.-q.a*uHeatK)+q.rgb*lum*1.12*uHeatK; else c = mix(c, (uHeatP > .5 ? leaf(h) : heat(h))*lum, uHeatK); }
   if (uContour > 0.) { float h = (vP.z+440.)/5., l = 1.-smoothstep(.5,1.6,abs(fract(h+.5)-.5)/fwidth(h)); c = mix(c, c*.35, l*uContour*.6); }
   if (uWaterK > 0.) { vec4 w = wat((vP.xy-uWaterR.xy)/uWaterR.zw); float d = uWaterM < .5 ? w.x : w.y, a = uWaterM > 1.5 ? smoothstep(.03,.08,d) : .5*smoothstep(.004,.022,d)+.5*smoothstep(.022,.09,d); if (a > 0.) { float lum = flat_()*.9; vec3 q; if (uWaterM > 1.5) { float hv = max(w.w, d < .3 ? 0. : d*.3); q = hv < .3 && d < .3 ? vec3(.90,.74,.30) : hv < .6 && d < .5 ? vec3(.88,.45,.12) : hv < 1. && d < 1.2 ? vec3(.74,.20,.08) : vec3(.42,.03,.05); q *= lum; }

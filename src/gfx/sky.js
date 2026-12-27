@@ -64,7 +64,7 @@ void main(){ vec4 q = uInv*vec4(vP,1.,1.); vec3 d = normalize(q.xyz/q.w-uCam); v
   finish({ m, sun, key, col, cover, night, moonUp, alt, beam }, L, w) {
     this.harmonics(); col = this.veil(col, key);
     const gap = gaps(cover, beam, alt), wind = (w?.wind ?? 2) * 0.00041 * 2, ang = w?.windAng ?? 0.7, sec = ((L.ms ?? 0) / 1000) % 1e5; U.uCloudS.value.set(gap ? cover : 0, -Math.cos(ang) * wind * sec, -Math.sin(ang) * wind * sec); if (gap) col = col.map((v) => v * gap);
-    U.uSunDir.value.set(...key); U.uSunCol.value.set(...col); U.uNight.value = night; this.du.uCover.value = cover; this.du.uSunDisc.value.set(...sun.map((v) => v * (alt > -1.5 ? 1 : 0))); this.du.uMoon.value.set(...m, moonUp); this.du.uAmb.value.copy(this.up).multiplyScalar(0.33);
+    U.uSunDir.value.set(...key); U.uSunCol.value.set(...col); U.uNight.value = night; U.uGrey.value = smooth(0.55, 1, cover); this.du.uCover.value = cover; this.du.uSunDisc.value.set(...sun.map((v) => v * (alt > -1.5 ? 1 : 0))); this.du.uMoon.value.set(...m, moonUp); this.du.uAmb.value.copy(this.up).multiplyScalar(0.33);
     const g = this.up.clone().multiplyScalar(0.85).add(new THREE.Vector3(...col).multiplyScalar(Math.max(key[2], 0))); U.uGroundCol.value.set(g.x * 0.2, g.y * 0.19, g.z * 0.165).multiplyScalar(1 + 1.2 * U.uSnow.value);
     const vis = clamp(w?.vis ?? 26000, 250, 36000); U.uFog.value.set(1.15 / vis, 0, 0, 40);
     const lum = 0.32 * (0.3 * g.x + 0.59 * g.y + 0.11 * g.z); this.open = expose(lum) * (1 - 0.18 * U.uSnow.value); this.shade = inShade(this.up.toArray(), this.open); this.exposure ??= this.open; this.L = L; this.night = night; return this;

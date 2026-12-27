@@ -7,6 +7,7 @@ import { Post } from './post.js';
 import { Zone } from './zone.js';
 import { Glass } from './glass.js';
 import { Pace } from './pace.js';
+import { onStreet } from './mirror.js';
 
 /** What each quality step costs: pixels, shadow size, multisampling, ground map size, draw distances */
 export const QUALITY = [
@@ -31,9 +32,9 @@ export class Engine {
     this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.pace = new Pace(tier.lean ? 600 : 3000); this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.late = false; this.cold = []; this.asked = new WeakSet(); this.pics = []; this.idle = 0; this.quiet = true; /* the view rests, so there is time to fetch and build things */ this.wx = null; this.pad = [0, 0]; // pad: shift of the picture's centre in half screens, for panels that cover a side
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.fell?.(); });
   }
-  /** Adds a drawable; `depth` is its material for the shadow maps, `maps` which of the three it is drawn in, live: it moves by itself */
-  add(geo, mat, { depth, maps = [true, true, true], order = 0, cull = true, live = false } = {}) {
-    const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; s.userData.live = live; this.sh.put(s, live); m.userData.shadow = s; } if (this.late) { this.warm(m); this.ahead(m); } return m;
+  /** Adds a drawable; `depth` is its material for the shadow maps, `maps` which of the three it is drawn in, live: it moves by itself, street: wet streets mirror it */
+  add(geo, mat, { depth, maps = [true, true, true], order = 0, cull = true, live = false, street = false } = {}) {
+    const m = new THREE.Mesh(geo, mat); if (street) onStreet(m); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; s.userData.live = live; this.sh.put(s, live); m.userData.shadow = s; } if (this.late) { this.warm(m); this.ahead(m); } return m;
   }
   show(m, on) { m.visible = on; if (m.userData.shadow) m.userData.shadow.userData.on = on; }
   /** Takes a drawable and its twin in the shadow maps out again; its geometry and materials stay the caller's */
@@ -95,7 +96,7 @@ export class Engine {
   /** Compiles every shader up front, side by side where the browser can, so nothing hitches when it first comes into view */
   async compile() { const { r } = this; this.resize(); r.setRenderTarget(this.post.col); const a = r.compileAsync(this.scene, this.cam); r.setRenderTarget(this.sh.c[0].rt); const b = r.compileAsync(this.sh.scene, this.cam), c = r.compileAsync(this.sh.live, this.cam); r.setRenderTarget(null); this.late = true; /* what is added from now on looks after its own shaders, see warm() */ await Promise.race([Promise.all([a, b, c]), new Promise((q) => setTimeout(q, 6000))]); this.ask(true); }
   /** all: every shadow map that is out of date is redrawn in this frame, for a picture that must be final at once; else one of them per frame, and `sh.pending` says that one still waits, so the loop draws on */
-  render(t, all) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); flatten(); if (this.cold.length) this.thaw(); if (this.quiet && !this.moving && this.late) this.rest(t); this.sh.update(r, this.focus, this.fr, this.moving, this.whole, all ? 3 : 1); this.mirror?.draw(this); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); this.post.run(this.cam, this.sky.exposure, this.q.ao, null, this.zone.on || this.zone.warm ? this.zone : null); this.zone.warm = false; this.dirty = false; }
+  render(t, all) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); flatten(); if (this.cold.length) this.thaw(); if (this.quiet && !this.moving && this.late) this.rest(t); this.sh.update(r, this.focus, this.fr, this.moving, this.whole, all ? 3 : 1); this.mirror?.draw(this); this.street?.draw(this); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); this.post.run(this.cam, this.sky.exposure, this.q.ao, null, this.zone.on || this.zone.warm ? this.zone : null); this.zone.warm = false; this.dirty = false; }
 
   /** Direction from the eye through a screen position */
   ray(px, py) { const v = new THREE.Vector3((px / this.W) * 2 - 1, 1 - (py / this.H) * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(); return [v.x, v.y, v.z]; }

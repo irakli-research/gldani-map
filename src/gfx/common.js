@@ -11,7 +11,7 @@ export const U = {
   uNight: v(0), uLit: v(0.4), uSnow: v(0), uWet: v(0), uSummer: v(0), uWind: v2(),
   uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v(Float32Array.from({ length: 48 }, (_, i) => +!((i % 16) % 5))), /* three matrices as plain numbers, see FLAT */ uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
   uNoise: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uHov: v(-1), uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0), uExpo: v(1),
-  uGiA: v(null), uGiB: v(null), uGiG: v(null), uGiS: v4(), uLampT: v(null), uCloudS: v3(), uSeason: v4(),
+  uGiA: v(null), uGiB: v(null), uGiG: v(null), uGiS: v4(), uLampT: v(null), uCloudS: v3(), uSeason: v4(), uGrey: v(0), uGleam: v(1),
   uNear: v([new THREE.Vector4(), new THREE.Vector4()]), uNearC: v([new THREE.Vector3(), new THREE.Vector3()]), uTab: v4(), uTabH: v3(), // lights in a garden: place and reach, colour; the table that throws a shadow under the first: middle and turn, half its sides and height
 };
 // Lists of vectors and matrices go to the graphics card as plain numbers. three.js sends every uniform again at every change of material, some hundred times a frame, and a list of vectors
@@ -46,6 +46,12 @@ float soft_ = 1.;
 uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO, uHgt; uniform vec3 uCloudS, uLampC; uniform sampler2D uGiA, uGiB, uGiG, uLampT; uniform vec4 uGiS; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
 vec2 skyUV(vec3 d){ float t = asin(clamp(d.z,-1.,1.))/(PI*.5); return vec2(atan(d.y,d.x)/(2.*PI)+.5, .5+.5*sign(t)*sqrt(abs(t))); }
 vec3 skyAt(vec3 d, float lod){ return textureLod(uSkyTex, skyUV(d), lod).rgb; }
+/** Share of standing water in the last surface: it mirrors the clouds as they are drawn, which is much darker than the plain sky under them (uGrey: how closed they are) */
+/** How much brighter lamps shine than they are drawn: 1, but more in the mirror of a wet street, as a lamp is far brighter than a picture can show and wet asphalt spreads it over metres */
+uniform float uGrey, uGleam; float wet_ = 0.; vec3 irradiance(vec3 n);
+vec3 cloudy(vec3 s, vec3 d){ return mix(s, irradiance(vec3(0.,0.,1.))*(.30+.12*d.z), uGrey*smoothstep(-.02,.15,d.z)); }
+vec3 seen(vec3 d, float lod){ return cloudy(skyAt(d,lod), d); }
+vec3 puddle(vec3 d, float lod){ vec3 s = skyAt(d,lod); return wet_ > 0. ? mix(s, cloudy(s,d), wet_) : s; }
 /** Light under which a drawn-on colour (lines, layers, marks) looks equally strong by day and by night */
 float flat_(){ return .66/uExpo; }
 vec3 irradiance(vec3 n){ return max(uSH[0]*.282095+uSH[1]*.488603*n.y+uSH[2]*.488603*n.z+uSH[3]*.488603*n.x+uSH[4]*1.092548*n.x*n.y+uSH[5]*1.092548*n.y*n.z+uSH[6]*.315392*(3.*n.z*n.z-1.)+uSH[7]*1.092548*n.x*n.z+uSH[8]*.546274*(n.x*n.x-n.y*n.y), 0.); }
@@ -103,10 +109,12 @@ vec3 shade(vec3 alb, vec3 n, vec3 p, float rough, float metal, float ao, float s
   vec3 vw = normalize(uCam-p); float nl = max(dot(n,uSunDir),0.), nv = max(dot(n,vw),.02); vec3 f0 = mix(vec3(.04), alb, metal), d = alb*(1.-metal);
   float open; vec3 amb = around(p,n,ao,open), key = uSunCol*nl*sun*mix(1.,open*ao,.45); vec3 e = key+amb; soft_ = dot(amb,vec3(.3,.59,.11))/max(dot(e,vec3(.3,.59,.11)),1e-6);
   vec3 h = normalize(vw+uSunDir); float a = max(rough*rough,.004), D = ggx(max(dot(n,h),0.),a), vis = .25/mix(nl*nv, 1., .5+.5*a); vec3 F = f0+(1.-f0)*pow(1.-max(dot(vw,h),0.),5.);
-  vec3 r = reflect(-vw,n); vec3 env = mix(uGroundCol*1.5, rough > .74 ? irradiance(vec3(r.xy,abs(r.z))) : skyAt(vec3(r.xy,abs(r.z)+.02), rough*6.), smoothstep(-.12,.1,r.z));
+  vec3 r = reflect(-vw,n); vec3 env = mix(uGroundCol*1.5, rough > .74 ? irradiance(vec3(r.xy,abs(r.z))) : puddle(vec3(r.xy,abs(r.z)+.02), rough*6.), smoothstep(-.12,.1,r.z));
   return d*e+min(D*vis,40.)*F*uSunCol*nl*sun*PI*.32+env*envBRDF(f0,rough,nv)*ao*(.25+.75*open); }
 vec3 fog(vec3 c, vec3 p){ vec3 d = p-uCam; float L = length(d); vec3 r = d/max(L,1e-3); float a = max(min(uCam.z,p.z)-uFog.w,0.)/900., b = max(max(uCam.z,p.z)-uFog.w,0.)/900., dens = uFog.x*(b-a < .002 ? exp(-a) : (exp(-a)-exp(-b))/(b-a)); float f = 1.-exp(-pow(L*dens,1.12)); if (f < .003) return c; vec3 s = skyAt(normalize(vec3(r.xy, max(r.z,.0)+.03)), 2.); return mix(c, s*mix(vec3(1.), vec3(.93,.97,1.04), .5), f); }
-vec3 snowy(vec3 alb, float up, vec2 p, inout float rough){ float s = smoothstep(.35,.75, up+(noise(p*.09).r-.5)*.5)*uSnow; rough = mix(rough,.75,s); return mix(alb, vec3(.86,.89,.93), s); }
+/** Patches of many sizes, 0 to 1, that do not show how the noise repeats: three turned sheets of it, none of which fits the other two */
+float patchy(vec2 p){ return noise(p*.0057).r*.42+noise(mat2(.80,.60,-.60,.80)*p*.0231+.37).r*.34+noise(mat2(.39,-.92,.92,.39)*p*.0913+.71).g*.24; }
+vec3 snowy(vec3 alb, float up, vec2 p, inout float rough){ if (uSnow <= 0.) return alb; float s = smoothstep(.35,.75, up+(patchy(p)-.5)*.8)*uSnow; rough = mix(rough,.75,s); return mix(alb, vec3(.86,.89,.93), s); }
 `;
 
 /** The street mirrored in glass: ground, a soft line of town, sky */

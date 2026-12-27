@@ -12,7 +12,7 @@ export class Walkways {
   /** gz(x, y): height of the ground; list: the buildings */
   constructor(e, gz, list) {
     this.e = e; this.gz = gz; const hole = list.find((b) => b.osm === HOUSE.osm)?.rings[1]; this.yard = hole ? (x, y) => within(hole, x, y) : null; const { k, near, veil } = build(gz, hole), o = { side: THREE.DoubleSide }, depth = plain(HEAD + VS, DEPTH, e.depthUniforms(), o);
-    this.all = e.add(geo(k), material(VS, FS(false), {}, o), { depth, order: 2, cull: false }); this.veil = e.add(geo(veil), material(VS, FS(true), {}, { ...o, ...HAZE }), { depth, maps: [true, true, false], order: 7, cull: false }); this.near = e.add(geo(near), this.all.material, { depth, maps: [true, false, false], order: 2, cull: false });
+    this.all = e.add(geo(k), material(VS, FS(false), {}, o), { depth, order: 2, cull: false, street: true }); this.veil = e.add(geo(veil), material(VS, FS(true), {}, { ...o, ...HAZE }), { depth, maps: [true, true, false], order: 7, cull: false }); this.near = e.add(geo(near), this.all.material, { depth, maps: [true, false, false], order: 2, cull: false });
   }
   floor(x, y, z) { return floor(x, y, z, this.gz(x, y), this.yard); }
   /** Where the feet of one of the made-up people are who crosses a bridge; z: where they were */

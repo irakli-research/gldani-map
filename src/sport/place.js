@@ -9,7 +9,7 @@ export const KINDS = {
   lime: ['#586932', '#586932', 9, 0.58], green: ['#365f28', '#365f28', 9, 0.58], dark: ['#264a29', '#264a29', 9, 0.58], pale: ['#7d8054', '#978b71', 10, 1], lawn: ['#6f8045', '#93896a', 10, 1],
 };
 /** Surfaces that are no rectangles: colour and class; a loop is a garden with a band of rubber round it */
-export const ODD = { loop: ['#626b45', 0.95], skate: ['#a9a59b', 0.465], play: ['#a88a30', 0.53], tables: ['#234f7d', 0.53], run: ['#6d6d6f', 0.05], worn: ['#83845a', 0.95], paved: ['#aeaaa0', 0.33] }, BAND = ['#a57a2e', 3.2];
+export const ODD = { loop: ['#626b45', 0.95], skate: ['#a9a59b', 0.465], play: ['#a88a30', 0.53], tables: ['#234f7d', 0.53], run: ['#6d6d6f', 0.016], worn: ['#83845a', 0.95], paved: ['#aeaaa0', 0.33] }, BAND = ['#a57a2e', 3.2];
 export const turf = (k) => k === 'lime' || k === 'green' || k === 'dark';
 /** Strip outside the lines of a court */
 export const border = (W) => (W < 12 ? 0.9 : 1.1);

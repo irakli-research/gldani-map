@@ -170,9 +170,9 @@ export class Own {
     else { // a building drawn by itself: with the paint and the number as attributes, or, if the shader could not be read, with a material of its own
       const dep = this.one(1, ds, mall ? art : null, () => plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, DOUBLE)), u = (q.u = per ? null : { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...look }), mat = per ? this.one(0, fs, key, () => material(OWN_VS, per, { uDim: city.u.uDim, ...look }, DOUBLE)) : material(KIT_VS, fs, u, DOUBLE);
       const geo = k.geo(at, A, B); if (per) { geo.setAttribute('iT', attribute(T, 4, false, true)); geo.setAttribute('iM', attribute(new Float32Array([b.id]), 1, false, true)); } else if (!this.warned) { this.warned = true; console.warn('Own: a fragment shader declares uMe or uTint in an unknown way, its buildings are drawn with a material each'); }
-      this.boxes.push({ box, turn: this.turn }); q.solid = e.add(geo, mat, { depth: dep, order: 1 + this.turn++ * 1e-4 });
+      this.boxes.push({ box, turn: this.turn }); q.solid = e.add(geo, mat, { depth: dep, order: 1 + this.turn++ * 1e-4, street: true });
     }
-    q.glass = g && e.add(g.geo(at, A, B), this.one(2, gfs, null, () => material(KIT_VS, gfs, {}, CLEAR)), { order: 12 }); this.all.push(q);
+    q.glass = g && e.add(g.geo(at, A, B), this.one(2, gfs, null, () => material(KIT_VS, gfs, {}, CLEAR)), { order: 12, street: true }); this.all.push(q);
   }
   /** Things that lie before those who sell on the street are there by day and in dry weather */
   setTime(date, wx) { this.open = market((date.getTime() / 36e5 + 4) % 24, wx?.rain || 0); }
