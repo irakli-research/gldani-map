@@ -112,7 +112,7 @@ export const LOOKS = {
   830709657: { s: 'modern', c: '#dfddd7', a: '#5d6272', '-x': 'b0 w0 b0', '+x': 'b0 w0 b0', '-y': '=x0 x0 x0 x1 x1', '+y': 'b0 w0 w1 b0', bal: ['#e4e2dc', 0.8], top: 'plain' }, // no. 6
   291880327: { s: 'white', c: '#c6b392', bal: ['#c9c0ac', 0.5] }, // no. 9
   291903385: { s: 'frame16', c: '#a8a59c', end: 'x0 w0 x0' }, // no. 11
-  291892362: { s: 'frame16', c: '#cdc0aa' }, // no. 12
+  291892362: { s: 'frame16', c: '#c9bfae', a: '#93655a', b: '#a09a8d', d: '#cfc5ab', '-x': 'g0 x3 s3 x3', '+x': 'x3 s3 x3 g0', long: 'w1 g0 w2 w1 g0 g0 w2 g0 w1 l0 w2 g0 w2', rows: [[1, 'w2 g0 w1 g0 l0 g0 w1 w2 g0 w2 g0 g0 w1'], [3, 'g0 w1 w1 w1 g0 w2 g0 g0 w2 g0 w1 l0 g0'], [5, 'w1 g0 g0 l0 w1 w1 g0 g0 w2 w2 g0 w2 g0'], [6, 'w1 w2 w2 w2 g0 g0 g0 w2 g0 w2 w2 l0 w1'], [8, 'g0 w1 w1 w1 g0 g0 w2 w2 w2 g0 g0 w2 g0'], [10, 'w2 g0 w1 w2 g0 l0 g0 w1 g0 w1 g0 w2 w2'], [12, 'g0 w2 g0 w1 w1 g0 w2 g0 l0 g0 w2 w1 g0'], [14, 'w1 g0 w2 g0 g0 w1 g0 w2 w2 g0 g0 g0 w1']].flatMap(([f, v]) => ['-y', '+y'].map((s) => [f, f, v, s])) }, // no. 12, after street photographs of its south side
   1075028652: { s: 'white', c: '#c2b090', bal: ['#bab3a4', 0.6], fr: 'white' }, // no. 23ბ
   291892355: { s: 'white', c: '#bfae8f', bal: ['#bab3a4', 0.6] }, // no. 23ა
   291892366: { s: 'white', c: '#c0b092', bal: ['#bab3a4', 0.6] }, // no. 23

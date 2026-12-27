@@ -15,6 +15,7 @@ import { shed, SHED_TOP, TIN } from '../lane/shed.js';
 import { HALLS as HALL } from '../hall/index.js';
 import { VEKUA } from '../vekua/index.js';
 import { SOLO } from '../solo/index.js';
+import { market } from '../rows/crestplace.js';
 import { HUNG, ROWS } from '../rows/index.js';
 
 /** The stair, shared with the people who use it: steps, first and last, front and back */
@@ -136,10 +137,12 @@ export class Own {
   put(b, make, hall, x, y, z, a, ground, form = '', far = 0) {
     const { e, city } = this, ca = Math.cos(a), sa = Math.sin(a), { k, g } = make((u, v) => ground(x + u * ca - v * sa, y + u * sa + v * ca) - z), A = new Float32Array([x, y, z, a]), B = new Float32Array([1, 1, 1, 0]), at = far ? [x, y, ground(x, y), far] : [b.cx, b.cy, b.zg + b.h / 2, Math.max(16, Math.hypot(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1], b.h) / 2 + 8)];
     const mall = hall || form in MALLS, art = form === 'aframe' || form === 'shed' ? null : hall ? (this.sheets.get(hall.paint) ?? this.sheets.set(hall.paint, new Sheet(tier.fine, hall.paint)).get(hall.paint)) : mall ? (this.sheet ??= new Sheet(tier.fine)) : (this.art ??= new Art(tier.fine)), [fs, ds] = mall ? [hall ? hall.FS : MALL, MALL_DEPTH] : art ? [BRIDGE, BRIDGE_DEPTH] : [FS, HOUSE], u = { uMe: { value: b.id }, uDim: city.u.uDim, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, ...(art ? art.u : { uHome: form === 'aframe' ? HOME : { value: new THREE.Vector4() } }) }, o = { side: THREE.DoubleSide }, dep = plain(HEAD + KIT_VS, ds, { ...e.depthUniforms(), uSummer: U.uSummer, ...(mall ? art.u : null) }, o);
-    this.all.push({ b, z, u, A, art, solid: e.add(k.geo(at, A, B), material(KIT_VS, fs, u, o), { depth: dep, order: 1 }), glass: g && e.add(g.geo(at, A, B), material(KIT_VS, hall ? hall.VEIL_FS : GLASS_FS, {}, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 12 }) });
+    this.all.push({ b, z, u, A, art, day: !!hall?.day, solid: e.add(k.geo(at, A, B), material(KIT_VS, fs, u, o), { depth: dep, order: 1 }), glass: g && e.add(g.geo(at, A, B), material(KIT_VS, hall ? hall.VEIL_FS : GLASS_FS, {}, { ...o, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 12 }) });
   }
+  /** Things that lie before those who sell on the street are there by day and in dry weather */
+  setTime(date, wx) { this.open = market((date.getTime() / 36e5 + 4) % 24, wx?.rain || 0); }
   update(eye) {
     for (const t of new Set(this.all.map((q) => q.art))) if (t && !t.done && this.e.quiet) t.near(Math.min(...this.all.filter((q) => q.art === t).map((q) => Math.hypot(eye[0] - q.b.cx, eye[1] - q.b.cy, eye[2] - q.b.zg))));
-    const p = this.city.paintData, y = this.city.u.uYear.value; for (const q of this.all) { const i = q.b.id * 4, k = y > 9000 ? 1 : Math.min(Math.max((y - (q.b.yr || 0)) / 0.9, 0), 1), z = q.z - (1 - k * k * (3 - 2 * k)) * (q.b.h + 1); q.u.uTint.value.set(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255, p[i + 3] / 255); this.e.show(q.solid, k > 0); if (q.glass) this.e.show(q.glass, k > 0); if (Math.abs(q.A[2] - z) > 1e-3) { q.A[2] = z; for (const m of [q.solid, q.glass]) if (m) { m.geometry.attributes.iA.array[2] = z; m.geometry.attributes.iA.needsUpdate = true; } } }
+    const p = this.city.paintData, y = this.city.u.uYear.value; for (const q of this.all) { const i = q.b.id * 4, k = y > 9000 ? 1 : Math.min(Math.max((y - (q.b.yr || 0)) / 0.9, 0), 1), z = q.z - (1 - k * k * (3 - 2 * k)) * (q.b.h + 1); q.u.uTint.value.set(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255, p[i + 3] / 255); this.e.show(q.solid, k > 0 && (!q.day || this.open)); if (q.glass) this.e.show(q.glass, k > 0); if (Math.abs(q.A[2] - z) > 1e-3) { q.A[2] = z; for (const m of [q.solid, q.glass]) if (m) { m.geometry.attributes.iA.array[2] = z; m.geometry.attributes.iA.needsUpdate = true; } } }
   }
 }

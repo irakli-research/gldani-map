@@ -2,6 +2,8 @@
 // that hang on ordinary buildings, by their number in OpenStreetMap: [x, y, z, turn, hung(page, (ground) => kits)], in axes along the wall.
 import { FS, VEIL_FS } from '../solo/look.js';
 import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, glassrow, glassTop, gymhouse, gymTop, whiterow, whiteRowTop } from './cafes.js';
+import { backs, goods } from './bazaar.js';
+import { climb, crestTop, crestshops, redTerraceTop, redterrace } from './crest.js';
 import { corner, cornerTop, gable, gableTop, lowshop, lowTop, orange, orangeTop, purple, purpleTop, round, roundTop, shed, shedTop, stripes, stripesTop } from './crossing.js';
 import { cornerpharmacy, gasyard, greenTop, greenhall, pharmacyTop } from './greenhall.js';
 import { blackTop as flatsTop, blackwhite, caryard, cornerTop as whiteCornerTop, cornerwhite, endgarden, ivywall, oilTop, oilkiosk, playbank, silverTop, silvershed, stoneTop, stoneshop, tyreTop, tyreshop } from './hilleast.js';
@@ -10,7 +12,7 @@ import { blockshops, cakeTop, cakeshop, clinicwall, darkkiosk, greyporch, parked
 import { blockfence, brickTowerTop, bricktower, carservice, frameHouseTop, framehouse, gablesTop, glassHallTop, glasshall, hotelTop, lakehotel, lakewall, serviceTop, twogables } from './lakeroad.js';
 import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
-import { CAFES, CROSSING, EAST, HILLS, JABIDZE, LAKE, NORTH, PLANES, PLAZA, SKY, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
+import { CAFES, CREST, CROSSING, EAST, HILLS, JABIDZE, LAKE, NORTH, PLANES, PLAZA, SKY, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
 import { office21, officeTop, porch21, porchTop, skyplaza, skyTop } from './sky.js';
 import { TOPS, blockkiosk, brickhouse, creamwall, finhall, gardenwall, gateshed, lanesigns, screens, slabhut, leanhouse, ownbakery, redhouse, sheds, slathouse, tyrehut } from './upper.js';
 import { bays, baysTop, bentrow, bentTop, blackfront, blackTop, burnt, burntTop, clinic, clinicTop, dentist, dentistTop, drum, drumTop, lowshops, lowTop as lowsTop, tealcorner, tealTop } from './vekuaeast.js';
@@ -35,6 +37,7 @@ export const ROWS = {
   bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
   ovenrow: of(HILLS, ovenrow, ovenTop), stallrow: of(HILLS, stallrow, stallTop), curtainhouse: of(HILLS, curtainhouse, curtainTop),
+  redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop),
   yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), muralbox: of(TEMKA, muralbox, muralTop),
   ...Object.fromEntries(Object.entries({ redhouse, slathouse, blockkiosk, finhall, tyrehut, sheds, leanhouse, brickhouse }).map(([f, make]) => [f, of(UPPER, make, TOPS[f])])) };
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
@@ -50,6 +53,8 @@ export const HUNG = {
   // Kurdadze street
   1342982935: [[-240.4, -143.6, 80, Math.PI, of(TEMKA, temkabread), 16]], 1342982933: [[-210.6, -145.2, 80, Math.PI, of(TEMKA, filmfence), 48]], 1342982930: [[-298.6, -143.2, 80, Math.PI, of(TEMKA, playyard), 56]],
   293014948: [[-378.4, -138.9, 80, Math.PI, of(TEMKA, slategarage), 14]], 293014466: [[-134.2, -147.2, 74, Math.PI, of(TEMKA, boardhut), 12]],
+  // the side street that climbs by the footbridge over Vekua street, and the way behind the row; day: only by day and in dry weather
+  1075028634: [[0, -900, 44, 0, of(CREST, climb), 34]], 1075028632: [[0, -900, 44, 0, of(CREST, backs), 122], [0, -900, 44, 0, { ...of(CREST, goods), day: true }, 108]],
   // Jabidze street
   1343570512: [[640, 408.5, 100, 0, of(JABIDZE, clinicwall), 116]], 64941940: [[424, 404, 100, 0, of(JABIDZE, parkedge), 162]], 208561344: [[614, 412.6, 100, 0, of(JABIDZE, greyporch), 22]], 179238311: [[351.2, 412.6, 100, 0, of(JABIDZE, blockshops), 70]],
   142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72]],

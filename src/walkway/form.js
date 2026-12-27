@@ -49,7 +49,7 @@ export function build(ground, hole) {
   }
   for (const q of all) q.at();
   for (const c of columns()) { // a thick round shaft with a square head, and the beam across that the girders lie on
-    const g = ground(c.x, c.y) - 0.5, r = c.slim ? 0.3 : 0.5; k.at(c.x, c.y, 0, c.a).air(0.75); k.tube([[0, 0, g], [0, 0, c.z1 - 0.45]], (t) => r * (1.08 - 0.2 * t), 14, CONC, S.concrete); const b = r * 0.95, t = r * 1.42, z0 = c.z1 - 0.62, z1 = c.z1 - 0.1; for (let i = 0; i < 4; i++) { const A = [[-1, -1], [1, -1], [1, 1], [-1, 1]], [p, q] = [A[i], A[(i + 1) % 4]]; k.quad([p[0] * b, p[1] * b, z0], [q[0] * b, q[1] * b, z0], [q[0] * t, q[1] * t, z1], [p[0] * t, p[1] * t, z1], CONC, S.concrete); } k.box(-t, -t, z1, t, t, c.z1, CONC, S.concrete);
+    const g = ground(c.x, c.y) - 0.5, r = c.slim ? 0.3 : 0.5; k.at(c.x, c.y, 0, c.a).air(0.75); k.tube([[0, 0, g], [0, 0, c.z1 - 0.45]], (t) => r * (1.08 - 0.2 * t), 14, CONC, S.concrete); if (c.block) { k.box(-0.62, -0.62, c.z1 - 1.05, 0.62, 0.62, c.z1, PALE, S.concrete); continue; } const b = r * 0.95, t = r * 1.42, z0 = c.z1 - 0.62, z1 = c.z1 - 0.1; for (let i = 0; i < 4; i++) { const A = [[-1, -1], [1, -1], [1, 1], [-1, 1]], [p, q] = [A[i], A[(i + 1) % 4]]; k.quad([p[0] * b, p[1] * b, z0], [q[0] * b, q[1] * b, z0], [q[0] * t, q[1] * t, z1], [p[0] * t, p[1] * t, z1], CONC, S.concrete); } k.box(-t, -t, z1, t, t, c.z1, CONC, S.concrete);
   } k.at();
   for (const p of PARTS) for (const u of p.cols || []) { const h = p.w / 2, z = at(p, u) - DEEP; k.at(p.a[0], p.a[1], 0, Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0])); bar(u - 0.5, u + 0.5, -h + 0.25, h - 0.25, z - 0.5, z, z - 0.5, z, SHADE, S.concrete, 'u', [0.5, 0.45, 0.7]); } k.at();
   // the building with the courtyard: ways in and out, the paved yard one storey up

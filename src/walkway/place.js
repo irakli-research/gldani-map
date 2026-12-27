@@ -25,7 +25,9 @@ export const PARTS = [
   { k: 'stair', a: [246.8, 787.4], b: [247, 773.6], z: [98.7, 92.25], w: 3.4 }, { k: 'deck', a: [246.8, 787.4], b: [246.8, 821.6], z: [98.7, 98.7], w: 6, cols: [1.2, 17.8, 33], start: [3.4, 0], end: [3, 0.6] }, { k: 'stair', a: [246.2, 821.6], b: [246, 831.2], z: [98.7, 94.33], w: 3 },
   // the other courtyard building, to the south
   { k: 'stair', a: [-142, -898], b: [-151.6, -906.2], z: [50.5, 45.35], w: 3 }, { k: 'deck', a: [-142, -897.9], b: [-110.6, -897.9], z: [50.5, 50.5], w: 7.3, cols: [1.4, 27.2], board: [[7, 24.6, 1, 'red'], [7, 24.6, -1, 'red']], start: [3.6, 0] }, { k: 'deck', a: [-110.6, -897.9], b: [-101.5, -897.9], z: [50.5, 48.6], w: 7.3, steps: 12 },
-  { k: 'deck', a: [-32.2, -895.1], b: [-23.6, -895.1], z: [48.6, 49.6], w: 6.6, steps: 7 }, { k: 'deck', a: [-23.6, -895.1], b: [2.6, -895.1], z: [49.6, 49.6], w: 6.6, cols: [2, 22.6], board: [[4.6, 21.6, 1, 'red'], [4.6, 21.6, -1, 'red']], end: [2.8, 0] }, { k: 'stair', a: [2.6, -895.1], b: [16.8, -895.1], z: [49.6, 43.85], w: 2.8 },
+  { k: 'deck', a: [-32.2, -895.1], b: [-23.6, -895.1], z: [48.6, 49.1], w: 6.6, steps: 3 }, { k: 'deck', a: [-23.6, -895.1], b: [0.5, -895.1], z: [49.1, 49.1], w: 6.6, cols: [2, 20.1], block: true, board: [[4.6, 19.2, 1, 'red'], [4.6, 19.2, -1, 'red']] },
+  // its eastern end slopes down to the street that climbs beside it
+  { k: 'deck', a: [0.5, -895.1], b: [9.1, -895.1], z: [49.1, 46.42], w: 6.6, steps: 16 },
   { k: 'deck', a: [-67.6, -922.4], b: [-68.8, -934.7], z: [48.4, 48.4], w: 3, cols: [10.6] }, { k: 'stair', a: [-68.8, -934.7], b: [-71.1, -948.4], z: [48.4, 41.4], w: 2.6 },
   { k: 'stair', a: [-73.7, -985.4], b: [-73.7, -978.6], z: [42.8, 39.8], w: 2.4 }, { k: 'deck', a: [-73.7, -985.4], b: [-73.9, -1012.8], z: [42.8, 42.8], w: 2.8, cols: [14, 26.4] }, { k: 'deck', a: [-73.9, -1012.8], b: [-73.9, -1015.5], z: [42.8, 43.5], w: 2.8, steps: 5 },
   { k: 'deck', a: [-73.9, -1015.5], b: [-74.1, -1049], z: [43.5, 43.5], w: 6.4, cols: [1.2, 15.6, 32.2], start: [2.8, 0], end: [2.6, 0] }, { k: 'stair', a: [-74.1, -1049], b: [-73.7, -1064.6], z: [43.5, 36.55], w: 2.6 },
@@ -60,7 +62,7 @@ export function shut(x, y, z, g, yard) {
 /** Is someone at height z on a deck, in a corridor or in the yard here, so that walls of the building do not count? */
 export const inside = (x, y, z, yard) => !away(x, y) && (over(x, y).some((p) => p.k !== 'earth' && Math.abs(at(p, into(p, x, y)[0]) - z) < 0.9) || !!(yard?.(x, y) && Math.abs(HOUSE.yard - z) < 0.9));
 let cols; /** The columns: spot, height of their top, the direction of the deck they carry */
-export const columns = () => (cols ??= PARTS.flatMap((p) => (p.cols || []).flatMap((u) => (p.w > 4 ? [-1, 1] : [0]).map((s) => { const [x, y] = out(p, u, s * (p.w / 2 - 1.35)); return { x, y, z1: at(p, u) - DEEP - 0.5, a: Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]), slim: p.w <= 4 }; }))));
+export const columns = () => (cols ??= PARTS.flatMap((p) => (p.cols || []).flatMap((u) => (p.w > 4 ? [-1, 1] : [0]).map((s) => { const [x, y] = out(p, u, s * (p.w / 2 - 1.35)); return { x, y, z1: at(p, u) - DEEP - 0.5, a: Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]), slim: p.w <= 4, block: p.block }; }))));
 
 /** Takes trees, lamps and parked cars out of the way of decks, columns and stairs */
 export function clear(st) {
@@ -79,5 +81,5 @@ export const strip = (x, y) => !away(x, y) && over(x, y, 0.3).length > 0;
 /** Ways for the people on foot over the bridges. dead: ends inside a building, where they turn back unseen */
 export const ROUTES = [
   { line: [[152.6, 681.1], [159.8, 680.6], [213.6, 680.4], [232.2, 680.5], [261.9, 686.4], [308.2, 686.4], [315.3, 686.4]] }, { line: [[234.8, 489.6], [234.85, 490.4], [235.2, 503.8], [235.5, 555.6], [235.7, 567.4], [235.8, 568.6]] }, { line: [[247.2, 772.4], [247, 773.6], [246.8, 787.4], [246.4, 821.6], [246, 831.2], [246, 836.4]] },
-  { line: [[-152.6, -907], [-151.6, -906.2], [-142, -898], [-101.5, -897.9], [-96.5, -897.9]], dead: 1 }, { line: [[18, -895.3], [16.8, -895.1], [2.6, -895.1], [-32.2, -895.1], [-37, -895.1]], dead: 1 }, { line: [[-71.3, -949.4], [-71.1, -948.4], [-68.8, -934.7], [-67.6, -922.6], [-67.4, -918.4]], dead: 1 }, { line: [[-73.7, -977.4], [-73.7, -985.4], [-73.9, -1015.5], [-74.1, -1049], [-73.7, -1064.6], [-73.7, -1065.8]] },
+  { line: [[-152.6, -907], [-151.6, -906.2], [-142, -898], [-101.5, -897.9], [-96.5, -897.9]], dead: 1 }, { line: [[11.4, -895.3], [9.1, -895.1], [0.5, -895.1], [-32.2, -895.1], [-37, -895.1]], dead: 1 }, { line: [[-71.3, -949.4], [-71.1, -948.4], [-68.8, -934.7], [-67.6, -922.6], [-67.4, -918.4]], dead: 1 }, { line: [[-73.7, -977.4], [-73.7, -985.4], [-73.9, -1015.5], [-74.1, -1049], [-73.7, -1064.6], [-73.7, -1065.8]] },
 ];

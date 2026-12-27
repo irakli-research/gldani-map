@@ -39,6 +39,8 @@ export const HILLS = new Page();
 
 /** Kurdadze, Khergiani and Moreti streets in the 4th microdistrict */
 export const TEMKA = new Page();
+/** The side street that climbs by the footbridge over Vekua street, and the way behind the row of shops */
+export const CREST = new Page();
 
 const FACE = '"Noto Sans Georgian", "Noto Sans", sans-serif';
 /** A line of text in a box: as high as the box, pressed together when it is too long. o: weight, a (l, c, r), col, turn (written upwards), full (stretched to fill the box) */

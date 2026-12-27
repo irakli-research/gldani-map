@@ -2,7 +2,7 @@
 import { Build } from '../bridge/form.js';
 import { S } from '../walkway/form.js';
 import { hash } from '../util.js';
-import { BANKS, ROW, STEP, foot, form, share, steps } from './place.js';
+import { BANKS, ROW, SITES, STEP, foot, form, share, steps } from './place.js';
 
 /** Thickness of a wall, how far it stands out of the earth behind it, half the width of a flight of stairs, height of its rails */
 const THICK = 0.28, LIP = 0.08, HALF = 1.05, RAIL = 0.95, CONC = [176, 169, 152], IRON = '#56524c';
@@ -14,7 +14,7 @@ function cut(R, y0, m, k, side) { const o = [], d = ([x, y]) => (x - m - k * (y 
 export function earth({ on, z, height, has, row, grid: { nx, ny, x0, y0, D } }) {
   const P = [], N = [], I = [], seen = new Map(), m = Math.round(D / ROW);
   for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
-    const c = j * nx + i, q = on[c] - 1; if (q < 0) continue; const b = BANKS[q], X = x0 + i * D, Y = y0 + j * D;
+    const c = j * nx + i, q = on[c] - 1; if (q < 0) continue; const b = SITES[q], X = x0 + i * D, Y = y0 + j * D;
     // where a neighbour is drawn on the grid, the edge follows it, so that no gap opens
     const edge = (x, y) => { const u = (x - X) / D, v = (y - Y) / D, l = (e, f) => !on[(j + f) * nx + i + e]; if ((u < 1e-6 && l(-1, 0)) || (u > 1 - 1e-6 && l(1, 0))) { const k = c + (u > 0.5 ? 1 : 0); return z[k] * (1 - v) + z[k + nx] * v; } if ((v < 1e-6 && l(0, -1)) || (v > 1 - 1e-6 && l(0, 1))) { const k = c + (v > 0.5 ? nx : 0); return z[k] * (1 - u) + z[k + 1] * u; } return null; };
     for (let r = 0; r < m; r++) {

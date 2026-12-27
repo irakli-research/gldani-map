@@ -3,6 +3,7 @@
 // that lead up to the blocks. Where a wall or a slope begins and ends, and how high it is, was read off street photographs (KartaView, June 2024);
 // stairs stand where OpenStreetMap or the photographs have them. Heights are judged by eye, to about half a metre.
 import { clamp, smooth } from '../util.js';
+import { TERRACE, laid, raised } from './terrace.js';
 
 /** Length of a stretch in which the foot of a wall runs straight; a flight of stairs takes the place of one */
 export const ROW = 2.5;
@@ -41,6 +42,9 @@ export const BANKS = [
   { at: 'hilleast', y: [627.5, 957.5], ends: [9, 8], back: [30, 62], stairs: [671, 699, 749], cut: [[700, 707.5, 8]], knots: [[627.5, 0, 2, 8], [667.5, 0, 2.5, 8], [670, 0, 2.5, 5, 1], [672.5, 0, 2.5, 5, 1], [675, 3, 0.4, 5], [710, 3.1, 0.5, 5], [712.5, 4.5, 0.3, 5], [732.5, 4.5, 0.3, 5], [735, 3.8, 0.4, 5], [740, 3.8, 0.4, 5], [742.5, 0, 3.4, 6.8, 1], [757.5, 0, 3.4, 6.8, 1], [762.5, 0, 3.7, 9], [785, 0, 3.6, 9], [795, 0.5, 1.4, 4], [812.5, 0.5, 1.1, 3], [817.5, 0, 3.1, 9], [875, 0, 2.9, 9], [885, 0, 1.4, 3], [907.5, 0, 1.4, 3], [915, 0, 1.3, 7], [957.5, 0, 1.3, 7]] },
 ].map((b) => ({ back: [42, 78], stairs: [], cut: [], dry: { west: 1, inner: 0.6, east: 0.4, middle: 0.35, hillwest: 0.45, hilleast: 0.35 }[b.at], ...b, ...(b.knots && { run: Math.max(...b.knots.map((k) => k[3])) }), ...FOOT[b.at] }));
 
+/** All places where the ground is laid out cell by cell: the banks and the terrace at the footbridge, which has walls of its own (rows/crest.js) */
+export const SITES = [...BANKS, TERRACE];
+
 /** Where the foot of a bank is at y */
 export function foot({ line }, y) { let i = 1; while (i < line.length - 1 && y > line[i][0]) i++; const [a, b] = [line[i - 1], line[i]]; return a[1] + (b[1] - a[1]) * clamp((y - a[0]) / (b[0] - a[0])); }
 /** Height of the wall and of the slope above it, and how far the slope reaches back, at y */
@@ -59,18 +63,20 @@ const lift = (b, y, t, n, stair) => (t < 0 || t > b.back[1] ? 0 : share(b, y) * 
 
 /** Builds the banks into the heights z of the terrain. Close to the walls the grid of 10 m is too coarse: there the ground follows the banks themselves, cell by cell (`on`), and form.js draws it */
 export function shape(z, bin, { nx, ny, x0, y0, D }) {
-  const flat = z.slice(), on = new Uint8Array(z.length), mix = (Z, x, y) => { const u = clamp((x - x0) / D, 0, nx - 1.001), v = clamp((y - y0) / D, 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, c = v - j, k = j * nx + i; return (Z[k] * (1 - a) + Z[k + 1] * a) * (1 - c) + (Z[k + nx] * (1 - a) + Z[k + nx + 1] * a) * c; }, nat = (x, y) => mix(flat, x, y);
-  const row = (y) => Math.floor((y - y0) / ROW + 1e-6), rows = BANKS.map((b) => ({ stairs: new Set(b.stairs.map(row)), cut: b.cut.map(([a, c, deep]) => [row(a), row(c), deep]) }));
+  const born = z.slice(); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) z[j * nx + i] += raised(x0 + i * D, y0 + j * D, z[j * nx + i]);
+  const flat = z.slice(), on = new Uint8Array(z.length), mix = (Z, x, y) => { const u = clamp((x - x0) / D, 0, nx - 1.001), v = clamp((y - y0) / D, 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, c = v - j, k = j * nx + i; return (Z[k] * (1 - a) + Z[k + 1] * a) * (1 - c) + (Z[k + nx] * (1 - a) + Z[k + nx + 1] * a) * c; }, nat = (x, y) => mix(flat, x, y), old = (x, y) => mix(born, x, y), terrace = laid(old);
+  const row = (y) => Math.floor((y - y0) / ROW + 1e-6), rows = SITES.map((b) => ({ stairs: new Set(b.stairs.map(row)), cut: b.cut.map(([a, c, deep]) => [row(a), row(c), deep]) }));
   /** What a row of a bank has: a flight of stairs, a place dug into it */
   const has = (q, r) => ({ stair: rows[q].stairs.has(r), deep: rows[q].cut.find(([a, c]) => r >= a && r < c)?.[2] || 0 });
   /** Height at a spot of bank q as it is in row r; low: in front of the wall, or in the place dug into the slope */
-  const height = (q, r, x, y, low) => { const b = BANKS[q], n = nat(x, y); if (low) return n; const f = foot(b, y); return n + lift(b, y, Math.max((x - f) * b.s, 0), n - nat(f, y), has(q, r).stair); };
+  const height = (q, r, x, y, low) => { const b = SITES[q], n = nat(x, y); if (b === TERRACE) return terrace(x, y, low); if (low) return n; const f = foot(b, y); return n + lift(b, y, Math.max((x - f) * b.s, 0), n - nat(f, y), has(q, r).stair); };
   BANKS.forEach((b, q) => {
     for (let j = Math.ceil((b.y[0] - y0) / D); y0 + j * D <= b.y[1]; j++) { const y = y0 + j * D, f = foot(b, y), i0 = clamp(Math.floor((f + Math.min(b.s * b.back[1], 0) - x0) / D), 0, nx - 1), i1 = clamp(Math.ceil((f + Math.max(b.s * b.back[1], 0) - x0) / D), 0, nx - 1); for (let i = i0; i <= i1; i++) { const x = x0 + i * D, t = (x - f) * b.s; if (t > 0) z[j * nx + i] += lift(b, y, t, nat(x, y) - nat(f, y)); } }
     for (let j = Math.floor((b.y[0] - y0) / D); y0 + j * D < b.y[1]; j++) for (let i = 0; i < nx - 1; i++) { const X = x0 + i * D; let near = false; for (let e = 0; e <= D / ROW && !near; e++) { const f = foot(b, y0 + j * D + e * ROW), t = [(X - f) * b.s, (X + D - f) * b.s]; near = Math.max(...t) > 0.01 && Math.min(...t) < Math.max(b.run, ...b.cut.map((c) => c[2])) + 2; } if (near) on[j * nx + i] = q + 1; }
   });
-  const ground = (x, y) => { const i = clamp((x - x0) / D, 0, nx - 1.001) | 0, j = clamp((y - y0) / D, 0, ny - 1.001) | 0, q = on[j * nx + i] - 1; if (q < 0) return mix(z, x, y); const b = BANKS[q], r = row(y), t = (x - foot(b, y)) * b.s; return height(q, r, x, y, t <= 0 || t < has(q, r).deep); };
+  { const q = SITES.indexOf(TERRACE) + 1, { x: X, y: Y } = TERRACE; for (let j = Math.round((Y[0] - y0) / D); y0 + j * D < Y[1]; j++) for (let i = Math.round((X[0] - x0) / D); x0 + i * D < X[1]; i++) on[j * nx + i] = q; }
+  const ground = (x, y) => { const i = clamp((x - x0) / D, 0, nx - 1.001) | 0, j = clamp((y - y0) / D, 0, ny - 1.001) | 0, q = on[j * nx + i] - 1; if (q < 0) return mix(z, x, y); const b = SITES[q], r = row(y), t = (x - foot(b, y)) * b.s; return height(q, r, x, y, t <= 0 || t < has(q, r).deep); };
   // buildings stand on the new ground
-  for (let i = 0, r = 0, k = 0; i < bin.b_rings.length; i++) { const n = bin.b_rn[r], x = bin.b_xy[k * 2] / 10, y = bin.b_xy[k * 2 + 1] / 10; if (BANKS.some((b) => y > b.y[0] - 90 && y < b.y[1] + 90 && Math.abs(x - foot(b, y)) < b.back[1] + 90)) { let sum = 0, low = 1e9; for (let e = 0; e < n; e++) { const p = bin.b_xy[(k + e) * 2] / 10, c = bin.b_xy[(k + e) * 2 + 1] / 10, h = ground(p, c) - nat(p, c); sum += h / n; low = Math.min(low, h); } bin.b_base[i] += Math.round(low * 10); if (bin.b_roof[i] !== 4) bin.b_top[i] += Math.round(sum * 10); } for (let e = 0; e < bin.b_rings[i]; e++) k += bin.b_rn[r++]; }
+  for (let i = 0, r = 0, k = 0; i < bin.b_rings.length; i++) { const n = bin.b_rn[r], x = bin.b_xy[k * 2] / 10, y = bin.b_xy[k * 2 + 1] / 10; if ((y > -1080 && y < -780 && x > -20 && x < 180) || BANKS.some((b) => y > b.y[0] - 90 && y < b.y[1] + 90 && Math.abs(x - foot(b, y)) < b.back[1] + 90)) { let sum = 0, low = 1e9; for (let e = 0; e < n; e++) { const p = bin.b_xy[(k + e) * 2] / 10, c = bin.b_xy[(k + e) * 2 + 1] / 10, h = ground(p, c) - old(p, c); sum += h / n; low = Math.min(low, h); } bin.b_base[i] += Math.round(low * 10); if (bin.b_roof[i] !== 4) bin.b_top[i] += Math.round(sum * 10); } for (let e = 0; e < bin.b_rings[i]; e++) k += bin.b_rn[r++]; }
   return { flat, on, ground, height, has, row, nat, z, grid: { nx, ny, x0, y0, D } };
 }

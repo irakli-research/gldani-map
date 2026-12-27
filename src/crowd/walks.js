@@ -30,6 +30,11 @@ export class Walks {
       const P = line.map((p) => [...p]), ends = [0, 1].map((e) => { const p = P.at(-e); if (e && dead) return this.corner(p); const q = this.near(...p, 22); if (!q) return null; const n = q.s < 1 ? this.nodes[q.w.a] : q.s > q.w.len - 1 ? this.nodes[q.w.b] : this.cut(q.w, q.s); e ? P.push([...n.p]) : P.unshift([...n.p]); return n; }), [a, b] = ends; if (a && b) this.add(P, { k: FOOT, a: a.i, b: b.i, busy: 0.5, x: -1, n: 2, off: Int8Array.from([10, -10, 10, -10]), high: true });
     } under(); return this;
   }
+  /** One more way on the ground, joined at both ends to the nearest one; steps(x, y): where it goes over stairs */
+  way({ line, busy }, steps = () => null) {
+    const P = line.map((p) => [...p]), [a, b] = [0, 1].map((e) => { const p = P.at(-e), q = this.near(...p, 12); if (!q) return this.corner(p); const n = q.s < 1 ? this.nodes[q.w.a] : q.s > q.w.len - 1 ? this.nodes[q.w.b] : this.cut(q.w, q.s); e ? P.push([...n.p]) : P.unshift([...n.p]); return n; });
+    const on = ([x, y]) => steps(x, y) != null; let from = 0, n = a; for (let i = 1; i < P.length; i++) { const k = on([(P[i][0] + P[i - 1][0]) / 2, (P[i][1] + P[i - 1][1]) / 2]), end = i === P.length - 1; if (!end && on([(P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2]) === k) continue; const m = end ? b : this.corner(P[i]); this.add(P.slice(from, i + 1), { k: k ? STEPS : FOOT, a: n.i, b: m.i, busy, x: -1, n: 2, off: Int8Array.from(k ? [7, -7, 7, -7] : [6, -9, 6, -9]) }); from = i; n = m; } return this;
+  }
   corner(p) { const n = { i: this.nodes.length, p: [...p], ways: [] }; this.nodes.push(n); return n; }
   add(P, o) { const w = Object.assign(new Path(P), o, { i: this.ways.length }); this.ways.push(w); this.nodes[w.a].ways.push(w); this.nodes[w.b].ways.push(w); for (let s = 0; s <= w.len; s += 6) { const q = w.at(s), k = key(q.x, q.y); this.grid.has(k) || this.grid.set(k, []); this.grid.get(k).push([w, s, 0]); } return w; }
   /** A new corner s metres along a way, which becomes two */
