@@ -73,7 +73,8 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
            (58426266, 'gymhouse', -107.3, -1245.8, 0, 31.0, 16.4, 4), (1073291686, 'cafes', -30.7, -1207.9, 1.5708, 31.3, 9.7, 1), (190556328, 'glassrow', -29.6, -1189.2, 1.5708, 31.1, 10.4, 1))},
        # Khizanishvili street, east side across from the market street
        **{way: dict(form=form, x=x, y=y, a=a, z=z, h=h, floors=floors, src=7) for way, form, x, y, a, z, h, floors in (
-           (1066980478, 'lowterrace', -109.6, -1096.9, -1.5899, 30.0, 13, 1), (1066980479, 'violetband', -110.1, -1124.3, -1.5921, 30.15, 15.2, 2), (1073291684, 'slabhouse', -101.4, -1143.9, -1.577, 29.4, 23.6, 4), (1073291685, 'whiteportal', -111.7, -1195.8, -1.5708, 30.3, 10.6, 1))},
+           (1066980478, 'lowterrace', -109.6, -1096.9, -1.5899, 30.0, 13, 1), (1066980479, 'violetband', -110.1, -1124.3, -1.5921, 30.15, 15.2, 2), (1073291684, 'slabhouse', -101.4, -1143.9, -1.577, 29.4, 23.6, 4), (1066980480, 'skyplaza', -108.5, -1043.4, -1.5914, 29.25, 22.3, 2), (1066980483, 'office21', -114.3, -981.9, -1.5469, 29.27, 31.8, 6), (1066980482, 'porch21', -113.9, -1009.2, -1.5466, 29.25, 20.2, 2),
+           (1073291685, 'whiteportal', -111.7, -1195.8, -1.5708, 30.3, 10.6, 1))},
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 RING = {1343882037: [(205.4, 1042.2), (220.5, 1060.6), (211.8, 1068.8), (198.8, 1057.9), (160.1, 1056.9), (160.2, 1040.8)],

@@ -72,7 +72,6 @@ export const LOOKS = {
   187777188: { s: 'paint', c: '#c3ae8b', long: 'T0 x0', fr: 'dark' },
   459007199: { s: 'stone', c: '#cab493', a: '#3a3d40', b: '#a68f6b', long: 'x0 v0 x0 x0 v0 x0 x0', end: 'x0 v0 x0', rows: [[0, 1, 'c1']], fr: 'dark', shops: false }, // Gldani Mall
   190556309: { s: 'paint', c: '#d5d6d6', a: '#3c3f44', b: '#a0476a', long: 'r0', end: 'r0', rows: [[0, 0, 'c1'], [1, 1, 'r2 r1 r1 r1']], fr: 'dark' }, // Eurasia
-  1066980480: { s: 'brick', c: '#bfa481', b: '#803f39', long: 'T0 x0 T0 T0 x2', end: 'T0 x0', fr: 'dark' }, // Sky Plaza
   1342982809: { s: 'clad', c: '#2a2c2f', a: '#c7a25c', long: 'c0', end: 'c0', crown: 1, fr: 'dark' },
   // Vekua street, west side
   187777187: { s: 'clad', c: '#8d9296', long: 'r0 x0' },

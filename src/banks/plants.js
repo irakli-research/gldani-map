@@ -8,7 +8,7 @@ import { BANKS, ROW, foot, share } from './place.js';
 export const KIND = { B: [0, 0.36, 1.5], P: [1, 0.13, 1.25], N: [2, 0.3, 1.5], C: [3, 0.11, 1.6], S: [5, 0.62, 1], E: [6, 0.5, 1], L: [7, 0.42, 1.2], D: [8, 0.33, 1] };
 /** Stretches: line of the foot, y from and to, metres behind the foot from and to, metres between trees, kinds as often as they are named, height from and to */
 export const GROVES = [
-  ['west', -1062, -1040, 3, 12, 4.4, 'CCN', 6, 10], ['west', -1038, -958, 2, 17, 4.3, 'BBBBBBN', 9, 14],
+  ['west', -1058, -1027, 1.2, 9.5, 5.4, 'BBBN', 15, 20], ['west', -1026, -958, 2, 17, 4.3, 'BBBBBBN', 9, 14],
   ['west', -882, -863, 6, 14, 5, 'NBL', 6, 12], ['west', -842, -803, 4, 17, 4.6, 'BBBS', 6, 9.5], ['west', -802, -778, 11, 18, 5.4, 'BN', 5, 8], ['west', -774, -736, 3, 17, 4.7, 'BBBN', 7, 12], ['west', -735, -692, 3.5, 17, 4.3, 'BBBBBD', 7, 13], ['west', -691, -671, 8, 17, 5, 'BS', 4, 8],
   ['west', -649, -606, 5, 17, 4.6, 'BBBS', 4.5, 9], ['west', -604, -577, 7, 14, 6, 'BBP', 10, 16],
   ['west', -527, -456, 5, 16, 5, 'NNNDB', 9, 14.5], ['west', -526, -460, 2.5, 5, 7, 'BN', 4, 6], ['west', -455, -421, 2, 15, 4.3, 'BBBN', 7, 12.5],

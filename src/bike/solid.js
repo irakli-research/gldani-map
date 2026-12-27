@@ -5,7 +5,7 @@ const C = 6;
 export class Solids {
   /** st: streets with parked cars and posts; trees: { n, X, Y } as in world/trees.js */
   constructor(st, trees) {
-    this.g = new Map(); this.moving = []; const { bin: B } = st, post = new Set(['lamp', 'bollard', 'gate', 'terminal', 'liftgate', 'tap'].map((n) => st.furn.indexOf(n))), wide = new Set(['bin', 'dumpster', 'gym', 'swing'].map((n) => st.furn.indexOf(n)));
+    this.g = new Map(); this.moving = []; const { bin: B } = st, post = new Set(['lamp', 'bollard', 'gate', 'terminal', 'liftgate', 'tap', 'ball'].map((n) => st.furn.indexOf(n))), wide = new Set(['bin', 'dumpster', 'gym', 'swing'].map((n) => st.furn.indexOf(n)));
     for (let i = 0; i < trees.n; i++) { const k = trees.Y[i * 4 + 3], r = trees.Y[i * 4 + 1]; this.put([trees.X[i * 4], trees.X[i * 4 + 1], k === 5 || k === 6 ? Math.min(Math.max(r * 0.45, 0.25), 0.8) : 0.2]); }
     for (let i = 0; i < B.f_k.length; i++) { const k = B.f_k[i]; if (post.has(k) || wide.has(k)) this.put([st.f_xy[i * 2], st.f_xy[i * 2 + 1], post.has(k) ? 0.12 : 0.6]); }
     const line = (ax, ay, bx, by, w) => { const L = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax), n = Math.ceil(L / 4); for (let i = 0; i < n; i++) { const k = (i + 0.5) / n; this.put(car(ax + (bx - ax) * k, ay + (by - ay) * k, a, L / n, w)); } }, rail = st.furn.indexOf('rail');

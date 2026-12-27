@@ -26,6 +26,8 @@ export const PLAZA = new Page(), CAFES = new Page();
 export const NORTH = new Page();
 /** Khizanishvili street, east side under the plane trees, across from the market street */
 export const PLANES = new Page();
+/** Sky Plaza and the office house beside it */
+export const SKY = new Page();
 
 const FACE = '"Noto Sans Georgian", "Noto Sans", sans-serif';
 /** A line of text in a box: as high as the box, pressed together when it is too long. o: weight, a (l, c, r), col, turn (written upwards), full (stretched to fill the box) */
