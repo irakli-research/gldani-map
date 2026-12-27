@@ -2,6 +2,7 @@
 // the corridor with its lamps, the doors at its two far ends. Board metres; g(x, y): height of the ground.
 import { Kit } from '../world/kit.js';
 import { bar } from '../sport/form.js';
+import { finish } from '../porches/ahead.js';
 import { AXIS, BEND, CABINET, END, FENCE, FLOOR, FORK, GATE, HALF, HIGH, LEFT, RAILS, RING, RISE, STEPS, TOP, WAYS, WEST, floorAt, gone, into, level, out, right, riser, wider } from './place.js';
 
 /** Surfaces */
@@ -42,14 +43,16 @@ export function form(g) {
 }
 
 /** The railing: posts with a round knob, frames with thin bars and an angular ornament. far: flat sheets on which the same is drawn */
-export function railing(g, far) {
+export function railing(g, far) { return finish(railingSteps(g, far)); }
+/** The same in pieces: a job that can be put down after every panel (see porches/ahead.js) */
+export function* railingSteps(g, far) {
   const k = new Kit();
-  for (const run of [...RAILS, FENCE]) run.slice(1).forEach((b, i) => { const a = run[i], L = len(a, b), m = Math.max(1, Math.round(L / 2)), dir = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], w = L / m;
+  for (const run of [...RAILS, FENCE]) for (let i = 0; i + 1 < run.length; i++) { const a = run[i], b = run[i + 1], L = len(a, b), m = Math.max(1, Math.round(L / 2)), dir = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], w = L / m;
     for (let j = 0; j < m; j++) { const p = lerp(a, b, j / m), q = lerp(a, b, (j + 1) / m), rise = run === FENCE ? 0.02 : RISE, zp = g(...p) + rise, zq = g(...q) + rise, at = (s, h) => [p[0] + dir[0] * s, p[1] + dir[1] * s, zp + ((zq - zp) * s) / w + h];
       if (far) { k.quad(at(0, 0), at(w, 0), at(w, POST), at(0, POST), IRON, S.rails, [[0, 0], [1, 0], [1, POST], [0, POST]]); continue; }
       const post = (s) => { const c = at(s, 0); bar(k, [c[0], c[1], c[2] - 0.02], [c[0], c[1], c[2] + POST - 0.04], 0.062, 0.062, IRON, S.iron); bar(k, [c[0], c[1], c[2]], [c[0], c[1], c[2] + 0.025], 0.11, 0.11, IRON, S.iron); k.tube([[0, 0.012], [0.02, 0.03], [0.045, 0.036], [0.07, 0.026], [0.082, 0.002]].map(([h]) => [c[0], c[1], c[2] + POST - 0.05 + h]), (t) => [0.02, 0.031, 0.036, 0.028, 0.002][Math.round(t * 4)], 8, IRON, S.iron); }; post(0); if (j === m - 1 && i === run.length - 2) post(w);
       const x0 = 0.075, x1 = w - 0.075, lo = 0.12, hi = 1.0, W = x1 - x0, H = hi - lo, r = (s, h, e, f, d = 0.03) => bar(k, at(s, h), at(e, f), d, d, IRON, S.iron); r(x0, lo, x1, lo, 0.036); r(x0, hi, x1, hi, 0.036); r(x0, lo, x0, hi, 0.036); r(x1, lo, x1, hi, 0.036); for (const h of [0.18, 0.9]) { r(0, h, x0, h, 0.024); r(x1, h, w, h, 0.024); }
       for (let e = 1; e < 9; e++) bar(k, at(x0, lo + (H * e) / 9), at(x1, lo + (H * e) / 9), 0.011, 0.011, IRON, S.iron); // the ornament: a frame in the middle, reached from above and from below by an angle
-      const u = (t) => x0 + W * t, v = (t) => lo + H * t; for (const [a0, b0, a1, b1] of [[0.32, 0.25, 0.66, 0.25], [0.32, 0.77, 0.66, 0.77], [0.32, 0.25, 0.32, 0.77], [0.66, 0.25, 0.66, 0.77], [0.45, 0, 0.45, 0.43], [0.45, 0.43, 0.32, 0.43], [0.53, 1, 0.53, 0.59], [0.53, 0.59, 0.66, 0.59]]) r(u(a0), v(b0), u(a1), v(b1), 0.026); } });
+      const u = (t) => x0 + W * t, v = (t) => lo + H * t; for (const [a0, b0, a1, b1] of [[0.32, 0.25, 0.66, 0.25], [0.32, 0.77, 0.66, 0.77], [0.32, 0.25, 0.32, 0.77], [0.66, 0.25, 0.66, 0.77], [0.45, 0, 0.45, 0.43], [0.45, 0.43, 0.32, 0.43], [0.53, 1, 0.53, 0.59], [0.53, 0.59, 0.66, 0.59]]) r(u(a0), v(b0), u(a1), v(b1), 0.026); yield; } }
   return k;
 }

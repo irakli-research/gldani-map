@@ -4,6 +4,7 @@ import { HEAD, material, plain, geometry } from '../gfx/common.js';
 import { AIR, BREEZE } from '../world/breeze.js';
 import { LEAF, TURN } from '../world/trees.js';
 import { U } from '../gfx/common.js';
+import { typed } from '../porches/ahead.js';
 
 /** How a branch at height h over its root moves; what hangs in the crown moves with it */
 export const SWAY = /* glsl */ `${BREEZE}
@@ -28,8 +29,12 @@ void main(){ int k = int(vK.x+.5); float q = vK.y, f = fract(q*71.31); if (!ther
   else { sun = sunShadow(vP+n*.03,n); if (k == 1) alb = vec3(.16,.07,.045); else if (k == 2) { float r = length(vU); alb = mix(vec3(.62,.42,.20), mix(vec3(.90,.80,.81),vec3(.90,.66,.72),f*.7), smoothstep(.12,.30,r)); } else if (k == 7) { alb = mix(vec3(.020,.040,.020),vec3(.040,.068,.030),f)*(.8+.4*abs(vU.x)); } else if (k == 4) { alb = mix(vec3(.030,.062,.022),vec3(.055,.10,.03),f); alb = mix(alb, vec3(.16,.20,.12), smoothstep(.06,.0,min(abs(vU.x),abs(vU.y)))*.5); }
     else { alb = mix(vec3(.050,.115,.022),vec3(.085,.16,.030),f)*(.9+.35*smoothstep(.05,.0,leaf3(vU,q).y)); alb = turn(alb*1.6,.35,4,.35+.65*f)/1.6; } alb = snowy(alb,k == 2 ? 0. : k == 7 ? .18+.38*f : n.z*.5+.2,k == 7 ? vec2(vP.x+vP.z*1.7,vP.y-vP.z*1.3)*3. : vP.xy*3.,rough); c = foliage(alb,n,vP,.78,sun,0.); }
   o = vec4(fog(c,vP),soft_); }`;
-/** g: a Grove; at: Vector4, where its origin is on the board and how it is turned */
-export function addGrove(e, g, at, { live = false, shadow = true } = {}) {
-  const u = { uAt: { value: at }, uSeason: U.uSeason, ...AIR }, side = { side: THREE.DoubleSide }, G = geometry({ position: [new Float32Array(g.p), 3], aN: [new Int8Array(g.n), 4, true], aA: [new Uint8Array(g.a), 4] }, new Uint32Array(g.i));
-  return e.add(G, material(VS, FS, u, side), { depth: shadow && plain(HEAD + VS, `precision highp float; in vec2 vU; flat in vec4 vK; out vec4 o; ${CUT} void main(){ int k = int(vK.x+.5); if (!there(k,vU,vK.y)) discard; o = vec4(1.); }`, { ...e.depthUniforms(), uCam: U.uCam, uTime: U.uTime, uWind: U.uWind, uSummer: U.uSummer, ...u }, side) || null, maps: [true, true, false], order: 3, cull: false, live });
+/** The material of groves that stand at `at` (a Vector4: where their origin is on the board and how they are turned) and the one for the shadow maps; one pair serves any number of groves */
+export function groveMats(e, at) { const u = { uAt: { value: at }, uSeason: U.uSeason, ...AIR }, side = { side: THREE.DoubleSide }; return [material(VS, FS, u, side), plain(HEAD + VS, `precision highp float; in vec2 vU; flat in vec4 vK; out vec4 o; ${CUT} void main(){ int k = int(vK.x+.5); if (!there(k,vU,vK.y)) discard; o = vec4(1.); }`, { ...e.depthUniforms(), uCam: U.uCam, uTime: U.uTime, uWind: U.uWind, uSummer: U.uSummer, ...u }, side)]; }
+/** A grove's lists as arrays for the graphics card, in pieces (see porches/ahead.js): { p, n, a, i }, which addGrove takes as well as a Grove */
+export function* groveArrays(g) { const p = yield* typed(Float32Array, g.p), n = yield* typed(Int8Array, g.n), a = yield* typed(Uint8Array, g.a), i = yield* typed(Uint32Array, g.i); return { p, n, a, i }; }
+/** g: a Grove, or what groveArrays made of one; at: see groveMats; mats: a pair from groveMats that is shared, else the grove gets its own */
+export function addGrove(e, g, at, { live = false, shadow = true, mats = null } = {}) {
+  const [mat, dep] = mats || groveMats(e, at), T = (C, l) => (l instanceof C ? l : new C(l)), G = geometry({ position: [T(Float32Array, g.p), 3], aN: [T(Int8Array, g.n), 4, true], aA: [T(Uint8Array, g.a), 4] }, T(Uint32Array, g.i));
+  return e.add(G, mat, { depth: (shadow && dep) || null, maps: [true, true, false], order: 3, cull: false, live });
 }

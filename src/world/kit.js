@@ -45,11 +45,27 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   if (vE.w < .5) c *= 1.18; o = vec4(fog(c,vP),soft_); }`;
 let mat, dep; export const kitMaterial = () => (mat ??= material(KIT_VS, KIT_FS, {}, { side: THREE.DoubleSide })), kitDepth = (e) => (dep ??= plain(HEAD + KIT_VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', e.depthUniforms(), { side: THREE.DoubleSide }));
 
-/** Many copies of kit models, split into squares and shown by distance. lods: [[kit, far]...] nearest first */
+const LIGHT = 48e3; // triangles of all copies of a model that can be in reach at once, up to which they are drawn in one call
+/**
+ * Many copies of kit models, split into squares and shown by distance. lods: [[kit, far]...] nearest first.
+ * A model that is light even with all its copies in reach together is not drawn square by square: the copies of the squares in reach are written into
+ * one list and drawn in one call, in the picture and in a shadow map (for lamps seen from afar that was one call for each of some hundred squares).
+ */
 export class Scatter {
   constructor(e, lods, rows, { size = 200, shadow = true, order = 2 } = {}) { // rows: [x, y, z, yaw, r, g, b, w]
-    this.e = e; this.sets = []; const by = new Map(); for (const r of rows) { const k = `${Math.floor(r[0] / size)},${Math.floor(r[1] / size)}`; by.has(k) ? by.get(k).push(r) : by.set(k, [r]); }
-    for (const q of by.values()) { const A = new Float32Array(q.length * 4), B = new Float32Array(q.length * 4); let x = 0, y = 0, z = 0; q.forEach((r, i) => { A.set([r[0], r[1], r[2], r[3]], i * 4); B.set([r[4] ?? 1, r[5] ?? 1, r[6] ?? 1, r[7] ?? 0], i * 4); x += r[0]; y += r[1]; z += r[2]; }); x /= q.length; y /= q.length; z /= q.length; let R = 0; for (const r of q) R = Math.max(R, Math.hypot(r[0] - x, r[1] - y, r[2] - z)); this.sets.push({ x, y, z, R, l: lods.map(([k, far]) => ({ far, m: e.add(k.geo([x, y, z, R + 12], A, B), kitMaterial(), { depth: shadow ? kitDepth(e) : null, maps: [true, true, false], order }) })) }); }
+    this.e = e; this.sets = []; const by = new Map(), o = { depth: shadow ? kitDepth(e) : null, maps: [true, true, false], order }; for (const r of rows) { const k = `${Math.floor(r[0] / size)},${Math.floor(r[1] / size)}`; by.has(k) ? by.get(k).push(r) : by.set(k, [r]); }
+    for (const q of by.values()) { const A = new Float32Array(q.length * 4), B = new Float32Array(q.length * 4); let x = 0, y = 0, z = 0; q.forEach((r, i) => { A.set([r[0], r[1], r[2], r[3]], i * 4); B.set([r[4] ?? 1, r[5] ?? 1, r[6] ?? 1, r[7] ?? 0], i * 4); x += r[0]; y += r[1]; z += r[2]; }); x /= q.length; y /= q.length; z /= q.length; let R = 0; for (const r of q) R = Math.max(R, Math.hypot(r[0] - x, r[1] - y, r[2] - z)); this.sets.push({ x, y, z, R, A, B, on: -1, l: null }); }
+    /** Most copies that can be in reach at once, at the widest setting of the distances, counted from the middle of every square */
+    const most = (far) => { let m = 0; for (const s of this.sets) { let n = 0; for (const t of this.sets) if (Math.hypot(s.x - t.x, s.y - t.y, s.z - t.z) - t.R < far * 1.5 + s.R) n += t.A.length / 4; m = Math.max(m, n); } return m; };
+    this.pools = lods.map(([k, far]) => { const tris = k.i.length / 3; if (!rows.length || (tris * rows.length > LIGHT && tris * most(far) > LIGHT)) return null; const A = new Float32Array(rows.length * 4), B = new Float32Array(rows.length * 4), g = k.geo(null, A, B), m = e.add(g, kitMaterial(), { ...o, cull: false }); g.attributes.iA.setUsage(THREE.DynamicDrawUsage); g.attributes.iB.setUsage(THREE.DynamicDrawUsage); g.instanceCount = 0; e.show(m, false); return { A, B, m, stale: false }; });
+    for (const s of this.sets) s.l = lods.map(([k, far], j) => { const m = this.pools[j] ? null : e.add(k.geo([s.x, s.y, s.z, s.R + 12], s.A, s.B), kitMaterial(), o); if (m) e.show(m, false); return { far, m }; });
   }
-  update(eye, k = 1) { for (const s of this.sets) { const D = Math.hypot(eye[0] - s.x, eye[1] - s.y, eye[2] - s.z) - s.R; let done = false; for (const l of s.l) { const on = !done && !this.off && D < l.far * k; this.e.show(l.m, on); done ||= on; } } }
+  /** Writes the copies of the squares that show lod j into its one list */
+  fill(j) { const p = this.pools[j], g = p.m.geometry; let n = 0; p.stale = false; for (const s of this.sets) if (s.on === j) { p.A.set(s.A, n); p.B.set(s.B, n); n += s.A.length; } g.instanceCount = n / 4; if (n) for (const a of [g.attributes.iA, g.attributes.iB]) { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true; } this.e.show(p.m, n > 0); }
+  update(eye, k = 1) {
+    // a square changes only when the eye crosses one of its borders, so nothing is looked at again until the eye has come as far as the nearest border was
+    const off = !!this.off; if (k === this.k && off === this.was && Math.hypot(eye[0] - this.at[0], eye[1] - this.at[1], eye[2] - this.at[2]) < this.slack) return; this.k = k; this.was = off; this.at = [eye[0], eye[1], eye[2]]; let slack = Infinity;
+    for (const s of this.sets) { const D = Math.hypot(eye[0] - s.x, eye[1] - s.y, eye[2] - s.z) - s.R; let on = -1; for (let j = 0; j < s.l.length; j++) { const far = s.l[j].far * k; slack = Math.min(slack, Math.abs(D - far)); if (on < 0 && !off && D < far) on = j; } if (on === s.on) continue; for (const j of [s.on, on]) if (j >= 0) { if (this.pools[j]) this.pools[j].stale = true; else this.e.show(s.l[j].m, j === on); } s.on = on; }
+    this.slack = slack - 1e-6; for (let j = 0; j < this.pools.length; j++) if (this.pools[j]?.stale) this.fill(j);
+  }
 }
