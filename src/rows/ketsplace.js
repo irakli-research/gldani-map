@@ -27,7 +27,7 @@ export const BARE = [[60, -148.8, 197, -141], [166, -157.4, 197, -141], [202, -1
 /** On this side lamps stand on the south pavement only, about 30 m apart, their arms over the road */
 export const LAMPS = [70.4, 100.5, 128.6, 156.7, 187.2, 214.7, 242.2, 272.7, 304, 334].map((x) => [x, -142.7, HALF]);
 export const LAMPED = [[62, -147, 340, -131]];
-export const AWAY = [], OPEN = [[62, -147, 340, -128]], TERMINALS = [], FRONT = [];
+export const AWAY = [], OPEN = [[62, -147, 340, -128]], FRONT = [];
 /** Cars along the side street behind the pavilion, where the photographs show a row of them; which cars is made up */
 export const CARS = [-116.4, -110.8, -105.2, -99.6, -81.4, -75.6, -70, -64.2, -58.4, -40.4, -34.8, -23.6, -17.8].map((y, i) => [292.1 + 0.12 * Math.sin(i * 2.1), y, HALF + 0.03 * Math.sin(i * 3.7)]);
 /** A row of waste containers on the kerb before the crossing */

@@ -28,8 +28,8 @@ export const AWAY = [[324, 1088, 367, 1103], [312, 1084, 321, 1102], [219, 1083,
 /** On Vekua street the lamps stand on the east side only, 26 to 33 m apart, their arms over the road */
 export const LAMPS = [...[319.9, 288.3, 259.9, 228.5, 196.5, 169.5].map((x) => [x, 1088, -HALF]), ...[495, 527, 557.5, 588, 618, 651, 684, 717.5, 750.5, 783, 810, 834, 865, 895, 926].map((y) => [y < 850 ? 301.4 : y < 900 ? 300.9 : 301.5, y, 2 * HALF]), [307.2, 950, 2.84], [314.4, 976, 2.82], [323.5, 1001, 2.82], [334, 1033, 2.86], [345.8, 1064.4, 2.6]];
 export const LAMPED = [[160, 1083, 353, 1090], [284.5, 478, 303, 925], [285, 925, 333, 1071]];
-/** No railings along the kerb here, whatever the rule says; pay terminal beside the stop */
-export const OPEN = [[296, 700, 312, 850]], TERMINALS = [[287.2, 792, 0]], FRONT = [[284, 770, 291, 800]];
+/** No railings along the kerb here, whatever the rule says; the pay terminal beside the stop is in src/world/machines.js */
+export const OPEN = [[296, 700, 312, 850]], FRONT = [[284, 770, 291, 800]];
 /** Cars before the villa and the car service; which cars is made up */
 export const CARS = [[237.6, 1087.9, 0.06], [217.2, 1088.4, 0.12], [207.6, 1087.6, 0.05], [195.4, 1088.6, 0.9], [191.8, 1088.8, 0.95], [188.4, 1088.9, 1], [180.2, 1085.9, 0.02], [309.4, 1088.7, 0.04], [317, 1093.6, 1.5],
   // the car yard, the drive beside the pharmacy, the forecourts further on

@@ -29,8 +29,8 @@ const TREES = [...JABIDZE.TREES, ...HILL.TREES, ...KETS.TREES,
 ];
 /** Ground under the great plane trees, where people walk and cars stand: no shrubs there */
 const BARE = [...JABIDZE.BARE, ...HILL.BARE, ...KETS.BARE, [678, 1097, 686, 1106], [558, 1068.2, 598, 1090], [484, 1072, 760, 1090], [-119.5, -1200, -101.5, -978], [-139.5, -1072, -133, -1060]];
-/** Pay terminals on the west pavement of Khizanishvili street and the east pavement of Vekua street */
-const TERMINALS = [...HILL.TERMINALS, ...KETS.TERMINALS, [-133.1, -1217.6, 0], [-133.3, -1252.5, 0], [-7.8, -1168, Math.PI], [-7.5, -1228, Math.PI], [-7.7, -1273, Math.PI], [-7.6, -1290, Math.PI], [-6.3, -1138.6, Math.PI], [-112.4, -1140.9, Math.PI], [-112.3, -1141.9, Math.PI]], STREETS = [-141, -1620, -2, -230], FRONT = [...HILL.FRONT, ...KETS.FRONT, [600, 1086, 614, 1105], [-139.5, -1385, -131.9, -1166], [-12, -1360, 12, -905], [-60, -1275, -18, -1045], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161], [-119, -1222, -50, -978]];
+/** STREETS: no railings by rule; FRONT: no pay terminals by rule, those of the photographs are in src/world/machines.js */
+const STREETS = [-141, -1620, -2, -230], FRONT = [...HILL.FRONT, ...KETS.FRONT, [600, 1086, 614, 1105], [-139.5, -1385, -131.9, -1166], [-12, -1360, 12, -905], [-60, -1275, -18, -1045], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161], [-119, -1222, -50, -978]];
 /** Iron balls on the kerb at both corners of the side street by Sky Plaza: [x, y] */
 const BALLS = [[-118.05, -1020.8], [-118.05, -1022.4], [-118.05, -1024], [-118.05, -1025.6], [-118.05, -1027.2], [-115.4, -1041.2], [-117.9, -1043.5], [-118.4, -1046.9], [-118.35, -1051.6], [-118.35, -1053.7], [-118.4, -1055.9]];
 /** Cars along the upper street of the seventh microdistrict, before the long glass front on Vekua street and under the plane trees on Khizanishvili street, where the photographs show rows of them; which cars is made up */
@@ -50,10 +50,10 @@ function gone(st, boxes) {
   const B = st.bin, keep = [], xy = []; for (let i = 0, v = 0; i < B.w_n.length; v += B.w_n[i++]) { const P = Array.from(st.w_xy.subarray(v * 2, (v + B.w_n[i]) * 2)); if (boxes.some((b) => P.every((_, j) => j % 2 || inside(b, P[j], P[j + 1])))) continue; keep.push(i); for (const q of P) xy.push(q); }
   st.w_xy = Float32Array.from(xy); for (const k of ['w_k', 'w_n']) B[k] = B[k].constructor.from(keep.map((i) => B[k][i]));
 }
-/** Takes the railings, terminals and lamps set by rule out of the two streets and puts in those of the photographs */
+/** Takes the railings, terminals and lamps set by rule out of the two streets and puts in the railings and lamps of the photographs */
 export function kerbs(st) {
   const B = st.bin, rail = st.furn.indexOf('rail'), pay = st.furn.indexOf('terminal'), lamp = st.furn.indexOf('lamp'), ball = st.furn.indexOf('ball') + 1 ? st.furn.indexOf('ball') : st.furn.push('ball') - 1, keep = [...B.f_k.keys()].filter((i) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1], k = B.f_k[i]; return !((k === rail && (inside(STREETS, x, y) || [...HILL.OPEN, ...KETS.OPEN].some((b) => inside(b, x, y)))) || (k === pay && FRONT.some((b) => inside(b, x, y))) || (k === st.furn.indexOf('dumpster') && [...JABIDZE.BARE, ...HILL.BARE, ...KETS.BARE].some((b) => inside(b, x, y))) || (k === lamp && LAMPED.some((b) => inside(b, x, y)))); });
-  const more = [...TERMINALS.map(([x, y, a]) => [x, y, a, pay, 17]), ...LAMPS.map(([x, y, a = Math.PI]) => [x, y, a, lamp, 95]), ...BINS.map(([x, y, a]) => [x, y, a, st.furn.indexOf('dumpster'), 12]), ...BALLS.map(([x, y]) => [x, y, 0, ball, 4])], h = B.f_h[B.f_k.indexOf(rail)] || 0;
+  const more = [...LAMPS.map(([x, y, a = Math.PI]) => [x, y, a, lamp, 95]), ...BINS.map(([x, y, a]) => [x, y, a, st.furn.indexOf('dumpster'), 12]), ...BALLS.map(([x, y]) => [x, y, 0, ball, 4])], h = B.f_h[B.f_k.indexOf(rail)] || 0;
   for (const [x0, y0, x1, y1] of RAILS) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / PANEL), a = Math.atan2(y1 - y0, x1 - x0); for (let i = 0; i < n; i++) more.push([x0 + ((x1 - x0) * i * PANEL) / L, y0 + ((y1 - y0) * i * PANEL) / L, a, rail, h]); }
   st.f_xy = Float32Array.from([...keep.flatMap((i) => [st.f_xy[i * 2], st.f_xy[i * 2 + 1]]), ...more.flatMap((m) => [m[0], m[1]])]); st.f_a = Float32Array.from([...keep.map((i) => st.f_a[i]), ...more.map((m) => m[2])]);
   B.f_k = B.f_k.constructor.from([...keep.map((i) => B.f_k[i]), ...more.map((m) => m[3])]); B.f_h = B.f_h.constructor.from([...keep.map((i) => B.f_h[i]), ...more.map((m) => m[4])]);
