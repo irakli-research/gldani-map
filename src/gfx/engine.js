@@ -8,6 +8,7 @@ import { Zone } from './zone.js';
 import { Glass } from './glass.js';
 import { Pace } from './pace.js';
 import { onStreet } from './mirror.js';
+import { PIXELS } from '../drone/feed.js';
 
 /** What each quality step costs: pixels, shadow size, multisampling, ground map size, draw distances */
 export const QUALITY = [
@@ -87,7 +88,7 @@ export class Engine {
   /** Uniforms for a depth material: the shadow map's matrix in place of the camera's */
   depthUniforms(extra) { return { ...U, ...extra, uVP: this.sh.vp, uR: this.sh.right, uU: this.sh.upv, uMap: this.sh.index }; }
   resize() {
-    const c = this.r.domElement, W = c.clientWidth || innerWidth, H = c.clientHeight || innerHeight; const dpr = Math.min(devicePixelRatio || 1, this.q.dpr, Math.sqrt(this.q.px / (W * H))) * this.scale;
+    const c = this.r.domElement, W = c.clientWidth || innerWidth, H = c.clientHeight || innerHeight; const dpr = Math.min(devicePixelRatio || 1, this.q.dpr, Math.sqrt((this.feed?.live ? Math.min(this.q.px, PIXELS) : this.q.px) / (W * H))) * this.scale;
     if (this.W === W && this.H === H && Math.abs((this.dpr || 0) - dpr) < 0.01) return; Object.assign(this, { W, H, dpr }); this.r.setPixelRatio(dpr); this.r.setSize(W, H, false); const w = Math.floor(W * dpr), h = Math.floor(H * dpr); this.post.size(w, h, this.q.msaa); this.cam.aspect = W / H; this.dirty = true;
   }
   /** eye and target in board coordinates */
@@ -96,7 +97,7 @@ export class Engine {
   /** Compiles every shader up front, side by side where the browser can, so nothing hitches when it first comes into view */
   async compile() { const { r } = this; this.resize(); r.setRenderTarget(this.post.col); const a = r.compileAsync(this.scene, this.cam); r.setRenderTarget(this.sh.c[0].rt); const b = r.compileAsync(this.sh.scene, this.cam), c = r.compileAsync(this.sh.live, this.cam); r.setRenderTarget(null); this.late = true; /* what is added from now on looks after its own shaders, see warm() */ await Promise.race([Promise.all([a, b, c]), new Promise((q) => setTimeout(q, 6000))]); this.ask(true); }
   /** all: every shadow map that is out of date is redrawn in this frame, for a picture that must be final at once; else one of them per frame, and `sh.pending` says that one still waits, so the loop draws on */
-  render(t, all) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); flatten(); if (this.cold.length) this.thaw(); if (this.quiet && !this.moving && this.late) this.rest(t); this.sh.update(r, this.focus, this.fr, this.moving, this.whole, all ? 3 : 1); this.mirror?.draw(this); this.street?.draw(this); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); this.post.run(this.cam, this.sky.exposure, this.q.ao, null, this.zone.on || this.zone.warm ? this.zone : null); this.zone.warm = false; this.dirty = false; }
+  render(t, all) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); flatten(); if (this.cold.length) this.thaw(); if (this.quiet && !this.moving && this.late) this.rest(t); this.sh.update(r, this.focus, this.fr, this.moving, this.whole, all ? 3 : 1); this.mirror?.draw(this); this.street?.draw(this); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); const feed = this.feed?.live ? this.feed : null; /* the picture of the drone goes through its lens and its tape first */ this.post.run(this.cam, this.sky.exposure, this.q.ao, feed && feed.target(this.post.col.width, this.post.col.height), this.zone.on || this.zone.warm ? this.zone : null); feed?.draw(r); this.zone.warm = false; this.dirty = false; }
 
   /** Direction from the eye through a screen position */
   ray(px, py) { const v = new THREE.Vector3((px / this.W) * 2 - 1, 1 - (py / this.H) * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(); return [v.x, v.y, v.z]; }

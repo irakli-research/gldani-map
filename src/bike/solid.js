@@ -17,6 +17,8 @@ export class Solids {
   put(o) { const r = o[2] + (o.length > 3 ? 0 : 0.3), [x, y] = o; for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((y - r) / C); j <= Math.floor((y + r) / C); j++) { const k = i * 65536 + j; this.g.has(k) ? this.g.get(k).push(o) : this.g.set(k, [o]); } }
   /** Cars and buses near the bicycle now, [{ x, y, a, L, w }], and people on foot, [{ x, y }] */
   drive(list, x, y, people = []) { this.moving = list.filter((c) => c.x !== undefined && Math.abs(c.x - x) < 14 && Math.abs(c.y - y) < 14).map((c) => car(c.x, c.y, c.a, c.L, c.w)); for (const p of people) if (Math.abs(p.x - x) < 6 && Math.abs(p.y - y) < 6) this.moving.push([p.x, p.y, 0.1]); }
+  /** The same for something that flies h metres over the ground: cars, walls and benches are low, trunks and posts are not */
+  over(x, y, h) { const g = h < 3.4 ? this.g.get(Math.floor(x / C) * 65536 + Math.floor(y / C)) : null; if (g) for (const o of g) if ((h < 1.7 || (o.length < 4 && o[2] < 0.5)) && within(o, x, y)) return true; if (h < 2.6) for (const o of this.moving) if (within(o, x, y)) return true; return false; }
   at(x, y) { return (this.g.get(Math.floor(x / C) * 65536 + Math.floor(y / C)) || []).some((o) => within(o, x, y)) || this.moving.some((o) => within(o, x, y)); }
 }
 const car = (x, y, a, L, w) => [x, y, L / 2 + 0.4, Math.cos(a), Math.sin(a), L / 2, w / 2];
