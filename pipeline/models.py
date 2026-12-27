@@ -39,6 +39,8 @@ ROW = dict(x=-40.0, y=-1500.0, a=0.0, z=20.0)
 WHITE = dict(x=-133.4, y=-1247.2, a=1.5708, z=34.5, src=7)                    # the white building opposite the shopping centre Eurasia: two parts, one set of axes (src/rows/white.js)
 LOMISI = dict(x=-100.45, y=-315.55, a=-1.0555, z=63.5)  # the church beside Khizanishvili street and its bell tower share one set of axes (src/solo/church.js)
 OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, floors=1),  # round pavilion in the park, after aerial photographs
+       # the amusement park, after an aerial photograph: the castle, the round house, the hall for bumper cars
+       190556296: dict(form='castle', x=17.6, y=-59.8, a=-.5166, z=69, h=11.2, floors=2), 190556241: dict(form='yellowround', x=-11.5, y=-152.8, a=0, z=66, h=5.3, floors=1), 190556232: dict(form='bumpercars', x=42.7, y=-95.3, a=-.4783, z=67.4, h=4.9, floors=1),
        1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors=2, year=2026),
        187776667: dict(SPAN, form='dkd', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']), 187776659: dict(SPAN, form='dkdwest', h=18.8, floors=3, src=7, name=['დკდ-ბრიჯი', 'DKD-Bridge']),
        1344868314: dict(form='shed', x=829.45, y=761.9, a=.0328, z=85.6, h=3.4, floors=1, src=7),  # a tin shed, after a photograph
@@ -119,7 +121,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
-PLAY = [(-169.9, 110.7)]
+PLAY = [(-169.9, 110.7), (3.1, -155.3)]
 RING = {1343862647: [(131.7, -1170.4), (134.7, -1170.4), (137.8, -1170.4), (137.8, -1168.7), (137.8, -1167), (134.7, -1167), (131.7, -1167), (131.7, -1168.7)], 1343862652: [(154.6, -1170.4), (161, -1170.4), (161, -1168.2), (154.6, -1168.2)], 1343862651: [(162, -1169.6), (169, -1169.6), (169, -1166.9), (162, -1166.9)], 1343856423: [(113, -1147.4), (120.7, -1147.4), (120.8, -1132.9), (114.2, -1132.2)],
         292052830: [(25.7, -1189.8), (32.1, -1189.8), (32.1, -1188.5), (39.9, -1188.5), (43.8, -1186.9), (45.4, -1183), (45.4, -1174.1), (43.7, -1170.2), (39.9, -1168.6), (31.6, -1168.6), (31.6, -1165.5), (25.6, -1165.5), (25.6, -1178)],  # store rooms behind the stalls of the market street
         587716963: [(200, 365.4), (278.5, 364.6), (278.7, 378.6), (251.7, 378.8), (251.9, 393.8), (200.4, 394.2)],  # ends before the gas station
