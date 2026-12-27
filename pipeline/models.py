@@ -42,7 +42,8 @@ OWN = {1344868311: dict(form='aframe', x=855.9, y=779.4, a=-.1466, h=9.0, floors
        471661781: dict(form='college', x=152.4, y=178.7, a=1.0829, z=77.9, h=14.5, floors=2, src=7), 184272570: dict(form='pool', x=226.1, y=140.9, a=-1.6298, z=74.6, h=11.2, floors=2, src=7),  # the college behind it, the swimming pool across the street
        190556245: dict(LOMISI, form='church', h=13.9, floors=1, src=7), 1343882024: dict(LOMISI, form='belfry', h=20.4, floors=1, src=7),
        459007199: dict(form='gldanimall', x=-91.5, y=-1326.1, a=3.1176, z=30.5, h=26.1, floors=4, src=7),  # Gldani Mall: outline of the map data, heights after street photographs (src/solo/gldanimall.js)
-       1073291673: dict(form='stalls', x=-115.7, y=-1297.95, a=0.0, z=31.1, h=2.25, floors=1, src=7), 1073291677: dict(form='stall', x=-111.35, y=-1307.85, a=1.5708, z=31.0, h=2.25, floors=1, src=7),  # market stalls under tarpaulins on the car park
+       190556309: dict(form='eurasia', x=-65.6, y=-1252.9, a=3.14159, z=33.4, h=17.7, floors=4, src=7),  # Eurasia: outline of the map data, heights after three street photographs whose cameras were worked out (src/solo/eurasia.js)
+       1073291673: dict(form='ramp', x=-115.7, y=-1297.95, a=0.0, z=31.45, h=3.3, floors=1, src=7), 1073291677: dict(form='louvre', x=-114.4, y=-1302.1, a=-1.5708, z=31.3, h=2.6, floors=1, src=7),  # way out of the car park under the mall, slatted hut beside it
        1154861741: dict(SPAN, form='dkdramp', h=9.4, floors=1, src=7, name=['დკდ-ბრიჯის პანდუსი', 'DKD-Bridge ramp'])}
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 RING = {1343882037: [(205.4, 1042.2), (220.5, 1060.6), (211.8, 1068.8), (198.8, 1057.9), (160.1, 1056.9), (160.2, 1040.8)]}

@@ -2,8 +2,8 @@
 import { Block, S as BASE } from '../vekua/block.js';
 import { size, tile } from './sheet.js';
 
-/** Surfaces: those of the other buildings and, after them, courses of travertine and square panels */
-export const S = { ...BASE, course: 30, panel: 31 };
+/** Surfaces: those of the other buildings and, after them, courses of travertine, square panels and render without joints */
+export const S = { ...BASE, course: 30, panel: 31, plaster: 32 };
 const minus = (a, b) => a.map((v, i) => v - b[i]), unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export class Solo extends Block {
   /** Axes for everything that follows: a spot, a height and a turn within the axes of the building */

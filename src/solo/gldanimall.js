@@ -1,12 +1,12 @@
 // Gldani Mall between the two avenues: a box of travertine that stands out over two storeys of glass on slanted beams.
-// The wall towards the car park and the one towards Khizanishvili street follow street photographs of June 2024 (heights, openings, windows, posters, beams, canopy).
+// The wall towards the car park and the one towards Khizanishvili street follow street photographs of June 2024 (heights, openings, windows, posters, beams).
 // The blank wall towards the crossing with Akhmeteli street follows a panorama of August 2023 (Mapillary, CC BY-SA 4.0). The other sides stand behind shops and no open photograph shows them:
 // there the same stone, windows and shop fronts are assumed, and the height of the older block on the roof is a guess.
 // Axes: from the north-east corner of the wall towards the car park, x to the right as seen from there, y into the building, height above the pavement at the street corner.
 import { S, Solo } from './tools.js';
 
 export const MALL = { x: -91.5, y: -1326.1, a: 3.1176, z: 30.5 };
-const STONE = '#a3998c', SHADE = '#8f8577', BEAM = '#8f7f6b', DARK = '#1f2226', FRAME = '#26282b', ROOF = '#6c6d6c', CONCRETE = '#a19581', OLD = '#a3927b';
+const STONE = '#a3998c', SHADE = '#8f8577', BEAM = '#8f7f6b', DARK = '#1f2226', FRAME = '#26282b', ROOF = '#6c6d6c', OLD = '#a3927b';
 /** Outline, counter-clockwise from the corner by the car park; 0 to 1 the wall towards the car park, 1 to 2 the one towards the street */
 export const PLAN = [[0, 0], [20.81, 0], [20.94, 27.71], [-8.47, 57.11], [-46.06, 56.01], [-58.09, 44.72], [-29.32, 17], [-25.08, 15.4], [-9.1, 16.69], [2.02, 3.45]];
 const FOOT = 3.2, SOLE = 7.2, SILL = 17.15, HEAD = 19.25, TOP = 20.9, LID = 20.05, IN = 1.8, IW = 2;
@@ -52,8 +52,6 @@ export function gldanimall(ground) {
   k.flat(R, LID, ROOF, S.roof); PLAN.forEach((p, i) => { const j = (i + 1) % PLAN.length, [a, b, c, d] = [p, PLAN[j], R[j], R[i]]; k.quad([...a, TOP], [...b, TOP], [...c, TOP], [...d, TOP], '#4d4b48', S.metal); k.quad([...c, LID], [...d, LID], [...d, TOP], [...c, TOP], SHADE, S.sand); });
   k.block(BLOCK, LID, RIDGE, OLD, S.concrete, '#5f605f', S.roof); BLOCK.forEach((A, i) => { const L = k.wall(A, BLOCK[(i + 1) % BLOCK.length]), n = Math.max(1, Math.floor(L / 3.9)), p = L / n; for (let j = 0; j < n; j++) { const x = (j + 0.5) * p; k.box(x - 0.72, -0.05, 22.6, x + 0.72, 0, 24.5, '#cfcdc6', S.metal, 'l'); k.glaze(x - 0.64, 22.68, x + 0.64, 24.42, -0.06, 1, 1, '#8b9296', S.glass); if ((i * 3 + j) % 2 === 0) { k.box(x + 0.95, -0.42, 23.3, x + 1.85, 0, 23.95, '#d5d6d3', S.metal); k.box(x + 1.1, -0.44, 23.36, x + 1.65, -0.42, 23.88, '#6b6e70', S.slat); } } k.box(-0.15, -0.18, RIDGE - 0.25, L + 0.15, 0.1, RIDGE + 0.1, '#4a4846', S.metal); });
   for (const [x, y, a] of [[-12, 52, 0], [-20, 52.5, 0], [-28, 52, 0], [-44, 45, 0.8], [17.5, 40, 0.8], [18.6, 22, 1.5], [18.4, 14, 1.5], [7, 4.4, 0]]) k.unit(x, y, LID, 3.4, 1.6, 1.7, a, 2);
-  // the concrete canopy over the way down to the garage, with its sign
-  { const b = g(9, -3), Q = [[0.6, 0], [4.2, -2.4], [11.3, -4.6], [14.6, -0.35], [14.6, 0]]; k.at(); k.hull(Q, b + 3.35, b + 5.85, CONCRETE, S.concrete); k.flat(Q, b + 5.85, '#7f786c', S.roof); k.deep(2); k.flat(Q, b + 3.35, '#5e574c', S.concrete); k.deep(); const L = k.wall(Q[2], Q[3]); k.sign('noentry', L * 0.62, b + 3.75, -0.03, '#ffffff', { m: S.picture, d: 0.03 }); k.at(); for (const [x, y] of [[9.6, -3.2], [4.6, -1.7]]) k.box(x - 0.2, y - 0.2, b - 0.6, x + 0.2, y + 0.2, b + 3.4, CONCRETE, S.concrete, 'ud'); }
   return { k };
 }
 const inside = (R, x, y) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if (R[i][1] > y !== R[j][1] > y && x < ((R[j][0] - R[i][0]) * (y - R[i][1])) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };

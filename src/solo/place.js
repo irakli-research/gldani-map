@@ -14,8 +14,8 @@ export const SURFACES = [
 
 /** Where street photographs show no plot walls although the map draws some by rule: boxes [x0, y0, x1, y1] */
 const OPEN = [[-121, -1326, -54, -1285]];
-/** Where furniture would stand inside the buildings of this folder or in their doors */
-const SHUT = [[-114.5, -1356, -90, -1324]], MALLS = [PLAN.map(([u, v]) => [MALL.x + u * Math.cos(MALL.a) - v * Math.sin(MALL.a), MALL.y + u * Math.sin(MALL.a) + v * Math.cos(MALL.a)])];
+/** Where furniture would stand inside the buildings of this folder or in their doors: the mall's north side, Eurasia, the way out of the car park, the hut */
+const SHUT = [[-114.5, -1356, -90, -1324], [-117.6, -1289, -65.2, -1251.9], [-116.6, -1302.2, -93.4, -1295.4], [-114.9, -1308.5, -111, -1301.7]], MALLS = [PLAN.map(([u, v]) => [MALL.x + u * Math.cos(MALL.a) - v * Math.sin(MALL.a), MALL.y + u * Math.sin(MALL.a) + v * Math.cos(MALL.a)])];
 /** Takes away walls and posts that the photographs do not show there */
 export function clear(st) {
   const B = st.bin, on = (L, x, y) => L.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
