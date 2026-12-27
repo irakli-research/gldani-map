@@ -12,7 +12,7 @@ export const lively = (h) => { const P = [[0, 0.1], [2, 0.03], [5, 0.03], [6.5, 
 export class Town {
   /** walks: the network; at: { doors, shops, benches, stops, play }; flow: the cars; cast: { id: { n, walk, old, kid, moves } } */
   constructor(walks, at, flow, cast, { cross = [], signals = [], cars = [], free = () => true, wall = () => false, step = () => false } = {}, rnd = Math.random) {
-    this.W = walks; this.flow = flow; this.cast = cast; this.rnd = rnd; this.list = []; this.id = 0; this.t = 0; this.hour = 12; this.warm = 0.5; this.wet = 0; this.want = 0; this.wish = new Map(); this.c = { x: 0, y: 0, r: 0 }; this.fresh = true; this.crowds = new Map();
+    this.W = walks; this.flow = flow; this.cast = cast; this.rnd = rnd; this.list = []; this.id = 0; this.t = 0; this.hour = 12; this.warm = 0.5; this.wet = 0; this.want = 0; this.wish = new Map(); this.c = { x: 0, y: 0, r: 0 }; this.fresh = true; this.crowds = new Map(); this.posts = []; /* others who stand in the street, to be walked round */
     this.cars = new Map(); for (const [x, y] of cars) { const k = Math.floor(x / 8) * 8192 + Math.floor(y / 8); this.cars.has(k) || this.cars.set(k, []); this.cars.get(k).push([x, y]); }
     // a crossing beside a traffic light goes by the light
     this.light = cross.map(([x, y]) => { let b = -1, d = 9; signals.forEach((s, i) => { const q = Math.hypot(s[0] - x, s[1] - y); if (q < d) { d = q; b = i; } }); return b; });
@@ -81,6 +81,7 @@ export class Town {
   }
   /** The next stretch from a corner */
   next(p) {
+    if (p.route) { const q = p.route.shift(); if (q && this.W.nodes[p.dir > 0 ? p.w.b : p.w.a].ways.includes(q.w)) return q; p.route = null; } // on the way to somewhere
     const n = this.W.nodes[p.dir > 0 ? p.w.b : p.w.a], a = p.w.at(p.dir > 0 ? p.w.len : 0).a + (p.dir > 0 ? 0 : Math.PI), old = this.cast[p.body].old, ways = n.ways.length > 1 ? n.ways.filter((w) => w !== p.w) : n.ways; if (n.ways.length < 2) return { w: p.w, dir: -p.dir };
     const w = this.pick(ways, (w) => { const d = w.a === n.i ? 1 : -1, b = w.at(d > 0 ? 0 : w.len).a + (d > 0 ? 0 : Math.PI), t = Math.abs(wrap(b - a)), base = w.k === CROSS ? 0.55 : w.k === HOP ? 0.09 : Math.max(w.busy, 0.12) ** 0.75; return base * (t < 0.6 ? 2.6 : t < 1.9 ? 1 : 0.18) * (w.len < 9 && w.k !== CROSS ? 0.5 : 1) * (old && w.k === STEPS ? 0.3 : 1) * (w.k === PATH ? 0.6 : 1); }); return { w, dir: w.a === n.i ? 1 : -1 };
   }
@@ -91,7 +92,7 @@ export class Town {
   /** Whoever is in the way: slow down behind, step aside before those who come towards one */
   dodge(p, v, dt) {
     const c = Math.cos(p.a), s = Math.sin(p.a); let side = 0; const near = (o, r = 0.6) => { const dx = o.x - p.x, dy = o.y - p.y, u = dx * c + dy * s, l = dx * s - dy * c; if (u < 0.05 || u > 2.6 || Math.abs(l) > r) return; const same = Math.cos((o.a ?? p.a) - p.a) > 0.3; side += l > 0 || (Math.abs(l) < 0.12 && !same) ? -1 : 1; if (l > -0.02 && !same) side += 0; if (u < 1.1 && same) v = Math.min(v, Math.max((o.v ?? 0) - 0.1, 0.25)); };
-    const a = Math.floor(p.x / 3), b = Math.floor(p.y / 3); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of this.crowds.get((a + i) * 8192 + b + j) || []) if (o !== p && o !== p.mate && o !== p.of && o.of !== p) near(o); if (this.guest) near(this.guest, 0.85);
+    const a = Math.floor(p.x / 3), b = Math.floor(p.y / 3); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of this.crowds.get((a + i) * 8192 + b + j) || []) if (o !== p && o !== p.mate && o !== p.of && o.of !== p) near(o); if (this.guest) near(this.guest, 0.85); for (const o of this.posts) near(o, 0.7);
     p.lat = clamp(p.lat + (side ? Math.sign(side) * 0.75 : -p.lat * 0.25) * dt, -0.75, 0.75); return v;
   }
   /** Plays a movement, passing softly from the last one */
@@ -105,14 +106,15 @@ export class Town {
         if (end < 2.2 && !p.next) p.next = this.next(p); const nx = p.next, hold = nx && nx.w.k >= CROSS && w.k < CROSS && !p.pass && end < 1.0; if (hold && ((p.ask = (p.ask ?? 0) - dt) <= 0)) { p.ask = 0.4; p.pass = this.go(nx.w, p); if (!p.pass && (p.held = (p.held || 0) + 0.4) > (nx.w.k === HOP ? 12 : 45)) { p.next = null; p.held = 0; const o = w; p.dir = -p.dir; p.w = o; } }
         if (hold && !p.pass) { p.v = Math.max(p.v - 3 * dt, 0); const q = nx.w.at(nx.dir > 0 ? 0 : nx.w.len), a = q.a + (nx.dir > 0 ? 0 : Math.PI); p.a = wrap(p.a + clamp(wrap(a - p.a), -2 * dt, 2 * dt)); this.play(p, p.brolly ? 'wait' : p.id % 2 ? 'wait' : 'wait1', 1, dt); continue; }
         v = this.dodge(p, v, dt); if (w.k === STEPS) v *= 0.75; const s = p.s + look * p.dir, over = p.dir > 0 ? s - w.len : -s, o = over > 0 && nx ? this.W.spot(nx.w, nx.dir > 0 ? over : nx.w.len - over, nx.dir, p.lat) : this.W.spot(w, clamp(s, 0, w.len), p.dir, p.lat), d = this.steer(p, o.x, o.y, v, dt); p.s += p.dir * p.v * dt * (d > 1.9 ? 0.25 : d > 1.25 ? 0.75 : d < 0.6 ? 1.35 : 1.02);
-        if (p.dir > 0 ? p.s >= w.len : p.s <= 0) { const q = p.next || this.next(p), rest = p.dir > 0 ? p.s - w.len : -p.s; p.w = q.w; p.dir = q.dir; p.s = q.dir > 0 ? rest : q.w.len - rest; p.next = null; p.pass = false; p.held = 0; p.ask = 0; w = p.w; if (w.doors && r() < 0.16 && !p.mate) p.home = w.doors[Math.floor(r() * w.doors.length)]; else p.home = null; }
+        if (p.dir > 0 ? p.s >= w.len : p.s <= 0) { const q = p.next || this.next(p), rest = p.dir > 0 ? p.s - w.len : -p.s; p.w = q.w; p.dir = q.dir; p.s = q.dir > 0 ? rest : q.w.len - rest; p.next = null; p.pass = false; p.held = 0; p.ask = 0; w = p.w; if (w.doors && r() < 0.16 && !p.mate && !p.route) p.home = w.doors[Math.floor(r() * w.doors.length)]; else p.home = null; }
         if (p.home && Math.abs(p.s - p.home.s) < 0.6) { const h = p.home; p.home = null; p.act = 'go'; p.to = [h]; p.then = null; }
         this.play(p, p.v > 0.12 ? p.gait : 'wait', p.v > 0.12 ? p.v / ((M[p.gait] || M.walk0).speed * p.size) : 1, dt); if ((p.x - c.x) ** 2 + (p.y - c.y) ** 2 > (c.r * 1.18) ** 2) this.drop(p);
       } else if (p.act === 'with') {
         const l = p.of; if (l.gone) { p.gone = true; continue; } const thin = l.w && (l.w.k === STEPS || l.w.k === FOOT || l.w.k === PATH), q = l.a, s = p.side, b = thin ? -0.75 : -0.05, u = thin ? 0.22 * s : 0.62 * s; if (l.act !== 'walk') { p.v = Math.max(p.v - 2 * dt, 0); } const x = l.x + Math.cos(q) * b + Math.sin(q) * u, y = l.y + Math.sin(q) * b - Math.cos(q) * u, dx = x - p.x, dy = y - p.y, ahead = dx * Math.cos(q) + dy * Math.sin(q); this.steer(p, x + Math.cos(q) * 1.3, y + Math.sin(q) * 1.3, l.v < 0.1 && Math.hypot(dx, dy) < 0.35 ? 0 : clamp(l.v + ahead * 1.2, 0, pace * 1.7), dt); const g = M[p.gait] || M.walk0, k = p.v / (g.speed * p.size); this.play(p, p.v > 0.12 ? (k > 1.6 && M.run && C.kid ? 'run' : p.gait) : p.id % 2 ? 'wait' : 'wait1', p.v > 0.12 ? (k > 1.6 && M.run && C.kid ? p.v / (M.run.speed * p.size) : k) : 1, dt);
       } else if (p.act === 'go') {
         const q = p.to[0], d = this.steer(p, q.x, q.y, this.dodge(p, pace * 0.9, dt), dt); this.play(p, p.gait, Math.max(p.v, 0.2) / ((M[p.gait] || M.walk0).speed * p.size), dt); if (d < 0.35 || (p.late = (p.late || 0) + dt) > 40) { p.to.shift(); p.late = 0; if (!p.to.length) { if (p.then) { Object.assign(p, p.then, { act: 'walk', then: null }); } else this.drop(p); } }
-      } else if (p.act === 'play') {
+      } else if (p.act === 'led') p.lead(p, dt); // somebody else says what this one does
+      else if (p.act === 'play') {
         const q = p.place; if (p.pause > 0) { p.pause -= dt; p.v = Math.max(p.v - 5 * dt, 0); this.play(p, p.v > 0.6 ? 'run' : p.id % 2 ? 'wait' : 'wait1', 1, dt); if (p.pause <= 0) { const a = r() * 6.283, R = Math.sqrt(r()) * q.r; p.aim = [q.x + Math.cos(a) * R, q.y + Math.sin(a) * R]; } continue; } const R = M.run || M.walk0, d = this.steer(p, p.aim[0], p.aim[1], R.speed * p.size * (C.kid ? 0.75 : 0.72), dt); this.play(p, 'run', Math.max(p.v, 0.8) / (R.speed * p.size), dt); if (d < 0.7) p.pause = 0.5 + r() * r() * 7;
       } else this.play(p, p.move, 1, dt);
     }

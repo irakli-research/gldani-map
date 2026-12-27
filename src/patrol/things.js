@@ -1,0 +1,16 @@
+// What the men in black hold: a phone, a notebook with a pen, somebody's identity card. All of them are boxes from one mesh.
+import * as THREE from 'three';
+import { HEAD, material, plain, geometry } from '../gfx/common.js';
+
+const CAP = 8, VS = /* glsl */ `in vec3 position, aN; in vec4 iA, iB, iC; out vec3 vP, vN, vO, vM; flat out vec4 vC; void main(){ float t = iB.w, u = cos(t), w = sin(t), c = cos(iA.w), s = sin(iA.w); vec3 p = position*iB.xyz, n = aN; p = vec3(p.x, p.y*u-p.z*w, p.y*w+p.z*u); n = vec3(n.x, n.y*u-n.z*w, n.y*w+n.z*u); vO = position; vM = aN; vP = iA.xyz+vec3(p.x*c-p.y*s, p.x*s+p.y*c, p.z); vN = vec3(n.x*c-n.y*s, n.x*s+n.y*c, n.z); vC = iC; gl_Position = uVP*vec4(vP,1.); }`;
+// iC.a: below 0 paper; from 0 a phone, whose screen faces its owner and whose light flashes at the back
+const FS = /* glsl */ `in vec3 vP, vN, vO, vM; flat in vec4 vC; out vec4 o; void main(){ vec3 n = normalize(vN+1e-5), alb = srgb(vC.rgb), glow = vec3(0.); bool phone = vC.a >= 0.; if (phone) { if (vM.y < -.5 && abs(vO.x) < .46 && abs(vO.z) < .47) glow = mix(vec3(.10,.14,.20), vec3(.30,.34,.38), smoothstep(-.4,.4,vO.z)); if (vM.y > .5) { float d = length((vO.xz-vec2(-.26,.38))*vec2(.075,.155)); glow = vec3(1.,.97,.9)*vC.a*(d < .012 ? 60. : 3.*exp(-d*60.)); } } else if (abs(vM.y) > .5) alb *= .82+.18*step(.35,fract(vO.z*7.));
+  float sun = sunShadow(vP+n*.02,n); vec3 c = shade(alb,n,vP,phone ? .3 : .8,0.,.9,sun)+glow; o = vec4(fog(c,vP),soft_); }`;
+function box() { const P = [], N = [], I = []; for (let k = 0; k < 3; k++) for (const s of [-1, 1]) { const b = P.length / 3, u = (k + 1) % 3, v = (k + 2) % 3; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0], n = [0, 0, 0]; p[k] = s / 2; p[u] = i / 2; p[v] = j / 2; n[k] = s; P.push(...p); N.push(...n); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); } return { P: new Float32Array(P), N: new Float32Array(N), I: new Uint16Array(I) }; }
+
+export class Things {
+  constructor(e) { this.e = e; const f = box(); this.A = ['iA', 'iB', 'iC'].map(() => new Float32Array(CAP * 4)); const [a, b, c] = this.A; this.g = geometry({ position: [f.P, 3], aN: [f.N, 3], iA: [a, 4, false, true], iB: [b, 4, false, true], iC: [c, 4, false, true] }, f.I, null, CAP); for (const k of ['iA', 'iB', 'iC']) this.g.attributes[k].usage = THREE.DynamicDrawUsage; const o = { side: THREE.DoubleSide }; this.mesh = e.add(this.g, material(VS, FS, {}, o), { depth: plain(HEAD + VS, 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }', { ...e.depthUniforms() }, o), maps: [true, false, false], order: 3, cull: false, live: true }); this.n = 0; e.show(this.mesh, false); }
+  /** p: middle; yaw: which way its owner faces; size: wide, deep, high; tilt: leant back; col: r, g, b and the light */
+  put(p, yaw, size, tilt, col) { if (this.n >= CAP) return; const k = this.n++ * 4, [a, b, c] = this.A; a[k] = p[0]; a[k + 1] = p[1]; a[k + 2] = p[2]; a[k + 3] = yaw; b[k] = size[0]; b[k + 1] = size[1]; b[k + 2] = size[2]; b[k + 3] = tilt; c[k] = col[0]; c[k + 1] = col[1]; c[k + 2] = col[2]; c[k + 3] = col[3]; }
+  send() { const n = this.n; this.n = 0; this.g.instanceCount = n; if (n) for (const k of ['iA', 'iB', 'iC']) { const a = this.g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; } this.e.show(this.mesh, n > 0); }
+}

@@ -148,9 +148,18 @@ class Person:
         else:
             a = crop(tex, box, w, h, 'RGBA') if alpha else np.dstack([crop(tex, box, w, h, 'RGB'), np.full((h, w), 255.)])
             if tint: a[..., :3] = tint(a[..., :3])
+            if kind == SKIN and self.s.get('beard'): a[..., :3] = self.shaved(a[..., :3], swap(Y), loc, L, w, h, *self.s['beard'])
             if alpha: m = a[..., 3:] / 255; f = lambda q: np.stack([np.asarray(Image.fromarray(np.clip(q[..., i], 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(float) for i in range(q.shape[-1])], -1); n, dn = f(a[..., :3] * m), f(m * 255) / 255; a[..., :3] = a[..., :3] * m + np.where(dn > .02, n / np.maximum(dn, .02), 60) * (1 - m)
         if kind == HAIR and not o.get('brow'): l = a[..., :3] @ [.3, .59, .11]; m = a[..., 3] > 128; l = np.clip(l / (np.median(l[m]) + 3), 0, 2) * 100; a[..., :3] = l[..., None]
         self.add(Y, np.clip(loc, 0, .9999) + [self.A.put(a), 0], W, L, kind); return Y
+
+    def shaved(self, c, P, loc, L, w, h, stubble, lip=0.):
+        """The shadow of a beard of two or three days on the skin's picture, and a moustache (lip)"""
+        F = [t for f, q in L if P[list(f), 2].min() > self.j('neck01')[2] for t in ([(f[0], q[0]), (f[1], q[1]), (f[2], q[2])], *([[(f[0], q[0]), (f[2], q[2]), (f[3], q[3])]] if len(f) == 4 else []))]; at_ = [e for t in F for e in t]; v, m = raster(loc[[b for _, b in at_]], np.arange(len(at_)).reshape(-1, 3), P[[a for a, _ in at_]], w, h)
+        if not m.any(): return c
+        z = self.eye[2] - v[..., 2]; d = v - self.skull; a = np.abs(np.degrees(np.arctan2(d[..., 0], d[..., 1]))); f = noise(v, 260, 3); x = np.abs(v[..., 0]); top = np.interp(a, [0, 14, 34, 62, 78, 92], [.047, .049, .074, .060, .030, .000]); mouth = ((x / .029) ** 2 + ((z - .0735) / .0085) ** 2) < 1
+        k = step(top - .003, top + .010, z) * step(.165, .118, z) * step(100, 86, a) * stubble * (.62 + .76 * f) * ~mouth; k = np.maximum(k, lip * step(.0475, .0515, z - x * .10) * step(.0665, .0625, z - x * .16) * step(.036, .029, x) * (a < 60) * (.8 + .4 * f)); k = np.clip(k * m, 0, .92)[..., None]
+        return c * (1 - k) + np.array([44, 38, 36]) * k
 
     def skirt(self, W, P):
         z, x = P[:, 2], P[:, 0]; zh, zk = self.j('upperleg01.L')[2], self.j('lowerleg01.L')[2]; a = step(zh + .10, zh - .16, z) * .82; low = step(zk + .16, zk - .22, z) * .5; r = step(-.13, .13, x); O = np.zeros_like(W); O[:, at['root']] = 1 - a
@@ -171,6 +180,7 @@ class Person:
             if push: P = swap(Y); k = push(P, W, self) if callable(push) else push; Y = Y + normals(Y) * np.reshape(k, (-1, 1) if np.ndim(k) else ())
             if keep: P = swap(Y); L = [f for f in L if keep(P[f[0]], np.array([[T[t][0], 1 - T[t][1]] for t in f[1]]), self)]
             if form: P = swap(Y); Q = form(P.copy(), self); far = np.linalg.norm(Q - P, axis=1) > .02; W[far] = self.M[self.skin_v][cKDTree(self.P[self.skin_v]).query(Q[far], 4)[1]].mean(1) if far.any() else 0; Y = swap(Q)
+            if q.pop('hips', False): k = step(self.j('root')[2] + .10, self.j('root')[2] - .02, swap(Y)[:, 2])[:, None] * (W[:, [at[f'{n}.{s}'] for n in ('lowerarm01', 'wrist') for s in 'LR']].sum(1) < .3)[:, None]; O = np.zeros_like(W); O[:, at['root']] = 1; W = W * (1 - k) + O * k      # a hem that hangs from the belly and does not go with the legs
             if q.pop('skirt', False): P = swap(Y); z, hem = self.P[:, 2], P[:, 2].min(); W = self.skirt(W, P); self.hide |= set(np.flatnonzero((z > hem + .09) & (z < self.j('root')[2] + .04) & (self.M[:, [at[f'{n}.{s}'] for n in ('clavicle', 'upperarm01', 'lowerarm01', 'wrist') for s in 'LR']].sum(1) < .02)))
             self.under(swap(Y), L)
             if q.pop('flat', False): Y, T, W, L = self.two(Y, W, L)
@@ -434,8 +444,32 @@ TEENS_WARM = {
 }
 
 
+# ---- the men in black at the corner of Vekua and Jabidze streets (src/patrol): middle-aged, with big bellies, in black whatever the weather
+SHIRT = A_('shirts02/clothes/elvs_male_shirt_untucked_bd1')
+paunch = lambda k, young=.45, more=(): shape('male', young=young, old=1 - young, fat=.8, more=[('stomach/stomach-pregnant-incr', k), ('stomach/stomach-tone-decr', .8), ('neck/neck-double-incr', .7), ('head/head-fat-incr', .6), *more])
+MEN = [
+    dict(sex='male', tall=1.79, skin=skin('middleage', 'male'), shape=paunch(.62, more=[('nose/nose-hump-incr', .8), ('chin/chin-width-incr', .5)]), hair=[hair('short04'), brows('eyebrow012')], beard=(.42, .85)),
+    dict(sex='male', tall=1.72, skin=skin('middleage', 'male'), shape=paunch(.80, .38, [('nose/nose-hump-incr', .5), ('head/head-round', .7)]), hair=[brows('eyebrow010')], beard=(.46,)),
+    dict(sex='male', tall=1.76, skin=skin('middleage', 'male'), shape=paunch(.52, .55, [('nose/nose-hump-incr', 1.), ('head/head-square', .5)]), hair=[hair('short02'), brows('eyebrow006')], beard=(.50,)),
+]
+def longer(P, me):
+    """The hem of a shirt that is worn over the trousers, drawn down by a hand's width"""
+    a, body_ = me.j('root')[2] + .06, np.abs(P[:, 0]) < .27; lo = P[body_, 2].min(); t = np.clip((a - P[:, 2]) / (a - lo), 0, 1) * body_; c = np.median(P[body_ & (P[:, 2] < a), 1]); P[:, 2] -= t * .09; P[:, 0] *= 1 + .05 * t; P[:, 1] = c + (P[:, 1] - c) * (1 + .05 * t); return P
+inky = lambda c: (c @ [.3, .59, .11])[..., None] * [.24, .24, .26] + 6                          # shoes of any colour, black
+def hung(P, me):
+    """A hood that hangs close to the neck instead of standing out over the shoulders"""
+    k = step(me.j('neck01')[2] - .05, me.j('neck01')[2] + .02, P[:, 2]) * (np.abs(P[:, 0]) < .24); P[:, 0] *= 1 - .30 * k; P[:, 2] -= .012 * k; return P
+long_shirt = lambda **k: (SHIRT + '/elvs_male_shirt_untucked_bd1.mhclo', dict(kind=TOP, size=(460, 460), tex=SHIRT + '/shirttietex1.png', push=.006, form=longer, hips=True) | k)
+men = lambda n, wear, **k: {f'{n}{i + 1}': dict(m, wear=[wools, *wear(i), shoes('shoes01' if i != 1 else 'shoes04', tint=inky)], **{q: v(i) if callable(v) else v for q, v in k.items()}) for i, m in enumerate(MEN)}
+MEN_HOT = men('h', lambda i: [top(POLO, push=.008)], bare=True)
+MEN_MILD = men('m', lambda i: [long_shirt()])
+MEN_COOL = men('j', lambda i: [(TEE, dict(kind=TOP, size=(120, 120), made=plain, push=.002, keep=lambda P, t, me: np.abs(P[:, 0]).max() < .13 and P[:, 2].min() > me.j('spine01')[2] - .02)), hooded(.006, made=plain, soft=1, form=hung)])
+MEN_COLD = men('p', lambda i: [puffer(.020)], brim=CAP_, gear=lambda i: [('cap', {})] if i == 0 else [('beanie', {})])
+for i in '13': MEN_COLD[f'p{i}']['hair'] = [(p, dict(q, under=True) if '/hair/' in p else q) for p, q in MEN_COLD[f'p{i}']['hair']]
+
+
 def main():
-    for name, who in (('cold', COLD), ('warm', WARM), ('teens-cold', TEENS_COLD), ('teens-warm', TEENS_WARM)):
+    for name, who in (('cold', COLD), ('warm', WARM), ('teens-cold', TEENS_COLD), ('teens-warm', TEENS_WARM), ('men-hot', MEN_HOT), ('men-mild', MEN_MILD), ('men-cool', MEN_COOL), ('men-cold', MEN_COLD)):
         items = []
         for id, s in who.items():
             if ONLY and id not in ONLY: continue

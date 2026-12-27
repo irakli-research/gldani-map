@@ -53,6 +53,7 @@ class Cloth:
             if p[0] == 'verts': sec = 'v'; continue
             if p[0] == 'delete_verts': sec = 'd'; continue
             if p[0] in ('x_scale', 'y_scale', 'z_scale'): self.scale[p[0][0]] = (int(p[1]), int(p[2]), float(p[3])); continue
+            if p[0] in ('l_shear_x', 'l_shear_y', 'l_shear_z'): self.scale[p[0][-1]] = (int(p[1]), int(p[2]), abs(float(p[3]) - float(p[4]))); continue      # the same, written as the two places
             if p[0] == 'obj_file': self.obj = os.path.join(d, p[1]); continue
             if p[0] == 'material': self.mat = os.path.join(d, p[1]); continue
             if sec == 'v' and p[0].lstrip('-').isdigit():
