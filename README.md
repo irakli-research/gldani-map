@@ -15,7 +15,7 @@ A living 3D map of Gldani, Tbilisi, close enough to reality to walk through: Sov
 | Construction | Year slider from 1968: blocks rise in the year they were built, planned ones stand see-through |
 | Analysis | Colours blocks by floors, year, series, use and distance to a stop, shop or park; greenness and surface heat from satellites; contours; a true section through terrain and buildings |
 
-Drag to move, scroll to zoom, right-drag or two fingers to turn and tilt; the walking button puts you on the street (arrow keys or W A S D). The address bar always holds a link to the current view.
+Drag to move, scroll to zoom, right-drag or two fingers to turn and tilt; the walking button puts you on the street (arrow keys or W A S D; keys count by their place on the keyboard, so they work with a Georgian layout too). The address bar always holds a link to the current view.
 
 ## Run and publish
 

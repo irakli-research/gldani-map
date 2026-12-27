@@ -8,13 +8,24 @@ export const LIMIT = { near: 3, far: 5400, low: 3, top: 89 }, FOV = { map: 38, w
 const D = Math.PI / 180, EYE = 1.68, KEYS = ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd', 'q', 'e', '+', '=', '-', 'shift'], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2), wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
+/** A key by its place on the keyboard and not by the letter it writes: with a Georgian layout W A S D write წ ა ს დ, and they have to drive all the same */
+export const keyOf = ({ code = '', key = '' }) => (/^Arrow/.test(key) ? key.toLowerCase() : /^Key[A-Z]$/.test(code) ? code[3].toLowerCase() : /^(Digit|Numpad)\d$/.test(code) ? code.at(-1) : key.toLowerCase());
+
 export class Rig {
   constructor(el, world, cb = {}) {
     Object.assign(this, { el, w: world, cb }); this.p = new Map(); this.v = null; this.keys = new Set(); this.walk = null; this.follow = null; this.moved = 0; const at = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     el.addEventListener('pointerdown', (e) => this.down(e, at(e))); el.addEventListener('pointermove', (e) => this.move(e, at(e))); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, (e) => this.up(e, n === 'pointercancel')); el.addEventListener('pointerleave', () => cb.hover?.(null));
     el.addEventListener('wheel', (e) => { e.preventDefault(); const d = clamp(e.deltaMode ? e.deltaY * 18 : e.deltaY, -240, 240); if (this.walk?.bike) { this.gearing = (this.gearing || 0) - d; if (Math.abs(this.gearing) > 110) { this.gear(Math.sign(this.gearing)); this.gearing = 0; } return; } if (this.walk) return this.step(-d * 0.02, 0); this.stop(); this.wheel = { k: (this.wheel?.k || 0) + d * (e.ctrlKey ? 0.0085 : 0.0019), at: at(e) }; }, { passive: false });
     el.addEventListener('contextmenu', (e) => e.preventDefault()); el.addEventListener('dblclick', (e) => { if (this.walk) return; const h = this.w.pick(...at(e)); if (h) this.to({ x: h.x, y: h.y, dist: Math.max(this.view.dist * 0.42, 40) }, 650); });
-    el.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(), r = this.walk?.bike; if (r && !e.metaKey && !e.ctrlKey && !e.altKey) { if (k === 'q' || k === 'e') { if (!e.repeat) this.gear(k === 'e' ? 1 : -1); return e.preventDefault(); } if (k >= '1' && k <= String(SPEEDS.length) && k.length === 1) { this.gear(0, +k); return; } if (k === 'b') { if (!e.repeat) r.bell(); return; } if (k === ' ') { this.keys.add(k); return e.preventDefault(); } } if (KEYS.includes(k) && !e.metaKey && !e.ctrlKey && !e.altKey) { this.keys.add(k); if (k !== 'shift') { this.fly = null; e.preventDefault(); } } }); el.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase())); el.addEventListener('blur', () => this.keys.clear());
+    // on foot and on the bicycle the keys count wherever the focus is, except in a field one writes in or a dialog; on the map only while the map has it
+    const page = el.ownerDocument?.defaultView ?? el, busy = (q) => !!(q?.closest?.('input, textarea, select, dialog') || el.ownerDocument?.querySelector?.('dialog[open]')), back = () => el.focus({ preventScroll: true });
+    page.addEventListener('keydown', (e) => {
+      const q = e.target ?? el, k = keyOf(e), r = this.walk?.bike, own = q === el; if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || (!own && (!this.walk || busy(q)))) return;
+      if (r) { if (k === 'q' || k === 'e') { if (!e.repeat) this.gear(k === 'e' ? 1 : -1); return e.preventDefault(); } if (k >= '1' && k <= String(SPEEDS.length) && k.length === 1) return this.gear(0, +k); if (k === 'b') { if (!e.repeat) r.bell(); return; } if (k === ' ' && (own || !q.closest?.('button, a, summary'))) { this.keys.add(k); return e.preventDefault(); } }
+      if (KEYS.includes(k)) { this.keys.add(k); if (k !== 'shift') { this.fly = null; e.preventDefault(); if (!own) back(); } }
+    });
+    page.addEventListener('keyup', (e) => this.keys.delete(keyOf(e))); page.addEventListener('blur', () => this.keys.clear());
+    page.addEventListener('click', (e) => { const a = el.ownerDocument?.activeElement; if (this.walk && e.detail && a && a !== el && !busy(a)) back(); }); // a button pressed with the mouse gives the keys back, so that the space bar brakes and does not press it again
   }
   get view() { return this.w.view; }
   get busy() { return !!(this.fly || this.v || this.p.size || this.wheel || this.keys.size || this.follow || this.vw); }
