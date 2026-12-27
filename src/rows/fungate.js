@@ -4,23 +4,14 @@
 import { TURN, YELLOW, ball } from './funbits.js';
 import { BARS, GATE, GREEN, RIDE, atGate } from './funplace.js';
 import { S } from './kit.js';
+import { drawn, rubble, stone as laid } from './stones.js';
 import { two } from './upper.js';
 
 const ROOF = '#64534f', FASCIA = '#4f3a3c', ROSE = '#eac0ae', PINK = '#f2d6cd', PLANK = ['#6b4a35', '#624330', '#73503a', '#5c402e'], POST = '#a9673f', STEP = '#6f9a6c', DARK = '#2b2826';
 const [W, B] = [1.92, -4.5]; // half the width of the tower, the street wall of the house
-/** Flat stones of many shapes laid without order, cream and grey, with narrow joints, 9.2 by 4.2 m */
-const [RW, RH] = [9.2, 4.2]; function rubble(c, w, h) {
-  let s = 4711; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, A = 0.36, C = 0.27, nx = Math.ceil(RW / A) + 2, ny = Math.ceil(RH / C) + 2, G = Array.from({ length: ny }, (_, j) => Array.from({ length: nx }, (_, i) => [(i - 0.5 + (j % 2) * 0.5 + 0.86 * (r() - 0.5)) * A, (j - 0.5 + 0.86 * (r() - 0.5)) * C]));
-  c.fillStyle = '#978d79'; c.fillRect(-2, -2, w + 4, h + 4); const tone = ['#d3c8ae', '#cabd9f', '#c4bca9', '#b9b4a4', '#d8ccae', '#bfb294', '#c9c3b4', '#aeaa9b', '#cdb994', '#c6bfae'];
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [x, y] = G[j][i]; let P = [[x - 1, y - 1], [x + 1, y - 1], [x + 1, y + 1], [x - 1, y + 1]];
-    for (let b = -2; b < 3; b++) for (let a = -2; a < 3; a++) { const q = G[j + b]?.[i + a]; if (!q || (!a && !b)) continue; const dx = q[0] - x, dy = q[1] - y, l = Math.hypot(dx, dy), m = l / 2 - 0.009, f = ([u, v]) => ((u - x) * dx + (v - y) * dy) / l - m, N = []; P.forEach((p, e) => { const t = P[(e + 1) % P.length], d0 = f(p), d1 = f(t); if (d0 <= 0) N.push(p); if (d0 * d1 < 0) { const g = d0 / (d0 - d1); N.push([p[0] + (t[0] - p[0]) * g, p[1] + (t[1] - p[1]) * g]); } }); P = N; }
-    if (P.length < 3) continue; const at = P.map(([u, v]) => [(u / RW) * w, (v / RH) * h]); c.fillStyle = tone[Math.floor(r() * tone.length)]; c.beginPath(); at.forEach((p) => c.lineTo(...p)); c.closePath(); c.fill(); c.strokeStyle = 'rgba(90,80,62,.28)'; c.lineWidth = 1.2; c.stroke(); for (let e = 0; e < 5; e++) { const [p, q] = [at[Math.floor(r() * at.length)], [(x / RW) * w, (y / RH) * h]], t = 0.25 + 0.5 * r(); c.fillStyle = r() < 0.5 ? 'rgba(255,248,226,.16)' : 'rgba(84,76,60,.13)'; c.beginPath(); c.ellipse(q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t, 7 + 9 * r(), 3 + 4 * r(), r() * 3, 0, 7); c.fill(); } }
-}
-/** Wall of that stone in the plane y between x0 and x1, from z0 up to z1 at the left and z2 at the right end. from: corner of the drawing [m, m]; up: the drawing stands upright, its long side along the height */
-function stone(k, x0, z0, x1, z1, y, { z2 = z1, from = [0, 0], up = false, flip = false } = {}) {
-  const o = k.page.room('rough stone', 1012, 462, rubble), [u0, v0] = o[0], [u1, v1] = o[2], uv = (x, z) => { let [a, b] = up ? [z - z0, x - x0] : [x - x0, z - z0]; a = Math.min((a + from[0]) / RW, 1); b = Math.min((b + from[1]) / RH, 1); if (flip) b = 1 - b; return [u0 + (u1 - u0) * a, v0 + (v1 - v0) * b]; };
-  return k.quad([x0, y, z0], [x1, y, z0], [x1, y, z2], [x0, y, z1], '#ffffff', S.picture, [uv(x0, z0), uv(x1, z0), uv(x1, z2), uv(x0, z1)]);
-}
+/** Cream and grey stones with narrow joints */
+const ROUGH = drawn('rough stone', 110, rubble, { W: 9.2, H: 4.2, a: 0.36, b: 0.27, joint: '#978d79', line: 'rgba(90,80,62,.28)', tone: ['#d3c8ae', '#cabd9f', '#c4bca9', '#b9b4a4', '#d8ccae', '#bfb294', '#c9c3b4', '#aeaa9b', '#cdb994', '#c6bfae'] });
+const stone = (k, ...a) => laid(k, ROUGH, ...a);
 
 export function gate(k, P, g) {
   const o = [...k.o], z = g(GATE[0], GATE[1]); k.at0(o, ...P(GATE[0], GATE[1]), GATE[2]); const b = [...k.o], put = (x, y, a) => k.at0(b, x, y, a), at = (x, y) => g(...atGate(x, y));

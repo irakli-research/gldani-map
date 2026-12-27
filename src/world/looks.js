@@ -135,7 +135,7 @@ export const LOOKS = {
   1343585565: { s: 'garage', c: '#b5aa96', end: 'x0' },
   1343585558: { s: 'modern', c: '#e4e4e1', a: '#4b4d52', b: '#9c594c', long: 'b0 w0 l1 w0 w0', end: 'x0', rows: [[-3, -1, 2, '+x'], [-3, -1, 2, '-x']], crown: 2, bal: ['#e0dfdb', 0.5], top: 'plain' }, // no. 119
   184269584: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26b
-  184269599: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26g
+  184269599: { s: 'mono', c: '#dadbdc', a: '#a4584d', b: '#a7b089', d: '#d3c8b4', long: 'w0', end: 'w0', '#0': 'W4', '#1': 'W4', '#2': 'W4', '#4': 'W4', '#5': 'W4', '#6': 'W4', '#13': 'W4', '#14': 'W4', '#15': 'W4', '#16': 'W4', '#18': 'W4', '#19': 'W4', '#21': 'W4', '#22': 'W4', '#23': 'W4', '#25': 'W4', '#26': 'W4', '#27': 'W4', '#34': 'W4', '#35': 'W4', '#36': 'W4', '#38': 'W4', '#39': 'W4', '#40': 'W4', '#7': 'w3', '#28': 'w3', '#9': 'w2', '#30': 'w2', '#11': 'l2', '#32': 'l2', '#12': 'w0 x0', '#33': 'w0 x0', bal: ['#a7b089', 1], fr: 'white', top: 'plain' }, // no. 26g: round columns of balconies with red bands
   184910613: { s: 'castle', c: '#e6ddd0', bal: ['#2f5290', 0.88], '#1': '=b0 s0 s0 b0 s0 s0 b0 s0 s0 b0', '#3': 'x0', '#4': 's0', '#6': 'b0', '#15': 'x0', end: 'x0 s0 x0' }, // no. 2
   184910614: { s: 'castle', c: '#d0d0a2', bal: ['#e2e0d8', 0.85], '#5': '=b0 b0 s0 s0 x0', '#6': 's0 b0', '#8': '=w0 b0 s0 w0 b0 s0 w0 b0 s0 w0' }, // no. 1
   184910615: { s: 'castle', c: '#c6b09c', bal: ['#b7a294', 0.5] }, // no. 4
@@ -197,6 +197,9 @@ export const LOOKS = {
   878896617: { s: 'modern', c: '#b07564', a: '#e2dfd8', '+x': 'b0 w0 w0 b0 w1 w1', long: 'b0 w0 w0', end: 'w1 b0 w0', bal: ['#4b4a4c', -0.95], fr: 'white', top: 'plain' }, // no. 2
   878896616: { s: 'modern', c: '#dfddd7', a: '#b07564', long: 'w0 b0 w1 b0 w0 w0', end: 'w0 b0 w0', bal: ['#8c98a2', 0.9], fr: 'white', top: 'plain' }, // no. 2a
   1293354823: { s: 'mono', c: '#b3a596', long: 'w0 b0 w0 w0', end: 'w0 b0', bal: ['#cbc0b0', 0.6], rows: [[-1, -1, 1]], a: '#5d564f', fr: 'dark' }, // no. 108
+  // Round the church of the Holy Archangels, after a photograph on the page of its parish (looked at only)
+  1293354822: { s: 'shop', c: '#bdb6aa', a: '#583a36', r: '#d3d6d8', bay: 3.6, '#0': '=x1 r0 r0 r0 x1 r0 r0 x1 r0 x1 x0', long: 'x0 W0', end: 'x0', rows: [[0, 0, '=x1 h0 h0 h0 x1 h0 h0 x1 h0 x1 h0', '+x']], roof: 'flat', fr: 'dark', top: 'plain' },
+  403834051: { s: 'plaster', c: '#a7a6b1', a: '#d5c5a3', r: '#8b9093', '-y': 'W0', '#5': 'x1', long: 'W0', end: 'x0 w0', roof: 'flat', shops: false, fr: 'white', top: 'plain' },
   1293354820: { s: 'modern', c: '#6c737a', a: '#8a6459', long: 'w0 b1 w1 w0', end: 'w0 b1', bal: ['#8a6459', 0.5], fr: 'dark', top: 'plain' },
   1213609611: { s: 'plaster', c: '#c3c5c1', '-y': '=w0 b0', '+x': 'w0 x0', long: 'w0', end: 'w0', bal: ['#bdbbb2', -0.8], fr: 'white', shops: false, top: 'plain' },
   1071336224: { s: 'modern', c: '#dddcd8', a: '#9a9c9e', long: 'w0 b0 b0 w0', end: 'b0 w0', bal: ['#4c4f53', -0.95], crown: 1, fr: 'dark', top: 'plain' },
