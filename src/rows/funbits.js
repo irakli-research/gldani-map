@@ -25,9 +25,9 @@ export const round = (k, u, v, n, f, from = 0) => { const o = [...k.o]; for (let
 export function hoops(k, P, g, L, h, col, { n = 2, step = 2, r = 0.028, lift = 0 } = {}) {
   let rest = 0; for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), c = Math.max(1, Math.round(d / step)), A = [...P(...a), g(...a) + lift], B = [...P(...b), g(...b) + lift]; for (let j = rest; j <= c; j++) { const q = A.map((v, e) => v + ((B[e] - v) * j) / c); k.pole(q[0], q[1], q[2] - 0.12, q[2] + h, r, r, 3, col, S.metal); } rest = 1; for (let j = 0; j <= n; j++) { const z = h * (1 - (j * 0.8) / Math.max(n, 1)); k.tube([[A[0], A[1], A[2] + z], [B[0], B[1], B[2] + z]], j ? r * 0.7 : r, 3, col, S.metal); } }
 }
-/** Street lamp on a tall pole with two bent arms */
-export function twin(k, u, v, z, h, a) {
-  k.pole(u, v, z - 0.2, z + h - 1.2, 0.11, 0.07, 7, '#c9cac8', S.metal); const c = Math.cos(a), s = Math.sin(a); for (const e of [-1, 1]) { const at = (d, y) => [u + c * d * e, v + s * d * e, z + y]; k.tube([at(0, h - 1.25), at(0.35, h - 0.5), at(1, h - 0.12), at(1.7, h - 0.04)], 0.045, 5, '#c9cac8', S.metal); const o = [...k.o]; k.at0(o, ...at(1.95, 0).slice(0, 2), a); k.box(-0.36, -0.13, z + h - 0.1, 0.36, 0.13, z + h + 0.03, '#a9abab', S.metal, 'd'); k.quad([-0.3, 0.1, z + h - 0.11], [0.3, 0.1, z + h - 0.11], [0.3, -0.1, z + h - 0.11], [-0.3, -0.1, z + h - 0.11], '#f2efe6', S.lamp); k.o = o; }
+/** Street lamp on a tall pole with two bent arms that reach r metres to each side */
+export function twin(k, u, v, z, h, a, r = 1.7) {
+  k.pole(u, v, z - 0.2, z + h - 1.2, 0.11, 0.07, 7, '#c9cac8', S.metal); const c = Math.cos(a), s = Math.sin(a); for (const e of [-1, 1]) { const at = (d, y) => [u + c * d * e, v + s * d * e, z + y]; k.tube([at(0, h - 1.25), at(r * 0.2, h - 0.5), at(r * 0.59, h - 0.12), at(r, h - 0.04)], 0.045, 5, '#c9cac8', S.metal); const o = [...k.o]; k.at0(o, ...at(r + 0.25, 0).slice(0, 2), a); k.box(-0.36, -0.13, z + h - 0.1, 0.36, 0.13, z + h + 0.03, '#a9abab', S.metal, 'd'); k.quad([-0.3, 0.1, z + h - 0.11], [0.3, 0.1, z + h - 0.11], [0.3, -0.1, z + h - 0.11], [-0.3, -0.1, z + h - 0.11], '#f2efe6', S.lamp); k.o = o; }
 }
 /** Booth of who sells the rides: yellow lattice below, four posts, a sloping blue roof with a hanging edge */
 export function booth(k, u, v, z, a, w = 1.7, col = YELLOW) {

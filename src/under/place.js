@@ -1,6 +1,7 @@
 // The underground passage at the corner of Gobronidze Street: where its opening lies, how deep one stands in it, and where one can go down there.
 // The course of the passage and its stairs come from OpenStreetMap; the outline of the opening was read by eye from satellite pictures of several years, the railing from
 // street photographs. The number of steps, the depth, the entrance at the bottom and everything inside are assumed.
+import { drawn } from '../rows/funplace.js';
 
 /** The opening has axes of its own: u along its upper edge, which runs like the fronts of the shops, t down the stairs; MID is a point on the line t = 0 */
 export const MID = [7, -1362.85], ALONG = [0.65, -0.76], DOWN = [-0.76, -0.65];
@@ -45,7 +46,7 @@ export const WEST = [[-2.72, -1363.5], [-2.72, -1355.5]];
 /** Runs of railing on their concrete edge: along the three walls, and along the corner */
 export const RAILS = (() => { const r = wider(0.16); return [[r[1], r[2], r[3], r[4], r[0]], [r[4], ...WEST]]; })();
 /** The railing along the kerb at this corner, in the map data a plain fence, is of the same make */
-export const FENCE = [[1.8, -1378.7], [-2.1, -1376.9], [-6.9, -1372.9], [-9.8, -1366.9], [-9.8, -1320.9], [-7.5, -1317.6]], ours = (p) => p.length === FENCE.length && p.every((q, i) => Math.hypot(q[0] - FENCE[i][0], q[1] - FENCE[i][1]) < 0.3);
+export const FENCE = [[1.8, -1378.7], [-2.1, -1376.9], [-6.9, -1372.9], [-9.8, -1366.9], [-9.8, -1320.9], [-7.5, -1317.6]], ours = (p) => drawn(p) || (p.length === FENCE.length && p.every((q, i) => Math.hypot(q[0] - FENCE[i][0], q[1] - FENCE[i][1]) < 0.3));
 const BARS = RAILS.flatMap((r) => r.slice(1).map((b, i) => [...r[i], ...b])), near = ([ax, ay, bx, by], x, y) => { const dx = bx - ax, dy = by - ay, k = Math.min(Math.max(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0), 1); return Math.hypot(x - ax - dx * k, y - ay - dy * k); };
 const side = (ax, ay, bx, by, x, y) => (bx - ax) * (y - ay) - (by - ay) * (x - ax), cut = ([a, b, c, d], x0, y0, x1, y1) => side(a, b, c, d, x0, y0) * side(a, b, c, d, x1, y1) < 0 && side(x0, y0, x1, y1, a, b) * side(x0, y0, x1, y1, c, d) < 0;
 /** The switch cabinet beside the wall: middle, half sizes */

@@ -30,7 +30,7 @@ const BAY = [3.4, 2.6, 3.1, 2.75, 3.2, 3.1, 3.3, 3.1, 4, 4.4, 3.4, 3, 9, 3.4, 4.
  */
 export function planWall(b, st, w, F) {
   const L = w.L, id = b.id, r = (k) => hash(id * 131 + w.i * 977 + k), look = LOOKS[b.osm], tiny = L < 2.2, nb = Math.max(1, Math.round(L / (look?.bay || BAY[st]))), n = Math.max(F, 1), cells = new Uint8Array(nb * n * 4), balc = [], col = new Uint8Array(nb), bw = L / nb;
-  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || (w.long < 0.45 && !(L > 1.3 * w.deep)), seen = look && (look[facing(w.n || [0, 1])] ?? (end ? look.end : look.long)); if (tiny) return { nb: 1, cells: cells.slice(0, n * 4), balc };
+  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || (w.long < 0.45 && !(L > 1.3 * w.deep)), seen = look && (look['#' + w.i] ?? look[facing(w.n || [0, 1])] ?? (end ? look.end : look.long)); if (tiny) return { nb: 1, cells: cells.slice(0, n * 4), balc };
   if (slab) {
     const doors = w.doors.map((d) => Math.min(nb - 1, Math.floor(d / bw))), sect = Math.max(4, Math.round(15.6 / bw)), stairs = new Set(doors); let front = doors.length > 0;
     if (!front && !end && st === S.lattice) { const m = Math.max(1, Math.round(L / 15.6)); for (let k = 0; k < m; k++) stairs.add(Math.floor(((k + 0.5) / m) * nb)); }

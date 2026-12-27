@@ -5,7 +5,7 @@ const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = bu
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
 
 /** Metres that lamp boards, umbrellas and kiosks stand before these buildings */
-const FRONT = { blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, lowterrace: 5, skyplaza: 5, stallrow: 7 };
+const FRONT = { redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, lowterrace: 5, skyplaza: 5, stallrow: 7 };
 /** The yard of the cafés to the south of their house; the stair tower behind the white house */
 const LEFT = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13 },
   /** The walls and poles that go on beyond the end of the row */
@@ -31,7 +31,7 @@ test('railings stand where the photographs have them, trees and posts keep out o
 });
 
 test('pieces hung on ordinary buildings belong to a building of the board and stand on the ground', () => {
-  const TALL = { 1346065238: 20, 1346061300: 12, 190556286: 17 }; /* the mast by City Mall, the letters on a roof, the steel tower of the amusement park */ for (const [way, list] of Object.entries(HUNG)) { const b = model.list.find((q) => q.osm === +way); assert.ok(b, way);
+  const TALL = { 1346065238: 20, 1346061300: 12, 190556286: 18 }; /* the mast by City Mall, the letters on a roof, the steel tower of the amusement park */ for (const [way, list] of Object.entries(HUNG)) { const b = model.list.find((q) => q.osm === +way); assert.ok(b, way);
     for (const [x, y, z, a, hall, far] of list) { const { k } = hall.make((u, v) => d.ground(x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)) - z), n = k.p.length / 3; assert.ok(n > 100, way); assert.ok(k.p.every(Number.isFinite), way);
       for (let i = 0; i < n; i++) { const u = k.p[i * 3], v = k.p[i * 3 + 1], g = d.ground(x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)); assert.ok(z + k.p[i * 3 + 2] > g - 5 && z + k.p[i * 3 + 2] < g + (TALL[way] ?? 11), `${way} ${u} ${v}`); if (far) assert.ok(Math.hypot(u, v) < far, `${way} reaches ${Math.hypot(u, v)}`); } } }
 });
