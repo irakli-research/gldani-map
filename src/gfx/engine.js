@@ -31,9 +31,11 @@ export class Engine {
   }
   /** Adds a drawable; `depth` is its material for the shadow maps, `maps` which of the three it is drawn in, live: it moves by itself */
   add(geo, mat, { depth, maps = [true, true, true], order = 0, cull = true, live = false } = {}) {
-    const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; s.userData.live = live; this.sh.scene.add(s); m.userData.shadow = s; } return m;
+    const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.renderOrder = order; m.frustumCulled = cull; this.scene.add(m); if (depth) { const s = new THREE.Mesh(geo, depth); s.matrixAutoUpdate = false; s.frustumCulled = cull; s.userData.maps = maps; s.userData.live = live; this.sh.put(s, live); m.userData.shadow = s; } return m;
   }
   show(m, on) { m.visible = on; if (m.userData.shadow) m.userData.shadow.userData.on = on; }
+  /** Takes a drawable and its twin in the shadow maps out again; its geometry and materials stay the caller's */
+  remove(m) { this.scene.remove(m); m.userData.shadow?.removeFromParent(); }
   /** Uniforms for a depth material: the shadow map's matrix in place of the camera's */
   depthUniforms(extra) { return { ...U, ...extra, uVP: this.sh.vp, uR: this.sh.right, uU: this.sh.upv, uMap: this.sh.index }; }
   resize() {
@@ -44,8 +46,9 @@ export class Engine {
   look(eye, target, near, roll = 0) { const c = this.cam; c.position.set(...eye); c.lookAt(target[0], target[1], target[2]); if (roll) c.rotateZ(-roll); c.near = near; c.far = 42000; c.updateProjectionMatrix(); if (this.pad[0] || this.pad[1]) { const m = c.projectionMatrix.elements; m[8] = -this.pad[0]; m[9] = -this.pad[1]; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); } c.updateMatrixWorld(true); this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); this.inv.copy(this.vp).invert(); U.uVP.value.copy(this.vp); U.uCam.value.copy(c.position); U.uPx.value = (2 * Math.tan((c.fov * Math.PI) / 360)) / (this.H * this.dpr); this.sky.du.uInv.value.copy(this.inv); }
   light(L, w, bearing) { this.sky.update(L, w, bearing); this.L = L; this.wx = w; this.dirty = true; }
   /** Compiles every shader up front, side by side where the browser can, so nothing hitches when it first comes into view */
-  async compile() { const { r } = this; this.resize(); r.setRenderTarget(this.post.col); const a = r.compileAsync(this.scene, this.cam); r.setRenderTarget(this.sh.c[0].rt); const b = r.compileAsync(this.sh.scene, this.cam); r.setRenderTarget(null); await Promise.race([Promise.all([a, b]), new Promise((q) => setTimeout(q, 6000))]); }
-  render(t) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); this.sh.update(r, this.focus, this.fr, this.moving, this.whole); this.mirror?.draw(this); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); this.post.run(this.cam, this.sky.exposure, this.q.ao, null, this.zone.on || this.zone.warm ? this.zone : null); this.zone.warm = false; this.dirty = false; }
+  async compile() { const { r } = this; this.resize(); r.setRenderTarget(this.post.col); const a = r.compileAsync(this.scene, this.cam); r.setRenderTarget(this.sh.c[0].rt); const b = r.compileAsync(this.sh.scene, this.cam), c = r.compileAsync(this.sh.live, this.cam); r.setRenderTarget(null); await Promise.race([Promise.all([a, b, c]), new Promise((q) => setTimeout(q, 6000))]); }
+  /** all: every shadow map that is out of date is redrawn in this frame, for a picture that must be final at once; else one of them per frame, and `sh.pending` says that one still waits, so the loop draws on */
+  render(t, all) { const r = this.r; r.info.reset(); U.uTime.value = t / 1000; for (const f of this.before) f(t); this.sh.update(r, this.focus, this.fr, this.moving, this.whole, all ? 3 : 1); this.mirror?.draw(this); r.setRenderTarget(this.post.col); r.setClearColor(0, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(null); this.post.run(this.cam, this.sky.exposure, this.q.ao, null, this.zone.on || this.zone.warm ? this.zone : null); this.zone.warm = false; this.dirty = false; }
 
   /** Direction from the eye through a screen position */
   ray(px, py) { const v = new THREE.Vector3((px / this.W) * 2 - 1, 1 - (py / this.H) * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(); return [v.x, v.y, v.z]; }
