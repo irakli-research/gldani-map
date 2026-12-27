@@ -10,6 +10,8 @@ BUILT = {1247791909: 12, 1343570509: 11}
 BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 64959540: 9, 292573628: 9, 292573640: 9, 292677722: 9, 293014461: 9, 293014465: 9, 377885349: 9, 377885350: 9, 377885361: 9, 377885362: 9,
           476042082: 9, 476042083: 16, 476042086: 16, 482731960: 5, 482731961: 5, 482731962: 5, 482731963: 5, 836413560: 9, 836413561: 9, 836413564: 9, 836413569: 9, 836413571: 9, 836413572: 9, 836413575: 9, 1061630094: 9, 1213808183: 9, 64941800: 16}
 KNOWN = {292695074, 292695076, 64941800}
+# Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise
+FLOORS = {1073291700: 11, 188462635: 16, 190556207: 5, 1342982960: 10}
 # Lake shores that OpenStreetMap draws over the path beside them: from which corner to which, and the water's edge on satellite pictures between the two
 SHORE = {'პატარა ტბა': ((-246.1, 860.8), (-436.2, 813.6), [(-272, 834.5), (-286, 820.5), (-297, 813.5), (-318, 812), (-345, 811.5), (-372, 812.5), (-400, 814), (-420, 814.5)])}
 
@@ -43,7 +45,8 @@ def height(kind, floors):
     per, add = {1: (2.8 if floors in (5, 8, 9, 14, 16, 17) else 3.0, 1.5), 2: (2.8, .3), 3: (2.4, .2), 4: (3.4, .8), 5: (3.3, .6), 6: (4.2, 0), 7: (3.6, .6), 8: (4.6, .5), 9: (3.4, .8), 10: (4.0, .6), 11: (4.0, .3), 12: (3.0, .5), 13: (2.8, .2)}.get(kind, (3.1, .5))
     return floors * per + add
 # What people who know a building say, over what was estimated for it; None takes a value away
-TOLD = {1343570518: dict(floors_c='told', people=None), 64941800: dict(series=None, series_c=None)}
+TOLD = {1343570518: dict(floors_c='told', people=None), 64941800: dict(series=None, series_c=None),
+        1342982960: dict(series=None, series_c=None, y0=None, y1=None, y_c=None, wall=None, stairs=None, stairs_c=None, era='post-Soviet')}  # a new building on the photographs
 SHAPE = {'aframe': [(-6.1, 0), (6.1, 0), (6.1, 1), (8.7, 1), (8.7, 7), (6.1, 7), (6.1, 9), (-6.1, 9)]}
 CLEAR = {'aframe': [(-10.5, -16), (14, -16), (12.5, 13), (-9, 13)]}            # kept free of trees and shrubs
 

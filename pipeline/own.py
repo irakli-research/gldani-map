@@ -3,7 +3,7 @@ import gzip, json, sys
 from pathlib import Path
 import numpy as np
 from common import pack, shapes
-from models import BLOCKS, KNOWN, OWN, RING, SHAPE, TOLD, block, entry, height, told, shore
+from models import BLOCKS, FLOORS, KNOWN, OWN, RING, SHAPE, TOLD, block, entry, height, told, shore
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'public/data')
 
@@ -22,6 +22,11 @@ B = json.loads((OUT / 'blocks.json').read_text()); ring, roads = shapes(G)
 for way, F in BLOCKS.items():
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_top'][i] = round(int(G['b_top'][i]) + (height(1, F) - height(int(G['b_kind'][i]), int(G['b_floors'][i]))) * 10)
     G['b_kind'][i], G['b_floors'][i], G['b_src'][i] = 1, F, 6 if way in KNOWN else 2; B['b'][str(i)] = {**B['b'].get(str(i), {}), **block(way, ring[i], roads)}
+for way, F in FLOORS.items():
+    i = int(np.flatnonzero(G['b_osm'] == way)[0]); was = int(G['b_floors'][i]); G['b_top'][i] = round(int(G['b_top'][i]) + (height(1, F) - height(1, was)) * 10); G['b_floors'][i], G['b_src'][i] = F, 7
+    q = B['b'].get(str(i), {}); n = q.get('flats_c') == 'estimated'
+    if n: q['flats'] = round(q['flats'] * F / was)
+    if q.get('people') and (n or not q.get('flats')): q['people'] = round(q['people'] * F / was / 10) * 10
 area = np.array([abs(np.dot(r[:, 0], np.roll(r[:, 1], -1)) - np.dot(r[:, 1], np.roll(r[:, 0], -1))) / 2 for r in ring])
 for k, m in enumerate(S['md']):
     a = G['b_md'] == k + 1; b_ = a & (G['b_kind'] == 1); fl = G['b_floors'][b_].astype(float)

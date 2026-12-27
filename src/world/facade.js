@@ -2,29 +2,34 @@
 // (white slabs, "castles" with joint grid and battlements, slabs with patterned concrete screens on the stairs, 16-storey towers).
 // Where a door, a stair count or a series is known it is used; the rest is typical for the type.
 import { hash } from '../util.js';
+import { LOOKS } from './looks.js';
 
-export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5, infill: 6, lattice: 7, stair: 8, door: 9, shop: 10, curtain: 11, garage: 12, wide: 13, frame: 14, siding: 15 };
-export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mono: 5, modern: 6, house: 7, shop: 8, works: 9, school: 10, garage: 11, church: 12, site: 13, plaza: 14, mall: 15, kiosk: 16, unfinished: 17, frame16: 18 };
+export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5, infill: 6, lattice: 7, stair: 8, door: 9, shop: 10, curtain: 11, garage: 12, wide: 13, frame: 14, siding: 15, ribbon: 16, louvre: 17, slit: 18, tall: 19, slats: 20, square: 21 };
+export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mono: 5, modern: 6, house: 7, shop: 8, works: 9, school: 10, garage: 11, church: 12, site: 13, plaza: 14, mall: 15, kiosk: 16, unfinished: 17, frame16: 18, clad: 19, stone: 20, brick: 21, paint: 22 };
 const C = CELL, S = STYLE;
 
-/** Buildings whose front was seen on a photograph, by OpenStreetMap way: style, colour of the walls and, for a house, of its roof */
-export const SEEN = { 127758204: [S.castle, '#a49b8c'], 127758101: [S.lattice, '#aaa092'], 1344868318: [S.house, '#e6e3da', '#8d9194'], 1344868316: [S.house, '#b7b0a2', '#85827c'], 2529135: [S.plaster, '#b3a184'], 64941800: [S.castle] };
+/** Letters of the patterns in looks.js, and how a pattern falls on the bays of a wall: over and over, or with "=" in front once, stretched over the whole wall */
+const SIGN = { x: C.blank, w: C.win, s: C.small, b: C.balc, l: C.loggia, g: C.glazed, i: C.infill, t: C.lattice, h: C.shop, c: C.curtain, W: C.wide, p: C.siding, r: C.ribbon, u: C.louvre, v: C.slit, T: C.tall, k: C.slats, q: C.square };
+const parsed = new Map(), read = (t) => parsed.get(t) || parsed.set(t, t.replace('=', '').trim().split(/\s+/).map((q) => [SIGN[q[0]], +(q[1] || 0)])).get(t), bay = (t, k, nb) => { const p = read(t); return p[t[0] === '=' ? Math.floor(((k + 0.5) / nb) * p.length) : k % p.length]; };
+/** Pattern of one wall of a building that was seen: by the way it faces, else by its length */
+const facing = (n) => (Math.abs(n[0]) > Math.abs(n[1]) ? (n[0] > 0 ? '+x' : '-x') : n[1] > 0 ? '+y' : '-y');
 /** Style of a building from its researched series, its type and age */
 export function styleOf(b, info, kind) {
   const s = info?.series, h = hash(b.id * 7 + 3), nm = b.name?.[1] || '';
-  if (SEEN[b.osm]) return SEEN[b.osm][0]; if (/Gldani Plaza/i.test(nm)) return S.plaza; if (/City Mall/i.test(nm)) return S.mall;
+  if (LOOKS[b.osm]?.s) return S[LOOKS[b.osm].s]; if (/Gldani Plaza/i.test(nm)) return S.plaza; if (/City Mall/i.test(nm)) return S.mall;
   if (kind === 1) { if (s === 'P9-slab') return hash(Math.round(b.cx / 260) * 31 + Math.round(b.cy / 260)) < 0.55 ? S.white : S.lattice; if (s === 'P9-stepped') return h < 0.72 ? S.castle : S.lattice; if (s === 'P9-angled') return h < 0.5 ? S.lattice : S.white; if (s === 'P9-point') return h < 0.6 ? S.castle : S.white; if (s === 'T16-96') return S.frame16; if (/^T16/.test(s || '')) return S.tower; if (s === 'Monolit-1') return S.mono; return b.floors >= 10 || info?.era === 'post-Soviet' || (info?.y0 || 0) > 1995 ? S.modern : h < 0.5 ? S.white : S.lattice; }
   return { 0: b.area > 260 ? S.plaster : S.kiosk, 2: h < 0.1 ? S.unfinished : S.house, 3: S.garage, 4: S.school, 5: S.school, 6: S.church, 7: S.shop, 8: S.works, 9: S.school, 10: S.school, 11: S.kiosk, 12: S.site, 13: S.works }[kind] ?? S.plaster;
 }
-const BAY = [3.4, 2.6, 3.1, 2.75, 3.2, 3.1, 3.3, 3.1, 4, 4.4, 3.4, 3, 9, 3.4, 4.2, 5, 2.6, 3.2, 3.2];
+const BAY = [3.4, 2.6, 3.1, 2.75, 3.2, 3.1, 3.3, 3.1, 4, 4.4, 3.4, 3, 9, 3.4, 4.2, 5, 2.6, 3.2, 3.2, 3.4, 3.4, 3.2, 3.2];
 
 /**
  * One wall. Returns { nb, cells: Uint8Array(nb * F * 4), balc: [[bay, floor, variant]], props }.
- * w: { L, i (edge index), long (share of the longest edge), doors: [distance along the wall], street: faces a main street }
+ * A cell is its type and, from the sixth bit on, its paint (looks.js).
+ * w: { L, i (edge index), n: outward normal, long (share of the longest edge), doors: [distance along the wall], street: faces a main street }
  */
 export function planWall(b, st, w, F) {
-  const L = w.L, id = b.id, r = (k) => hash(id * 131 + w.i * 977 + k), tiny = L < 2.2, nb = Math.max(1, Math.round(L / BAY[st])), n = Math.max(F, 1), cells = new Uint8Array(nb * n * 4), balc = [], col = new Uint8Array(nb), bw = L / nb;
-  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || w.long < 0.45; if (tiny) return { nb: 1, cells: cells.slice(0, n * 4), balc };
+  const L = w.L, id = b.id, r = (k) => hash(id * 131 + w.i * 977 + k), look = LOOKS[b.osm], tiny = L < 2.2, nb = Math.max(1, Math.round(L / (look?.bay || BAY[st]))), n = Math.max(F, 1), cells = new Uint8Array(nb * n * 4), balc = [], col = new Uint8Array(nb), bw = L / nb;
+  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || w.long < 0.45, seen = look && (look[facing(w.n || [0, 1])] ?? (end ? look.end : look.long)); if (tiny) return { nb: 1, cells: cells.slice(0, n * 4), balc };
   if (slab) {
     const doors = w.doors.map((d) => Math.min(nb - 1, Math.floor(d / bw))), sect = Math.max(4, Math.round(15.6 / bw)), stairs = new Set(doors); let front = doors.length > 0;
     if (!front && !end && st === S.lattice) { const m = Math.max(1, Math.round(L / 15.6)); for (let k = 0; k < m; k++) stairs.add(Math.floor(((k + 0.5) / m) * nb)); }
@@ -38,19 +43,21 @@ export function planWall(b, st, w, F) {
   else if (st === S.modern) { const p = Math.floor(r(2) * 3); for (let k = 0; k < nb; k++) col[k] = !big && nb < 3 ? (r(k) < 0.4 ? C.win : C.blank) : (k + p) % 4 === 1 ? C.balc : (k + p) % 4 === 2 && r(3) < 0.5 ? C.balc : (k + p) % 7 === 6 ? C.wide : C.win; }
   else if (st === S.house || st === S.unfinished) for (let k = 0; k < nb; k++) col[k] = r(k) < (big ? 0.62 : 0.5) ? (r(k + 40) < 0.6 ? C.win : C.small) : C.blank;
   else if (st === S.school || st === S.plaster) for (let k = 0; k < nb; k++) col[k] = big ? (r(k) < 0.92 ? C.wide : C.blank) : r(k) < 0.45 ? C.win : C.blank;
-  else if (st === S.shop) for (let k = 0; k < nb; k++) col[k] = big ? (r(1) < 0.45 ? C.curtain : C.wide) : r(k) < 0.4 ? C.wide : C.blank;
+  else if (st === S.shop || st >= S.clad) for (let k = 0; k < nb; k++) col[k] = big ? (r(1) < 0.45 ? C.curtain : C.wide) : r(k) < 0.4 ? C.wide : C.blank;
   else if (st === S.works) for (let k = 0; k < nb; k++) col[k] = r(k) < 0.28 && big ? C.wide : C.siding;
   else if (st === S.garage) for (let k = 0; k < nb; k++) col[k] = w.long > 0.9 && w.first ? C.garage : C.blank;
   else if (st === S.site) for (let k = 0; k < nb; k++) col[k] = C.frame;
   else if (st === S.kiosk) for (let k = 0; k < nb; k++) col[k] = w.first ? C.shop : r(k) < 0.3 ? C.small : C.blank;
   else if (st === S.plaza) for (let k = 0; k < nb; k++) col[k] = big && k % 6 > 3 ? C.curtain : C.blank;
-  const shops = w.street && big && (st === S.shop || st === S.plaza || st === S.modern || (slab && r(71) < 0.55) || ((st === S.tower || st === S.frame16) && r(72) < 0.4));
+  const paint = new Uint8Array(nb); if (seen) for (let k = 0; k < nb; k++) { const [t, p] = bay(seen, k, nb); if (!w.stairBays?.includes(k)) col[k] = t; paint[k] = p; }
+  const shops = w.street && (look?.shops ?? (big && (st === S.shop || st >= S.clad || st === S.plaza || st === S.modern || (slab && r(71) < 0.55) || ((st === S.tower || st === S.frame16) && r(72) < 0.4))));
   for (let f = 0; f < n; f++) for (let k = 0; k < nb; k++) {
-    let t = col[k]; const q = (f * nb + k) * 4, a = hash(id * 61 + w.i * 13007 + f * 389 + k * 7919), c = hash(id * 17 + w.i * 401 + f * 1213 + k * 3331), e = hash(id * 29 + w.i * 211 + f * 5581 + k * 1871);
-    if (t === C.balc) { if (f === 0 && b.kind === 1) t = shops ? C.shop : C.win; else if (st === S.house || L < 5) t = C.win; else balc.push([k, f, a, c]); }
-    if (f === 0) { if (w.stairBays?.includes(k)) t = C.door; else if (shops && t !== C.lattice) t = C.shop; else if (st === S.lattice && t === C.lattice) t = C.blank; else if ((st === S.house || st === S.school || st === S.unfinished) && w.first && k === nb >> 1) t = C.door; else if (st === S.shop && w.first) t = C.shop; else if (st === S.mall && w.first && k % 5 === 2) t = C.shop; }
+    let t = col[k], p = paint[k]; const q = (f * nb + k) * 4, a = hash(id * 61 + w.i * 13007 + f * 389 + k * 7919), c = hash(id * 17 + w.i * 401 + f * 1213 + k * 3331), e = hash(id * 29 + w.i * 211 + f * 5581 + k * 1871);
+    if (look?.rows) for (const [f0, f1, v, side] of look.rows) if (f >= (f0 < 0 ? n + f0 : f0) && f <= (f1 < 0 ? n + f1 : f1) && (!side || side === facing(w.n))) { if (typeof v === 'number') p = v; else { const o = bay(v, k, nb); t = o[0]; p = o[1]; } }
+    if (t === C.balc) { if (f === 0 && b.kind === 1) t = shops ? C.shop : C.win; else if (st === S.house || L < (seen ? 2.6 : 5)) t = C.win; else balc.push([k, f, a, c]); }
+    if (f === 0) { if (w.stairBays?.includes(k)) t = C.door; else if (shops && t !== C.lattice) t = C.shop; else if (st === S.lattice && t === C.lattice) t = C.blank; else if ((st === S.house || st === S.school || st === S.unfinished) && w.first && k === nb >> 1) t = C.door; else if (st === S.shop && w.first && !seen) t = C.shop; else if (st === S.mall && w.first && k % 5 === 2) t = C.shop; }
     if (t === C.loggia) { const shut = st === S.frame16 ? 0.86 : st === S.castle ? 0.8 : 0.62; if (a < shut) t = a < (st === S.frame16 ? 0.05 : 0.14) ? C.infill : C.glazed; } if (slab && (t === C.win || t === C.small) && a > 0.985) t = C.infill;
-    cells[q] = t; cells[q + 1] = a * 255; cells[q + 2] = c * 255; cells[q + 3] = e * 255;
+    cells[q] = t | (p << 5); cells[q + 1] = a * 255; cells[q + 2] = c * 255; cells[q + 3] = e * 255;
   }
   return { nb, cells, balc, shops };
 }
