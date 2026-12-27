@@ -1,6 +1,5 @@
 // People on the streets: draws those who live in town.js, in clothes for the weather. The bodies are fetched when somebody first comes near enough to see them.
 import { offLane } from '../world/lanes.js';
-import * as THREE from 'three';
 import { loadCrowd, loadMotion, loadWalks } from '../data.js';
 import { Body } from './body.js';
 import { Motion } from './motion.js';
@@ -13,13 +12,12 @@ import { on } from '../sport/place.js';
 import { DOORS, ROUTE, STALLS, steps as flights } from '../rows/crestplace.js';
 import { Town } from './town.js';
 import { Umbrellas } from './umbrella.js';
-import { U, once, pic as file, tier } from '../gfx/common.js';
+import { U, pic as file, tier } from '../gfx/common.js';
 import { clamp, hash } from '../util.js';
 import { SIZE, reachOf, tread } from '../porches/place.js';
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), MOST = [150, 280, 420], FAR = tier.lean ? 300 : 760, KEEP = tier.lean ? 2e4 : 12e4; // people at once by quality; metres from which they can be seen; ms that clothes nobody wears are kept
 export function looks(w, id) { const o = new Uint8Array(20), pick = (L, k) => rgb(L[Math.floor(hash(id * 7.31 + k * 13.7) * L.length) % L.length]), g = 90 + hash(id * 3.7) * 110; o.set([...pick(w.top, 1), g], 0); o.set([...pick(w.low, 2), 60 + hash(id * 5.3) * 190], 4); o.set([...pick(w.hair, 3), 255], 8); o.set([...pick(w.gear, 4), 255], 12); o.set([...pick(w.bag, 5), 255], 16); return o; }
-const picture = (url) => new Promise((ok, no) => new THREE.TextureLoader().load(url, (t) => { t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(once(t)); }, undefined, no));
 /** Clothes for the day: below 13 degrees (as it feels) for the cold, above 16 for the warm, between them as before */
 export const season = (feels, was) => (feels < 13 ? 'cold' : feels > 16 ? 'warm' : was || (feels < 14.5 ? 'cold' : 'warm'));
 
@@ -51,7 +49,7 @@ export class Crowd {
     if (this.sets[name]) return this.sets[name].ready; const W = name === 'cold' ? COLD : WARM, S = (this.sets[name] = { bodies: {}, W });
     S.ready = (async () => {
       const [M, m, b] = await Promise.all([loadCrowd(name), this.moving(), (this.ways ??= loadWalks().catch((x) => { this.ways = null; throw x; }))]);
-      for (const id of Object.keys(M)) { const pic = await picture(file(`crowd-${id}`)), w = W[id], B = (S.bodies[id] = new Body(this.e, M[id], pic, m, moves(w))); B.w = w; B.clear(); B.send(); do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
+      for (const id of Object.keys(M)) { const pic = await this.e.picture(file(`crowd-${id}`)), w = W[id], B = (S.bodies[id] = new Body(this.e, M[id], pic, m, moves(w))); B.w = w; B.clear(); B.send(); do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
       if (!this.town) { const { w } = this, F = w.traffic.flow, st = w.st, cars = Array.from({ length: st.c_a.length }, (_, i) => [st.c_xy[i * 2], st.c_xy[i * 2 + 1]]); this.up = steps(w); this.town = new Town(descend(offLane(new Walks(b, w.d.meta)).fenced([...(w.d.sport?.list || []).filter((p) => p.tall || p.rail), BLOCK]).high(ROUTES, strip).way(ROUTE, flights)), places(w, b), F, {}, { cross: w.d.cross, signals: w.d.signals, cars, free: lanes(F.net), wall: (x, y) => { const b = w.model.grid.at(x, y); return !!b && b.kind !== 11; }, step: (x, y) => this.up(x, y) != null }); this.shade = new Umbrellas(this.e); }
       S.cast = Object.fromEntries(Object.entries(S.bodies).map(([id, B]) => [id, { n: B.w.n, walk: B.w.walk, old: B.w.old, kid: B.w.kid, hang: B.w.hang, moves: B.moves }])); this.e.dirty = true; return S;
     })(); S.ready.catch(() => { this.drop(name); this.wait = performance.now() + 20000; }); return S.ready;

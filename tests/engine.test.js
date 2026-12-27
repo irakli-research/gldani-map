@@ -5,38 +5,55 @@ import * as THREE from 'three';
 import { Engine } from '../src/gfx/engine.js';
 import { U, material, flatten } from '../src/gfx/common.js';
 
-/** As much of an engine as warm() and thaw() touch; a material is ready when its `done` says so */
+/** As much of an engine as warm(), chill(), thaw() and ask() touch; a material is ready when its `done` says so, and `first` is the first question to its program */
 function rig() {
-  const log = [], r = { target: 'screen', getRenderTarget() { return this.target; }, setRenderTarget(t) { this.target = t; }, compile: (o) => log.push(['compile', o, r.target]), properties: { get: (m) => ({ currentProgram: m.none ? undefined : { isReady: () => m.done } }) } };
-  const e = { r, cam: {}, post: { col: 'picture' }, sh: { c: [{ rt: 'map' }], invalidate: () => log.push(['invalidate']) }, cold: [], dirty: false, warm: Engine.prototype.warm, thaw: Engine.prototype.thaw };
+  const log = [], programs = [], r = { target: 'screen', getRenderTarget() { return this.target; }, setRenderTarget(t) { this.target = t; }, compile: (o) => log.push(['compile', o, r.target]), info: { programs },
+    properties: { get: (m) => { if (!m.none && !m.prog) { m.prog = { isReady: () => m.done, getUniforms: () => log.push(['first', m]) }; programs.push(m.prog); } return { currentProgram: m.none ? undefined : m.prog }; } } };
+  const e = { r, cam: {}, post: { col: 'picture' }, sh: { c: [{ rt: 'map' }], invalidate: () => log.push(['invalidate']) }, cold: [], asked: new WeakSet(), pics: [], dirty: false, moving: false }; for (const k of ['warm', 'thaw', 'chill', 'ask', 'ahead']) e[k] = Engine.prototype[k];
   const mesh = (done, twin, live = false) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), { done }); if (twin !== undefined) { const s = new THREE.Mesh(m.geometry, { done: twin }); s.userData.live = live; m.userData.shadow = s; } return m; };
   return { e, r, log, mesh };
 }
-const seen = (o) => o.layers.test(new THREE.Layers());
+const seen = (o) => o.layers.test(new THREE.Layers()), firsts = (log) => log.filter((l) => l[0] === 'first').length;
 
-test('a shader that is already built lets its drawable in at once', () => {
-  const { e, r, log, mesh } = rig(), m = mesh(true, true); e.warm(m); assert.ok(seen(m) && seen(m.userData.shadow)); assert.equal(e.cold.length, 0); assert.equal(e.poll, undefined);
+test('a shader that is built and has had its first question lets its drawable in at once', () => {
+  const { e, r, log, mesh } = rig(), m = mesh(true, true); r.properties.get(m.material); r.properties.get(m.userData.shadow.material); e.ask(true); assert.equal(firsts(log), 2); log.length = 0;
+  e.warm(m); assert.ok(seen(m) && seen(m.userData.shadow)); assert.equal(e.cold.length, 0); assert.equal(e.poll, undefined);
   assert.deepEqual(log.map((l) => l[2]), ['picture', 'map'], 'each compiled for the target it is drawn into'); assert.equal(r.target, 'screen', 'and the target is as it was');
   const lost = mesh(true); lost.material.none = true; e.warm(lost); assert.ok(seen(lost), 'a material without a program (disposed) does not wait');
 });
 
 test('a new shader keeps the drawable and its twin unseen until both are built, then the shadow maps are drawn anew', () => {
   const { e, log, mesh } = rig(), m = mesh(false, false), s = m.userData.shadow; e.warm(m); assert.ok(!seen(m) && !seen(s)); assert.equal(e.cold.length, 1); assert.ok(e.poll, 'it is looked after between frames too');
-  m.visible = true; assert.ok(!seen(m), 'show() cannot bring it in early: it is the layer that hides it'); e.thaw(); assert.ok(!seen(m)); m.material.done = true; e.thaw(); assert.ok(!seen(m), 'the twin is not ready yet');
-  s.material.done = true; log.length = 0; e.thaw(); assert.ok(seen(m) && seen(s)); assert.deepEqual(log, [['invalidate']]); assert.equal(e.dirty, true); assert.equal(e.cold.length, 0); assert.equal(e.poll, null, 'and the watch ends');
+  m.visible = true; assert.ok(!seen(m), 'show() cannot bring it in early: it is the layer that hides it'); e.thaw(); assert.ok(!seen(m)); m.material.done = true; e.thaw(); assert.ok(!seen(m), 'the twin is not ready yet'); assert.equal(firsts(log), 0, 'and nothing is asked of a program that is not built');
+  s.material.done = true; log.length = 0; e.thaw(); assert.ok(seen(m) && seen(s)); assert.deepEqual(log.map((l) => l[0]), ['first', 'first', 'invalidate'], 'both programs have their first question before they are drawn with'); assert.equal(e.dirty, true); assert.equal(e.cold.length, 0); assert.equal(e.poll, null, 'and the watch ends');
+});
+
+test('the first question to a built program waits for the view to rest, a second at most, and is put to one drawable at a time', () => {
+  const { e, log, mesh } = rig(), a = mesh(true), b = mesh(true); e.moving = true; e.warm(a); e.warm(b); assert.ok(!seen(a) && !seen(b), 'built, but never asked: three would ask in the middle of a picture'); e.thaw(); assert.ok(!seen(a) && !seen(b)); assert.equal(firsts(log), 0);
+  e.moving = false; e.thaw(); assert.equal(firsts(log), 1); assert.equal(e.cold.length, 1, 'one a time'); e.thaw(); assert.ok(seen(a) && seen(b)); assert.equal(firsts(log), 2);
+  const c = mesh(true); e.moving = true; e.warm(c); e.thaw(); assert.ok(!seen(c)); e.cold[0].r -= 1100; e.thaw(); assert.ok(seen(c), 'a view that never rests gets it after a second');
+  const d = mesh(true); d.material = a.material; e.warm(d); assert.ok(seen(d), 'a program that has been asked is not asked again');
 });
 
 test('what moves by itself needs no new shadow maps, and nothing waits for ever', () => {
-  const { e, log, mesh } = rig(), car = mesh(false, false, true); e.warm(car); car.material.done = car.userData.shadow.material.done = true; log.length = 0; e.thaw(); assert.deepEqual(log, []); assert.ok(seen(car));
+  const { e, log, mesh } = rig(), car = mesh(false, false, true); e.warm(car); car.material.done = car.userData.shadow.material.done = true; log.length = 0; e.thaw(); assert.deepEqual(log.map((l) => l[0]), ['first', 'first']); assert.ok(seen(car));
   const stuck = mesh(false); e.warm(stuck); e.thaw(); assert.ok(!seen(stuck)); e.cold[0].t -= 9000; e.thaw(); assert.ok(!seen(stuck), 'a large shader takes a graphics card on Windows ten seconds and more'); e.cold[0].t -= 40000; e.thaw(); assert.ok(seen(stuck), 'after three quarters of a minute it is shown whatever the card says'); assert.equal(e.poll, null);
 });
 
 test('after the first picture, what it did not need and is not built yet waits unseen; of a thing already seen only the shadow waits', () => {
-  const { e, log, mesh } = rig(), far = mesh(false, false), near = mesh(true, false), done = mesh(true, true), bare = mesh(false); e.scene = { children: [far, near, done, bare, new THREE.Object3D()] }; e.chill = Engine.prototype.chill; e.chill();
+  const { e, r, log, mesh } = rig(), far = mesh(false, false), near = mesh(true, false), done = mesh(true, true), bare = mesh(false); e.scene = { children: [far, near, done, bare, new THREE.Object3D()] }; for (const m of e.scene.children) if (m.isMesh) { r.properties.get(m.material); if (m.userData.shadow) r.properties.get(m.userData.shadow.material); }
+  e.chill(); assert.equal(firsts(log), 3, 'every built program has its first question now, under the cover of the start');
   assert.ok(!seen(far) && !seen(far.userData.shadow) && !seen(bare)); assert.ok(seen(near) && !seen(near.userData.shadow), 'what the first picture showed stays'); assert.ok(seen(done) && seen(done.userData.shadow)); assert.equal(e.cold.length, 3); assert.ok(e.poll);
-  near.userData.shadow.userData.maps = [true, true, true]; near.userData.shadow.material.done = true; log.length = 0; e.thaw(); assert.ok(seen(near.userData.shadow)); assert.deepEqual(log, [['invalidate']], 'its shadow comes into the maps'); assert.equal(e.cold.length, 2);
-  far.material.done = far.userData.shadow.material.done = bare.material.done = true; e.thaw(); assert.ok(seen(far) && seen(far.userData.shadow) && seen(bare)); assert.equal(e.poll, null); clearInterval(e.poll);
-  const again = rig(); again.e.scene = { children: [again.mesh(true, true)] }; again.e.chill = Engine.prototype.chill; again.e.chill(); assert.equal(again.e.cold.length, 0); assert.equal(again.e.poll, undefined, 'nothing to wait for on a later visit');
+  near.userData.shadow.userData.maps = [true, true, true]; near.userData.shadow.material.done = true; log.length = 0; e.thaw(); assert.ok(seen(near.userData.shadow)); assert.deepEqual(log.map((l) => l[0]), ['first', 'invalidate'], 'its shadow comes into the maps'); assert.equal(e.cold.length, 2);
+  far.material.done = far.userData.shadow.material.done = bare.material.done = true; e.thaw(); e.thaw(); assert.ok(seen(far) && seen(far.userData.shadow) && seen(bare)); assert.equal(e.poll, null);
+  const again = rig(), m = again.mesh(true, true); again.e.scene = { children: [m] }; again.r.properties.get(m.material); again.r.properties.get(m.userData.shadow.material); again.e.chill(); assert.equal(again.e.cold.length, 0); assert.equal(again.e.poll, undefined, 'nothing to wait for on a later visit');
+});
+
+test('pictures of a drawable that are not on the card yet go there one by one while the view rests', () => {
+  const { e, r, mesh } = rig(), sent = [], tex = (n, version = 1) => ({ isTexture: true, version, image: {}, n }), a = tex('a'), b = tex('b'), blank = tex('blank', 0), target = { ...tex('target'), isRenderTargetTexture: true }, m = mesh(true);
+  m.material.uniforms = { uA: { value: a }, uB: { value: b }, uC: { value: blank }, uD: { value: target }, uE: { value: 3 }, uF: { value: a } }; e.ahead(m); assert.deepEqual(e.pics.map((t) => t.n), ['a', 'b'], 'each once; none that is unpainted or that the card draws itself');
+  const props = new Map(); r.properties.get = (t) => { if (!props.has(t)) props.set(t, {}); return props.get(t); }; r.initTexture = (t) => { sent.push(t.n); props.get(t).__version = t.version; }; e.rest = Engine.prototype.rest; e.idle = 0;
+  e.rest(1000); assert.deepEqual(sent, ['b']); e.rest(1050); assert.deepEqual(sent, ['b'], 'not in every picture'); props.set(a, { __version: 1 }); e.rest(1200); assert.deepEqual(sent, ['b'], 'one that a picture has sent meanwhile is not sent again'); assert.equal(e.pics.length, 0);
 });
 
 test('lists of vectors reach the materials as plain numbers, kept in step with the vectors that the code writes', () => {

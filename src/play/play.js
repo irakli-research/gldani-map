@@ -1,16 +1,16 @@
 // Teenagers on the pitches and courts between the blocks: basketball where there are hoops, football where there are goals, a ball passed about in a ring where
 // there is neither. Which pitch is in use when, who plays and what happens is made up. The bodies are fetched when somebody first comes near enough to see them.
-import * as THREE from 'three';
 import { loadCrowd, loadPlay } from '../data.js';
 import { Body } from '../crowd/body.js';
 import { Motion } from '../crowd/motion.js';
 import { looks } from '../crowd/crowd.js';
-import { once, pic as file, tier } from '../gfx/common.js';
+import { pic as file, tier } from '../gfx/common.js';
 import { clamp, hash, smooth } from '../util.js';
 import { MOVES, Rig } from './actor.js';
 import { Basketball, hoops } from './basketball.js';
 import { Football, Ring, side } from './football.js';
 import { Balls } from './ball.js';
+import { job, work } from '../porches/ahead.js';
 
 const FAR = tier.lean ? 300 : 760, KEEP = tier.lean ? 2e4 : 12e4, MOST = tier.lean ? 3 : 9, HOURS = 1.5; // metres from which they can be seen; ms that clothes nobody wears are kept; games at once; hours after which others play
 /** Courts that the map data has for basketball alone, though their surface is artificial grass */
@@ -32,30 +32,32 @@ export function games(p, seed, cast, rnd) {
 }
 
 export class Play {
-  constructor(w) { this.w = w; this.e = w.e; this.sets = {}; this.live = new Map(); this.near = 1e9; this.list = []; this.sites = w.d.sport?.list.filter((p) => sport(p)) || []; }
+  constructor(w) { this.w = w; this.e = w.e; this.sets = {}; this.live = new Map(); this.jobs = new Map(); this.near = 1e9; this.list = []; this.sites = w.d.sport?.list.filter((p) => sport(p)) || []; }
   get on() { const c = this.w.crowd; return c.on && !c.off; }
   async load(name) {
     if (this.sets[name]) return this.sets[name].ready; const S = (this.sets[name] = { bodies: {}, rigs: {} });
     S.ready = (async () => {
       const [M, m] = await Promise.all([loadCrowd(`teens-${name}`), (this.motion ??= Promise.all([this.w.crowd.moving(), loadPlay()]).then(([a, b]) => a.with(new Motion(b))).catch((x) => { this.motion = null; throw x; }))]);
-      for (const id of Object.keys(M)) { const pic = await new Promise((ok, no) => new THREE.TextureLoader().load(file(`crowd-${id}`), (t) => { t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(once(t)); }, undefined, no)), B = (S.bodies[id] = new Body(this.e, M[id], pic, m, MOVES)); B.clear(); B.send(); S.rigs[id] = new Rig(B); S.rigs[id].id = id; do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
+      for (const id of Object.keys(M)) { const pic = await this.e.picture(file(`crowd-${id}`)), B = (S.bodies[id] = new Body(this.e, M[id], pic, m, MOVES)); B.clear(); B.send(); S.rigs[id] = new Rig(B); S.rigs[id].id = id; do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet); if (this.sets[name] !== S) return S; }
       this.balls ??= new Balls(this.e); S.done = true; this.e.dirty = true; return S;
     })(); S.ready.catch(() => { this.drop(name); this.wait = performance.now() + 20000; }); return S.ready;
   }
-  drop(name) { const S = this.sets[name]; if (!S) return; delete this.sets[name]; for (const id in S.bodies) S.bodies[id].dispose(); if (this.shown === name) { this.shown = null; this.live.clear(); } }
+  drop(name) { const S = this.sets[name]; if (!S) return; delete this.sets[name]; for (const id in S.bodies) S.bodies[id].dispose(); if (this.shown === name) { this.shown = null; this.live.clear(); this.jobs.clear(); } }
   tidy(now) { for (const n in this.sets) { const S = this.sets[n]; if (n === this.shown || !S.done) S.seen = now; else if (now - (S.seen ??= now) > KEEP) this.drop(n); } }
-  hide() { if (!this.shown) return; this.shown = null; this.live.clear(); this.list.length = 0; for (const S of Object.values(this.sets)) for (const id in S.bodies) { S.bodies[id].clear(); S.bodies[id].send(); } this.balls?.send(); this.near = 1e9; this.e.dirty = true; }
+  hide() { if (!this.shown) return; this.shown = null; this.live.clear(); this.jobs.clear(); this.list.length = 0; for (const S of Object.values(this.sets)) for (const id in S.bodies) { S.bodies[id].clear(); S.bodies[id].send(); } this.balls?.send(); this.near = 1e9; this.e.dirty = true; }
   /** Bodies and clothes of the players of one game */
   cast(S, seed) {
     const ids = Object.keys(S.rigs), pair = SHIRTS[Math.floor(hash(seed * 1.7) * SHIRTS.length)], who = (t, i) => ids[(Math.floor(hash(seed + 5) * 4) + t * 2 + i + Math.floor(i / 2)) % ids.length], one = (L, k) => [L[Math.floor(hash(k) * L.length)]];
     return Object.assign((t, i, keeper) => { const k = seed * 31 + t * 101 + i * 7; return { size: 0.95 + hash(k + 3) * 0.08, look: looks({ top: keeper ? [KEEPER[(Math.floor(hash(seed) * 4) + t) % 4]] : one(pair[t], k), low: one(LOW, k + 1), hair: HAIR, gear: CAP, bag: ['#000000'] }, k) }; }, { rig: (t, i) => S.rigs[who(t, i)] });
   }
+  /** The games of one pitch, each played on for some seconds so that nobody stands at the kick-off. Up to 300 steps a game, 12 to 25 ms for a pitch: a job that is put down every few steps (see ahead.js), so that a pitch that comes near does not stop the picture; the players come in a few pictures later */
+  *roll(S, p, seed) { let i = seed * 7; const rnd = () => hash(++i), G = games(p, seed, (n) => this.cast(S, n), rnd); yield; for (const q of G) for (let k = 0, n = 60 + rnd() * 240; k < n; k++) { q.step(1 / 30); if (k % 8 === 7) yield; } return G; }
   update(w, t) {
     this.tidy(performance.now()); const C = w.crowd, v = w.view, [ex, ey, ez] = w.eye, dt = clamp((t - (this.t ?? t)) / 1000, 0, 0.25); this.t = t; if (!this.on || !this.sites.length || v.dist > FAR || ez - w.gz(ex, ey) > FAR * 0.8) return this.hide();
     const day = w.date ? new Date(+w.date + 144e5) : new Date(0), free = day.getUTCDay() % 6 === 0, date = Math.floor(+day / 864e5), use = busy(C.hour, { feels: C.feels, wet: C.wet, free }), fx = v.x - ex, fy = v.y - ey, L = Math.hypot(fx, fy) || 1;
     const all = []; for (const p of this.sites) { const D = Math.hypot(p.x - ex, p.y - ey, ez - w.gz(p.x, p.y)), R = Math.max(p.L, p.W) / 2; if (D > FAR + R) continue; const back = ((p.x - ex) * fx + (p.y - ey) * fy) / L < -R - 6, turn = Math.floor(C.hour / HOURS + hash(p.i * 3.3)), seed = Math.floor(hash(p.i * 9.7 + date * 1.3 + turn * 77.1) * 1e5); if (hash(seed * 0.7 + 3) < use) all.push([D + (back ? 260 : 0), p, seed]); }
     all.sort((a, b) => a[0] - b[0]); all.length = Math.min(all.length, MOST); const S = this.sets[C.set]; if (!all.length && !this.live.size) return this.hide(); if (!S?.done) { if (!S && this.e.quiet && performance.now() > (this.wait || 0)) this.load(C.set).catch(() => 0); return; }
-    if (this.shown !== C.set) { this.hide(); this.shown = C.set; } const keep = new Set(); for (const [, p, seed] of all) { keep.add(p.i); const g = this.live.get(p.i); if (g?.seed === seed) continue; let i = seed * 7; const rnd = () => hash(++i), G = games(p, seed, (n) => this.cast(S, n), rnd); for (const q of G) for (let k = 0, n = 60 + rnd() * 240; k < n; k++) q.step(1 / 30); this.live.set(p.i, { seed, G }); } for (const i of this.live.keys()) if (!keep.has(i)) this.live.delete(i);
+    if (this.shown !== C.set) { this.hide(); this.shown = C.set; } const keep = new Set(); for (const [, p, seed] of all) { keep.add(p.i); const g = this.live.get(p.i); if (g?.seed === seed) continue; let j = this.jobs.get(p.i); if (j?.seed !== seed) this.jobs.set(p.i, (j = Object.assign(job(this.roll(S, p, seed)), { seed }))); if (!work(j, this.e, t)) continue; this.jobs.delete(p.i); this.live.set(p.i, { seed, G: j.value }); } for (const i of this.live.keys()) if (!keep.has(i)) this.live.delete(i); for (const i of this.jobs.keys()) if (!keep.has(i)) this.jobs.delete(i);
     this.draw(S, w, dt);
   }
   draw(S, w, dt) {
