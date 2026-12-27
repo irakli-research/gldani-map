@@ -66,9 +66,14 @@ export const LOOKS = {
   188511479: { s: 'white', c: '#cdd8d1', bal: ['#e3e7e3', 0.7] }, // no. 6
   188462634: { s: 'castle', c: '#dfdacc', a: '#c6a75d', d: '#ebe8e0', long: 'w0 b0 w0 t1 w0 b0 w0 w0', bal: ['#e9e5da', 0.8], crown: 3 }, // no. 1
   64959553: { s: 'white', c: '#d7a7a3', a: '#b5c1ca', long: 'w0 s0 w0 b0 w0 w0', end: 'w4 w4', bal: ['#918b87', 0.5] }, // no. 2
-  184877842: { s: 'castle', c: '#b3a690' }, // no. 7
+  184877842: { s: 'lattice', c: '#bdb1a0', r: '#4b4e55', '+y': 'b0 w0 t0 w0 b0 w0 w0', bal: ['#a9a29a', 0.7] }, // no. 7
   188462635: { s: 'tower', c: '#c8938d', b: '#e4dac2', d: '#ebe8e0', long: 'w0 b2 w0', end: 'b2 w0', bal: ['#e7ddc6', 1], crown: 3 }, // no. 3
-  188462633: { s: 'tower', c: '#c39e59', b: '#e6deca', long: 'w0 b2 w0', end: 'b2 w0', bal: ['#955b47', 0.9] }, // no. 5
+  188462633: { s: 'tower', c: '#c39e59', b: '#e6deca', long: 'w0 b2 w0', end: 'b2 w0', r: '#4b4e55', bal: ['#955b47', 0.9] }, // no. 5
+  // Round Gldani park, after aerial photographs that were only looked at (README)
+  58415566: { s: 'white', c: '#d3cfc7', r: '#4b4e55', a: '#a4968a', bay: 2.81, '-y': '=x0 x0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 s0 s0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 s0 s0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 x0 x0', '+x': 's4 s4 g4 s4', bal: ['#b9b0a2', 0.72], top: 'plain' },
+  184922774: { s: 'white', c: '#d4d1cb', r: '#4b4e55', '-y': '=x0 g0 g0 x0 x0 x0 g0 g0 x0', bal: ['#bdb5a9', 0.6], top: 'plain' },
+  183316629: { s: 'castle', c: '#cfcabf', r: '#4b4e55', '-y': 'g0 b0 b0 g0', '+x': 's0 w0 b0 b0 w0 w0', '-x': 'w0 b0 w0 s0', '+y': 'g0 b0 b0 g0', bal: ['#c3bfb6', 0.62] },
+  18429978: { r: '#54565c' },
   // Khizanishvili street, east side
   1243562147: { s: 'clad', c: '#90b0c5', long: 'c0', end: 'c0', fr: 'white' },
   1346061300: { s: 'brick', c: '#9a6248', long: 'r0', end: 'r0', fr: 'dark' },

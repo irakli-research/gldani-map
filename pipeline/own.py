@@ -3,7 +3,7 @@ import gzip, json, sys
 from pathlib import Path
 import numpy as np
 from common import pack, shapes
-from models import BLOCKS, FLOORS, KNOWN, OWN, RING, SHAPE, TOLD, block, entry, height, told, shore, storeys
+from models import BLOCKS, FLOORS, KNOWN, OWN, PLAY, RING, SHAPE, TOLD, block, entry, height, told, shore, storeys
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'public/data')
 
@@ -15,6 +15,7 @@ for way, m in OWN.items():
     S['models'][str(i)] = entry(m)
     if 'name' in m: S['bname'][str(i)] = m['name']
     print(way, i, m['form'])
+S['poi'] = [q for q in S['poi'] if not (q[0] == 'playground' and any(np.hypot(q[1] - x, q[2] - y) < 3 for x, y in PLAY))]
 first, start = (np.concatenate([[0], np.cumsum(G[k].astype(int))]) for k in ('b_rings', 'b_rn'))
 for way, r in RING.items():
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); j = first[i]; assert G['b_rings'][i] == 1 and G['b_rn'][j] == len(r); G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(r) * 10).astype(int).ravel()

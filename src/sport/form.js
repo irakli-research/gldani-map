@@ -61,7 +61,7 @@ export function build(p, near, { gz, D, built, free }) {
 
 /** Where seats fit: [place along the side, seats in a row, rows, side, all blue]. The blue courts have them after the photograph, one large pitch after a satellite picture */
 export function stands(p, free) {
-  if (p.k === 'court') { const best = [1, -1].map((s) => { let rows = 0; for (let r = 0; r < 3; r++) { const v = s * (p.W / 2 + 1.25 + r * 0.82); let ok = true; for (let u = -5.4; u <= 5.4; u += 0.6) if (Math.abs(u) > 0.9 && !free(...out(p, u, v + s * 0.35))) ok = false; if (!ok) break; rows++; } return [rows, s]; }).sort((a, b) => b[0] - a[0])[0]; return best[0] ? [[-3.2, 7, best[0], best[1], false], [3.2, 7, best[0], best[1], false]] : []; }
+  if (p.bare) return []; if (p.k === 'court') { const best = [1, -1].map((s) => { let rows = 0; for (let r = 0; r < 3; r++) { const v = s * (p.W / 2 + 1.25 + r * 0.82); let ok = true; for (let u = -5.4; u <= 5.4; u += 0.6) if (Math.abs(u) > 0.9 && !free(...out(p, u, v + s * 0.35))) ok = false; if (!ok) break; rows++; } return [rows, s]; }).sort((a, b) => b[0] - a[0])[0]; return best[0] ? [[-3.2, 7, best[0], best[1], false], [3.2, 7, best[0], best[1], false]] : []; }
   if (p.field && !p.id && p.k === 'dark') { const s = into(p, p.x, p.y - 20)[1] < 0 ? -1 : 1; return [[-3.4, 12, 3, s, true], [3.4, 12, 3, s, true]]; } return [];
 }
 

@@ -45,6 +45,8 @@ export const CREST = new Page();
 export const SOUTH = new Page();
 /** The market street of the sixth microdistrict, east of Khizanishvili street */
 export const MARKET = new Page();
+/** Gldani park between the long blocks of the sixth microdistrict */
+export const PARK = new Page();
 
 const FACE = '"Noto Sans Georgian", "Noto Sans", sans-serif';
 /** A line of text in a box: as high as the box, pressed together when it is too long. o: weight, a (l, c, r), col, turn (written upwards), full (stretched to fill the box) */
