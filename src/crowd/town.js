@@ -1,7 +1,7 @@
 // Life on foot around the place that is on show: people walk along the pavements and through the yards, wait at crossings, stops and entrances, sit on
 // benches, talk, run and play. They are made up, as the cars are. How many there are follows the hour and the weather.
 import { clamp, smooth } from '../util.js';
-import { colour, CYCLE } from '../traffic/net.js';
+import { colour, green, CYCLE } from '../traffic/net.js';
 import { CROSS, HOP, PATH, STEPS, FOOT } from './walks.js';
 import { market } from '../rows/crestplace.js';
 
@@ -16,8 +16,7 @@ export class Town {
     this.cars = new Map(); for (const [x, y] of cars) { const k = Math.floor(x / 8) * 8192 + Math.floor(y / 8); this.cars.has(k) || this.cars.set(k, []); this.cars.get(k).push([x, y]); }
     // a crossing beside a traffic light goes by the light
     this.light = cross.map(([x, y]) => { let b = -1, d = 9; signals.forEach((s, i) => { const q = Math.hypot(s[0] - x, s[1] - y); if (q < d) { d = q; b = i; } }); return b; });
-    this.lines = cross.map(() => []); for (const d of flow?.net.dirs || []) for (const q of d.stops) if (q.kind === 'walk') this.lines[q.id].push([d, q.s]);
-    if (flow) flow.walk = (id) => (this.wish.get(id) || 0) > this.t;
+        if (flow) flow.walk = (id) => (this.wish.get(id) || 0) > this.t;
     const open = (p, o) => { const n = Math.ceil(Math.hypot(o.x - p.x, o.y - p.y) / 0.6); for (let i = 1; i <= n; i++) if (wall(p.x + ((o.x - p.x) * i) / n, p.y + ((o.y - p.y) * i) / n)) return false; return true; }, wide = (p) => { for (let i = 0; i < 9; i++) { const r = i ? 0.95 : 0, x = p.x + Math.cos(i * 0.785) * r, y = p.y + Math.sin(i * 0.785) * r; if (wall(x, y) || step(x, y)) return false; } return true; };
     const link = (p, i, L) => { const q = walks.near(p.x, p.y, 24); if (!q) return null; for (const d of [0, 2, -2, 4, -4, 6, -6, 9, -9]) { const s = clamp(q.s + d, 0, q.w.len), o = q.w.at(s); if (this.clear(p.x, p.y, o.x, o.y) && open(p, o)) return Object.assign(p, { w: q.w, s, i }); } return null; };
     this.doors = [...(at.doors || []).map((p) => ({ ...p, kind: 'door' })), ...(at.shops || []).map((p) => ({ ...p, kind: 'shop' }))].map(link).filter(Boolean); for (const d of this.doors) (d.w.doors ??= []).push(d);
@@ -75,8 +74,8 @@ export class Town {
   /** May this crossing be stepped on now? */
   go(w, p) {
     const T = this.flow?.t ?? this.t; if (w.k === HOP) { const m = w.at(w.len / 2); return !(this.flow?.cars || []).some((c) => { const o = this.flow.spot(c, 0, {}), d = Math.hypot(o.x - m.x, o.y - m.y); return d < 5 + c.v * 2.6 && (d < 5 || Math.cos(Math.atan2(m.y - o.y, m.x - o.x) - o.a) > 0.2); }); }
-    const L = this.light[w.x]; if (L >= 0 && this.flow) { const f = (((T + this.flow.net.light[L]) % CYCLE) + CYCLE) % CYCLE; return colour(T, this.flow.net.light[L]) === 2 && f > 29.5 && f + w.len / 1.25 < 60; }
-    this.wish.set(w.x, this.t + 1.2); void p; for (const [d, s] of this.lines[w.x] || []) for (const l of d.lanes) for (const c of l.cars) { const far = s - c.s; if (far > -8 - c.L && far < 0.3) return false; if (far >= 0.3 && far < c.v * 2.4 && c.v > 0.7) return false; } return true;
+    const L = this.light[w.x]; if (L >= 0 && this.flow) { const f = (((T + this.flow.net.light[L]) % CYCLE) + CYCLE) % CYCLE; return f > green(this.flow.net.light[L]) + 4.5 && f + w.len / 1.25 < 60; }
+    this.wish.set(w.x, this.t + 1.2); void p; for (const [l, s] of this.flow?.net.zebra[w.x] || []) for (const c of l.from ? [...l.cars, ...l.from.cars.filter((q) => q.link === l)] : l.cars) { const far = s - c.s + (c.seg === l ? 0 : c.seg.len); if (far > -8 - c.L && far < 0.3) return false; if (far >= 0.3 && far < c.v * 2.4 && c.v > 0.7) return false; } return true;
   }
   /** The next stretch from a corner */
   next(p) {
