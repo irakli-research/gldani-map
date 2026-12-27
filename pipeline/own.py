@@ -48,5 +48,6 @@ S['meta']['height_src'] = {str(k): int(v) for k, v in zip(*np.unique(G['b_src'],
 for l in S['lakes']:
     r = l['ring'] = shore(l['ka'], l['ring']); l['ha'] = round(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, [*r[1:], r[0]]))) / 2e4, 1)
 for way in TOLD: i = str(int(np.flatnonzero(G['b_osm'] == way)[0])); B['b'][i] = told(way, B['b'].get(i, {}))
+S['models'] = {i: m for i, m in S['models'].items() if G['b_roof'][int(i)] == 4}  # a building that is drawn by rule again loses its model
 (OUT / 'blocks.json').write_text(json.dumps(B, ensure_ascii=False, separators=(',', ':')))
 pack(OUT / 'gldani.bin.gz', G); (OUT / 'gldani.json').write_text(json.dumps(S, ensure_ascii=False, separators=(',', ':')))

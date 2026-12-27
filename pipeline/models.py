@@ -9,14 +9,15 @@ BUILT = {1247791909: 12, 1343570509: 11}
 # (KNOWN) or from the satellite height, the roof with its stair houses and how far it leans off the footprint on satellite pictures.
 BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 64959540: 9, 292573628: 9, 292573640: 9, 292677722: 9, 293014461: 9, 293014465: 9, 377885349: 9, 377885350: 9, 377885361: 9, 377885362: 9,
           476042082: 9, 476042083: 16, 476042086: 16, 482731960: 5, 482731961: 5, 482731962: 5, 482731963: 5, 836413560: 9, 836413561: 9, 836413564: 9, 836413569: 9, 836413571: 9, 836413572: 9, 836413575: 9, 1061630094: 9, 1213808183: 9, 64941800: 16,
-          1241141581: 11, 1342982880: 13, 74168491: 9, 1342982831: 11, 1343570513: 10, 1342262600: 12, 1222606914: 16,  # finished since the map was drawn (dated photographs of their building progress)
+          1241141581: 11, 1342982880: 13, 74168491: 9, 1342982831: 11, 1343570513: 10, 1342262600: 12, 1222606914: 16, 1241987476: 10, 1344782687: 8, 1343862658: 11, 1351917867: 7, 64963299: 7, 1343856407: 8, 103: 17,  # finished since the map was drawn (dated photographs of their building progress)
           293014943: 9, 293014955: 9, 292677729: 9, 293014457: 9}  # seen from an aeroplane, see FLOORS
 KNOWN = {292695074, 292695076, 64941800}
 # Still in building in December 2026 on the same photographs: storeys that stood and the height of the frame in metres
-SITES = {1342982874: (12, 37.6), 1342982875: (12, 37.6), 64953814: (8, 26.2), 1239960545: (6, 21.0), 1061630106: (7, 23.0)}
+SITES = {1342982874: (12, 37.6), 1342982875: (12, 37.6), 64953814: (8, 26.2), 1239960545: (6, 21.0), 1061630106: (7, 23.0), 184922358: (4, 14.8), 1343862662: (7, 24.4), 1343862661: (2, 8.2)}
 # Buildings that OpenStreetMap does not have yet, worked out from those photographs: a number of our own, outline (against the clock), kind, storeys, height
 ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307.7), (-935.9, -1317.9)], kind=12, floors=10, h=28.0),
-         dict(id=102, ring=[(-858.2, -1262.4), (-831.5, -1262.4), (-831.5, -1238.4), (-858.2, -1238.4)], kind=12, floors=11, h=33.0)]
+         dict(id=102, ring=[(-858.2, -1262.4), (-831.5, -1262.4), (-831.5, -1238.4), (-858.2, -1238.4)], kind=12, floors=11, h=33.0),
+         dict(id=103, ring=[(359, 63), (358, 82), (329.6, 81), (330, 61.8)], kind=1, floors=17, h=52.0)]  # OpenStreetMap has it in one outline with the lower tower west of it, 1214014824
 # Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
 FLOORS = {587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 29.2), 1343862647: (1, 3.2), 1343862652: (1, 2.5), 1343862651: (1, 2.2), 1343856423: (1, 3.2), 1213609611: (4, 13.6), 1073350049: (5, 17.2), 1342983202: (17, 54.4), 1073373812: (3, 13.2), 1073373813: (1, 5.7), 1073317720: (2, 9.3), 1342982816: (9, 28.5), 1342982812: (7, 25.2), 1342982814: (9, 28.2), 1342982815: (9, 28.2), 1342982881: (8, 25.6), 1343481659: (11, 40), 127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 188462635: 16, 190556207: 5, 1342982960: 10, 1342982880: (13, 41.0), 74168491: (9, 30.0), 1342982831: (11, 36.0), 1343570513: (10, 32.0), 1342262600: (12, 36.5), 1222606914: (16, 50.0), 1073350048: (5, 18.8), 1073350050: (5, 20.0),
           # Jabidze street: nine storeys of 3 m and more, a kiosk that the map takes for a house of five
@@ -24,6 +25,8 @@ FLOORS = {587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 29.2), 134386
           74156612: (4, 13.6),  # school no. 6: four storeys on the photograph in the register of schools
           2529135: (4, 15.4),  # with a courtyard, by the footbridge over Vekua street
           293014943: (9, 26.7), 293014955: (9, 26.7), 292677729: (9, 26.7), 293014457: (9, 26.7), 17174925: (2, 7.4), 3889135: (2, 7.4), 3888060: (2, 7.4),  # against the blocks around them on two photographs out of an aeroplane (James Emery, 4 May 2013, CC BY 2.0)
+          # new houses, counted on dated photographs of their building progress
+          1073373824: (12, 38), 1241987476: (10, 32), 1344782687: (8, 26), 1343862658: (11, 36), 1351917867: (7, 24.5), 64963299: (7, 23.5), 1343856407: (8, 26.5), 1343585558: (16, 48.5), 1344782683: (13, 41), 1344782682: (15, 47), 1214014824: (15, 46.5),
           1038902512: 2}  # behind the street along the lake side
 # Lake shores that OpenStreetMap draws over the path beside them: from which corner to which, and the water's edge on satellite pictures between the two
 SHORE = {'პატარა ტბა': ((-246.1, 860.8), (-436.2, 813.6), [(-272, 834.5), (-286, 820.5), (-297, 813.5), (-318, 812), (-345, 811.5), (-372, 812.5), (-400, 814), (-420, 814.5)])}
@@ -52,6 +55,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        190556296: dict(form='castle', x=17.6, y=-59.8, a=-.5166, z=69, h=11.2, floors=2), 190556241: dict(form='yellowround', x=-11.5, y=-152.8, a=0, z=66, h=5.3, floors=1), 190556232: dict(form='bumpercars', x=42.7, y=-95.3, a=-.4783, z=67.4, h=4.9, floors=1),
        # two shop buildings across Vekua street from its gate, after street photographs
        1061630098: dict(form='roundTower', x=-849.9, y=-1310.4, a=-1.0107, z=38, h=54.3, floors=16),  # tower with round corners by the metro
+       1247791909: dict(form='tiledbow', x=273.1, y=-1275.4, a=.4572, z=22, h=40.9, floors=12, src=7),  # block round a courtyard on Nozadze street
        200270878: dict(form='theatre', x=-350.8, y=-1469.1, a=0, z=31, h=13.7, floors=3),  # Akhmeteli theatre
        208569378: dict(form='blueglass', x=178.8, y=311, a=-.0629, z=80, h=7.9, floors=2),
        174965339: dict(form='archangel', x=168.43, y=263.68, a=.5236, z=79, h=14.9, floors=1), 190556313: dict(form='parish', x=150, y=270, a=0, z=79, h=5.9, floors=1),  # church of the Holy Archangels, after photographs of the parish
@@ -131,7 +135,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
            (1343499112, 'sheetterrace', -469.7, -139.9, 1.3983, 80, 7.8, 2), (1343499109, 'overfloor', -459, -41.3, 1.5708, 84, 7, 2))},
        # the south end of Khizanishvili street (src/rows/southtowers.js, southwest.js, southeast.js)
        **{way: dict(form=form, x=x, y=y, a=a, z=z, h=h, floors=floors, src=7) for way, form, x, y, a, z, h, floors in (
-           (292052830, 'roundhouse', 25.6, -1189.8, 0, 34, 31.9, 9), (1075028636, 'foodhouse', 13.2, -1146.1, 0, 35, 16.7, 4), (1343862662, 'crownsite', 54, -1189.5, 0, 35.8, 11.4, 2),
+           (292052830, 'roundhouse', 25.6, -1189.8, 0, 34, 31.9, 9), (1075028636, 'foodhouse', 13.2, -1146.1, 0, 35, 16.7, 4),
            (1073296878, 'bowtower', -140.5, -1484.2, 1.5708, 25, 46.4, 12), (1073296879, 'bowtower2', -140.9, -1523, 1.5708, 25, 58.8, 15),
            (1073295583, 'fuelcorner', -137, -1424, 1.5708, 25, 14.4, 1), (1073295584, 'fuelshop', -140, -1412.9, 3.14159, 25, 8.7, 1), (1073291700, 'redframes', -140.8, -1449, 1.5708, 25, 39.4, 11),
            (1073296880, 'mintbar', -139.9, -1569.8, 1.5708, 20, 13, 2), (1073296881, 'partsrow', -137.9, -1608.7, 1.6233, 18, 9.2, 1), (1073296890, 'lionbank', -161.5, -1669, 1.2734, 15, 15, 2), (878896619, 'ochreclinic', -170.8, -1689.3, 1.1744, 17, 8.1, 1),
@@ -141,7 +145,8 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
-RING = {1342982786: [(266.9, 475.2), (267, 481.8), (252.8, 482), (252.9, 485.4), (229.6, 485.8), (229.5, 475.8)],  # the shop of the gas station goes on to the west (aerial photograph)
+RING = {1247791909: [(249.1, -1203.9), (234.35, -1211.65), (258.56, -1262.5), (262.8, -1269.2), (270.5, -1274.6), (282.07, -1271), (317.8, -1253.4), (292.1, -1199.7), (274.1, -1208.6), (290.4, -1243.7), (273.1, -1252.6)],  # its west side lies 3.6 m farther in on photographs
+        1342982786: [(266.9, 475.2), (267, 481.8), (252.8, 482), (252.9, 485.4), (229.6, 485.8), (229.5, 475.8)],  # the shop of the gas station goes on to the west (aerial photograph)
         1343862647: [(131.7, -1170.4), (134.7, -1170.4), (137.8, -1170.4), (137.8, -1168.7), (137.8, -1167), (134.7, -1167), (131.7, -1167), (131.7, -1168.7)], 1343862652: [(154.6, -1170.4), (161, -1170.4), (161, -1168.2), (154.6, -1168.2)], 1343862651: [(162, -1169.6), (169, -1169.6), (169, -1166.9), (162, -1166.9)], 1343856423: [(113, -1147.4), (120.7, -1147.4), (120.8, -1132.9), (114.2, -1132.2)],
         292052830: [(25.7, -1189.8), (32.1, -1189.8), (32.1, -1188.5), (39.9, -1188.5), (43.8, -1186.9), (45.4, -1183), (45.4, -1174.1), (43.7, -1170.2), (39.9, -1168.6), (31.6, -1168.6), (31.6, -1165.5), (25.6, -1165.5), (25.6, -1178)],  # store rooms behind the stalls of the market street
         587716963: [(200, 365.4), (278.5, 364.6), (278.7, 378.6), (251.7, 378.8), (251.9, 393.8), (200.4, 394.2)],  # ends before the gas station
@@ -155,6 +160,7 @@ RING = {1342982786: [(266.9, 475.2), (267, 481.8), (252.8, 482), (252.9, 485.4),
         1343499109: [(-459, -41.3), (-459, -26.7), (-469, -26.7), (-469, -34), (-475.1, -34), (-475.1, -41.3)],
         1342982880: [(-418.3, 150.7), (-421.5, 185.4), (-431.7, 184.4), (-431.5, 182.4), (-438.6, 182.4), (-438.4, 170), (-438.2, 158), (-437.4, 148.9)],  # new buildings on the plots of old ones, after the photographs of their building progress
         1342982874: [(-451.5, 186.8), (-432, 187.2), (-432.5, 213.6), (-452, 213.2)], 1342982875: [(-432.5, 213.6), (-432.7, 224.9), (-439, 224.8), (-445, 224.6), (-452.2, 224.5), (-452.1, 219), (-452, 213.2), (-442, 213.4)],
+        1214014824: [(330, 60), (329.8, 70), (329.6, 80), (317, 79.5), (305, 79), (305.5, 69), (306, 59), (318, 59.5)], 1343862661: [(409, -1073.5), (389.5, -1083.7), (395.5, -1095.2), (415, -1085)],
         64953814: [(0.5, 94.3), (0.7, 113.5), (-20.5, 113.8), (-20.5, 94)], 1222606914: [(-798, -1655), (-819.9, -1632.8), (-834, -1647), (-812.3, -1669)],
         1342982815: [(-435.2, -86.4), (-433.2, -86.6), (-432.9, -82.7), (-430, -82.9), (-429.4, -75.8), (-439.2, -75), (-438.8, -71), (-450.2, -70.2), (-450.9, -78.8), (-452.6, -78.7), (-453, -86.7), (-448.1, -87.1), (-448.5, -92.6), (-435.8, -93.6)],
         # by the tower on Vekua street: a garage and a hut stand behind the wall, not on the pavement; the shop for tyres stands in the wall itself
@@ -190,7 +196,7 @@ def height(kind, floors):
 # What people who know a building say, over what was estimated for it; None takes a value away
 TOLD = {1343570518: dict(floors_c='told', people=None), 64941800: dict(series=None, series_c=None),
         1342982960: dict(series=None, series_c=None, y0=None, y1=None, y_c=None, wall=None, stairs=None, stairs_c=None, era='post-Soviet'),  # a new building on the photographs
-        **{w: dict(series=None, series_c=None, y0=None, y1=None, y_c=None, wall=None, stairs=None, stairs_c=None, era='post-Soviet') for w in (1241141581, 1342982880, 74168491, 1342982831, 1343570513, 1342262600, 1222606914)}}
+        **{w: dict(series=None, series_c=None, y0=None, y1=None, y_c=None, wall=None, stairs=None, stairs_c=None, era='post-Soviet') for w in (1241141581, 1342982880, 74168491, 1342982831, 1343570513, 1342262600, 1222606914, 1073373824, 1241987476, 1344782687, 1343862658, 1351917867, 64963299, 1343856407, 1343585558, 1344782683, 1344782682, 1214014824, 103, 827199308)}}
 SHAPE = {'aframe': [(-6.1, 0), (6.1, 0), (6.1, 1), (8.7, 1), (8.7, 7), (6.1, 7), (6.1, 9), (-6.1, 9)]}
 CLEAR = {'aframe': [(-10.5, -16), (14, -16), (12.5, 13), (-9, 13)]}            # kept free of trees and shrubs
 

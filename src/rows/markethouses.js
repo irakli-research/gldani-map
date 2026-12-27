@@ -1,5 +1,5 @@
-// Three buildings on the market street of the sixth microdistrict: the round house of nine storeys with ribbon windows, the white house with the stairs and the yellow
-// shop before it, and the building site between them and the stalls, as it stood in June 2024: two floors of bare concrete with yellow edges.
+// Two buildings on the market street of the sixth microdistrict: the round house of nine storeys with ribbon windows, and the white house with the stairs and the yellow
+// shop before it.
 // Measured on twenty street photographs of June 2024 (KartaView, CC BY-SA 4.0) whose cameras were worked out; none is kept here. Heights are good to about 1 m.
 // Walls that face the yards, roofs and insides are assumed. Names of businesses are left out here, so are the figures on the long banner and all marks.
 // Axes as on the map: x to the east, y to the north, heights as on the map.
@@ -70,14 +70,3 @@ export function foodhouse(ground) {
   return { k };
 }
 export const foodTop = (x) => (x < 9.7 ? 16.7 : x < 12.7 ? 15.9 : 15.1);
-
-/** The building site: columns, two slabs with yellow shuttering at their edges and rails of timber, a core of concrete */
-export function crownsite(ground) {
-  const k = opener(MARKET, 35.8)(ground), L = 54, D = 20.2, CON = '#a19c93', YEL = '#c3a23f', z1 = 41.4, z2 = 45.7, o = [...k.o], RING = [[0.3, 0.2], [L - 0.2, -0.9], [L + 0.2, D - 1.3], [0.7, D]], H = 0.28; const at = (s, t) => { const m = (e) => (RING[0][e] * (1 - s) + RING[1][e] * s) * (1 - t) + (RING[3][e] * (1 - s) + RING[2][e] * s) * t; return [m(0), m(1)]; };
-  k.flat(RING, 36, '#7d776c', S.sand); for (const z of [z1, z2]) { k.deep(2).flat(RING, z - H, '#7f7a72', S.concrete).deep(); k.flat(RING, z, z === z2 ? CON : '#8f8a81', S.concrete); k.hull(RING, z - H, z, CON, S.concrete); }
-  for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { const [x, y] = at(0.02 + (i * 0.96) / 8, 0.05 + (j * 0.9) / 3), g = Math.min(k.ground(x, y), 36.2) - 0.4; k.box(x - 0.3, y - 0.3, g, x + 0.3, y + 0.3, z1 - H, CON, S.plaster, 'du'); k.box(x - 0.28, y - 0.28, z1, x + 0.28, y + 0.28, z2 - H, '#8d887f', S.plaster, 'du'); if ((i + j) % 2) for (const [a, b] of [[-0.18, -0.18], [0.18, 0.18]]) k.box(x + a - 0.015, y + b - 0.015, z2, x + a + 0.015, y + b + 0.015, z2 + 1.1, '#7a4f3d', S.metal, 'du'); }
-  for (const [s, t, w, d] of [[0.3, 0.45, 5.4, 4.6], [0.74, 0.45, 5.4, 4.6]]) { const [x, y] = at(s, t); k.box(x - w / 2, y - d / 2, 35.4, x + w / 2, y + d / 2, z2 - H, '#97928a', S.concrete, 'du'); k.box(x - w / 2, y - d / 2, z2, x + w / 2, y + d / 2, z2 + 1.5, '#a5a097', S.concrete, 'd'); }
-  for (const [A, B, step] of [[RING[1], RING[2], 2.2], [RING[2], RING[3], 2.2], [RING[3], RING[0], 2.2], [RING[0], RING[1], 5.4]]) { const n = Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / step), W = k.wall(A, B); for (const z of [z1, z2]) { k.box(-0.35, -0.42, z - H - 0.2, W + 0.35, -0.02, z - H - 0.06, YEL, S.wood); k.box(-0.35, -0.44, z - 0.1, W + 0.35, -0.38, z + 0.06, YEL, S.wood, 'd'); for (let i = 0; i <= n; i++) { const x = (i * W) / n; k.box(x - 0.04, -0.4, z - 0.1, x + 0.04, -0.33, z + 1.2, '#93754f', S.wood, 'du'); } for (const h of [0.55, 1.1]) k.box(0, -0.38, z + h, W, -0.35, z + h + 0.12, '#a08a63', S.wood, 'lr').sheet(0, z + h, W, z + h + 0.12, -0.38, '#a08a63', S.wood); } for (let i = 0; i < n; i += 3) { const x = ((i + 0.5) * W) / n; k.box(x - 0.05, 0.6, 35.6, x + 0.05, 0.7, z1 - H, '#a8563f', S.metal, 'du'); k.box(x - 0.05, 0.6, z1, x + 0.05, 0.7, z2 - H, '#a8563f', S.metal, 'du'); } k.o = [...o]; }
-  return { k };
-}
-export const siteTop = () => 11.4;

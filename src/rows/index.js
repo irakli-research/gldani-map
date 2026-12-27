@@ -22,7 +22,7 @@ import { amberhall, bluefuel, cornerFuelTop, cornerfuel, hallTop, marketfronts, 
 import { clinicyard, lionTop, lionbank, mintTop, mintbar, ochreTop, ochreclinic, partsTop, partsrow } from './southshops.js';
 import { bowTower2Top, bowTowerTop, bowtower, bowtower2 } from './southtowers.js';
 import { southstalls } from './market.js';
-import { crownsite, foodTop, foodhouse, houseTop, roundhouse, siteTop } from './markethouses.js';
+import { foodTop, foodhouse, houseTop, roundhouse } from './markethouses.js';
 import { northstalls } from './marketnorth.js';
 import { office21, officeTop, porch21, porchTop, skyplaza, skyTop } from './sky.js';
 import { TOPS, blockkiosk, brickhouse, creamwall, finhall, gardenwall, gateshed, lanesigns, screens, slabhut, leanhouse, ownbakery, redhouse, sheds, slathouse, tyrehut } from './upper.js';
@@ -40,6 +40,7 @@ import { skatepark } from './gparkskate.js';
 import { hallsTop, photoTop, photorow, redband } from './vekuashops.js';
 import { bumpTop, bumpercars, castle, castleTop, roundTop as roundHouseTop, yellowround } from './funcastle.js';
 import { roundTower, roundTowerTop } from './estates.js';
+import { tiledbow, tiledBowTop } from './tiledbow.js';
 import { banners, canopyTop, gascanopy, gasshop, shopTop } from './gasshop.js';
 import { school6 } from './schools.js';
 import { funeast } from './funeast.js';
@@ -66,8 +67,8 @@ export const ROWS = {
   bowtower: of(SOUTH, bowtower, bowTowerTop), bowtower2: of(SOUTH, bowtower2, bowTower2Top), fuelcorner: of(SOUTH, fuelcorner, fuelCornerTop), fuelshop: of(SOUTH, fuelshop, fuelShopTop), redframes: of(SOUTH, redframes, redFramesTop),
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),
-  roundhouse: of(MARKET, roundhouse, houseTop), foodhouse: of(MARKET, foodhouse, foodTop), crownsite: of(MARKET, crownsite, siteTop), drumroof: of(PARK, drumroof, pavilionTop),
-  theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop),
+  roundhouse: of(MARKET, roundhouse, houseTop), foodhouse: of(MARKET, foodhouse, foodTop), drumroof: of(PARK, drumroof, pavilionTop),
+  theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop), tiledbow: of(SOUTH, tiledbow, tiledBowTop),
   archangel: of(ANGEL, archangel, archangelTop), parish: of(ANGEL, parish, parishTop), blueglass: of(ANGEL, blueglass, blueTop),
   castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop), photorow: of(FUN, photorow, photoTop), redband: of(FUN, redband, hallsTop),
   redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop),

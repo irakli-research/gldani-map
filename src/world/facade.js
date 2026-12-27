@@ -4,12 +4,12 @@
 import { hash } from '../util.js';
 import { LOOKS } from './looks.js';
 
-export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5, infill: 6, lattice: 7, stair: 8, door: 9, shop: 10, curtain: 11, garage: 12, wide: 13, frame: 14, siding: 15, ribbon: 16, louvre: 17, slit: 18, tall: 19, slats: 20, square: 21 };
+export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5, infill: 6, lattice: 7, stair: 8, door: 9, shop: 10, curtain: 11, garage: 12, wide: 13, frame: 14, siding: 15, ribbon: 16, louvre: 17, slit: 18, tall: 19, slats: 20, square: 21, niche: 22 };
 export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mono: 5, modern: 6, house: 7, shop: 8, works: 9, school: 10, garage: 11, church: 12, site: 13, plaza: 14, mall: 15, kiosk: 16, unfinished: 17, frame16: 18, clad: 19, stone: 20, brick: 21, paint: 22 };
 const C = CELL, S = STYLE;
 
 /** Letters of the patterns in looks.js, and how a pattern falls on the bays of a wall: over and over, or with "=" in front once, stretched over the whole wall */
-const SIGN = { x: C.blank, w: C.win, s: C.small, b: C.balc, l: C.loggia, g: C.glazed, i: C.infill, t: C.lattice, h: C.shop, c: C.curtain, W: C.wide, p: C.siding, r: C.ribbon, u: C.louvre, v: C.slit, T: C.tall, k: C.slats, q: C.square, f: C.frame };
+const SIGN = { x: C.blank, w: C.win, s: C.small, b: C.balc, l: C.loggia, g: C.glazed, i: C.infill, t: C.lattice, h: C.shop, c: C.curtain, W: C.wide, p: C.siding, r: C.ribbon, u: C.louvre, v: C.slit, T: C.tall, k: C.slats, q: C.square, f: C.frame, n: C.niche };
 const parsed = new Map(), read = (t) => parsed.get(t) || parsed.set(t, t.replace('=', '').trim().split(/\s+/).map((q) => [SIGN[q[0]], +(q[1] || 0)])).get(t), bay = (t, k, nb) => { const p = read(t); return p[t[0] === '=' ? Math.floor(((k + 0.5) / nb) * p.length) : k % p.length]; };
 /** Pattern of one wall of a building that was seen: by the way it faces, else by its length */
 const facing = (n) => (Math.abs(n[0]) > Math.abs(n[1]) ? (n[0] > 0 ? '+x' : '-x') : n[1] > 0 ? '+y' : '-y');
@@ -54,10 +54,10 @@ export function planWall(b, st, w, F) {
   const shops = w.street && (look?.shops ?? (big && (st === S.shop || st >= S.clad || st === S.plaza || st === S.modern || (slab && r(71) < 0.55) || ((st === S.tower || st === S.frame16) && r(72) < 0.4))));
   for (let f = 0; f < n; f++) for (let k = 0; k < nb; k++) {
     let t = col[k], p = paint[k]; const q = (f * nb + k) * 4, a = hash(id * 61 + w.i * 13007 + f * 389 + k * 7919), c = hash(id * 17 + w.i * 401 + f * 1213 + k * 3331), e = hash(id * 29 + w.i * 211 + f * 5581 + k * 1871);
-    if (look?.rows) for (const [f0, f1, v, side] of look.rows) if (f >= (f0 < 0 ? n + f0 : f0) && f <= (f1 < 0 ? n + f1 : f1) && (!side || side === facing(w.n))) { if (typeof v === 'number') p = v; else { const o = bay(v, k, nb); t = o[0]; p = o[1]; } }
+    if (look?.rows) for (const [f0, f1, v, side] of look.rows) if (f >= (f0 < 0 ? n + f0 : f0) && f <= (f1 < 0 ? n + f1 : f1) && (!side || side === facing(w.n) || side === '#' + w.i)) { if (typeof v === 'number') p = v; else { const o = bay(v, k, nb); t = o[0]; p = o[1]; } }
     if (t === C.balc) { if (f === 0 && b.kind === 1) t = shops ? C.shop : C.win; else if (st === S.house || L < (seen ? 2.6 : 5)) t = C.win; else balc.push([k, f, a, c]); }
     if (f === 0) { if (w.stairBays?.includes(k)) t = C.door; else if (shops && t !== C.lattice) t = C.shop; else if (st === S.lattice && t === C.lattice) t = C.blank; else if ((st === S.house || st === S.school || st === S.unfinished) && w.first && k === nb >> 1) t = C.door; else if (st === S.shop && w.first && !seen) t = C.shop; else if (st === S.mall && w.first && k % 5 === 2) t = C.shop; }
-    if (t === C.loggia) { const shut = st === S.frame16 ? 0.86 : st === S.castle ? 0.8 : st === S.unfinished ? 0 : 0.62; if (a < shut) t = a < (st === S.frame16 ? 0.05 : 0.14) ? C.infill : C.glazed; } if (slab && (t === C.win || t === C.small) && a > 0.985) t = C.infill;
+    if (t === C.loggia) { const shut = look?.open ? 0 : st === S.frame16 ? 0.86 : st === S.castle ? 0.8 : st === S.unfinished ? 0 : 0.62; if (a < shut) t = a < (st === S.frame16 ? 0.05 : 0.14) ? C.infill : C.glazed; } if (slab && (t === C.win || t === C.small) && a > 0.985) t = C.infill;
     cells[q] = t | (p << 5); cells[q + 1] = a * 255; cells[q + 2] = c * 255; cells[q + 3] = e * 255;
   }
   return { nb, cells, balc, shops };
