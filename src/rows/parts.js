@@ -58,3 +58,16 @@ export function around(k, P, make) { P.slice(1).forEach((b, i) => make(k.wall(P[
 export function outward(P, d) {
   return P.map((p, i) => { const N = []; for (const [a, b] of [[P[i - 1], p], [p, P[i + 1]]]) if (a && b) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); N.push([(b[1] - a[1]) / l, -(b[0] - a[0]) / l]); } const n = [0, 1].map((e) => N.reduce((s, v) => s + v[e], 0) / N.length), q = n[0] ** 2 + n[1] ** 2; return [p[0] + (n[0] / q) * d, p[1] + (n[1] / q) * d]; });
 }
+/** Letters that stand out from the plane y by themselves, fitted between x0, z0 and x1, z1 */
+export function letters(k, text, x0, z0, x1, z1, y, col, { thick = 0.12, px = 72, weight = 700 } = {}) {
+  const w = x1 - x0, h = z1 - z0, uv = k.page.room(JSON.stringify(['letters', text, weight, w.toFixed(2), h.toFixed(2)]), w * px, h * px, (c, W, H) => pen(c, W, H).text(text, 0.004, 0.02, 0.992, 0.96, '#ffffff', { weight, full: true })), low = '#' + [1, 3, 5].map((i) => Math.round(parseInt(col.slice(i, i + 2), 16) * 0.5).toString(16).padStart(2, '0')).join('');
+  for (const t of [0, 0.35, 0.7, 1]) k.quad([x0, y - 0.02 - thick * t, z0], [x1, y - 0.02 - thick * t, z0], [x1, y - 0.02 - thick * t, z1], [x0, y - 0.02 - thick * t, z1], t < 1 ? low : col, S.letter, uv); return k;
+}
+/** Steel rack behind letters: rails and uprights in the plane y, legs back to the roof */
+export function rack(k, x0, x1, z0, z1, y, { step = 1.6, back = 0.7, col = '#8f9496', r = 0.025 } = {}) {
+  const n = Math.max(1, Math.round((x1 - x0) / step)); for (const t of [0.22, 0.78]) k.tube([[x0, y, z0 + (z1 - z0) * t], [x1, y, z0 + (z1 - z0) * t]], r, 4, col, S.metal); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; k.tube([[x, y, z0], [x, y, z1]], r, 4, col, S.metal); if (back) k.tube([[x, y, z0 + (z1 - z0) * 0.7], [x, y + back, z0]], r, 4, col, S.metal); }
+}
+/** Railing: posts, a rail on top and thin rails under it; P: its line seen from above, each point with its height */
+export function rails(k, P, h = 1, { n = 3, col = '#2f3133', step = 1.6, r = 0.022 } = {}) {
+  P.slice(1).forEach((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / step)); for (let j = i ? 1 : 0; j <= m; j++) { const q = a.map((v, e) => v + ((b[e] - v) * j) / m); k.tube([[q[0], q[1], q[2] - 0.05], [q[0], q[1], q[2] + h]], r, 4, col, S.metal); } for (let j = 0; j <= n; j++) { const z = h * (1 - (j * 0.82) / n); k.tube([[a[0], a[1], a[2] + z], [b[0], b[1], b[2] + z]], j ? r * 0.6 : r * 1.15, 4, col, S.metal); } });
+}

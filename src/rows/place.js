@@ -14,11 +14,14 @@ const TREES = [
   [-115.3, -1099.6, 'B', 17], [-115, -1119.2, 'B', 18.5], [-115.6, -1124.7, 'B', 9], [-116.2, -1143, 'B', 18], [-115.9, -1162, 'B', 17.5], [-117, -1174.7, 'B', 13],
   [-142.4, -1147, 'B', 24], [-150, -1141.2, 'B', 23], [-151.5, -1149.5, 'B', 21], [-156, -1126, 'N', 13], [-139.4, -1188.2, 'N', 11.5], [-150.4, -1181.5, 'N', 21], [-158.5, -1371, 'N', 12], [-152.4, -1321, 'N', 14],
   [-134.2, -1064.6, 'C', 7], [-136.1, -1068.2, 'C', 8.5], [-138.4, -1069.6, 'C', 8], [-137.4, -1065.2, 'C', 11], [-136, -1061.6, 'C', 11], [-138.6, -1060.6, 'N', 12], [-140.8, -1064.6, 'N', 14], [-147.5, -1073.5, 'B', 18], [-151, -1066, 'B', 17],
+  [-49.8, -1138.4, 'N', 19], [-53.4, -1141.6, 'N', 18.5],
 ];
 /** Ground under the great plane trees, where people walk and cars stand: no shrubs there */
 const BARE = [[-118.8, -1177, -111, -1098], [-139.5, -1072, -133, -1060]];
 /** Pay terminals on the west pavement of Khizanishvili street and the east pavement of Vekua street */
-const TERMINALS = [[-133.1, -1217.6, 0], [-133.3, -1252.5, 0], [-7.8, -1168, Math.PI], [-7.5, -1228, Math.PI], [-7.7, -1273, Math.PI], [-7.6, -1290, Math.PI]], STREETS = [-141, -1620, -2, -230], FRONT = [[-139.5, -1385, -131.9, -1166], [-12, -1360, 12, -1160], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161]];
+const TERMINALS = [[-133.1, -1217.6, 0], [-133.3, -1252.5, 0], [-7.8, -1168, Math.PI], [-7.5, -1228, Math.PI], [-7.7, -1273, Math.PI], [-7.6, -1290, Math.PI]], STREETS = [-141, -1620, -2, -230], FRONT = [[-139.5, -1385, -131.9, -1166], [-12, -1360, 12, -1160], [-60, -1275, -18, -1045], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161]];
+/** Cars before the long glass front on Vekua street, where the photographs show a row of them; which cars is made up */
+const CARS = [-1181.2, -1177.8, -1174.4, -1171, -1164.2, -1160.8, -1150.6, -1147.2, -1143.8, -1137].map((y, i) => [-23.4 + 0.14 * Math.sin(i * 2.1), y, 1.02 + 0.05 * Math.sin(i * 1.7)]);
 /** Lamps on the east pavement of Vekua street, 30 m apart, their arms over the road; on the west side there are none. LAMPED: where the lamps set by rule go */
 export const LAMPS = [[-9.5, -1323], [-9.5, -1293.2], [-9.4, -1264.3], [-9.3, -1235], [-8.7, -1204.6], [-7.9, -1173], [-7.6, -1147.2]];
 const LAMPED = [[-24, -1357, -6, -1140]];
@@ -30,7 +33,8 @@ export function kerbs(st) {
   const more = [...TERMINALS.map(([x, y, a]) => [x, y, a, pay, 17]), ...LAMPS.map(([x, y]) => [x, y, Math.PI, lamp, 95])], h = B.f_h[B.f_k.indexOf(rail)] || 0;
   for (const [x0, y0, x1, y1] of RAILS) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / PANEL), a = Math.atan2(y1 - y0, x1 - x0); for (let i = 0; i < n; i++) more.push([x0 + ((x1 - x0) * i * PANEL) / L, y0 + ((y1 - y0) * i * PANEL) / L, a, rail, h]); }
   st.f_xy = Float32Array.from([...keep.flatMap((i) => [st.f_xy[i * 2], st.f_xy[i * 2 + 1]]), ...more.flatMap((m) => [m[0], m[1]])]); st.f_a = Float32Array.from([...keep.map((i) => st.f_a[i]), ...more.map((m) => m[2])]);
-  B.f_k = B.f_k.constructor.from([...keep.map((i) => B.f_k[i]), ...more.map((m) => m[3])]); B.f_h = B.f_h.constructor.from([...keep.map((i) => B.f_h[i]), ...more.map((m) => m[4])]); return st;
+  B.f_k = B.f_k.constructor.from([...keep.map((i) => B.f_k[i]), ...more.map((m) => m[3])]); B.f_h = B.f_h.constructor.from([...keep.map((i) => B.f_h[i]), ...more.map((m) => m[4])]);
+  st.c_xy = Float32Array.from([...st.c_xy, ...CARS.flatMap((c) => [c[0], c[1]])]); st.c_a = Float32Array.from([...st.c_a, ...CARS.map((c) => c[2])]); return st;
 }
 /** Plants those trees and clears the shrubs that stood there by rule */
 export function avenue(st) {

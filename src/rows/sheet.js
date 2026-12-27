@@ -20,6 +20,8 @@ export class Page {
 export const WHITE = new Page(), WEST = new Page(), CROSSING = new Page();
 /** Vekua street, east side from the market street to the metro */
 export const EAST = new Page();
+/** Vekua street, west side: Gldani Plaza and the white house beside it; the cafés and shops south of them */
+export const PLAZA = new Page(), CAFES = new Page();
 
 const FACE = '"Noto Sans Georgian", "Noto Sans", sans-serif';
 /** A line of text in a box: as high as the box, pressed together when it is too long. o: weight, a (l, c, r), col, turn (written upwards), full (stretched to fill the box) */

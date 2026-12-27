@@ -82,13 +82,6 @@ export const LOOKS = {
   1071332747: { s: 'paint', c: '#c6bda9', long: 'c0 c0 x0', end: 'c0 x0', fr: 'dark' },
   1071332748: { s: 'paint', c: '#cbc3b0', long: 'c0 c0 x0', end: 'c0 x0', fr: 'dark' },
   1071332751: { s: 'paint', c: '#c2b8a3', long: 'c0 x0', end: 'c0 x0', fr: 'dark' },
-  58426266: { s: 'paint', c: '#d6c9a8', long: 'T0 x0 T0 x0', end: 'T0 x0', fr: 'dark' },
-  190556274: { s: 'paint', c: '#dfddd6', long: 'w0 W0' },
-  1073291662: { s: 'paint', c: '#d9d7d0', long: 'W0 x0 w0' },
-  1346027561: { s: 'paint', c: '#c9c6c0', a: '#95322d', long: 'W0 x0', crown: 1 },
-  190556328: { s: 'clad', c: '#34373a', long: 'c0', end: 'c0', fr: 'dark' },
-  1075028642: { s: 'plaza', c: '#8b3440', a: '#2b3350', b: '#ae667b', d: '#24212a', '+x': 'x0 x0 x0 x0 x0 c0 c0 x0 x0 x0', '-y': '=x0 x1 x1 x1 x1 x1', rows: [[0, 0, 'c1', '+x'], [0, 0, 'c1', '-y'], [-1, -1, 'c3']], fr: 'dark' }, // Gldani Plaza
-  1346027560: { s: 'clad', c: '#3a3d42', long: 'x0', end: 'x0' },
   1211300098: { s: 'paint', c: '#dcd6c8', b: '#4a4744', long: 'T0 x0 T0', end: 'T0 x0', roof: 'flat', crown: 2, fr: 'dark' },
   533144885: { s: 'paint', c: '#eceae4', a: '#496d97', long: 'r0 r0 x0', end: 'r0', crown: 1, fr: 'white' }, // 
   // Vekua street, east side: the row of shops
