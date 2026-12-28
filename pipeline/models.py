@@ -243,6 +243,9 @@ RING = {1351917865: [(668, -1095.9), (699.8, -1051.1), (685.7, -1041.8), (654.7,
         1073291685: [(-111.7, -1219.8), (-50.2, -1220), (-50.1, -1192.2), (-101.7, -1192), (-101.7, -1195.8), (-111.7, -1195.8)],
         1073291662: [(-30.8, -1263), (-31.1, -1268.8), (-25.6, -1268.9), (-25.5, -1249.5), (-32.6, -1249.4), (-32.9, -1253.8), (-36.3, -1253.8), (-36.5, -1262.5)], 1346027561: [(-32.4, -1249.3), (-25.4, -1249.4), (-25.2, -1227.9), (-32.1, -1227.8)]}
 # Kindergartens of one design (src/rows/kinders.js): half the way between the middles of the two houses, middles of the two passages. Their outlines, with the court as a hole, follow from the place in OWN
+# Torn down for the square between blocks 28 to 33 of the eighth microdistrict: two rows of garages and a hut that the satellite picture of October 2025 no longer shows.
+# Every building keeps its number in the data, so these stay as specks 20 cm wide, two metres under the ground
+GONE = (1343882036, 1342982672, 1038892996)
 COURTS = {18429982: (15.5, -9.3, 8.7), 18429981: (15.5, -10.2, 10.2), 18429977: (15.5, -9.2, 9.6), 18429980: (15.5, -9.6, 9.2), 18429979: (15.5, -9.6, 10.4),
           3893264: (12.8, -10.4, 11), 18429974: (15.5, -10.2, 10), 3301155: (15.5, -9.2, 9.1), 17174925: (15.5, -10.8, 10.2), 3887389: (15.5, -9.8, 9.4),
           3889135: (15.5, -9.4, 9.4), 3888945: (15.5, -10.2, 10.2), 3876491: (15.5, -8.6, 8.8), 18437938: (15.5, -9.4, 9.2), 18438305: (15.5, -9.7, 10.4)}

@@ -33,7 +33,7 @@ import { Mirror } from '../gfx/mirror.js';
 const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', OPEN / 255], service: ['#6d6c6b', OPEN / 255], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#625f5c', 0.01], cycle: ['#6b6762', OPEN / 255] /* dust gathers where no cars drive */ };
 /** Yellow of the double line beside the bus lane, and of the marks inside that lane */
 const AMBER = '#cf9330', LEMON = '#ccb541';
-const AREA = { yard: null, garden: ['#686f48', 0.95], grassland: null, industrial: ['#8b8780', 0.5], commercial: ['#98948d', 0.36], bare: ['#9a8c76', 0.66], campus: ['#7f8560', 0.86], scrub: ['#667046', 0.97], wood: ['#5b6440', 0.93], park: ['#58693d', 1], cemetery: ['#6d7a50', 0.95], wetland: ['#7a7a4d', 0.95], parking: null, playground: ['#4f7266', 0.3], pitch: ['#3f7a4a', 0.28], water: null };
+const AREA = { yard: null, garden: ['#686f48', 0.95], grassland: null, industrial: ['#8b8780', 0.5], commercial: ['#98948d', 0.36], bare: ['#9a8c76', 0.66], campus: ['#7f8560', 0.86], scrub: ['#667046', 0.97], wood: ['#5b6440', 0.93], park: ['#58693d', 1], cemetery: ['#6d7a50', 0.95], wetland: ['#7a7a4d', 0.95], parking: null, playground: ['#5a4d46', 0.3], pitch: ['#3f7a4a', 0.28], water: null };
 
 const F32 = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n);
 /** Polyline -> strip with mitred bends and round joins and caps. aDir is an offset direction, so one mesh serves any width. */

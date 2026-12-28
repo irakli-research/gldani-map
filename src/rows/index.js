@@ -61,6 +61,7 @@ import { SCHOOLS, school, schoolTop } from './schoolhouses.js';
 import { HIPPED, hiphouse, hipTop } from './hiphouses.js';
 import { hexTop, hexgarden } from './hexgarden.js';
 import { KINDERS, kinder, kinderTop } from './kinders.js';
+import { PLACES } from './squares.js';
 import { VPARK, vpark } from './vpark.js';
 import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js';
 
@@ -131,5 +132,5 @@ export const HUNG = {
   142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72], [263.6, 461.54, 0, -0.028, of(JABIDZE, banners), 26]],
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
-/** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building, the play grounds of the long park in the fifth microdistrict, the yards of two kindergartens */
-export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
+/** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building, the play grounds of the long park in the fifth microdistrict, the yards of two kindergartens, the new squares between the blocks */
+export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...PLACES.map(([x, y, make, far]) => [x, y, TEMKA, make, far]), [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
