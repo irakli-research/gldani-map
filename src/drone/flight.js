@@ -6,6 +6,10 @@ import { clamp, lerp, smooth } from '../util.js';
 export const SPEED = 15, BOOST = 34, CLIMB = 8.5;
 /** Most metres over the ground, how near the edge of the board one gets, and from where on the signal gets weaker */
 export const RANGE = { top: 320, thin: 250, edge: 25, fade: 170 };
+/** Seconds that a full battery lasts in calm flight, and how much faster hard flying empties it at most */
+export const LASTS = 1800, HARD = 0.5;
+/** From this charge on the battery is nearly empty */
+export const LOW = 0.05;
 /** How the camera is fixed: a little down, so that level flight shows the street; how far one can look up and down */
 export const REST = -0.12, LOOK = [-1.45, 0.95];
 /** Half the size of the drone, the reach of a balcony, height it keeps over ground and roofs */
@@ -19,10 +23,12 @@ export class Flight {
   /** gz(x, y): the ground; roof(x, y, z): top of what lies below z there, or the ground; solid(x, y, z, ledge): is something in the way? ledge: only what sticks out of a block's wall;
    *  box: [x0, x1, y0, y1], the edges of the board */
   constructor({ gz, roof, solid, box, calm }) {
-    Object.assign(this, { gz, roof: roof || gz, solid: solid || (() => false), box: box || [-1e5, 1e5, -1e5, 1e5], calm: !!calm, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: REST, roll: 0, nose: 0, toYaw: 0, toPitch: REST, turn: 0, rollV: 0, noseV: 0, thrust: 1, spin: 0, boost: 0, t: 0, trip: 0, signal: 1, bumps: 0, hit: 0, home: [0, 0], push: 0 });
+    Object.assign(this, { gz, roof: roof || gz, solid: solid || (() => false), box: box || [-1e5, 1e5, -1e5, 1e5], calm: !!calm, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: REST, roll: 0, nose: 0, toYaw: 0, toPitch: REST, turn: 0, rollV: 0, noseV: 0, thrust: 1, spin: 0, boost: 0, t: 0, trip: 0, signal: 1, bumps: 0, hit: 0, home: [0, 0], push: 0, charge: 1, down: 0 });
   }
   /** Takes off at a spot; home is what lies below it */
-  place(x, y, z, yaw) { const B = this.box, e = RANGE.edge + 5; x = clamp(x, B[0] + e, B[1] - e); y = clamp(y, B[2] + e, B[3] - e); Object.assign(this, { x, y, yaw, toYaw: yaw, z: Math.max(z, this.roof(x, y, 1e4) + 2) }); this.home = [x, y]; return this; }
+  place(x, y, z, yaw) { const B = this.box, e = RANGE.edge + 5; x = clamp(x, B[0] + e, B[1] - e); y = clamp(y, B[2] + e, B[3] - e); Object.assign(this, { x, y, yaw, toYaw: yaw, z: Math.max(z, this.roof(x, y, 1e4) + 2), charge: 1, down: 0 }); this.home = [x, y]; return this; }
+  /** Nothing left in the battery: it goes down */
+  get dead() { return this.charge <= 0; }
   /** Metres a second, over all */
   get speed() { return Math.hypot(this.vx, this.vy, this.vz); }
   get kmh() { return this.speed * 3.6; }
@@ -36,9 +42,14 @@ export class Flight {
   lift(v) { this.push = clamp(this.push + v, -9, 9); }
   /** go: -1 back to 1 ahead; side: -1 left to 1 right; turn: the same for the nose; up: -1 down to 1 up */
   step(dt, { go = 0, side = 0, turn = 0, up = 0, boost = false } = {}) {
-    this.t += dt; const i = { go: clamp(go, -1, 1), side: clamp(side, -1, 1), turn: clamp(turn, -1, 1), up: clamp(up, -1, 1), boost }; for (let n = clamp(Math.ceil(Math.max(dt / 0.02, (this.speed * dt) / 0.4)), 1, 12), k = 0; k < n; k++) this.move(dt / n, i); return this;
+    this.t += dt; this.charge = Math.max(0, this.charge - (dt / LASTS) * (1 + HARD * clamp((this.thrust - 1.2) / 0.6))); if (this.dead && this.height < 0.9 + (this.roof(this.x, this.y, this.z) - this.gz(this.x, this.y)) && Math.abs(this.vz) < 1) this.down += dt; const i = { go: clamp(go, -1, 1), side: clamp(side, -1, 1), turn: clamp(turn, -1, 1), up: clamp(up, -1, 1), boost }; for (let n = clamp(Math.ceil(Math.max(dt / 0.02, (this.speed * dt) / 0.4)), 1, 12), k = 0; k < n; k++) this.move(dt / n, i); return this;
+  }
+  /** Without power: it tumbles down, slower than a stone because the propellers still turn in the wind */
+  sink(dt) {
+    const { t } = this, on = this.down > 0, k = on ? 6 : 0.7; this.boost = this.push = this.turn = 0; this.vx *= Math.max(0, 1 - dt * k); this.vy *= Math.max(0, 1 - dt * k); this.vz += on ? (-1.2 - this.vz) * Math.min(dt * 9, 1) : (-12 - this.vz) * dt * 0.95; this.toPitch += ((on ? -0.05 : -0.35) - this.toPitch) * dt * 2; this.pitch += (this.toPitch - this.pitch) * dt * 4; if (!on && !this.calm) this.toYaw += dt * 0.7; this.yaw += (this.toYaw - this.yaw) * dt * 4; this.roll += ((on ? 0.16 : 0.34 * Math.sin(t * 2.6)) - this.roll) * dt * 4; this.nose *= 1 - dt * 3; this.rollV = this.noseV = 0; this.thrust *= Math.max(0, 1 - dt * 5); this.spin *= Math.max(0, 1 - dt * 5); this.fly(dt);
   }
   move(dt, { go, side, turn, up, boost }) {
+    if (this.dead) return this.sink(dt);
     this.boost += ((boost && (go || side || up) ? 1 : 0) - this.boost) * Math.min(dt * 3, 1); this.push *= Math.max(0, 1 - dt * 2.6);
     // the nose: keys turn it at a rate, the mouse sets where it points; it follows softly
     this.turn += (turn - this.turn) * Math.min(dt * (turn ? 7 : 9), 1); this.toYaw += this.turn * lerp(1.75, 1.3, smooth(4, 26, this.speed)) * dt; const was = this.yaw, k = 1 - Math.exp(-dt * 11); this.yaw += (this.toYaw - this.yaw) * k; this.pitch += (this.toPitch - this.pitch) * k; const rate = (this.yaw - was) / dt;
@@ -60,7 +71,7 @@ export class Flight {
       const [nx, ny, nz] = n, v = this.vx * nx + this.vy * ny + this.vz * nz; if (v < 0) { this.knock(-v); const b = 1.32 * v; this.vx -= b * nx; this.vy -= b * ny; this.vz -= b * nz; } const keep = Math.max(0, 1 - dt * 1.6); this.vx *= keep; this.vy *= keep; // it scrapes along
       this.x = ox + (this.vx + nx * 0.7) * dt; this.y = oy + (this.vy + ny * 0.7) * dt; this.z = oz + (this.vz + nz * 0.7) * dt; if (this.touch(this.x, this.y, this.z)) { this.x = ox; this.y = oy; this.z = oz; if (this.touch(ox, oy, oz)) this.z += dt * 4; } // walled in, as when a block rises around it: up and out
     }
-    const B = this.box, e = RANGE.edge; this.x = clamp(this.x, B[0] + e, B[1] - e); this.y = clamp(this.y, B[2] + e, B[3] - e); const g = this.roof(this.x, this.y, this.z + 0.6) + CUSHION; if (this.z < g + 0.5) this.vz += (1 - Math.max(this.z - g, 0) / 0.5) * 9 * dt; if (this.z < g) { if (this.vz < 0) { this.knock(-this.vz * 0.8); this.vz *= -0.25; } this.z = g; }
+    const B = this.box, e = RANGE.edge; this.x = clamp(this.x, B[0] + e, B[1] - e); this.y = clamp(this.y, B[2] + e, B[3] - e); const g = this.roof(this.x, this.y, this.z + 0.6) + CUSHION; if (this.z < g + 0.5 && !this.dead) this.vz += (1 - Math.max(this.z - g, 0) / 0.5) * 9 * dt; if (this.z < g) { if (this.vz < 0) { this.knock(-this.vz * 0.8); this.vz *= this.dead && this.vz > -1.5 ? 0 : -0.25; } this.z = g; }
   }
   knock(v) { if (v > 2.2 && this.t - (this.last ?? -9) > 0.22) { this.last = this.t; this.bumps++; this.hit = v; } }
   /** Which way something pushes back, or null in the open */
