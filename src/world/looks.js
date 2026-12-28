@@ -286,9 +286,6 @@ export const LOOKS = {
   1061630092: { s: 'modern' }, // no. 70
   184342111: { s: 'white' }, // no. 17
   1213880792: { s: 'modern' }, 1213880794: { s: 'modern' }, 1344782681: { s: 'modern' }, 1059813834: { s: 'modern' }, 1247791913: { s: 'modern' }, // not there yet in 2013
-  51876198: { c: '#d9a08d', r: '#8d8b89' }, 1247772398: { c: '#d9a08d', r: '#8d8b89' }, // school no. 136 and the one beside it
-  184259818: { c: '#e2ddd3' }, 184340090: { c: '#d8ccc1' }, 184914282: { c: '#cab99e' }, 188512814: { c: '#cbbda6' }, 188566145: { c: '#ebdfb8' }, // nos. 132, 167, 177, 115, 191
-  291902974: { c: '#ebdbb0' }, 1062628560: { c: '#eadab6', r: '#8a7f74' }, 3889134: { c: '#e2ddaf' }, 102845348: { c: '#dacdb6' }, // nos. 39, 79, 173, 160
   64953050: { c: '#dbdad4' }, 79812739: { c: '#b06f5e', r: '#b9b5ae' }, 1061630095: { c: '#dfd6c6' },
   1062295687: { r: '#93281f' }, 1062295688: { r: '#93281f' }, 1062295689: { r: '#93281f' }, // the long market halls east of the station: red and dark red sheet roofs
   933972519: { c: '#d3d1c6', r: '#cbcac0' }, 64941204: { r: '#a4abb3' }, 480147879: { r: '#8b5e5a' }, // light, blue-grey and red roofs in the north and the west
