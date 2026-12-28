@@ -8,8 +8,8 @@ export const KINDS = {
   court: ['#184d85', '#921f25', 1, 0.53], half: ['#7c332e', '#62282a', 2, 0.53], duo: ['#214a7a', '#3c70a4', 3, 0.53], cream: ['#b9af86', '#c29a92', 4, 0.53], rubber: ['#96502f', '#3d5f3b', 5, 0.53], clay: ['#874a36', '#874a36', 6, 0.53], hard: ['#a19c91', '#a19c91', 7, 0.465], sand: ['#bcab84', '#27507f', 8, 0.64],
   lime: ['#586932', '#586932', 9, 0.58], green: ['#365f28', '#365f28', 9, 0.58], dark: ['#264a29', '#264a29', 9, 0.58], pale: ['#7d8054', '#978b71', 10, 1], lawn: ['#6f8045', '#93896a', 10, 1],
 };
-/** Surfaces that are no rectangles: colour and class; a loop is a garden with a band of rubber round it */
-export const ODD = { loop: ['#626b45', 0.95], skate: ['#a9a59b', 0.465], play: ['#a88a30', 0.53], tables: ['#234f7d', 0.53], run: ['#6d6d6f', 0.016], worn: ['#83845a', 0.95], paved: ['#aeaaa0', 0.33] }, BAND = ['#a57a2e', 3.2];
+/** Surfaces that are no rectangles: colour and class; a loop is the garden inside a running track, whose rubber src/rows/ovalplace.js lays */
+export const ODD = { loop: ['#626b45', 0.95], skate: ['#a9a59b', 0.465], play: ['#a88a30', 0.53], tables: ['#234f7d', 0.53], run: ['#6d6d6f', 0.016], worn: ['#83845a', 0.95], paved: ['#aeaaa0', 0.33] };
 export const turf = (k) => k === 'lime' || k === 'green' || k === 'dark';
 /** Strip outside the lines of a court */
 export const border = (W) => (W < 12 ? 0.9 : 1.1);

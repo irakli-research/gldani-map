@@ -3,6 +3,9 @@
 import { angelyard } from './angelyard.js';
 import { theatre, theatreTop } from './theatre.js';
 import { blueglass, blueTop } from './blueglass.js';
+import { sporthall, sportHallTop } from './sporthall.js';
+import { centreTop, hallyard, longHallTop, longhall, paleTop, palehall, servicehouse } from './bigroofs.js';
+import { bluevault, redawning, universam, universamTop, vaultTop } from './universam.js';
 import { longwall, whiteyard } from './whitehouse.js';
 import { KIOSK, WALL, blockwall, blueRoofTop, blueroof, endwall, frameTowerTop, frametower, guitarkiosk } from './bend.js';
 import { archangel, archangelTop, parish, parishTop } from './archangel.js';
@@ -62,6 +65,9 @@ import { SPOT35, garden35, top35, yard35 } from './garden35.js';
 import { SCHOOLS, school, schoolTop } from './schoolhouses.js';
 import { courtTop, courtyard, greenshed, markethall, containers, marketTop, greenShedTop } from './bridgeyard.js';
 import { LORRIES } from './bridgeyardplace.js';
+import { KERCHI, kerchi, kerchiTop } from './kerchi.js';
+import { HANGAR, LARGE, hangar, hangarTop, large, largeTop } from './largehouses.js';
+import { washHutTop, washNorthTop, washSouthTop, washhut, washnorth, washsouth, washyard } from './washlot.js';
 import { HIPPED, hiphouse, hipTop } from './hiphouses.js';
 import { hexTop, hexgarden } from './hexgarden.js';
 import { KINDERS, kinder, kinderTop } from './kinders.js';
@@ -71,6 +77,7 @@ import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js
 
 const of = (page, make, top) => ({ make, top, FS, VEIL_FS, paint: page.paint });
 export const ROWS = {
+  sporthall: of(TEMKA, sporthall, sportHallTop), servicehouse: of(TEMKA, servicehouse, centreTop), longhall: of(TEMKA, longhall, longHallTop), palehall: of(TEMKA, palehall, paleTop), ...Object.fromEntries(Object.keys(KERCHI).map((f) => [f, of(TEMKA, kerchi(f), kerchiTop(f))])), ...Object.fromEntries([...Object.keys(LARGE).map((f) => [f, of(TEMKA, large(f), largeTop(f))]), ...HANGAR.map((f) => [f, of(TEMKA, hangar(f), hangarTop(f))])]), washsouth: of(TEMKA, washsouth, washSouthTop), washnorth: of(TEMKA, washnorth, washNorthTop), washhut: of(TEMKA, washhut, washHutTop), universam: of(MARKET, universam, universamTop), bluevault: of(MARKET, bluevault, vaultTop),
   whitesouth: of(WHITE, whiteSouth, whiteSouthTop), whitenorth: of(WHITE, whiteNorth, whiteNorthTop), pawnhouse: of(WEST, pawnhouse, pawnTop), brownhouse: of(WEST, brownhouse, brownTop), longhouse: of(WEST, longhouse, longTop), salons: of(WEST, salons, salonTop), branch: of(WEST, branch, branchTop),
   corner: of(CROSSING, corner, cornerTop), purple: of(CROSSING, purple, purpleTop), orange: of(CROSSING, orange, orangeTop), lowshop: of(CROSSING, lowshop, lowTop), onehall: of(CROSSING, gable, gableTop), oneround: of(CROSSING, round, roundTop), stripes: of(CROSSING, stripes, stripesTop), oldshed: of(CROSSING, shed, shedTop),
   bowcorner: of(EAST, drum, drumTop), dentist: of(EAST, dentist, dentistTop), burnt: of(EAST, burnt, burntTop), blackfront: of(EAST, blackfront, blackTop), bays: of(EAST, bays, baysTop), lowshops: of(EAST, lowshops, lowsTop), tealcorner: of(EAST, tealcorner, tealTop), bentrow: of(EAST, bentrow, bentTop), clinic: of(EAST, clinic, clinicTop), glasspass: of(WHITE, glasspass, passTop), longboard: of(WHITE, longboard, longBoardTop), bluecorner: of(WHITE, bluecorner, blueCornerTop), dormers: of(WHITE, dormers, dormersTop),
@@ -115,6 +122,8 @@ export const HUNG = {
   1346061300: [[-118.6, -1414.9, 24, -Math.PI / 2, of(SOUTH, marketfronts), 72]], 1346065238: [[-130, -1580, 10, 0, of(SOUTH, southsigns), 170]], 1342983202: [[-207, -1736, 12, 1.1931, of(SOUTH, podium), 52], [-195, -1741, 10, 0, of(SOUTH, bluefuel), 34]],
   // the market street of the sixth microdistrict
   1343862653: [[112, -1162, 36, Math.PI, of(MARKET, southstalls), 66]], 1343856423: [[120, -1150, 38, 0, of(MARKET, northstalls), 58]],
+  // the awning beside the self-service store of the third microdistrict
+  292573627: [[188.6, -421.9, 60.5, Math.PI, of(MARKET, redawning), 8]],
   // Gldani park
   58415566: [[-140, 150, 84, 0, of(PARK, skatepark), 66], [-75, 140, 83, 0, of(PARK, parkeast), 62]], 184877842: [[-190, 125, 84, 0, of(PARK, parkwest), 82]],
   // schools
@@ -137,4 +146,4 @@ export const HUNG = {
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
 /** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building, the play grounds of the long park in the fifth microdistrict, the yards of two kindergartens, the new squares between the blocks */
-export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...LORRIES, SOUTH, containers, 48], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...PLACES.map(([x, y, make, far]) => [x, y, TEMKA, make, far]), [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
+export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...LORRIES, SOUTH, containers, 48], [...LORRIES, TEMKA, washyard, 64], [-42, -465, TEMKA, hallyard, 34], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...PLACES.map(([x, y, make, far]) => [x, y, TEMKA, make, far]), [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);

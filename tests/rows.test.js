@@ -5,7 +5,7 @@ const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = bu
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
 
 /** Metres that lamp boards, umbrellas and kiosks stand before these buildings */
-const FRONT = { school136: 7, redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, flaremarket: 13, lowterrace: 5, skyplaza: 5, stallrow: 7 };
+const FRONT = { school136: 7, redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, flaremarket: 13, lowterrace: 5, skyplaza: 5, stallrow: 7, bandhouse: 9 };
 /** The yard of the cafés to the south of their house; the stair tower behind the white house */
 const LEFT = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13, redterrace: 5 },
   /** The walls and poles that go on beyond the end of the row */
@@ -27,9 +27,9 @@ test('the boards find room on their sheets, and every one can be painted', () =>
 test('railings stand where the photographs have them, trees and posts keep out of the buildings', () => {
   const rail = st.furn.indexOf('rail'), B = st.bin; let n = 0; for (let i = 0; i < B.f_k.length; i++) if (B.f_k[i] === rail) n += RAILS.some(([a, b, c, e]) => { const x = st.f_xy[i * 2], y = st.f_xy[i * 2 + 1]; return Math.abs(x - (a + ((c - a) * (y - b)) / (e - b))) < 0.05 && y > b - 0.1 && y < e + 0.1; });
   const sum = RAILS.reduce((s, [a, b, c, e]) => s + Math.hypot(c - a, e - b), 0); assert.ok(Math.abs(n * 2 - sum) < RAILS.length * 2, `${n * 2} m of ${sum}`);
-  const in_ = (x, y) => { const b = model.grid.at(x, y); return b?.model && b.model.form in ROWS ? b.model.form : null; }, bad = [];
+  const in_ = (x, y) => { const b = model.grid.at(x, y); return b?.model && b.model.form in ROWS ? b.model.form : null; }, OPEN = ['bluevault'] /* a roof on posts over the outdoor gym */, bad = [];
   for (let i = 0; i < B.v_k.length; i++) if (B.v_h[i] && in_(st.v_xy[i * 2], st.v_xy[i * 2 + 1])) bad.push(`tree ${st.v_xy[i * 2]} ${st.v_xy[i * 2 + 1]}`);
-  for (let i = 0; i < B.f_k.length; i++) if (st.furn[B.f_k[i]] !== 'terminal' /* those mapped indoors get no body, src/world/machines.js */ && in_(st.f_xy[i * 2], st.f_xy[i * 2 + 1])) bad.push(`${st.furn[B.f_k[i]]} ${st.f_xy[i * 2]} ${st.f_xy[i * 2 + 1]}`); assert.deepEqual(bad, []);
+  for (let i = 0; i < B.f_k.length; i++) if (st.furn[B.f_k[i]] !== 'terminal' /* those mapped indoors get no body, src/world/machines.js */ && !OPEN.includes(in_(st.f_xy[i * 2], st.f_xy[i * 2 + 1])) && in_(st.f_xy[i * 2], st.f_xy[i * 2 + 1])) bad.push(`${st.furn[B.f_k[i]]} ${st.f_xy[i * 2]} ${st.f_xy[i * 2 + 1]}`); assert.deepEqual(bad, []);
 });
 
 test('pieces hung on ordinary buildings belong to a building of the board and stand on the ground', () => {

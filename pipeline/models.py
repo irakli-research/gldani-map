@@ -42,8 +42,8 @@ FLOORS = {587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 33.7), 188462
           1073373824: (12, 38), 1241987476: (10, 32), 1344782687: (8, 26), 1343862658: (11, 36), 1351917867: (7, 24.5), 64963299: (7, 23.5), 1343856407: (8, 26.5), 1343585558: (16, 48.5), 1344782683: (13, 41), 1344782682: (15, 47), 1214014824: (15, 46.5),
           1038902512: 2,  # behind the street along the lake side
           # measured on the satellite picture of June 2022 by the lean of the walls and by the shadow: blocks that were too low, low houses that were too high
-          293014458: (9, 27.2), 291892350: (7, 23.0), 64953025: (7, 22.5), 79812743: (5, 17.5), 63951669: (5, 17.0), 63954662: (4, 13.8), 63954664: (5, 17.0), 63954668: (5, 17.0), 63951663: (2, 9.0), 1073373830: (3, 10.5),
-          190556229: (5, 19.5), 1213880789: (4, 13.2), 74165192: (1, 5.4), 292573642: (1, 5.6), 1241984437: (1, 4.2), 1342982769: (1, 3.8), 1061630091: (1, 5.2), 1222949316: (1, 5.4),
+          293014458: (9, 27.2), 291892350: (7, 23.0), 64953025: (7, 22.5), 79812743: (5, 17.5), 63951669: (5, 17.0), 1073373830: (3, 10.5),
+          190556229: (5, 19.5), 1213880789: (4, 13.2), 74165192: (1, 5.4), 1241984437: (1, 4.2), 1342982769: (1, 3.8), 1061630091: (1, 5.2), 
           1342982958: (8, 25.5), 1222949317: (8, 25.0), 1222949318: (8, 25.0), 933972520: (2, 8.0), 1344782700: (2, 8.4), 1343585614: (2, 8.0),
           # microdistrict 5, counted by eye on street and satellite pictures: new blocks and houses that the map gave one or two storeys
           1343585606: (10, 32), 1343585608: (11, 35), 1344782685: (13, 42), 1343585605: (5, 18), 1344782686: (3, 11.4), 18438306: (2, 8.7), 106: (8, 25.5), 184912530: (2, 8.6), 1343585632: (2, 8.2), 1343585594: (3, 12.4), 1343585607: (2, 8), 1343585577: (1, 4), 1343585603: (1, 3.4),
@@ -51,7 +51,7 @@ FLOORS = {587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 33.7), 188462
           # both set by eighteen blocks whose height was known. Good to about a storey in nine. First those that were too low here, then those that were too high
           1247791910: (12, 38), 1334576196: (13, 41), 880304569: (8, 25.5), 1351917866: (8, 25.5), 1351917865: (8, 25.5), 1062295686: (7, 24.5), 836413563: (8, 25), 1073373827: (9, 28), 1073373828: (5, 16.5), 1342982832: (7, 22.5),
           1343856472: (10, 32), 1213880793: (9, 28.5), 476042085: (12, 37), 1213808184: (12, 38), 1342983193: (13, 41), 1213609613: (8, 25), 64220094: (9, 26.7), 1343856471: (4, 14.5), 1343481648: (5, 16), 1071336227: (18, 55.5), 1222606911: (16, 49),
-          1344882950: (2, 9.5), 1346220991: (3, 11.5), 64959615: (3, 10), 63954668: (2, 7.5), 171202981: (4, 14), 171202982: (3, 12), 171202983: (3, 13), 171202978: (3, 13), 171203508: (3, 13), 171203506: (2, 10), 1244851417: (2, 8.5),
+          1344882950: (2, 9.5), 1346220991: (3, 11.5), 64959615: (3, 10), 171202981: (4, 14), 171202982: (3, 12), 171202983: (3, 13), 171202978: (3, 13), 171203508: (3, 13), 171203506: (2, 10), 1244851417: (2, 8.5),
           64220095: (9, 26.7), 184342111: (9, 26.7), 1222606916: (12, 37), 1342983373: (8, 25), 1073373829: (10, 31), 1073373831: (10, 32), 292573640: (5, 16.5), 1212682382: (2, 8), 1243550639: (4, 12.5), 1243550643: (2, 7.5),
           1222941796: (1, 4.5), 1222941797: (1, 4.5), 1073373825: (3, 10), 1343585564: (1, 4), 127758124: (2, 7.5), 1336513869: (2, 7.5)}
 # Lake shores that OpenStreetMap draws over the path beside them: from which corner to which, and the water's edge on satellite pictures between the two
@@ -113,6 +113,21 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        352513657: dict(form='market', x=63.6, y=99.8, a=-.4999, z=72.75, h=10.9, floors=1, src=7),  # shopping centre with Carrefour (src/vekua): outline of the map data, heights and roof after four photographs and a satellite picture
        471661781: dict(form='college', x=152.4, y=178.7, a=1.0829, z=77.9, h=14.5, floors=2, src=7), 184272570: dict(form='pool', x=226.1, y=140.9, a=-1.6298, z=74.6, h=11.2, floors=2, src=7),  # the college behind it, the swimming pool across the street
        # behind the bridge building (src/rows/bridgeyard.js): the restaurant round its court, the shed beside it, the market hall
+       79880121: dict(form='sporthall', x=-431, y=-1469.5, a=0, z=29, h=22.7, floors=3, src=7),  # the handball school, after satellite pictures (src/rows/sporthall.js)
+       292573642: dict(form='universam', x=155.6, y=-418, a=0, z=60.4, h=5.5, floors=1, src=7),  # self-service store by the park of microdistrict III, after a photograph from a tower roof (src/rows/universam.js)
+       # large buildings after satellite pictures (src/rows/bigroofs.js)
+       2529134: dict(form='servicehouse', x=-67, y=-891, a=0, z=42.4, h=15.4, floors=3, src=7), 190556290: dict(form='longhall', x=-42, y=-465, a=0, z=56.6, h=8.4, floors=2, src=7), 878896618: dict(form='palehall', x=-195, y=-1622, a=0, z=22.4, h=8.7, floors=2, src=7),
+       # works and institutes on Kerchi street, after satellite pictures (src/rows/kerchi.js)
+       63951663: dict(form='liftedhall', x=-918.8, y=-1109.6, a=-0.4124, z=61.2, h=14.1, floors=2, src=7), 63954662: dict(form='bandworks', x=-876.4, y=-804.3, a=-0.4189, z=67.4, h=13.9, floors=2, src=7),
+       63954664: dict(form='bandhouse', x=-898.4, y=-855.9, a=-0.4014, z=67.6, h=19.2, floors=5, src=7), 63954650: dict(form='towerends', x=-791.4, y=-894.7, a=1.1519, z=66, h=14.2, floors=4, src=7),
+       63954668: dict(form='slopeworks', x=-1000, y=-1077.3, a=-0.3997, z=58.8, h=14.4, floors=3, src=7), 1222949316: dict(form='yardsheds', x=-900, y=-550, a=-0.2199, z=67.6, h=6.9, floors=1, src=7),
+       # clinics, shop, sports house, workshops and hangars, after satellite pictures (src/rows/largehouses.js)
+       190556251: dict(form='shopwest', x=-88, y=-819, a=0, z=43.6, h=9.1, floors=2, src=7), 1211300097: dict(form='clinicnorth', x=-42, y=-822, a=0, z=43.2, h=14.8, floors=4, src=7), 190556277: dict(form='clinicsouth', x=-43.5, y=-977.5, a=0, z=38.4, h=16.6, floors=4, src=7),
+       74156620: dict(form='westlong', x=-836.3, y=418.6, a=0.185, z=95, h=11.1, floors=3, src=7), 79882087: dict(form='westshops', x=-747.6, y=-1729.6, a=-0.1134, z=21, h=9.5, floors=1, src=7), 1073373822: dict(form='sportblock', x=-304.5, y=-1599.9, a=0.1127, z=23.8, h=23.6, floors=6, src=7),
+       1222941799: dict(form='hangarred', x=-907.7, y=-914, a=1.2427, z=67, h=7.2, floors=1, src=7), 1222941801: dict(form='hangarwhite', x=-886.8, y=-913.8, a=1.2305, z=67.8, h=7.2, floors=1, src=7),
+       # car wash and kiosk on the lot by the long hall, after a photograph from a tower roof (src/rows/washlot.js)
+       1342982784: dict(form='washsouth', x=-105.1, y=-463.4, a=0, z=57.6, h=5, floors=1, src=7), 1342982783: dict(form='washnorth', x=-101.9, y=-450.9, a=0, z=58.2, h=5, floors=1, src=7), 1344369891: dict(form='washhut', x=-98.8, y=-476.8, a=0, z=56.6, h=3.7, floors=1, src=7),
+       1343594184: dict(form='bluevault', x=127.4, y=-380.2, a=0, z=61, h=3.65, floors=1, src=7),  # barrel roof in the same park
        1343882023: dict(form='courtyard', x=-40, y=-340, a=0, z=60.2, h=6.5, floors=2, src=7), 1342982798: dict(form='greenshed', x=-45, y=-338, a=0, z=60.9, h=4.2, floors=1, src=7), 187776663: dict(form='markethall', x=-74, y=-346, a=0, z=62, h=3.4, floors=1, src=7),
        190556245: dict(LOMISI, form='church', h=13.9, floors=1, src=7), 1343882024: dict(LOMISI, form='belfry', h=20.4, floors=1, src=7),
        459007199: dict(form='gldanimall', x=-91.5, y=-1326.1, a=3.1176, z=30.5, h=26.1, floors=4, src=7),  # Gldani Mall: outline of the map data, heights after street photographs (src/solo/gldanimall.js)
@@ -205,6 +220,7 @@ RING = {1351917865: [(668, -1095.9), (699.8, -1051.1), (685.7, -1041.8), (654.7,
         1247791909: [(249.1, -1203.9), (234.35, -1211.65), (258.56, -1262.5), (262.8, -1269.2), (270.5, -1274.6), (282.07, -1271), (317.8, -1253.4), (292.1, -1199.7), (274.1, -1208.6), (290.4, -1243.7), (273.1, -1252.6)],  # its west side lies 3.6 m farther in on photographs
         1342982786: [(266.9, 475.2), (267, 481.8), (252.8, 482), (252.9, 485.4), (229.6, 485.8), (229.5, 475.8)],  # the shop of the gas station goes on to the west (aerial photograph)
         1343862647: [(131.7, -1170.4), (134.7, -1170.4), (137.8, -1170.4), (137.8, -1168.7), (137.8, -1167), (134.7, -1167), (131.7, -1167), (131.7, -1168.7)], 1343862652: [(154.6, -1170.4), (161, -1170.4), (161, -1168.2), (154.6, -1168.2)], 1343862651: [(162, -1169.6), (169, -1169.6), (169, -1166.9), (162, -1166.9)], 1343856423: [(113, -1147.4), (120.7, -1147.4), (120.8, -1132.9), (114.2, -1132.2)],
+        190556290: [(-51.5, -484), (-28.5, -484), (-28.5, -447), (-26, -446.4), (-26, -434.4), (-45.6, -434.4), (-49, -438), (-49, -446.4), (-51.5, -446.4)],  # the long hall, as on the satellite pictures
         292052830: [(25.7, -1189.8), (32.1, -1189.8), (32.1, -1188.5), (39.9, -1188.5), (43.8, -1186.9), (45.4, -1183), (45.4, -1174.1), (43.7, -1170.2), (39.9, -1168.6), (31.6, -1168.6), (31.6, -1165.5), (25.6, -1165.5), (25.6, -1178)],  # store rooms behind the stalls of the market street
         587716963: [(200, 365.4), (278.5, 364.6), (278.7, 378.6), (251.7, 378.8), (251.9, 393.8), (200.4, 394.2)],  # ends before the gas station
         1344880850: [(283.9, 1090.7), (314.1, 1090.1), (314.4, 1105.1), (284.2, 1105.7)], 1344880852: [(346.3, 1100.2), (368.4, 1100.2), (368.4, 1121.7), (346.3, 1121.7)],  # as long as on the photographs

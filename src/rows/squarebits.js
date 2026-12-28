@@ -36,6 +36,16 @@ export function pergola(k, x, y, z, a, { l, d, h }) {
     for (const s of [-1, 0, 1]) k.beam([s * (l / 2 - 0.3), -d / 2, top(-d / 2) + 0.05], [s * (l / 2 - 0.3), d / 2, top(d / 2) + 0.05], 0.08, 0.1, BLACK, S.metal); const n = Math.round(d / 0.28); for (let i = 0; i < n; i++) { const v = -d / 2 + (i * d) / n; k.box(-l / 2, v, top(v) + 0.1, l / 2, v + 0.15, top(v) + 0.145, SLAT, S.plaster); }
   }); const c = Math.cos(a), s = Math.sin(a), at = (u, v, t) => bench(k, x + u * c - v * s, y + u * s + v * c, z, a + t); at(-1.2, d / 2 - 0.8, 0); at(1.2, d / 2 - 0.8, 0); at(-l / 2 + 0.8, -0.4, Q); at(l / 2 - 0.8, -0.4, -Q);
 }
+/** Long arbour over a way: dark frames three metres apart, laths along it, vines on top that hang over the edges */
+export function arbour(k, x, y, z, a, { l, d, h }) {
+  const lift = (u) => k.ground(x + u * Math.cos(a), y + u * Math.sin(a)) - z;
+  own(k, x, y, z, a, () => {
+    const n = Math.round(l / 3.1); let q = Math.round(Math.abs(x) * 7) + 11; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, G = ['#4d6632', '#5b7539', '#425a2b', '#6b8445'];
+    for (let i = 0; i <= n; i++) { const u = -l / 2 + (i * l) / n, g = lift(u); for (const s of [-1, 1]) k.box(u - 0.05, s * (d / 2 - 0.1) - 0.05, g - 0.3, u + 0.05, s * (d / 2 - 0.1) + 0.05, g + h, BLACK, S.metal, 'du'); k.box(u - 0.04, -d / 2 - 0.25, g + h, u + 0.04, d / 2 + 0.25, g + h + 0.1, BLACK, S.metal); }
+    for (let i = 0; i < n; i++) { const a0 = -l / 2 + (i * l) / n, b0 = a0 + l / n, p = lift(a0) + h, t = lift(b0) + h; for (let j = 0; j < 7; j++) k.beam([a0, -d / 2 + 0.1 + (j * (d - 0.2)) / 6, p + 0.13], [b0, -d / 2 + 0.1 + (j * (d - 0.2)) / 6, t + 0.13], 0.05, 0.06, SLAT, S.plaster); }
+    for (let i = 0; i < l * 34; i++) { const u = (r() - 0.5) * l, e = r(), v = (e * 2 - 1) * (d / 2 + 0.35), w = 0.1 + 0.13 * r(), t = r() * 6.28, edge = Math.abs(v) > d / 2 - 0.1, c = lift(u) + h + (edge ? 0.22 - 0.75 * r() ** 2 : 0.16 + 0.22 * r()), A = Math.cos(t) * w, B = Math.sin(t) * w, k0 = edge ? 0.8 * w : 0.25 * w, P = [[u - A, v - B, c - k0], [u + B, v - A, c], [u + A, v + B, c + k0], [u - B, v + A, c]]; k.quad(...P, G[i % 4], S.metal); k.quad(...[...P].reverse(), G[(i + 2) % 4], S.metal); }
+  });
+}
 /** Hipped roof of metal sheets on posts; lattice: upright slats round three sides */
 export function hip(k, x, y, z, a, { l, d, h, col, post, lattice }) {
   own(k, x, y, z, a, () => { shelter(k, 0, 0, 0, l, d, h, col, post); if (!lattice) return; const put = (u, v) => k.box(u - 0.05, v - 0.05, -0.1, u + 0.05, v + 0.05, h, '#8d6236', S.plaster, 'du'); for (let u = -l / 2 + 0.3; u < l / 2; u += 0.3) { put(u, d / 2 - 0.08); if (Math.abs(u) > 1) put(u, -d / 2 + 0.08); } for (const s of [-1, 1]) for (let v = -d / 2 + 0.3; v < d / 2; v += 0.3) put(s * (l / 2 - 0.08), v); });

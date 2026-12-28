@@ -8,7 +8,7 @@ import { SOUTH } from './sheet.js';
 const BRICK = '#7f5a4b', GREY = '#a3a8a8', RUST = '#74483a', BLUE = '#4f7fa6', TEAL = '#4a7a72', DARK = '#26463c', WHITE = '#d9d6cd', FELT = '#454647', CONC = '#98917f', BROWN = '#4a3029';
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 /** Sheet laid on a slope over a rectangle; z: its height at the four corners a b, c b, c d, a d; ribs run down along `run` */
-function sheet(k, [a, b, c, d], z, col, run = 'x', edge = 0.12) {
+export function sheet(k, [a, b, c, d], z, col, run = 'x', edge = 0.12) {
   const P = [[a, b, z[0]], [c, b, z[1]], [c, d, z[2]], [a, d, z[3]]], w = c - a, l = d - b; k.quad(...P, col, S.slat, run === 'x' ? [[0, 0], [w, 0], [w, l], [0, l]] : [[0, 0], [0, w], [l, w], [l, 0]]); k.deep(1); k.quad(...P.map(([x, y, h]) => [x, y, h - edge]).reverse(), '#6f6c66', S.metal); k.deep();
   P.forEach((p, i) => { const q = P[(i + 1) % 4]; k.quad([p[0], p[1], p[2] - edge], [q[0], q[1], q[2] - edge], q, p, col, S.metal); });
 }
@@ -51,7 +51,7 @@ export const greenShedTop = () => 4;
 /** Containers and three poles on the asphalt south of the bridge building, as they stood there in autumn 2025; the lorries beside them are models of src/cars */
 export function containers(ground) {
   const k = opener(SOUTH, 0)(ground);
-  for (const [x, y, a, L, c] of [[10.6, -33.4, Math.PI / 2, 12.2, '#33708a'], [-9.6, 17.2, 0.1, 6.1, '#2d4a66'], [-10, 20, 0.1, 6.1, '#b9b5aa']]) { const G = k.ground(x, y); k.from(x, y, G, a); for (const s of [-1, 1]) k.quad([-L / 2, s * 1.22, 0.15], [L / 2, s * 1.22, 0.15], [L / 2, s * 1.22, 2.74], [-L / 2, s * 1.22, 2.74], c, S.slat, [[0, 0], [0, L], [2.6, L], [2.6, 0]]); for (const u of [-L / 2, L / 2]) k.quad([u, -1.22, 0.15], [u, 1.22, 0.15], [u, 1.22, 2.74], [u, -1.22, 2.74], c, S.slat); k.quad([-L / 2, -1.22, 2.74], [L / 2, -1.22, 2.74], [L / 2, 1.22, 2.74], [-L / 2, 1.22, 2.74], c, S.metal); k.from(); }
-  for (const y of [-22.9, -21.5, -20.1]) { const G = k.ground(21.1, y); k.tube([[21.1, y, G], [21.1, y, G + 7.5]], 0.05, 6, '#d5d6d4', S.metal); }
+  for (const [x, y, a, L, c] of [[9, -33.4, Math.PI / 2, 12.2, '#33708a'], [-9.6, 17.2, 0.1, 6.1, '#2d4a66'], [-10, 20, 0.1, 6.1, '#b9b5aa']]) { const G = k.ground(x, y); k.from(x, y, G, a); for (const s of [-1, 1]) k.quad([-L / 2, s * 1.22, 0.15], [L / 2, s * 1.22, 0.15], [L / 2, s * 1.22, 2.74], [-L / 2, s * 1.22, 2.74], c, S.slat, [[0, 0], [0, L], [2.6, L], [2.6, 0]]); for (const u of [-L / 2, L / 2]) k.quad([u, -1.22, 0.15], [u, 1.22, 0.15], [u, 1.22, 2.74], [u, -1.22, 2.74], c, S.slat); k.quad([-L / 2, -1.22, 2.74], [L / 2, -1.22, 2.74], [L / 2, 1.22, 2.74], [-L / 2, 1.22, 2.74], c, S.metal); k.from(); }
+  for (const y of [-22.9, -21.5, -20.1]) { const G = k.ground(20.2, y); k.tube([[20.2, y, G], [20.2, y, G + 7.5]], 0.05, 6, '#d5d6d4', S.metal); }
   return { k };
 }

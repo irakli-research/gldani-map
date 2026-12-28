@@ -1,6 +1,6 @@
 // Two shops on Khizanishvili street south of the bridge building: the supermarket whose upper floor sits in a yellow frame (east side), and the shop for tools with
 // the blue band and two floors of glass (west side). Measured on street photographs of June 2024 (KartaView, CC BY-SA 4.0); the photographs show the street fronts and
-// the north side of the supermarket. Other sides, roofs and the north half of the tool shop are assumed. No marks of firms; posters are made up. Heights are those of the map.
+// the north side of the supermarket. The back and roof of the supermarket follow one photograph from a tower roof (2025, looked at only). Other sides and the north half of the tool shop are assumed. No marks of firms; posters are made up. Heights are those of the map.
 import { S } from './kit.js';
 import { letters, opener, rails } from './parts.js';
 import { SKY } from './sheet.js';
@@ -28,8 +28,9 @@ export function yellowframe(ground) {
   for (const x of [0.2, 4.2, 8.2, D - 4.1, D - 2.7, D - 1.35, D - 0.12]) k.box(x - 0.12, -0.04, g, x + 0.12, 0.1, 58.8, '#463b37', S.metal, 'lu'); { const z = (x) => k.ground(x, -1.5); rails(k, [0, 4, 8, D - 0.6].map((x) => [x, -1.5, Math.max(z(x), F - 0.2)]), 1.05, { n: 7, col: '#2b2e30' }); }
   // the sides nobody photographed
   k.wall([L, 0], [L, D]); k.sheet(0, g, D, T, 0, BROWN, S.metal); for (const x of [1.2, 5.6, 10]) { k.window(x, 60, x + 3.4, 62.7, -0.01, { n: 2, col: DARK }); k.window(x, 56, x + 3.4, 58.2, -0.01, { n: 2, col: DARK, m: S.shop }); }
-  k.wall([L, D], [0, D]); k.sheet(0, g, L, T, 0, '#8f8b84', S.plaster); for (let i = 0; i < 6; i++) k.window(1.8 + i * 4.4, 60.4, 3.6 + i * 4.4, 61.9, -0.01, { n: 2, col: GREY }); for (const x of [4, 19]) { k.sheet(x, g, x + 2.4, 56.4, -0.02, '#5d6365', S.slat); k.cooler(x + 4, 57.4); }
-  k.at(); k.flat([[0, 0], [L, 0], [L, D], [0, D]], 63.95, '#8d8b86', S.roof); for (const [x, y, w] of [[4, 6, 2.2], [9, 9, 1.6], [20, 7, 2.6]]) { k.box(x, y, 63.9, x + w, y + 1.5, 65.1, '#a9acab', S.metal, 'd'); k.box(x + 0.2, y - 0.02, 64.1, x + w - 0.2, y, 64.95, '#565b5d', S.slat, 'l'); } for (const y of [1.6, 1.9, 2.2]) k.pole(1.6 + y * 0.4, y, 63.9, 65.5, 0.05, 0.05, 6, '#c9cbca', S.metal);
+  // the back, as a photograph from a tower roof shows its north end (2025): red-brown over a yellow foot, small upright windows
+  k.wall([L, D], [0, D]); k.sheet(0, g, L, 57.6, 0, '#b98f35', S.plaster); k.sheet(0, 57.6, L, T, 0, '#5f4440', S.rib); k.box(0, -0.03, 57.5, L, 0, 57.66, '#4a3431', S.metal); for (let x = L - 2.4; x > 2; x -= 2.9) k.window(x - 0.36, 59.4, x + 0.36, 61.2, -0.02, { n: 1, sub: 0, col: '#3a2b29' }); for (const x of [6, 19]) k.sheet(x, g, x + 2.4, 56.4, -0.02, '#5d6365', S.slat);
+  k.at(); k.flat([[0, 0], [L, 0], [L, D], [0, D]], 63.95, '#5b5e60', S.roof); k.box(1.6, D - 5.4, 63.9, 4.6, D - 2.4, 65.7, '#6b4a43', S.plaster, 'd'); k.box(1.4, D - 5.6, 65.7, 4.8, D - 2.2, 65.86, '#3c3f41', S.roof); for (const [x, y] of [[5.4, D - 2.2], [8.4, D - 2.4], [15, D - 9], [16.6, D - 9]]) k.box(x, y, 63.95, x + 1.1, y + 1, 65.15, '#c9cbca', S.metal, 'd'); for (const [x, y, w] of [[4, 6, 2.2], [9, 9, 1.6], [20, 7, 2.6]]) { k.box(x, y, 63.9, x + w, y + 1.5, 65.1, '#a9acab', S.metal, 'd'); k.box(x + 0.2, y - 0.02, 64.1, x + w - 0.2, y, 64.95, '#565b5d', S.slat, 'l'); } for (const y of [1.6, 1.9, 2.2]) k.pole(1.6 + y * 0.4, y, 63.9, 65.5, 0.05, 0.05, 6, '#c9cbca', S.metal);
   return { k };
 }
 

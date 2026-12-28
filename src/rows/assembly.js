@@ -24,17 +24,17 @@ function porch(k, { u, w, d = 3.2, doors = 3, col = '#d6d3ca' }, f, foot) {
   k.box(a - 0.2, -d - 0.2, f + 3.05, b + 0.2, 0, f + 3.3, col, S.plaster, 'l'); const m = Math.max(2, Math.round(w / 4) + 1); for (let i = 0; i < m; i++) { const x = a + 0.35 + ((w - 0.7) * i) / (m - 1); k.box(x - 0.15, -d + 0.15, f, x + 0.15, -d + 0.45, f + 3.05, col, S.plaster, 'ud'); }
   for (let i = 0; i < doors; i++) { const x = u + (i - (doors - 1) / 2) * 2.6; k.window(x - 0.95, f, x + 0.95, f + 2.6, -0.03, { n: 2, sub: 0.8, col: FRAME, glass: GLASS[1] }); }
 }
-/** What stands in a wall. w: rooms, a window every three metres in each storey; v: narrower ones, two metres apart; g: one row of tall windows high up, as in a sports hall; s: stairs, windows between the storeys; c: one window in the middle of each storey; x: nothing */
-const EVERY = { w: [3, 2.15], v: [2.05, 1.45], g: [2.1, 1.5], s: [99, 1.7], c: [99, 1.5] };
+/** What stands in a wall. w: rooms, a window every three metres in each storey; v: narrower ones, two metres apart; g: one row of tall windows high up, as in a sports hall; s: stairs, windows between the storeys; c: one window in the middle of each storey; r: bands of glass from end to end, as in works and institutes; x: nothing */
+const EVERY = { w: [3, 2.15], v: [2.05, 1.45], g: [2.1, 1.5], s: [99, 1.7], c: [99, 1.5], r: [6, 0] };
 function wall(k, q, p, i) {
   const { ring: R, z, n, s = 3.3 } = p, A = R[i], B = R[(i + 1) % R.length], T = topOf(p), L = Math.hypot(B[0] - A[0], B[1] - A[1]), t = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], at = (u, d = 0.4) => [A[0] + t[0] * u + t[1] * d, A[1] + t[1] * u - t[0] * d], other = q.parts.filter((o) => o !== p), covered = (u, h) => other.some((o) => h < topOf(o) - 0.25 && inside(o.ring, ...at(u)));
   const say = p.sides?.[i] ?? 'x', runs = typeof say === 'string' ? [[say, L]] : say, rest = L - runs.reduce((a, r) => a + r[1], 0), pale = paler(p.wall), porches = (q.porches ?? []).filter((o) => q.parts[o.part] === p && o.edge === i), low = p.low ?? p.wall; k.wall(A, B); k.sheet(0, q.zero - 0.7, L, z, 0, p.base ?? PLINTH, S.concrete);
   let u = 0; runs.forEach(([kind, len, o = {}], j) => {
     const l = len || rest, a = u, b = u + l; u = b; k.sheet(a, z, b, z + s, 0, o.low ?? (o.c ?? low), S.plaster); k.sheet(a, z + s, b, T, 0, o.c ?? p.wall, S.plaster); if (j) k.box(a - 0.03, -0.012, z, a + 0.03, 0, T - 0.2, '#7d776c', S.concrete, 'lud'); if (kind === 'x') return;
-    const [step, w] = EVERY[kind], m = kind === 'w' || kind === 'v' || kind === 'g' ? Math.max(1, Math.floor((l + 0.35) / step)) : 1, gap = l / m;
+    const [step, wide] = EVERY[kind], m = 'wvgr'.includes(kind) ? Math.max(1, Math.floor((l + 0.35) / step)) : 1, gap = l / m, w = wide || gap - 0.16;
     for (let c = 0; c < m; c++) for (let f = 0; f < (kind === 'g' ? 1 : kind === 's' ? n - 1 : n); f++) {
-      const x = a + (c + 0.5) * gap, z0 = kind === 'g' ? z + s * n - 2.9 : z + f * s + (kind === 's' ? s / 2 + 0.9 : 0.85), z1 = kind === 'g' ? z0 + 2.3 : z0 + 1.85, g = k.ground(x, -0.3) + 0.2, lo = Math.max(z0, g); if (z1 - lo < 0.6 || covered(x - w / 2, lo) || covered(x + w / 2, lo)) continue;
-      if (!f && kind !== 'g' && porches.some((e) => Math.abs(x - e.u) < e.w / 2 + 0.2)) continue; sash(k, x - w / 2, lo, x + w / 2, z1, w > 2 ? 3 : 2, GLASS[(c * 5 + f * 3 + i) % 3]);
+      const x = a + (c + 0.5) * gap, z0 = kind === 'g' ? z + s * n - 2.9 : z + f * s + (kind === 's' ? s / 2 + 0.9 : 0.85), z1 = kind === 'g' ? z0 + 2.3 : kind === 'r' ? z0 + s - 1.55 : z0 + 1.85, g = k.ground(x, -0.3) + 0.2, lo = Math.max(z0, g); if (z1 - lo < 0.6 || covered(x - w / 2, lo) || covered(x + w / 2, lo)) continue;
+      if (!f && kind !== 'g' && porches.some((e) => Math.abs(x - e.u) < e.w / 2 + 0.2)) continue; sash(k, x - w / 2, lo, x + w / 2, z1, w > 3 ? Math.round(w / 1.3) : w > 2 ? 3 : 2, GLASS[(c * 5 + f * 3 + i) % 3]);
     }
   });
   if (!p.hips) k.box(0, -0.06, T - 0.22, L, 0, T, pale, S.concrete, 'l'); if (L > 12) for (const x of [0.4, L - 0.4]) if (!covered(x, T - 1)) k.pole(x, -0.09, Math.max(z - 0.3, k.ground(x, -0.1)), T - 0.1, 0.06, 0.06, 5, '#b3b1aa', S.metal);
