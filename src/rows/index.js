@@ -15,6 +15,7 @@ import { bankboard, carwash, creamfence, fuelTop, fuelroof, layerwall, oldTop, o
 import { blockshops, cakeTop, cakeshop, clinicwall, darkkiosk, greyporch, parkedge } from './jabidze.js';
 import { blockfence, brickTowerTop, bricktower, carservice, frameHouseTop, framehouse, gablesTop, glassHallTop, glasshall, hotelTop, lakehotel, lakewall, serviceTop, twogables } from './lakeroad.js';
 import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
+import { SIGNS } from './roadsigns.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
 import { ANGEL, CAFES, CREST, CROSSING, EAST, FUN, HILLS, JABIDZE, LAKE, MARKET, NORTH, PARK, PLANES, PLAZA, SKY, SOUTH, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
 import { autofront, malledge, southcorner } from './southend.js';
@@ -116,3 +117,5 @@ export const HUNG = {
   142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72], [263.6, 461.54, 0, -0.028, of(JABIDZE, banners), 26]],
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
+/** Pieces that belong to no building, the road signs of the avenues; in the order of HUNG */
+export const LOOSE = SIGNS.map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);

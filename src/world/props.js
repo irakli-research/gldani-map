@@ -6,6 +6,7 @@ import { FURNITURE, farLamp, machine } from './models.js';
 import { FORMS } from './machines.js';
 import { BODY, BUS } from '../cars/form.js'; import { drawCar, drawVan } from '../cars/sheet.js'; import { Model, Parked, Specks } from '../cars/cars.js';
 import { hang, festive, onMain } from './festive.js';
+import { LIGHTS, onLanes } from '../rows/avenueplace.js';
 import { Stops } from '../stops/stops.js';
 import { lights } from '../traffic/net.js';
 import { CARS, mine } from '../lane/place.js';
@@ -24,8 +25,11 @@ export class Props {
     const L = F('lamp'); for (const [h, n, arm, tall = h, col] of [[11, 'post84', 0.8, 8.6, '#8f897d'], [9.5, 'lamp95', 2.3, 8.2], [8, 'lamp8', 1.6], [6.5, 'lamp65', 1.1]]) { const r = L.filter((l) => Math.abs(l[3] - h) < 0.6).map((l) => at(l)); if (r.length) this.sets.push(new Scatter(e, [[FURNITURE[n](), 190], [farLamp(tall, arm, col), reach(750, 1300)]], r, { size: 260 })); const M = h === 9.5 ? r.filter((l) => onMain(l[0], l[1])) : []; if (M.length) this.sets.push((this.angels = hang(e, M.filter((_, i) => i % 2 === 0).map((l, i) => [...l.slice(0, 7), hash(i * 5 + 1)])))); } put('lamp36', L.filter((l) => l[3] < 5).map((l) => at(l)), reach(420, 750));
     put('bollard', F('bollard').map((l) => at(l)), reach(170, 450), { shadow: false }); put('ball', F('ball').map((l) => at(l)), reach(150, 400)); put('rail', F('rail').map((l) => at(l)), reach(260, 600)); for (const [n, far] of [['bin', reach(160, 450)], ['dumpster', reach(260, 800)], ['gate', reach(220, 700)], ['gym', reach(260, 650)], ['liftgate', reach(220, 700)], ['swing', reach(260, 700)], ['tap', reach(140, 320)]]) put(n, F(n).map((l) => at(l)), far); for (const f of FORMS) { const r = (st.machines || []).filter((m) => m.form === f).map((m) => at([m.x, m.y, m.a])); if (r.length) this.sets.push(new Scatter(e, [[machine(f), reach(200, 550)]], r)); }
     this.halts = new Stops(e, d, places?.stops); this.stops = this.halts.list;
-    // traffic lights stand on the right before the crossing and face the traffic
-    const sg = [], phase = lights(d.signals); d.signals.forEach(([x, y, a, w], i) => { for (const k of [0, 1]) { const q = a + k * Math.PI, c = Math.cos(q), s = Math.sin(q), r = w / 2 + 0.7, px = x + s * r - c * 2.4, py = y - c * r - s * 2.4; sg.push([px, py, g(px, py), q + Math.PI, 1, 1, 1, phase[i] / 7]); } }); put('signal', sg, reach(420, 950));
+    // traffic lights stand on the right before the crossing and face the traffic; those of the two avenues where the photographs show them
+    const sg = { signal: [], stand: [], boom: [], boomleft: [] }, phase = lights(d.signals); d.signals.forEach(([x, y, a, w], i) => {
+      const own = LIGHTS.find((l) => Math.hypot(l[0] - x, l[1] - y) < 1), add = (n, px, py, q) => sg[n].push([px, py, g(px, py), q + Math.PI, 1, 1, 1, phase[i] / 7]); if (own) { const q = x > -60 === Math.sin(a) > 0 ? a : a + Math.PI; for (const [n, px, py] of own.slice(2)) add(n, px, py, q); return; } // one way: north on Vekua street, south on Khizanishvili street
+      for (const k of [0, 1]) { const q = a + k * Math.PI, c = Math.cos(q), s = Math.sin(q), r = w / 2 + 0.7, px = x + s * r - c * 2.4, py = y - c * r - s * 2.4; if (!onLanes(d.signals, i, px, py)) add('signal', px, py, q); } // where the side street ends in the main one, none stands on the lanes of the main one
+    }); for (const n in sg) put(n, sg[n], reach(420, 950));
     put('kiosk', (objects?.kiosk || []).map((p) => at(p)), reach(420, 1600));
     // benches by the entrances, playgrounds where they are mapped
     const be = []; for (const p of model.inst.porch) if (p.form !== FORM.back && hash(p.x * 13 + p.y) < 0.55) for (const s of [1, -1]) { const c = Math.cos(p.a), n = Math.sin(p.a), v = reachOf(p) + 0.9, u = p.half + 0.95, x = p.x + n * v + c * u * s, y = p.y - c * v + n * u * s; be.push([x, y, g(x, y), p.a + (s > 0 ? Math.PI : 0), 1, 1, 1, 0]); } put('bench', be, reach(170, 520)); this.benches = be; const pg = d.poi.filter((p) => p[0] === 'playground'); put('slide', pg.map((p) => at([p[1], p[2], hash(p[1]) * 6])), reach(420, 900)); put('swing', pg.map((p) => at([p[1] + 5, p[2] + 1.5, hash(p[1]) * 6])), reach(420, 900));

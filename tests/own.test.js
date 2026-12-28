@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { perInstance, shaders } from '../src/world/own.js';
+import { LOOSE } from '../src/rows/index.js';
 
 test('every fragment shader of a building with a model of its own can share its material', () => {
   const { solid, glass } = shaders(); assert.ok(solid.length >= 3 && glass.length >= 1);
@@ -55,7 +56,8 @@ test('every vertex names the row of its building, and the row holds its place, p
 
 test('what touches is drawn in the order it was made, as when each building had a material of its own', () => {
   const turn = (q) => q.piece.mesh.renderOrder * 1e6 + q.i / 1e3, hit = (a, b) => a[0] < b[3] && b[0] < a[3] && a[1] < b[4] && b[1] < a[4] && a[2] < b[5] && b[2] < a[5]; let pairs = 0;
-  assert.equal(O.boxes.length, O.all.length); for (let j = 0; j < O.all.length; j++) for (let i = 0; i < j; i++) if (hit(O.boxes[i].box, O.boxes[j].box)) { pairs++; if (!(turn(O.all[i]) < turn(O.all[j]))) assert.fail(`building ${i} was made before ${j} and touches it, but is drawn after it`); }
+  assert.equal(O.boxes.length, O.all.length); for (let j = 0; j < O.all.length; j++) for (let i = 0; O.all[j].b.id >= 0 && i < j; i++) if (hit(O.boxes[i].box, O.boxes[j].box)) { pairs++; if (!(turn(O.all[i]) < turn(O.all[j]))) assert.fail(`building ${i} was made before ${j} and touches it, but is drawn after it`); }
+  assert.equal(O.all.filter((q) => q.b.id < 0).length, LOOSE.length); // the road signs hang free over the streets, long boxes with no wall in them
   assert.ok(pairs > 20, 'there are neighbours to speak of'); for (const m of solids) assert.equal(m.userData.sorted, false, 'and within a piece the order is the order of making');
   // the walls of the town (order 1) come first and nothing else lies between 1 and 2
   assert.ok(solids.every((m) => m.renderOrder >= 1 && m.renderOrder < 1.1));
