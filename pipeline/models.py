@@ -237,8 +237,9 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        # Kurdadze street in the 4th microdistrict (src/rows/temka.js)
        **{way: dict(form=form, x=x, y=y, a=3.14159, z=z, h=h, floors=1, src=7) for way, form, x, y, z, h in (
            (1342982935, 'yardshops', -251, -144.8, 80, 5.0), (1342982934, 'plotpharmacy', -193.5, -146.3, 76, 6.6), (1342982929, 'slatpavilion', -330.9, -147.6, 80, 6.6), (1342982930, 'muralbox', -293.2, -143.7, 80, 5.6))},
-       # by the footbridge over Vekua street: the red house beside the painted wall, the pavilion at the crest of the side street (src/rows/crest.js), the clinic for animals behind the wall (src/rows/vetclinic.js)
+       # by the footbridge over Vekua street: the red house beside the painted wall (src/rows/redterrace.js), the pavilion at the crest of the side street (src/rows/crest.js), the clinic for animals behind the wall (src/rows/vetclinic.js)
        **{way: dict(form=form, x=x, y=y, a=a, z=44, h=h, floors=1, src=7) for way, form, x, y, a, h in ((1345232960, 'redterrace', 3.6, -870.2, -1.5708, 5.7), (1345232961, 'crestshops', 23.4, -909.5, 3.0534, 5.8))},
+       1213848261: dict(form='petshop', x=-1.75, y=-844.5, a=-1.5708, z=44, h=7.9, floors=2, src=7),  # the white house north of the red one (src/rows/petshop.js)
        107: dict(form='vetclinic', x=8.1, y=-882, a=-1.5708, z=44, h=4.75, floors=1, src=7, name=['ვეტ-ექსპრესი', 'Vet Express']),
        # Moreti and Khergiani streets in the 4th microdistrict (src/rows/moreti.js, khergiani.js)
        **{way: dict(form=form, x=x, y=y, a=a, z=z, h=h, floors=floors, src=7) for way, form, x, y, a, z, h, floors in (
@@ -304,7 +305,8 @@ RING = {  # the covered market by the metro without the passage south of it, the
         64953814: [(0.5, 94.3), (0.7, 113.5), (-20.5, 113.8), (-20.5, 94)], 1222606914: [(-798, -1655), (-819.9, -1632.8), (-834, -1647), (-812.3, -1669)],
         1342982815: [(-435.2, -86.4), (-433.2, -86.6), (-432.9, -82.7), (-430, -82.9), (-429.4, -75.8), (-439.2, -75), (-438.8, -71), (-450.2, -70.2), (-450.9, -78.8), (-452.6, -78.7), (-453, -86.7), (-448.1, -87.1), (-448.5, -92.6), (-435.8, -93.6)],
         # by the tower on Vekua street: a garage and a hut stand behind the wall, not on the pavement; the shop for tyres stands in the wall itself
-        1345232960: [(3.6, -879.2), (8.6, -879.2), (8.6, -870.2), (3.6, -870.2)],  # as far north and as long as on the photographs
+        1345232960: [(3.6, -879.2), (9.4, -879.2), (9.4, -858.12), (3.6, -858.12)],  # with its covered terrace as far as the white house, as on the photographs
+        1213848261: [(-1.75, -858), (1.7, -858), (5.15, -858), (5.15, -851.2), (5.15, -844.5), (1.7, -844.5), (-1.75, -844.5), (-1.75, -851.2)],  # a plain oblong; what the map has as its south wing is that terrace
         1343570467: [(305.9, 700.4), (313.8, 700.4), (313.8, 707.6), (305.9, 707.6)],
         1343570470: [(311.5, 773), (311.5, 760.5), (320.5, 760.5), (320.5, 773)], 1343570414: [(311, 730.4), (320, 730.4), (320, 735.6), (311, 735.6)],
         # the houses on the upper street are as wide as on the photographs

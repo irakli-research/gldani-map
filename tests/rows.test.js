@@ -4,10 +4,10 @@ import { board, json, streets } from './node-data.js'; import { buildBuildings }
 const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = buildBuildings(d, json('blocks')), own = Object.fromEntries(Object.keys(ROWS).map((f) => [f, model.list.find((q) => q.model?.form === f)]));
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
 
-/** Metres that lamp boards, umbrellas and kiosks stand before these buildings */
-const FRONT = { school136: 7, redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, flaremarket: 13, lowterrace: 5, skyplaza: 5, stallrow: 7, bandhouse: 9 };
+/** Metres that lamp boards, umbrellas, planters and kiosks stand before these buildings */
+const FRONT = { school136: 7, redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, flaremarket: 13, lowterrace: 5, skyplaza: 5, redterrace: 7, stallrow: 7, bandhouse: 9 };
 /** The yard of the cafés to the south of their house; the stair tower behind the white house */
-const LEFT = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13, redterrace: 5, bridgehall: 25 /* the covered bridge */ },
+const LEFT = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13, bridgehall: 25 /* the covered bridge */ },
   /** The walls and poles that go on beyond the end of the row */
   END = { stallrow: 12, curtainhouse: 9, tyreshop: 17 },
   /** Metres that a billboard stands above the roof */

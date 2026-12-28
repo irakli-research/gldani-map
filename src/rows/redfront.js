@@ -1,15 +1,17 @@
-// Street front of the red house at Vekua 79: below, the painting of Svaneti; above it, set back between white piers of narrow bricks, three windows whose lower half is
-// frosted, and three boards with dishes. Each pier carries a tower of Svaneti in thin lines. Measured on a resident's photograph of December 2026 and a street photograph of
-// June 2024 (KartaView, CC BY-SA 4.0). All of it is lit by the street alone, so everything is PAINT. The four small floodlights on the ledge are off, as on the photograph.
+// Street front of the red house at Vekua 79: below, the painting of Svaneti; above it, set back between white piers of narrow bricks, the entrance at the north end, three
+// windows whose lower half is frosted, and three boards with dishes. Each pier carries a tower of Svaneti in thin lines. Measured on two photographs of a resident (one by
+// day, from before the painting; one of December 2026) and a street photograph of June 2024 (KartaView, CC BY-SA 4.0). All of it is lit by the street alone, so everything
+// is PAINT. The four small floodlights on the ledge are off, as on the photograph of December 2026.
 import { PAINT, S } from './kit.js';
+import { strip } from './parts.js';
 import { pen } from './sheet.js';
 import { SVAN, svaneti } from './svanmural.js';
 
 export const RED = '#a8383c';
 /** The painting on the wall, in metres: along the front from its north end, and above the sea */
 export const PICTURE = { x: [4.18, 4.18 + SVAN[0] / 100], z: [46.4 - SVAN[1] / 100, 46.4] };
-/** Middle of each pier, windows from side to side, boards from side to side */
-export const PIERS = [-0.33, 2.7, 5.73, 8.77], PANES = [[0.7, 2.4], [3.5, 5.4], [6.44, 8.1]], FOOD = [[0.7, 2.45], [3.4, 5.45], [6.13, 8.34]];
+/** North end of the house; middle of each pier, windows from side to side, boards from side to side; the entrance and the window beside it */
+export const START = -3.85, PIERS = [-3.62, -0.33, 2.7, 5.73, 8.77], PANES = [[0.5, 2.38], [3.5, 5.4], [6.44, 8.1]], FOOD = [[0.28, 2.42], [3.32, 5.45], [6.13, 8.34]], DOOR = [-2.66, -1.74], SIDE = [-1.7, -0.74];
 const PX = 180, WIDE = 0.44, DEEP = 0.2, BLACK = '#26282a';
 
 /** A pier w wide and h high: narrow white bricks, and in the upper half a smooth field with the tower */
@@ -47,16 +49,18 @@ const FOODS = [
 ];
 
 /** One picture for all of the front, so that it takes one strip of the sheet: [left, top, width, height] of each part in dots */
-const TALL = Math.ceil(2.53 * PX), PART = { mural: [0, 0, Math.ceil(4.55 * PX), TALL], pier: [823, 0, 54, 390], pane0: [881, 0, 184, 170], pane1: [881, 174, 184, 170], pane2: [1069, 0, 184, 170], food0: [1069, 174, 228, 78], food1: [1069, 256, 267, 78], food2: [1069, 338, 288, 78] }, ALL = 1357;
-const sheet = (high) => (c) => { for (const [n, [x, y, w, h]] of Object.entries(PART)) { const i = +n.at(-1); c.save(); c.beginPath(); c.rect(x - 1.5, y - 1.5, w + 3, h + 3); c.clip(); c.translate(x, y); if (n === 'mural') svaneti(c, w, h); else if (n === 'pier') pier(c, w, h, WIDE, high); else (n.startsWith('pane') ? pane(i) : FOODS[i])(pen(c, w, h)); c.restore(); } };
+const TALL = Math.ceil(2.53 * PX), PARTS = { mural: [0, 0, Math.ceil(4.55 * PX), TALL], pier: [823, 0, 54, 390], pane0: [881, 0, 184, 170], pane1: [881, 174, 184, 170], pane2: [1069, 0, 184, 170], food0: [1069, 174, 228, 78], food1: [1069, 256, 267, 78], food2: [1069, 338, 288, 78] };
+const part = (high) => (n, c, w, h) => { const i = +n.at(-1); if (n === 'mural') svaneti(c, w, h); else if (n === 'pier') pier(c, w, h, WIDE, high); else (n.startsWith('pane') ? pane(i) : FOODS[i])(pen(c, w, h)); };
 
 /** The whole front between the ground g, the ledge F and the roof T, up to M along it; k: axes of the front */
 export function redfront(k, M, g, F, T) {
-  const x0 = -0.6, back = F + 0.14, [A, B, , D] = k.page.room('redfront', ALL, TALL, sheet(T - F)), U = (x) => A[0] + ((B[0] - A[0]) * (x - 0.5)) / (ALL - 1), V = (y) => D[1] + ((A[1] - D[1]) * (y - 0.5)) / (TALL - 1);
-  const show = (n, a, z0, b, z1, y) => { const [x, t, w, h] = PART[n], [u, v, p, q] = [U(x + 0.5), U(x + w - 0.5), V(t + 0.5), V(t + h - 0.5)]; k.quad([a, y, z0], [b, y, z0], [b, y, z1], [a, y, z1], PAINT, S.picture, [[u, q], [v, q], [v, p], [u, p]]); };
-  k.sheet(x0, g, M, F, 0, RED, S.plaster); k.quad([x0, 0, F], [M, 0, F], [M, DEEP, back], [x0, DEEP, back], '#93353a', S.plaster); k.holed(x0, back, M, T, PANES.map(([a, b]) => [a, 47.24, b, 49]), DEEP, 0.12, RED, S.plaster);
+  const x0 = START, back = F + 0.14, show = strip(k, 'redfront', PARTS, part(T - F)), IN = DEEP + 0.1;
+  k.sheet(x0, g, M, F, 0, RED, S.plaster); k.quad([x0, 0, F], [M, 0, F], [M, DEEP, back], [x0, DEEP, back], '#93353a', S.plaster); k.holed(x0, back, M, T, [[DOOR[0], back + 0.01, DOOR[1], 49.05], [SIDE[0], 47.2, SIDE[1], 49.05], ...PANES.map(([a, b]) => [a, 47.24, b, 49])], DEEP, 0.12, RED, S.plaster);
   show('mural', PICTURE.x[0], PICTURE.z[0], PICTURE.x[1], PICTURE.z[1], -0.006);
-  PANES.forEach(([a, b], i) => { const y = DEEP + 0.1, c = '#b9b6ac', [u, v] = FOOD[i]; show(`pane${i}`, a, 47.24, b, 49, y); for (const [p, q, r, s] of [[a, 47.24, a + 0.06, 49], [b - 0.06, 47.24, b, 49], [a, 47.24, b, 47.3], [a, 48.94, b, 49]]) k.box(p, y - 0.05, q, r, y, s, c, S.metal, 'l'); k.box(u, DEEP - 0.04, 46.62, v, DEEP, 47.22, '#2c2b29', S.metal, 'lr'); show(`food${i}`, u, 46.62, v, 47.22, DEEP - 0.045); });
+  const frame = (a, z0, b, z1, c, t = 0.06) => { for (const [p, q, r, s] of [[a, z0, a + t, z1], [b - t, z0, b, z1], [a, z0, b, z0 + t], [a, z1 - t, b, z1]]) k.box(p, IN - 0.05, q, r, IN, s, c, S.metal, 'l'); };
+  PANES.forEach(([a, b], i) => { const [u, v] = FOOD[i]; show(`pane${i}`, a, 47.24, b, 49, IN); frame(a, 47.24, b, 49, '#b9b6ac'); k.box(u, DEEP - 0.04, 46.62, v, DEEP, 47.22, '#2c2b29', S.metal, 'lr'); show(`food${i}`, u, 46.62, v, 47.22, DEEP - 0.045); });
+  // The entrance: a black door with frosted glass over a plain panel, and a narrow window with the same glass beside it
+  { const [a, b] = DOOR, [c, d] = SIDE, z = back + 0.01; k.sheet(a, 47.36, b, 49.05, IN, '#565d5f', S.gloss); k.sheet(a, z, b, 47.36, IN, '#1f2224', S.metal); k.box(a, IN - 0.04, 47.3, b, IN, 47.4, BLACK, S.metal, 'l'); frame(a, z, b, 49.05, BLACK, 0.09); k.box(b - 0.2, IN - 0.11, 47.52, b - 0.06, IN - 0.08, 47.55, '#b9bcbc', S.metal); k.sheet(c, 47.2, d, 49.05, IN, '#5d6465', S.gloss); frame(c, 47.2, d, 49.05, BLACK, 0.07); }
   for (const m of PIERS) { const a = m - WIDE / 2, b = m + WIDE / 2; k.box(a, 0, F, b, DEEP + 0.02, T, '#b9bab6', S.metal, 'rlud'); show('pier', a, F, b, T, 0); }
   // Ledge, the grey cable along it and the floodlights
   k.box(x0, -0.03, F - 0.02, M, 0.02, F + 0.015, '#7a5a52', S.concrete, 'l'); k.tube([[4.1, -0.035, F + 0.03], [5.6, -0.04, F + 0.02], [7.2, -0.035, F + 0.035], [8.85, -0.04, F + 0.02]], 0.013, 4, '#8f9294', S.metal);

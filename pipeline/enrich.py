@@ -38,6 +38,8 @@ CALLED = {'w184340081': dict(ka='ვარდების რევოლუც�
 CALLED['n12445261489'] = dict(cat='vet', sub='veterinary', ka='ვეტ-ექსპრესი', en='Vet Express', addr='ილია ვეკუას ქუჩა 77', checked='2026-12-28')  # clinic and shop in one, as its signs and the number plate on its wall have it (photographs, December 2026)
 MOVED['ov:6c669c33-c95f-45eb-b25b-1d3d33f23a6e'] = (6.1, -874.7)  # the restaurant in the red house beside that wall: its name board and the number plate 79 (street photographs of June 2024); its business page had number 70
 CALLED['ov:6c669c33-c95f-45eb-b25b-1d3d33f23a6e'] = dict(addr='ილია ვეკუას ქუჩა 79', checked='2026-12-28')
+MOVED['n12445261480'] = (1.7, -853)  # inside the white house north of it
+CALLED['n12445261480'] = dict(ka='მაქსი', en='Maxi', checked='2024-06-18')  # shop for animals with a grooming salon, the board over its door (street photographs of June 2024)
 CALLED['n12448648902'] = dict(en='Portal')  # the gas station by the padel courts: the sign on its roof in an aerial photograph of 2024 or later; OpenStreetMap still has the older name
 GONE |= {'n12445261490'}  # the same clinic a second time, without a name
 MORE = [dict(cat='sport', sub='sports_centre', ka='პადელ გლდანი', en='Padel Gldani', web='https://padelgldani.ge', hours='Mo-Su 08:00-02:00', addr='ილია ვეკუას ქუჩა 56', checked='2026-12-27', sport='padel', id='z:padel', x=263.6, y=461.5, src=['padel_site'], hs='padel_site', hc='2026-12-27')]  # not in the sources yet: from the club's own page

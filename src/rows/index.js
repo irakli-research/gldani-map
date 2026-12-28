@@ -14,7 +14,7 @@ import { YARD, police, policeTop, policeyard } from './police.js';
 import { FS, VEIL_FS } from '../solo/look.js';
 import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, glassrow, glassTop, gymhouse, gymTop, whiterow, whiteRowTop } from './cafes.js';
 import { backs, goods } from './bazaar.js';
-import { climb, crestTop, crestshops, redTerraceTop, redterrace } from './crest.js';
+import { climb, crestTop, crestshops } from './crest.js';
 import { vetTop, vetclinic } from './vetclinic.js';
 import { corner, cornerTop, gable, gableTop, lowshop, lowTop, orange, orangeTop, purple, purpleTop, round, roundTop, shed, shedTop, stripes, stripesTop } from './crossing.js';
 import { cornerpharmacy, gasyard, greenTop, greenhall, pharmacyTop } from './greenhall.js';
@@ -24,6 +24,8 @@ import { bankboard, carwash, creamfence, fuelTop, fuelroof, layerwall, oldTop, o
 import { blockshops, cakeTop, cakeshop, clinicwall, darkkiosk, greyporch, parkedge } from './jabidze.js';
 import { blockfence, brickTowerTop, bricktower, carservice, frameHouseTop, framehouse, gablesTop, glassHallTop, glasshall, hotelTop, lakehotel, lakewall, serviceTop, twogables } from './lakeroad.js';
 import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
+import { petTop, petshop } from './petshop.js';
+import { redTerraceTop, redterrace } from './redterrace.js';
 import { SIGNS } from './roadsigns.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
 import { ANGEL, CAFES, CREST, CROSSING, EAST, FUN, HILLS, JABIDZE, LAKE, MARKET, NORTH, PARK, PLANES, PLAZA, SKY, SOUTH, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
@@ -107,7 +109,7 @@ export const ROWS = {
   theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop), tiledbow: of(SOUTH, tiledbow, tiledBowTop),
   archangel: of(ANGEL, archangel, archangelTop), parish: of(ANGEL, parish, parishTop), blueglass: of(ANGEL, blueglass, blueTop),
   castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop), photorow: of(FUN, photorow, photoTop), redband: of(FUN, redband, hallsTop),
-  redterrace: of(NORTH, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop), vetclinic: of(CREST, vetclinic, vetTop),
+  redterrace: of(NORTH, redterrace, redTerraceTop), petshop: of(NORTH, petshop, petTop), crestshops: of(CREST, crestshops, crestTop), vetclinic: of(CREST, vetclinic, vetTop),
   clinkermarket: of(TEMKA, clinkermarket, clinkerTop), tinroofshop: of(TEMKA, tinroofshop, tinTop), blockhouse: of(TEMKA, blockhouse, blockTop), redgarage: of(TEMKA, redgarage, garageTop), beigewall: of(TEMKA, beigewall, beigeTop),
   sheetterrace: of(CREST, sheetterrace, terraceRoof), overfloor: of(CREST, overfloor, overTop),
   yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), hexgarden: of(TEMKA, hexgarden, hexTop), garden101: of(TEMKA, garden101, TOP101), garden35: of(TEMKA, garden35, top35), ...Object.fromEntries(Object.entries(SCHOOLS).map(([f, q]) => [f, of(TEMKA, school(f), schoolTop(q))])), ...Object.fromEntries(Object.entries(HIPPED).map(([f, q]) => [f, of(TEMKA, hiphouse(f), hipTop(q))])), ...Object.fromEntries(Object.entries(KINDERS).map(([f, q]) => [f, of(TEMKA, kinder(f), kinderTop(q))])), muralbox: of(TEMKA, muralbox, muralTop),

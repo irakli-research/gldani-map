@@ -1,6 +1,6 @@
 // The side street that climbs by the footbridge over Vekua street, and the way for people on foot behind the row of shops.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { board, streets } from './node-data.js'; import { loadWalks } from '../src/data.js'; import { FOOT, STEPS, Walks } from '../src/crowd/walks.js'; import { PARTS } from '../src/walkway/place.js';
-import { CARS, DOORS, PLAIN, ROUTE, STAIRS, STALLS, TREES, market, steps } from '../src/rows/crestplace.js'; import { climb, redterrace } from '../src/rows/crest.js'; import { PICTURE, PIERS } from '../src/rows/redfront.js'; import { SVAN } from '../src/rows/svanmural.js'; import { PAINT } from '../src/rows/kit.js'; import { WALL } from '../src/rows/vetclinic.js'; import { S } from '../src/rows/kit.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { board, json, streets } from './node-data.js'; import { loadWalks } from '../src/data.js'; import { FOOT, STEPS, Walks } from '../src/crowd/walks.js'; import { PARTS } from '../src/walkway/place.js';
+import { CARS, DOORS, PLAIN, ROUTE, STAIRS, STALLS, TREES, market, steps } from '../src/rows/crestplace.js'; import { climb } from '../src/rows/crest.js'; import { LANDING, PLANTERS, redterrace } from '../src/rows/redterrace.js'; import { petshop } from '../src/rows/petshop.js'; import { placeShops } from '../src/shops/place.js'; import { buildBuildings } from '../src/world/buildings.js'; import { DOOR, PICTURE, PIERS, START } from '../src/rows/redfront.js'; import { SVAN } from '../src/rows/svanmural.js'; import { PAINT } from '../src/rows/kit.js'; import { WALL } from '../src/rows/vetclinic.js'; import { S } from '../src/rows/kit.js';
 
 const d = await board(), st = await streets(d);
 test('the street climbs from the crossing, and the footbridge comes down on it', () => {
@@ -26,7 +26,17 @@ test('the painted wall before the clinic stands free: ground at its foot, a leve
 });
 test('the painting of Svaneti on the red house: its measured size, on the street front, paint and not a sign, nothing parked before it', () => {
   const [x, y] = [3.6, -870.2], { k } = redterrace((u, v) => d.ground(x + v, y - u) - 44), T = []; for (let i = 0; i < k.v; i += 4) if ((k.c[i * 4 + 3] & 63) === S.picture) { const P = [0, 1, 2, 3].map((j) => k.p.slice((i + j) * 3, (i + j) * 3 + 3)); if (Math.abs(P[0][1] + 0.006) < 1e-4) T.push({ P, lit: k.c[i * 4] }); }
-  const m = T.find(({ P }) => Math.abs(P[1][0] - P[0][0] - SVAN[0] / 100) < 0.01 && Math.abs(P[2][2] - P[1][2] - SVAN[1] / 100) < 0.01); assert.ok(m, 'it is there'); assert.equal(m.lit, 0, 'no light of its own'); assert.ok(PIERS[1] < PICTURE.x[0] && PIERS[3] > PICTURE.x[1] - 0.2, 'under the piers it is under on the photograph');
+  const m = T.find(({ P }) => Math.abs(P[1][0] - P[0][0] - SVAN[0] / 100) < 0.01 && Math.abs(P[2][2] - P[1][2] - SVAN[1] / 100) < 0.01); assert.ok(m, 'it is there'); assert.equal(m.lit, 0, 'no light of its own'); assert.ok(PIERS[2] < PICTURE.x[0] && PIERS[4] > PICTURE.x[1] - 0.2, 'under the piers it is under on the photograph');
   for (let u = PICTURE.x[0]; u < PICTURE.x[1]; u += 0.5) { const g = d.ground(x - 0.4, y - u); assert.ok(g > PICTURE.z[0] - 0.5 && g < PICTURE.z[0] + 0.25, `ground at ${g.toFixed(2)} below ${PICTURE.z[0]}`); }
   for (let i = 0; i < st.c_a.length; i++) { const a = st.c_xy[i * 2], b = st.c_xy[i * 2 + 1]; assert.ok(!(a > -2 && a < x && b < y - PICTURE.x[0] + 2 && b > y - PICTURE.x[1] - 2), `a car at ${a.toFixed(1)}, ${b.toFixed(1)}`); }
+});
+test('the entrance of the red house: a door in its northern bay, a landing before it, a stair that ends on the ground clear of the painting', () => {
+  const [x, y] = [3.6, -870.2], g = (u, v) => d.ground(x + v, y - u), { a, b, out, z, foot, low, n } = LANDING; assert.ok(PIERS[0] < DOOR[0] && DOOR[1] < PIERS[1] && a < DOOR[0] && START < a, 'between the first two piers, over the landing'); assert.ok(foot < PICTURE.x[0] - 0.5, 'the stair leaves the painting free');
+  for (const v of [-0.1, -out]) assert.ok(Math.abs(g(foot, v) - low) < 0.25, `ground at ${g(foot, v).toFixed(2)} under a stair that ends at ${low}`); assert.ok((z - low) / n > 0.13 && (z - low) / n < 0.18 && (foot - b) / n > 0.24, 'steps one can walk on');
+  for (const [u, v] of PLANTERS) { assert.ok(u < PICTURE.x[0] - 0.3 && v < -out - 0.4, 'a planter before the painting or on the stair'); assert.ok(x + v > -2.2, 'a planter in the way of people on foot'); }
+});
+test('at night the name of the restaurant and the boards of the pet shop shine, and neither house gets a second front by rule', () => {
+  const lit = (k, z0, z1) => { let c = 0; for (let i = 0; i < k.v; i += 4) if ((k.c[i * 4 + 3] & 63) === S.picture && Math.min(k.p[i * 3 + 2], k.p[i * 3 + 8]) > z0 - 44.05 && Math.max(k.p[i * 3 + 2], k.p[i * 3 + 8]) < z1 - 43.95) c = Math.max(c, k.c[i * 4]); return c; };
+  const { k } = redterrace((u, v) => d.ground(3.6 + v, -870.2 - u) - 44), { k: q } = petshop((u, v) => d.ground(-1.75 + v, -844.5 - u) - 44); assert.ok(lit(k, 48.89, 49.57) > 200, 'the name board'); assert.ok(lit(q, 46.07, 47.61) > 20, 'the boards of the pet shop'); assert.equal(lit(q, 47.9, 50.1), 0, 'the pink boards');
+  const m = buildBuildings(d, json('blocks')), P = json('places').p, ours = ['redterrace', 'petshop'], own = P.filter((p) => ours.includes(m.grid.at(p.x, p.y)?.model?.form)); assert.equal(own.length, 2); const F = placeShops(P, m, d.ground); for (const f of F) assert.ok(!own.includes(f.p) && !ours.includes(f.b?.model?.form), f.p.id);
 });

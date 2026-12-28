@@ -1,5 +1,5 @@
 // Parts that several rows of shops share: a hall with back walls and roof, leaves of film, teeth over dentists' doors, plates with house numbers, round boards, boards hung aslant.
-import { Row, S } from './kit.js';
+import { PAINT, Row, S } from './kit.js';
 import { pen } from './sheet.js';
 
 const ROOF = '#8d8a84', RENDER = '#b3aa9c', PVC = '#e6e6e2';
@@ -70,4 +70,10 @@ export function rack(k, x0, x1, z0, z1, y, { step = 1.6, back = 0.7, col = '#8f9
 /** Railing: posts, a rail on top and thin rails under it; P: its line seen from above, each point with its height */
 export function rails(k, P, h = 1, { n = 3, col = '#2f3133', step = 1.6, r = 0.022 } = {}) {
   P.slice(1).forEach((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / step)); for (let j = i ? 1 : 0; j <= m; j++) { const q = a.map((v, e) => v + ((b[e] - v) * j) / m); k.tube([[q[0], q[1], q[2] - 0.05], [q[0], q[1], q[2] + h]], r, 4, col, S.metal); } for (let j = 0; j <= n; j++) { const z = h * (1 - (j * 0.82) / (n || 1)); k.tube([[a[0], a[1], a[2] + z], [b[0], b[1], b[2] + z]], j ? r * 0.6 : r * 1.15, 4, col, S.metal); } });
+}
+/** Several drawings that share one strip of the sheet; P: [left, top, width, height] in dots by name; draw(name, context, width, height). Gives back what puts one of them on the plane y */
+export function strip(k, key, P, draw) {
+  const L = Object.entries(P), W = Math.max(...L.map(([, [x, , w]]) => x + w)), H = Math.max(...L.map(([, [, y, , h]]) => y + h)), [A, B, , D] = k.page.room(key, W, H, (c) => { for (const [n, [x, y, w, h]] of L) { c.save(); c.beginPath(); c.rect(x - 1.5, y - 1.5, w + 3, h + 3); c.clip(); c.translate(x, y); draw(n, c, w, h); c.restore(); } });
+  const U = (x) => A[0] + ((B[0] - A[0]) * (x - 0.5)) / (W - 1), V = (y) => D[1] + ((A[1] - D[1]) * (y - 0.5)) / (H - 1);
+  return (n, a, z0, b, z1, y, col = PAINT) => { const [x, t, w, h] = P[n], [u, v, p, q] = [U(x + 0.5), U(x + w - 0.5), V(t + 0.5), V(t + h - 0.5)]; return k.quad([a, y, z0], [b, y, z0], [b, y, z1], [a, y, z1], col, S.picture, [[u, q], [v, q], [v, p], [u, p]]); };
 }

@@ -84,7 +84,6 @@ export const LOOKS = {
   1073350060: { s: 'clad', c: '#5a5048', '-x': 'x0 r0 x0', long: 'x0 r0 x0', fr: 'white' },
   1073350048: { s: 'plaster', c: '#c4b195', long: 'w0 w0 x0', end: 'w0 w0 x0', top: 'plain', shops: false },
   1073350050: { s: 'plaster', c: '#cfc7b4', a: '#a48d79', b: '#8f7967', long: 'w0 w0 x0', '-x': 'x5', shops: false },
-  1213848261: { s: 'clad', c: '#c9ccce', a: '#b55882', '-x': 'r0 r0 x0', fr: 'white' },
   1213848262: { s: 'plaster', c: '#cbb791', '-x': 'W0 x0', '-y': 'x0 q0 x0', '+y': 'x0 q0 x0' },
   1343882022: { s: 'clad', c: '#4a4d50', a: '#95322d', b: '#c9ac49', d: '#3b845f', '-x': 'h1 h2 h0 h3 h0', shops: false },
   // Blocks above Vekua street and round the microdistricts on that side

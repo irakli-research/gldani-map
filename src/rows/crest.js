@@ -1,18 +1,17 @@
 // The side street that climbs from Vekua street beside the footbridge: the stair with green rails along the end wall of the row, the bare wall under the ramp of
-// the bridge with what people sprayed and stuck on it, the red house, the black shop at the head of the bridge, and the pavilion at the crest. The painted wall
-// between the bridge and the red house, and the clinic for animals behind it, are in vetclinic.js.
+// the bridge with what people sprayed and stuck on it, the black shop at the head of the bridge, and the pavilion at the crest. The painted wall between the bridge
+// and the red house, and the clinic for animals behind it, are in vetclinic.js, the red house in redterrace.js.
 // Places, sizes and colours after street photographs of June 2024 (KartaView, CC BY-SA 4.0) and a resident's of December 2026, good to about half a metre by the
 // road and a metre behind it. What the pavilion sells is known, its front is made up; so are backs, roofs and all that is hidden behind parked cars. Names in plain letters; telephone numbers, prices and trade marks are left out. Axes: x as on the board, y from -900, heights above the sea of the map.
 import { STAIRS, bends } from './crestplace.js';
 import { PAINT, S } from './kit.js';
-import { leaf, opener, rails, round } from './parts.js';
-import { RED, redfront } from './redfront.js';
+import { leaf, opener, rails } from './parts.js';
 import { worn } from './hillside.js';
-import { CREST, NORTH, pen as penOf } from './sheet.js';
-import { awning, strokes, two } from './upper.js';
+import { CREST, pen as penOf } from './sheet.js';
+import { awning } from './upper.js';
 import { vetwall } from './vetclinic.js';
 
-export const Y = 900, start = opener(CREST, 44), startNorth = opener(NORTH, 44); // the red house has its boards on the sheet of the street, where there is room
+export const Y = 900, start = opener(CREST, 44);
 const TEAL = '#5c9688', CONC = '#aaa392', PALE = '#c9c4b6', DARK = '#26282a', IRON = '#8d9294', PVC = '#dcdcd6';
 /** The bare wall that holds the earth under the ramp, seen from above, from the painted wall round the bend and up the side street: [x, y, height of its top] */
 const WALL = [[3.5, -893.87, 46.05], [3.5, -898.85, 45.92], [3.62, -899.15, 45.91], [3.95, -899.28, 45.91], [7.9, -899.4, 45.97]].map(([x, y, z]) => [x, y + Y, z]);
@@ -71,25 +70,6 @@ export function climb(ground) {
     { const [x, y] = [9.9, 9.6], q = g(x, y); k.box(x - 0.35, y - 0.4, q, x + 0.35, y + 0.4, q + 0.95, '#c9ad3a', S.gloss, 'd'); k.box(x - 0.4, y - 0.45, q + 0.95, x + 0.4, y + 0.45, q + 1.08, '#b89a30', S.gloss, 'd'); } { const [x, y] = [17, 4.2], q = g(x, y); k.box(x - 0.18, y - 0.15, q - 0.1, x + 0.18, y + 0.15, q + 1.05, '#7f8385', S.metal, 'd'); k.box(x - 0.36, y - 0.3, q + 1.05, x + 0.36, y + 0.22, q + 1.95, '#a4a8aa', S.metal, ''); k.sheet(x - 0.27, q + 1.15, x + 0.27, q + 1.75, y - 0.31, '#33373b', S.gloss); } }
   return { k };
 }
-
-/** Red house beside the painted wall: its street front is in redfront.js; a deck under a striped awning at its north end with an iron stair from the yard; two windows in its south wall, over the steps */
-export function redterrace(ground) {
-  const k = startNorth(ground), M = 9, D = 5, g = 43.2, F = 46.4, T = 49.6, IRONW = '#b9bdbd';
-  redfront(k, M, g, F, T); k.board(1.35, 49, 3.65, 49.65, 0.02, { g: '#34333a', d: 0.12, px: 90, paint: true, name: 'redsign', t: [['რესტორანი', 0.12, 0.1, 0.74, 0.34, '#7c2a30'], ['ფიჭვები', 0.17, 0.5, 0.6, 0.38, '#b58a96']] }); round(k, 0.42, 46.72, 0.34, 0, 0.05, { g: '#3b4257', rim: '#cfcec6', px: 80, paint: true, name: 'roundsign', draw: (p) => p.disc(0.5, 0.5, 0.42, '#cfcec6').disc(0.5, 0.5, 0.36, '#3b4257').disc(0.4, 0.5, 0.17, '#cfcec6').disc(0.62, 0.5, 0.17, '#cfcec6').line([[0.31, 0.45], [0.4, 0.42], [0.47, 0.46]], '#3b4257', 0.03).line([[0.55, 0.46], [0.62, 0.42], [0.71, 0.45]], '#3b4257', 0.03) });
-  k.tube([[M + 0.06, -0.08, T], [M + 0.06, -0.08, F + 0.1], [M - 0.07, -0.08, F - 0.12], [M - 0.07, -0.08, 45.1]], 0.055, 7, '#c9cbc8', S.metal); k.box(-0.7, -0.3, T - 0.02, M + 0.1, D + 0.1, T + 0.12, '#8d8a84', S.metal);
-  // South wall, towards the clinic: two tall windows with pale blinds, one pier between them, an air conditioner below it
-  k.wall([M, 0], [M, D]); k.holed(0, g, D, T, [[1, 47.3, 2.15, 49.05], [2.72, 47.3, 3.66, 49.05]], 0, 0.18, RED, S.plaster); for (const [a, b] of [[1, 2.15], [2.72, 3.66]]) { k.window(a, 47.3, b, 49.05, 0.16, { n: 1, col: '#b9b6ac' }); k.sheet(a + 0.06, 47.36, b - 0.06, 48.99, 0.15, '#8a8878', S.gloss); } k.box(2.28, -0.05, F, 2.66, 0, T - 0.05, '#c6c7c3', S.brick, 'l'); k.cooler(1.95, 46.62);
-  k.wall([M, D], [-0.6, D]); k.sheet(0, 45, M + 0.6, T, 0, '#9a8a7c', S.plaster); k.wall([-0.6, D], [-0.6, 0]); k.sheet(0, g, D, T, 0, RED, S.plaster); k.box(1.4, -0.05, F, 2.5, 0.02, F + 2.2, '#4a4c4e', S.metal); k.window(3, F, 4.6, F + 2.3, -0.03, { n: 2, col: '#4a4c4e', pane: '#59646a' }); k.at();
-  // Behind it, over the steps' head: an arched roof of iron waves above a terrace with a rail of laths
-  { const x0 = M - 0.7, x1 = M + 1.2, y0 = 5.4, y1 = 9.4, P = Array.from({ length: 8 }, (_, i) => { const a = (i / 7) * 1.35; return [x0 + (x1 - x0) * (Math.sin(a) / Math.sin(1.35)), 49.2 + 1.8 * ((Math.cos(a) - Math.cos(1.35)) / (1 - Math.cos(1.35)))]; }); for (let i = 0; i < 7; i++) { const [a, z] = P[i], [b, e] = P[i + 1], q = [[a, y0, z], [b, y0, e], [b, y1, e], [a, y1, z]], uv = [[y0, i], [y0, i + 1], [y1, i + 1], [y1, i]]; k.quad(...q, '#b9b2ac', S.sheet, uv); k.quad(...[...q].reverse(), '#7d6a62', S.sheet, [...uv].reverse()); } for (const y of [y0 + 0.1, y1 - 0.1]) k.pole(x1 - 0.1, y, 46, 49.3, 0.04, 0.04, 6, '#5c4a42', S.metal);
-    k.box(x0, y0, 45, x1 - 0.1, y1, 47.6, '#8a4a34', S.plaster, 'd'); const o = [...k.o]; for (const [p, q] of [[[x1 - 0.15, y0], [x1 - 0.15, y1]], [[x0, y0 + 0.05], [x1 - 0.1, y0 + 0.05]]]) { const l = k.wall(p, q); for (const z of [0.06, 0.94]) k.box(0, -0.03, 47.6 + z, l, 0.03, 47.67 + z, '#6a4632', S.wood); const n = Math.max(1, Math.round(l / 0.8)); for (let i = 0; i < n; i++) { const a = (l * i) / n, b = (l * (i + 1)) / n; k.beam([a, 0, 47.7], [b, 0, 48.55], 0.05, 0.03, '#7a5238', S.wood); k.beam([b, 0, 47.7], [a, 0, 48.55], 0.05, 0.03, '#7a5238', S.wood); } k.o = o; } }
-  // Deck: a red wall under it, a rail of laths, the awning, the iron stair along the wall
-  { const a = -3.75; k.box(a, 0, g, 0, D - 0.6, F - 0.08, RED, S.plaster, 'd'); k.flat([[a, 0], [0, 0], [0, D - 0.6], [a, D - 0.6]], F, '#8a6f55', S.wood); for (const [p, q] of [[[a + 0.1, D - 0.7], [a + 0.1, 0.05]], [[a + 1.15, 0.05], [-0.72, 0.05]]]) { const o = [...k.o], l = k.wall(p, q); for (const z of [0.12, 0.92]) k.box(0, -0.03, F + z, l, 0.03, F + z + 0.07, '#7a5a3e', S.wood); for (let x = 0; x < l - 0.2; x += 0.42) { const e = Math.min(x + 0.42, l); k.beam([x, 0, F + 0.15], [e, 0, F + 0.95], 0.05, 0.03, '#8a6a4a', S.wood); k.beam([e, 0, F + 0.15], [x, 0, F + 0.95], 0.05, 0.03, '#8a6a4a', S.wood); } k.o = o; }
-    const z0 = 49.15, z1 = 49.4, n = 12; for (let i = 0; i < n; i++) { const u = a - 0.4 + (i * (-0.15 - a)) / n, w = (-0.15 - a) / n; two(k, [[u, -0.9, z0], [u + w, -0.9, z0], [u + w, D - 0.6, z1], [u, D - 0.6, z1]], i % 2 ? '#d3c9ae' : '#a08a62', S.metal); } for (const x of [a + 0.1, -1.9, -0.7]) k.pole(x, 0.05, F, z0 + 0.06, 0.03, 0.03, 5, '#6a5a48', S.metal);
-    const N = 14, X = (i) => 0.95 - (i * 3.7) / N, Z = (i) => 43.72 + ((F - 43.72) * i) / N; for (let i = 0; i < N; i++) k.box(X(i + 1), -0.95, Z(i + 1) - 0.04, X(i), -0.08, Z(i + 1), '#8d8676', S.metal); for (const y of [-0.95, -0.08]) k.beam([X(0), y, Z(0)], [X(N), y, Z(N)], 0.05, 0.18, IRONW, S.metal); rails(k, [[X(0), -0.95, Z(0)], [X(N), -0.95, Z(N)]], 0.95, { n: 3, col: IRONW, step: 0.75 }); k.box(a, -0.95, F - 0.06, X(N) + 0.1, 0.02, F, '#8d8676', S.metal); rails(k, [[X(N), -0.95, F], [a, -0.95, F], [a, 0, F]], 0.95, { n: 3, col: IRONW, step: 0.75 }); for (const x of [a + 0.08, X(N)]) k.pole(x, -0.9, g, F - 0.05, 0.04, 0.04, 6, '#33363a', S.metal); }
-  return { k };
-}
-export const redTerraceTop = () => 5.72;
 
 /** Pavilion at the crest: pastry shop on the corner, a sewing shop, a butcher's; low, with a flat roof */
 export function crestshops(ground) {

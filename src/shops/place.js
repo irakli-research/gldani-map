@@ -13,7 +13,7 @@ export const TRADE = {
 };
 const REACH = 9, MIN = 2.3, GAP = 0.22;
 /** Places whose front is part of a building of its own; without this their neighbour would get a second one: the restaurant in the red house */
-const BUILT = new Set(['ov:6c669c33-c95f-45eb-b25b-1d3d33f23a6e']);
+const BUILT = new Set(['ov:6c669c33-c95f-45eb-b25b-1d3d33f23a6e', 'n12445261480']);
 
 /**
  * places: [{ id, cat, x, y, ... }]; model: buildings with their grid. Returns fronts:
