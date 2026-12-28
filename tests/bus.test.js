@@ -21,7 +21,7 @@ test('a bus that stands at a stop is at it, and one past the last stop is done',
 });
 
 test('it pulls away, keeps up and stops like a bus', () => {
-  let v = 0, gap = 60; for (let i = 0; i < 400; i++) { const o = v; v = drive(v, gap, 8, 0.05); assert.ok(v - o <= 1.1 * 0.05 + 1e-9 && o - v <= 1.5 * 0.05 + 1e-9 && v >= 0 && v <= TOP); gap += (8 - v) * 0.05; } assert.ok(Math.abs(gap) < 12); let room = 60; v = 10; for (let i = 0; i < 900; i++) { v = drive(v, room, 0, 0.05, room); room -= v * 0.05; } assert.ok(room > -0.6 && room < 3, `${room} m`);
+  let v = 0, gap = 60; for (let i = 0; i < 500; i++) { const o = v; v = drive(v, gap, 8, 0.05); assert.ok(v - o <= 1.1 * 0.05 + 1e-9 && o - v <= 1.5 * 0.05 + 1e-9 && v >= 0 && v <= TOP); gap += (8 - v) * 0.05; } assert.ok(Math.abs(gap) < 12); let room = 60; v = 10; for (let i = 0; i < 900; i++) { v = drive(v, room, 0, 0.05, room); room -= v * 0.05; } assert.ok(room > -0.6 && room < 3, `${room} m`);
   const P = feed().routes.get('351').dirs[0].paths[0]; let low = TOP; for (let s = 20; s < P.len - 20; s += 5) low = Math.min(low, bends(P, s)); assert.ok(low >= 2 && low < 9, `slow in the sharpest bend: ${low}`);
 });
 test('a ride goes along with the reports, without jumps, also when they come late', async () => {
@@ -55,3 +55,10 @@ test('its words: passed, left, metres, minutes and the next bend', () => {
   assert.deepEqual(metres(343, { m: 'm', km: 'km' }), ['340', 'm']); assert.deepEqual(metres(1240, { m: 'm', km: 'km' }), ['1.2', 'km']); const turns = []; for (let s = 0; s < P.len; s += 40) { const b = bend(P, s); if (b) turns.push(b); } assert.ok(turns.length); for (const b of turns) assert.ok(b.d >= 0 && Math.abs(b.a) > 0.7);
 });
 test('the engine turns faster at work than at rest', () => { assert.equal(revs(0, 0), IDLE); for (let v = 0; v < 20; v += 0.5) for (const a of [0, 0.5, 1.1]) { const w = revs(v, a); assert.ok(w >= IDLE && w <= FULL + 1e-9); } assert.ok(revs(7, 1) > revs(7, 0)); });
+
+test('no part of the ride gives a field the name of one of its own methods', async () => {
+  // `this.key = ...` in a picture once hid the method `key()` that the camera rig calls for every key pressed, and the keyboard was dead inside the bus
+  const { readFileSync, readdirSync } = await import('node:fs'); for (const f of readdirSync(new URL('../src/bus/', import.meta.url)).filter((n) => n.endsWith('.js'))) {
+    const src = readFileSync(new URL(`../src/bus/${f}`, import.meta.url), 'utf8'); for (const m of src.matchAll(/export class (\w+)[^{]*\{([\s\S]*?)\n\}/g)) { const methods = [...m[2].matchAll(/^ {2}(?:async |get )?(\w+)\(/gm)].map((q) => q[1]).filter((n) => n !== 'constructor'); for (const n of methods) assert.ok(!new RegExp(`this\\.${n}\\s*(?:\\?\\?|\\|\\||&&)?=[^=]`).test(m[2]) && !new RegExp(`=\\s*this\\.${n}\\s*=[^=]`).test(m[2]), `${f}: ${m[1]}.${n} is a method and is assigned to`); }
+  }
+});

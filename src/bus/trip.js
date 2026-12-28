@@ -6,6 +6,8 @@ import { clamp } from '../util.js';
 export const ASIDE = 48, AT = 14, PACE = 5.2;
 /** Between two parts of a line that leave the map and come back */
 const GAP = 4000;
+/** ms without a look at the bus after which nobody can say when it passed a stop */
+const BLIND = 30000;
 
 /** Every place where the line runs past a spot: how far along (as one number over all its parts), how near, and whether the spot lies on the right as one rides */
 export function passes(paths, x, y) {
@@ -51,7 +53,7 @@ export class Trip {
     const { stops: S } = this.line; let next = this.next, at = -1;
     if (k != null) { next = S.findIndex((s, i) => s.k > k + (i === this.at ? -AT * 2 : 0)); if (next < 0) next = this.n; if (this.first >= 0 && next < this.next) next = this.behind(next, now); else this.back = null; if (!this.lap) for (const i of [next, next - 1]) if (S[i]?.on && Math.abs(S[i].k - k) < (still ? 45 : AT)) { at = i; break; } if (at >= 0) next = at; }
     else { const b = this.beside(x, y); if (b >= 0) next = at = b; else if (id) { const i = S.findIndex((s, j) => s.id === id && j >= this.next - 1); if (i >= 0) next = i; } }
-    const was = this.next, on = this.at; if (this.first < 0) this.first = next; else for (let i = was; i < next; i++) this.log[i] ??= now; if (at >= 0 && this.first >= 0 && at > this.first) this.log[at] ??= now;
+    const was = this.next, on = this.at, seen = this.t != null && now - this.t < BLIND && next - was < 2; /* stops that went by unseen, while the page slept or the bus was silent, get no minute: nobody knows it */ if (this.first < 0) this.first = next; else if (seen) for (let i = was; i < next; i++) this.log[i] ??= now; if (seen && at >= 0 && this.first >= 0 && at > this.first) this.log[at] ??= now;
     if (k != null && this.k != null && k > this.k && k - this.k < 400 && now > this.t) { this.gone += k - this.k; this.took += (now - this.t) / 1000; if (this.took > 60) this.pace = clamp((this.gone / this.took) * 0.6 + PACE * 0.4, 2.4, 11); } this.k = k; this.t = now; this.next = next; this.at = at; const c = this.fresh || was !== next || on !== at; this.fresh = false; return c;
   }
   /** Metres to a stop ahead */

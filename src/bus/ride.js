@@ -6,7 +6,7 @@ import { world } from './cab.js';
 
 const D = Math.PI / 180, turn = (a) => Math.atan2(Math.sin(a), Math.cos(a)), ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 /** m/s²: how hard the bus pulls away and brakes; m/s: its top speed; m: a gap to the real place that is made up for by driving, more is a jump; ms: how old a report may be before that is said, and how long a bus may be missing before the ride is over */
-export const PULL = 1.1, BRAKE = 1.5, TOP = 19, CATCH = 420, OLD = 45000, GONE = 50000;
+export const PULL = 1.1, BRAKE = 1.5, TOP = 16.5, CATCH = 420, OLD = 45000, GONE = 50000;
 /** m/s²: what is felt in a bend; rad/s: the fastest a bus comes round, also where its line is drawn with a corner */
 export const CURVE = 1.7, SPIN = 0.75;
 /** Degrees up and down across the picture for a wide window, and how far one can look closer or wider */

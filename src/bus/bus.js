@@ -34,7 +34,7 @@ export class Bus {
     const q = w.fleet.drawn.find((o) => o.id === r.id), far = q ? Math.hypot(from.eye[0] - q.x, from.eye[1] - q.y, from.eye[2] - q.z) : 0; rig.walk = { x: q?.x ?? v.x, y: q?.y ?? v.y, z: q?.z ?? v.z, yaw: from.dir.yaw / D, pitch: 0, bob: 0, bus: this, from, k: r.calm ? 1 : 0, ms: clamp(far / 700, 1.1, 2.1) }; rig.vw = null; rig.keys.clear(); this.t0 = performance.now(); rig.cb.walk?.(true); app.need = true;
   }
   /** The ride is over, wherever one goes from here */
-  out() { this.w.cab.take(null); this.w.fleet.mine = null; this.ride = null; this.dip = 0; this.panel.off(); this.sound.stop(); this.veil(); this.key = this.told = this.said = this.to = null; this.pill = this.words = this.ended = null; }
+  out() { this.w.cab.take(null); this.w.fleet.mine = null; this.ride = null; this.dip = 0; this.panel.off(); this.sound.stop(); this.veil(); this.shown = this.told = this.said = this.to = null; this.pill = this.words = this.ended = null; }
 
   // ---- what the rig hands over
   /** One picture: on the way to the door, then inside */
@@ -54,7 +54,7 @@ export class Bus {
     Object.assign(v, { eye, aim: eye.map((e, i) => e + dir[i] * 14), roll, near, tip: Math.max(-Math.asin(clamp(dir[2], -1, 1)), 0), fr: 46, x, y, z: Math.min(w.gz(x, y), eye[2] - 0.4), dist: far, az: (((Math.atan2(dir[0], dir[1]) / D + 180) % 360) + 360) % 360, el: -Math.asin(clamp(dir[2], -1, 1)) / D }); rig.moved = t; rig.cb.move?.(); this.veil();
   }
   /** Degrees up and down: enough to see the whole display, also on a phone held upright */
-  lens() { const { e } = this.w, a = e.W / Math.max(e.H, 1), T = Math.tan((LENS * D) / 2), wide = Math.max(T, (a < 1.25 ? 0.37 : 0.68) / a); return clamp((2 * Math.atan(wide * (this.ride?.zoom ?? 1))) / D, 18, 96); }
+  lens() { const { e } = this.w, a = e.W / Math.max(e.H, 1), T = Math.tan((LENS * D) / 2), wide = Math.max(T, (a < 1.05 ? 0.335 : 0.68) / a); return clamp((2 * Math.atan(wide * (this.ride?.zoom ?? 1))) / D, 18, 96); }
   /** The bus left the feed on the very last step to its door: it stays where it was seen for a moment */
   stand(r) { const g = this.door; if (!g) return false; r.free = { x: g.x + Math.cos(g.a) * 6, y: g.y + Math.sin(g.a) * 6, a: g.a }; r.path = null; return true; }
   miss() { const { app } = this; this.app.rig.leave(); app.ui.toast(app.t.bus.gone); }
@@ -83,13 +83,13 @@ export class Bus {
   }
   /** What the page itself shows of the ride: the end of it, the edge of the map, the next stop while the display is out of sight */
   state() {
-    const { app } = this, r = this.ride, t = app.t.bus, T = r.trip; if (!this.pill) return; const beyond = r.phase === 'beyond', away = beyond || (r.phase === 'end' && this.panel.wide > 0.5); this.getOff.hidden = this.seatB.hidden = away; document.documentElement.classList.toggle('outside', away); const end = r.phase === 'end' ? r.end : beyond ? 'beyond' : null; if (end !== this.ended) { this.ended = end; const c = this.card; c.hidden = !end; if (end) { const l = T?.line.stops.at(-1), [a, w] = t.ends[end], b = end === 'last' && l ? `${(app.ka ? l.ka : l.en) || l.ka}. ${w}` : w; c.classList.toggle('low', beyond); c.replaceChildren(el('h2', {}, a), el('p', {}, b), beyond ? '' : el('div', { class: 'acts' }, btn(t.other, () => this.another(), { icon: 'bus', text: 1, class: 'btn main' }), away ? '' : btn(t.off, () => this.off(), { icon: 'walk', text: 1 }))); this.words.textContent = `${a}. ${b}`; } }
+    const { app } = this, r = this.ride, t = app.t.bus, T = r.trip; if (!this.pill) return; const beyond = r.phase === 'beyond', away = beyond || (r.phase === 'end' && this.panel.wide > 0.5); this.getOff.hidden = this.seatB.hidden = away; document.documentElement.classList.toggle('outside', away); const end = r.phase === 'end' ? r.end : beyond ? 'beyond' : null; if (end !== this.ended) { this.ended = end; const c = this.card; c.hidden = !end; if (end) { const l = T?.line.stops.at(-1), [a, w] = t.ends[end], b = end === 'last' && l ? `${(app.ka ? l.ka : l.en) || l.ka}. ${w}` : w; c.replaceChildren(el('h2', {}, a), el('p', {}, b)); /* what one can do now is in the row of buttons under it */ this.words.textContent = `${a}. ${b}`; } }
     const cur = T && !T.over ? T.line.stops[T.at >= 0 ? T.at : T.next] : null, name = cur && (app.ka ? cur.ka : cur.en), show = !!cur && !end && !this.panel.seen, s = show ? `${T.at >= 0 ? t.at : t.next}: ${name}` : ''; if (this.pill.hidden === show) this.pill.hidden = !show; if (show && s !== this.pillText) { this.pillText = s; this.pill.replaceChildren(el('i', {}, r.ref), el('span', {}, s)); } const say = cur && !end ? `${T.at >= 0 ? t.at : t.next}: ${name}` : this.said; if (say !== this.said) { this.said = say; if (!end) this.words.textContent = say; }
   }
   /** Once a picture, after everything else has been drawn */
   draw(t) {
     const r = this.ride, now = performance.now(), dt = clamp((t - (this.td ?? t)) / 1000, 0, 0.1); this.td = t; if (!r?.inside || !r.at.length) return; const { app } = this, tick = !(now - (this.tick ?? -1e9) < 450); if (tick) { this.tick = now; this.state(); } if (!r.trip) return; let V = null, N = null;
-    if (tick) { const x = app.sky(), sky = x.temp != null ? [x.fall > 0.05 ? 'snow' : x.rain > 0.05 ? 'rain' : x.vis < 1200 ? 'fog' : x.cloud > 45 ? 'cloud' : app.dark ? 'moon' : 'sun', `${Math.round(x.temp)}°`] : null, b = board(r, app.t.bus, app.ka, now, sky); if (b.key !== this.key) { this.key = b.key; V = b.make(); } const q = r.phase === 'on' && app.streetHere(), d = digits(r, app.t.bus, app.ka, now, q ? app.nm({ ka: q[0], en: q[1] }) : ''); if (d.key !== this.told) { this.told = d.key; N = d; } }
+    if (tick) { const x = app.sky(), sky = x.temp != null ? [x.fall > 0.05 ? 'snow' : x.rain > 0.05 ? 'rain' : x.vis < 1200 ? 'fog' : x.cloud > 45 ? 'cloud' : app.dark ? 'moon' : 'sun', `${Math.round(x.temp)}°`] : null, b = board(r, app.t.bus, app.ka, now, sky); if (b.key !== this.shown) { this.shown = b.key; V = b.make(); } const q = r.phase === 'on' && app.streetHere(), d = digits(r, app.t.bus, app.ka, now, q ? app.nm({ ka: q[0], en: q[1] }) : ''); if (d.key !== this.told) { this.told = d.key; N = d; } }
     const T = r.trip, o = r.out, q = r.at[0], M = (this.M ??= { x: 0, y: 0, a: 0 }), a = o ? o.a : q.a, k = 1 - Math.exp(-dt * 1.2); if (o && M.id === r.id) { M.x += (o.x - M.x) * k; M.y += (o.y - M.y) * k; M.a += turn(a - M.a) * k; } else { M.x = o ? o.x : q.x; M.y = o ? o.y : q.y; M.a = a; } M.id = r.id; M.next = Math.min(T.next, T.n - 1); M.at = T.over ? T.n - 1 : T.at; M.part = T.part; M.wide = !!o; this.panel.draw(V, N, M, app.dark, t, dt);
   }
   veil() { const k = clamp(this.dip); if (k === this.shade) return; this.shade = k; this.dark.style.opacity = k; }
