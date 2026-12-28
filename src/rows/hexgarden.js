@@ -1,4 +1,4 @@
-// Public kindergarten no. 156 in the fifth microdistrict: a round hall under a ribbed cone, three wings of six-sided rooms round it, one storey between them.
+// Public kindergarten no. 205 in the fifth microdistrict: a round hall under a ribbed cone, three wings of six-sided rooms round it, one storey between them.
 // No photograph of it from the street was found. Plan, roofs, colours and the pale yard follow satellite pictures of June 2022 and June 2024 (looked at only), its height the length
 // of its walls on them; windows, doors, plinth and railings are assumed.
 import { inset } from '../mall/front.js';
