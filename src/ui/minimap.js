@@ -28,6 +28,16 @@ export function survey(d, list) {
   return { land, paths, roads, houses: list.filter((h) => h.kind !== 11).map((h) => ({ R: h.rings, yr: h.yr, box: box(h.rings) })) };
 }
 
+/** A square of the map, north of the board up, with one pixel more all round, which hides the joints. M: from survey, P: colours, R: pixels a metre, x0, y1: its upper left corner, n: its side in pixels, past: the year it shows */
+export function sheet(M, P, R, x0, y1, n, past = 1e4) {
+  const side = n / R, c = document.createElement('canvas'); c.width = c.height = n + 2; const g = c.getContext('2d', { alpha: false }), on = (q, m = 0) => q.box[0] < x0 + side + m && q.box[2] > x0 - m && q.box[1] < y1 + m && q.box[3] > y1 - side - m, line = (L) => L.forEach((p, k) => g[k ? 'lineTo' : 'moveTo'](p[0], p[1]));
+  g.fillStyle = P.land; g.fillRect(0, 0, n + 2, n + 2); g.setTransform(R, 0, 0, -R, 1 - x0 * R, 1 + y1 * R); g.lineCap = g.lineJoin = 'round'; const fill = (q) => { g.beginPath(); for (const r of q.R) { line(r); g.closePath(); } g.fill('evenodd'); };
+  for (const q of M.land) if (on(q)) { g.fillStyle = P[q.c]; fill(q); } g.strokeStyle = P.path; for (const q of M.paths) if (on(q, 2)) { g.lineWidth = q.w; g.beginPath(); line(q.L); g.stroke(); }
+  g.fillStyle = P.house; g.strokeStyle = P.wall; g.lineWidth = 0.7; for (const q of M.houses) if (on(q, 1) && !(q.yr > past)) { fill(q); g.stroke(); }
+  const near = M.roads.filter((q) => on(q, 12)); for (const rim of [true, false]) for (const q of near) { g.strokeStyle = rim ? P.rim : ROAD[q.c][1] ? P.side : P.main; g.lineWidth = q.w + (rim ? 1.8 : 0); g.beginPath(); line(q.L); g.stroke(); }
+  return c;
+}
+
 export class MiniMap {
   constructor(app, label) { this.app = app; this.c = document.createElement('canvas'); this.g = this.c.getContext('2d'); this.el = el('div', { class: 'mini', role: 'img', 'aria-label': label }, this.c); this.sheets = new Map(); this.span = SPAN[0]; this.W = 0; }
   /** The part of the screen it takes: marks in the scene keep out of it */
@@ -41,15 +51,8 @@ export class MiniMap {
     const mask = (from, to) => { const c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), q = g.createImageData(W, W), f = Float32Array.from({ length: W }, (_, i) => melt((i + 0.5) / W, from, to)); for (let j = 0, k = 3; j < W; j++) for (let i = 0; i < W; i++, k += 4) q.data[k] = Math.round(255 * f[i] * f[j]); g.putImageData(q, 0, 0); return c; }, small = (n) => { const c = document.createElement('canvas'); c.width = c.height = Math.max(Math.round(W / n), 8); return c; };
     this.core = mask(EDGE.sharp + 0.1, EDGE.sharp - 0.12); this.all = mask(EDGE.clear); this.far = small(4); this.soft = small(14); return true;
   }
-  /** One sheet of the map, north of the board up, painted once and kept */
-  paint(i, j) {
-    const { R, P } = this, side = SHEET / R, c = document.createElement('canvas'); c.width = c.height = SHEET + 2; /* a pixel more all round hides the joints */ const g = c.getContext('2d', { alpha: false }), x0 = i * side, y1 = (j + 1) * side, on = (q, m = 0) => q.box[0] < x0 + side + m && q.box[2] > x0 - m && q.box[1] < y1 + m && q.box[3] > y1 - side - m, line = (L) => L.forEach((p, n) => g[n ? 'lineTo' : 'moveTo'](p[0], p[1])), M = (this.map ??= survey(this.app.d, this.app.w.model.list)), past = this.app.past ? this.app.s.year : 1e4;
-    g.fillStyle = P.land; g.fillRect(0, 0, SHEET + 2, SHEET + 2); g.setTransform(R, 0, 0, -R, 1 - x0 * R, 1 + y1 * R); g.lineCap = g.lineJoin = 'round'; const fill = (q) => { g.beginPath(); for (const r of q.R) { line(r); g.closePath(); } g.fill('evenodd'); };
-    for (const q of M.land) if (on(q)) { g.fillStyle = P[q.c]; fill(q); } g.strokeStyle = P.path; for (const q of M.paths) if (on(q, 2)) { g.lineWidth = q.w; g.beginPath(); line(q.L); g.stroke(); }
-    g.fillStyle = P.house; g.strokeStyle = P.wall; g.lineWidth = 0.7; for (const q of M.houses) if (on(q, 1) && !(q.yr > past)) { fill(q); g.stroke(); }
-    const near = M.roads.filter((q) => on(q, 12)); for (const rim of [true, false]) for (const q of near) { g.strokeStyle = rim ? P.rim : ROAD[q.c][1] ? P.side : P.main; g.lineWidth = q.w + (rim ? 1.8 : 0); g.beginPath(); line(q.L); g.stroke(); }
-    return c;
-  }
+  /** One sheet of the map, painted once and kept */
+  paint(i, j) { const side = SHEET / this.R; return sheet((this.map ??= survey(this.app.d, this.app.w.model.list)), this.P, this.R, i * side, (j + 1) * side, SHEET, this.app.past ? this.app.s.year : 1e4); }
   /** r: the ride; look: where the head is turned, degrees from straight ahead; t: milliseconds */
   draw(r, look, t) {
     if (!this.size()) return; const { app, g, W, R } = this, dt = clamp((t - (this.t ?? t)) / 1000, 0, 0.1), key = `${app.dark}${app.past ? app.s.year : ''}`; this.t = t; if (key !== this.key) { this.key = key; this.P = app.dark ? NIGHT : DAY; this.clear(); } const { P } = this;

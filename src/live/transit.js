@@ -23,7 +23,7 @@ class Path {
 
 export class Transit {
   constructor(data, geo, url) {
-    this.data = data; this.geo = geo; this.url = (url || '').replace(/\/$/, ''); this.state = this.url ? 'connecting' : 'off'; this.v = new Map(); this.updated = 0; this.cb = () => {};
+    this.data = data; this.geo = geo; this.url = (url || '').replace(/\/$/, ''); this.state = this.url ? 'connecting' : 'off'; this.v = new Map(); this.away = new Map(); /* those that a route of the map sends beyond its edge: only a ride in one of them asks for these */ this.updated = 0; this.cb = () => {};
     this.at = new Map(data.stops.filter((s) => s[0]).map((s) => [s[0], s])); this.routes = new Map(); const last = (r) => data.stops[r.stops.at(-1)]?.[1] || ''; for (const r of data.routes.map((r) => (r.b ? r : { ...r, b: last(r) }))) { const q = this.routes.get(r.ref) || { ref: r.ref, mini: !!r.mini, dirs: [] }; q.dirs.push({ ...r, paths: r.line.map((l) => new Path(l)) }); this.routes.set(r.ref, q); }
   }
   get list() { return [...this.routes.values()].sort((a, b) => a.mini - b.mini || a.ref - b.ref); }
@@ -31,10 +31,11 @@ export class Transit {
   async poll() {
     try {
       const r = await fetch(`${this.url}/vehicles`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error(r.status); const j = await r.json(), now = performance.now(), seen = new Set();
-      for (const q of j.vehicles || []) { const [x, y] = this.geo.toBoard(q.lon, q.lat), route = this.routes.get(String(q.route)); if (!route || !this.data.inside(x, y)) continue; const id = q.id ?? this.match(route.ref, q.dir, x, y, seen, now); seen.add(id); this.fix(id, route, x, y, q, now); }
-      for (const id of this.v.keys()) if (!seen.has(id)) this.v.delete(id); this.updated = j.t || Date.now(); this.state = this.v.size ? 'live' : 'quiet';
-    } catch { this.state = this.updated && Date.now() - this.updated < STALE ? 'live' : 'error'; if (this.state === 'error') this.v.clear(); } this.cb();
+      for (const q of j.vehicles || []) { const [x, y] = this.geo.toBoard(q.lon, q.lat), route = this.routes.get(String(q.route)); if (!route) continue; if (!this.data.inside(x, y)) { if (q.id != null) this.beyond(q, x, y, now); continue; } const id = q.id ?? this.match(route.ref, q.dir, x, y, seen, now); seen.add(id); this.fix(id, route, x, y, q, now); }
+      for (const id of this.v.keys()) if (!seen.has(id)) this.v.delete(id); for (const [id, o] of this.away) if (o.poll !== now) this.away.delete(id); this.updated = j.t || Date.now(); this.state = this.v.size ? 'live' : 'quiet';
+    } catch { this.state = this.updated && Date.now() - this.updated < STALE ? 'live' : 'error'; if (this.state === 'error') { this.v.clear(); this.away.clear(); } } this.cb();
   }
+  beyond(q, x, y, now) { const o = this.away.get(q.id), same = o && o.x === x && o.y === y && o.head === (q.heading ?? null); this.away.set(q.id, { x, y, next: q.next, way: q.dir, head: q.heading ?? null, still: q.heading == null, seen: same ? o.seen : now, poll: now }); }
   /** The feed may not name vehicles; then the nearest one last seen on the same route and direction is taken to be the same */
   match(ref, dir, x, y, seen, now) { let best = null, d = 650; for (const v of this.v.values()) { if (v.ref !== ref || v.way !== dir || seen.has(v.id)) continue; const p = v.path ? v.path.at(v.s1) : { x: v.x1, y: v.y1 }, r = Math.hypot(p.x - x, p.y - y); if (r < d) { d = r; best = v.id; } } void now; return best ?? `${ref}#${(this.serial = (this.serial || 0) + 1)}`; }
   fix(id, route, x, y, q, now) {
