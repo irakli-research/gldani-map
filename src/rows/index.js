@@ -55,6 +55,7 @@ import { hallsTop, photoTop, photorow, redband } from './vekuashops.js';
 import { bumpTop, bumpercars, castle, castleTop, roundTop as roundHouseTop, yellowround } from './funcastle.js';
 import { roundTower, roundTowerTop } from './estates.js';
 import { tiledbow, tiledBowTop } from './tiledbow.js';
+import { garageRoof, solumgarage, solumhouse, solumTop } from './solum.js';
 import { flaremarket, flareTop } from './flaremarket.js';
 import { banners, canopyTop, gascanopy, gasshop, shopTop } from './gasshop.js';
 import { school6 } from './schools.js';
@@ -107,7 +108,7 @@ export const ROWS = {
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),
   roundhouse: of(MARKET, roundhouse, houseTop), metrohall: of(MARKET, metrohall, hallTopAt, hallOpen), sheetway: of(MARKET, sheetway, wayTop, wayOpen), greenmall: of(MARKET, greenmall, greenMallTop), longstalls: of(MARKET, longstalls, longStallTop), greenstalls: of(MARKET, greenstalls, greenRowTop), awningrow: of(MARKET, awningrow, leanTop), widehouse: of(MARKET, widehouse, wideTop), foodhouse: of(MARKET, foodhouse, foodTop), drumroof: of(PARK, drumroof, pavilionTop),
-  theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop), tiledbow: of(SOUTH, tiledbow, tiledBowTop),
+  theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop), tiledbow: of(SOUTH, tiledbow, tiledBowTop), solumhouse: of(UPPER, solumhouse, solumTop), solumgarage: of(UPPER, solumgarage, garageRoof),
   archangel: of(ANGEL, archangel, archangelTop), parish: of(ANGEL, parish, parishTop), blueglass: of(ANGEL, blueglass, blueTop),
   castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop), photorow: of(FUN, photorow, photoTop), redband: of(FUN, redband, hallsTop),
   redterrace: of(NORTH, redterrace, redTerraceTop), petshop: of(NORTH, petshop, petTop), crestshops: of(CREST, crestshops, crestTop), vetclinic: of(CREST, vetclinic, vetTop),
