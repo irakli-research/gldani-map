@@ -31,7 +31,7 @@ export class Patrol {
   drop(name) { const S = this.sets[name]; if (!S) return; delete this.sets[name]; for (const B of S.bodies) B.dispose(); if (this.shown === name) this.shown = null; }
   tidy(now) { for (const n in this.sets) { const S = this.sets[n]; if (n === this.shown || !S.cast) S.seen = now; else if (now - (S.seen ??= now) > KEEP) this.drop(n); } }
   blank() { for (const n in this.sets) for (const B of this.sets[n].bodies) { B.clear(); B.send(); } }
-  hide() { if (!this.shown) return; this.shown = null; if (this.trio?.act) this.trio.end(); if (this.trio) this.trio.said = null; this.list.length = 0; if (this.w.crowd.town) this.w.crowd.town.posts = []; this.blank(); this.things?.send(); this.near = 1e9; this.e.dirty = true; }
+  hide() { if (!this.shown) return; this.shown = null; if (this.trio?.act) this.trio.end(); if (this.trio) this.trio.said = null; this.list = []; if (this.w.crowd.town) this.w.crowd.town.posts = []; this.blank(); this.things?.send(); this.near = 1e9; this.e.dirty = true; }
   update(w, t) {
     this.tidy(performance.now()); const C = w.crowd, T = C.town, [ex, ey, ez] = w.eye, dt = clamp((t - (this.t ?? t)) / 1000, 0, 0.25), D = Math.hypot(SPOT[0] - ex, SPOT[1] - ey, w.gz(...SPOT) - ez); this.t = t; if (!this.on || !C.shown || !T || D > FAR) return this.hide();
     const want = clothes(C.feels, C.wet, this.set), S = this.sets[want]; this.set = want; if (!S?.cast) { if (!S && this.e.quiet && performance.now() > (this.wait || 0)) this.load(want).catch(() => 0); if (!this.sets[this.shown]?.cast) return this.hide(); } else if (this.shown !== want) { this.blank(); this.shown = want; }
