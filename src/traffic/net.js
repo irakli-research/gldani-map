@@ -19,7 +19,7 @@ export function bend(p, a, q, b) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]
 
 /** Where the lanes of one direction lie, metres to the right of the middle line, the outer lane first. one: only one car fits, so nobody may come the other way. In lanes with houses cars are parked on one side, and the driving lanes keep to the other */
 export function lanes(c, w, n, f, back = 0) {
-  if (f & BUS) { const r = w / 2 - (f & CYC ? 1.8 : 0.35), l = -(w / 2 - 3.85), k = (r - l) / 2; return { at: k < 2 ? [(r + l) / 2] : [r - k / 2, r - k * 1.5], one: false }; }
+  if (f & BUS) { const r = w / 2 - (f & CYC ? 1.8 : 0.35), l = -(w / 2 - 3.85), m = r - l < 4 ? 1 : r - l < 8.6 ? 2 : 3, k = (r - l) / m; return { at: Array.from({ length: m }, (_, i) => r - k * (i + 0.5)), one: false }; }
   if (c === 3) { if (f & SLIM || w < 5) return { at: [0], one: true }; const p = f & LEFT ? 1 : f & RIGHT ? -1 : 0, m = (back ? -p : p) * 0.75; return { at: [f & ONE ? m : m + (w - (p ? 1.9 : 0.4)) / 4], one: false }; }
   const r = (w - 0.6) / 2 - (f & CYC ? 1.5 : 0); if (f & ONE) { const k = n || (w > 5.8 ? 2 : 1), l = -(w - 0.6) / 2, q = (r - l) / k; return { at: Array.from({ length: k }, (_, i) => r - (i + 0.5) * q), one: false }; } const k = Math.max(1, Math.floor((n || 2) / 2)), q = r / k; return { at: Array.from({ length: k }, (_, i) => r - (i + 0.5) * q), one: false };
 }

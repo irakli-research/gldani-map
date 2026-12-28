@@ -9,7 +9,7 @@ import { SOUTH } from './sheet.js';
 import { pane, strip } from './southtowers.js';
 import { strokes, two } from './upper.js';
 
-const HALF = Math.PI / 2, at = (zero) => opener(SOUTH, zero), GREEN = '#4c9f88', SILVER = '#a4a9ad', AMBER = '#d39a72', YELLOW = '#d8a838', DARK = '#2b2d2f', CREAM = '#d8d2c4', RED = '#b07a66';
+const HALF = Math.PI / 2, at = (zero) => opener(SOUTH, zero), GREEN = '#4c9f88', SILVER = '#a4a9ad', AMBER = '#d39a72', YELLOW = '#d8a838', DARK = '#2b2d2f', CREAM = '#d8d2c4', RED = '#cb9a8c';
 /** Rounded outline: h half its length, w half its width, t its turn */
 const stadium = (x, y, h, w, t, n = 7) => { const c = Math.cos(t), s = Math.sin(t), P = []; for (const e of [1, -1]) for (let i = 0; i <= n; i++) { const q = -HALF + (Math.PI * i) / n; P.push([e * (h - w + Math.cos(q) * w), e * Math.sin(q) * w]); } return P.map(([a, b]) => [x + a * c - b * s, y + a * s + b * c]); };
 

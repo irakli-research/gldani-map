@@ -105,7 +105,7 @@ const POLES = {
 const BOOMS = { vekuaNorth: [[N, -6.2, -1049.2, [['up', 3.35, 6.42], ['up', 5.2, 6.46], ['main', 0, 4.6]]]], khizSouth: [[E_, -132, -1141, [['cycle', 1.3, 5.75], ['main', 0.62, 5.95], ['eye', 0, 4]]]], khizMid: [[E_, -132, -1024.2, [['up', 4.35, 6.44], ['upleft', 5.06, 6.46]]]] };
 /** Signs on posts of their own: [heading, x, y, [[sign, height]...]] */
 const POSTS = {
-  vekuaSouth: [[0.4, -14.4, -1403.9, [['fork', 2.75], ['chevron', 1.75]]], [0.1, -12.8, -1382.6, [['main', 3.15], ['ahead', 2.4]]], [0.6, -15.6, -1421.2, [['nostop', 3.1], ['small', 2.6]]]],
+  vekuaSouth: [[0.4, -13, -1404.5, [['fork', 2.75], ['chevron', 1.75]]], [0.1, -12.8, -1382.6, [['main', 3.15], ['ahead', 2.4]]], [0.6, -15.6, -1421.2, [['nostop', 3.1], ['small', 2.6]]], [0.3, 1, -1409.4, [['nostop', 4.2]]], [0.5, -86.6, -1546.2, [['fork', 2.75], ['chevron', 1.75]]]],
   vekuaTop: [[N, -17.9, -546.3, [['pass', 2.75], ['lean', 1.75]]], [N, 2.7, -392.2, [['wheelchair', 2.7], ['small', 2.2]]]],
   policeStreet: [[1.66, 4, -31.2, [['yield', 3.55], ['sides', 2.35], ['zebra', 1.75]]]],
   khizSouth: [[E_, -121.4, -1354.3, [['goods', 2.7], ['small', 2.2]]]], khizMid: [[E_, -113.3, -764, [['noleft', 2.8]]]],
@@ -137,4 +137,4 @@ const make = (page, part, X, Y) => (ground) => {
 };
 const part = (page, name, x, y, far) => [x, y, page, make(page, name, x, y), far];
 /** The pieces: place on the board, sheet, form, how far they reach from their own place */
-export const SIGNS = [part(EAST, 'vekuaSouth', -16, -1265, 190), part(CREST, 'vekuaNorth', -10, -901, 160), part(CREST, 'vekuaTop', -2, -405, 215), part(WHITE, 'khizSouth', -128, -1300, 170), part(SKY, 'khizMid', -124, -875, 185), part(SKY, 'khizNorth', -122, -450, 195), part(FUN, 'khizTop', -78, -150, 115), part(SKY, 'policeStreet', 14, -33, 16)];
+export const SIGNS = [part(EAST, 'vekuaSouth', -16, -1265, 295), part(CREST, 'vekuaNorth', -10, -901, 160), part(CREST, 'vekuaTop', -2, -405, 215), part(WHITE, 'khizSouth', -128, -1300, 170), part(SKY, 'khizMid', -124, -875, 185), part(SKY, 'khizNorth', -122, -450, 195), part(FUN, 'khizTop', -78, -150, 115), part(SKY, 'policeStreet', 14, -33, 16)];

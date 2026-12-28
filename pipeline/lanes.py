@@ -10,11 +10,11 @@ Run after streets.py; can be run again at any time. Rewrites public/data/streets
 import collections, gzip, json, math, os
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import linemerge, unary_union
-from common import BOARD, HERE, X0, Y0, pack, to_board
+from shapely.ops import linemerge, substring, unary_union
+from common import BOARD, BUS_TOO, HERE, X0, Y0, pack, to_board
 
 OUT = os.path.join(HERE, '..', 'public', 'data'); OSM = os.environ.get('GLDANI_DATA', '/mnt/project-files/gldani-data') + '/raw/osm.json'
-LINES = ['kerb', 'solid', 'dash', 'yellow', 'stop', 'gap', 'bike', 'block']; KERB, SOLID, YELLOW, GAP, BIKE, BLOCK = 0, 1, 3, 5, 6, 7
+LINES = ['kerb', 'solid', 'dash', 'yellow', 'stop', 'gap', 'bike', 'block']; KERB, SOLID, DASH, YELLOW, GAP, BIKE, BLOCK = 0, 1, 2, 3, 5, 6, 7
 BUS, CYCLE, PAIR = 3.65, 1.8, .17              # metres from the kerb to the double yellow line and to the outer white line; half the distance of the two yellow lines
 POSTS = ((-126.6, -1413.), (-128.6, -1504.), 1.9); FLAT = box(-129.2, -1507., -126., -1405.)   # beside this stretch the map has the bus lane as a way of its own
 KERBSIDE = [(-122.9, -1388.5), (-125.6, -1478.)]; PAVED = KERBSIDE + [(-121.5, -1478.), (-121.5, -1388.5)]   # there the kerb lies further out than the map has it: the railing of src/rows/place.js stands on it
@@ -44,7 +44,7 @@ def paint(cross):
         c = list(g.coords)
         for k, p in enumerate(c):
             for q in c[max(k - 1, 0):k] + c[k + 1:k + 2]: ends[(round(p[0], 1), round(p[1], 1))].append((i, t['highway'] == 'service', q))
-        bus, cyc = t.get('busway:left') == 'opposite_lane', t.get('cycleway:right') in ('lane', 'yes', 'track')
+        bus, cyc = t.get('busway:left') == 'opposite_lane' or i in BUS_TOO, t.get('cycleway:right') in ('lane', 'yes', 'track')
         if (bus or cyc) and t['highway'] in ('trunk', 'primary', 'secondary') and t.get('lanes'): group[(bus, cyc, int(t['lanes']) * 3.3 + .6)].append((i, g))
     zebra = unary_union([LineString([(x - math.cos(a) * 3, y - math.sin(a) * 3), (x + math.cos(a) * 3, y + math.sin(a) * 3)]).buffer(w / 2 + .5, cap_style='flat') for x, y, a, w in cross])
     on = {i for v in group.values() for i, _ in v}; lanes = []
@@ -66,6 +66,10 @@ def paint(cross):
                 for off in (CYCLE - .2, .42): put(BLOCK, off - w / 2, lambda l: l.intersection(right))
     row = LineString(POSTS[:2]); L += [(YELLOW, np.array(row.offset_curve(e).coords)) for e in (-PAIR, PAIR)]; L.append((KERB, np.array(KERBSIDE)))
     lanes.append((row.offset_curve(1.5), Point(0, 0)))
+    # where the street grows narrower after that first stretch the line runs on into the next one
+    for w in (LineString(g.coords) for i, _, g in W if i in BUS_TOO):
+        near = lambda p: math.dist(p, w.coords[-1]) < 7; tail = sorted((n for n, (k, a) in enumerate(L) if k == YELLOW and near(a[-1]) and LineString(a).length > 40 and w.buffer(8).contains(LineString(a))), key=lambda n: L[n][1][-1][0]); head = sorted((tuple(b[0]) for k, b in L if k == YELLOW and near(b[0])), key=lambda p: p[0])
+        for n, to in zip(tail, head): g = LineString(L[n][1]); L[n] = (YELLOW, np.array(list(substring(g, 0, g.length - 14).coords) + [to]))
     # arrows and words: buses drive against the direction of the way, so along the reversed line. After each opening, then every 150 m
     for line, shut in lanes:
         for l in parts(line):
@@ -98,10 +102,10 @@ def zigzags(stops, lanes):
 def main():
     B = read(f'{OUT}/streets.bin.gz'); J = json.load(open(f'{OUT}/streets.json')); S = json.load(open(f'{OUT}/gldani.json')); new, arrows, words, lanes = paint(S['cross']); zig = zigzags(S['stops'], lanes)
     # lines: the old paint of these lanes goes, the rest stays as it is
-    xy = B['l_xy'].reshape(-1, 2) / 16. + (X0, Y0); near = unary_union([LineString(c) for k, c in new if k in (BIKE, BLOCK)]).buffer(.6); gone = unary_union([FLAT, Polygon(PAVED).buffer(-.2)]); old, o = [], 0
+    xy = B['l_xy'].reshape(-1, 2) / 16. + (X0, Y0); near = unary_union([LineString(c) for k, c in new if k in (BIKE, BLOCK)]).buffer(.6); under = unary_union([LineString(c) for k, c in new if k in (YELLOW, GAP)]).buffer(PAIR + .15); gone = unary_union([FLAT, Polygon(PAVED).buffer(-.2)]); old, o = [], 0
     for k, n in zip(B['l_k'], B['l_n']):
         c = xy[o:o + n]; o += n
-        if k in (YELLOW, GAP, BIKE, BLOCK) or k == SOLID and near.contains(LineString(c)) or k == KERB and n == 2 and np.abs(c - KERBSIDE).max() < .1: continue
+        if k in (YELLOW, GAP, BIKE, BLOCK) or k == SOLID and near.contains(LineString(c)) or k == DASH and under.intersection(LineString(c)).length > .8 * LineString(c).length or k == KERB and n == 2 and np.abs(c - KERBSIDE).max() < .1: continue
         if k == KERB: old += [(KERB, np.array(p.coords)) for p in parts(LineString(c).difference(gone))] if gone.intersects(LineString(c)) else [(KERB, c)]
         else: old.append((int(k), c))
     rows = old + new; q16 = lambda a: np.round((np.asarray(a, float).reshape(-1, 2) - (X0, Y0)) * 16).clip(0, 65535).astype('u2')

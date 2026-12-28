@@ -31,13 +31,13 @@ export function twin(k, u, v, z, h, a, r = 1.7) {
 }
 /** Booth of who sells the rides: yellow lattice below, four posts, a sloping blue roof with a hanging edge */
 export function booth(k, u, v, z, a, w = 1.7, col = YELLOW) {
-  const o = [...k.o], h = w / 2; k.at0(o, u, v, a); for (const x of [-h, h - 0.07]) for (const y of [-h, h - 0.07]) k.box(x, y, z - 0.1, x + 0.07, y + 0.07, z + 2.15, col, S.metal, 'du'); for (const y of [-h, h - 0.05]) for (const e of [0.35, 0.7, 1.02]) k.box(-h, y, z + e, h, y + 0.05, z + e + 0.05, col, S.metal, 'lr'); k.box(-h - 0.05, -h, z + 1, h + 0.05, -h + 0.32, z + 1.05, WHITE, S.plain);
+  const o = [...k.o], h = w / 2; k.at0(o, u, v, a); for (const x of [-h, h - 0.07]) for (const y of [-h, h - 0.07]) k.box(x, y, z - 0.1, x + 0.07, y + 0.07, z + 2.15, col, S.metal, 'du'); for (const y of [-h, h - 0.05]) for (const e of [0.35, 0.7, 1.02]) k.box(-h, y, z + e, h, y + 0.05, z + e + 0.05, col, S.metal, 'bf'); k.box(-h - 0.05, -h, z + 1, h + 0.05, -h + 0.32, z + 1.05, WHITE, S.plain);
   const A = [-h - 0.3, -h - 0.35, z + 2.1], B = [h + 0.3, -h - 0.35, z + 2.1], C = [h + 0.3, h + 0.3, z + 2.5], D = [-h - 0.3, h + 0.3, z + 2.5], low = (p) => [p[0], p[1], p[2] - 0.22]; k.quad(A, B, C, D, BLUE, S.metal); k.quad(D, C, B, A, '#7f93ad', S.metal); for (const [p, q] of [[A, B], [B, C], [C, D], [D, A]]) { k.quad(low(p), low(q), q, p, BLUE, S.metal); k.quad(low(q), low(p), p, q, BLUE, S.metal); } k.o = o;
 }
 /** Horse of a carousel, about 1.1 m long, on its pole; it runs along x */
 export function horse(k, z, col, saddle, top, wild) {
   k.pole(0, 0, z - 0.75, top, 0.022, 0.022, 3, '#c9b27a', S.metal); const s = wild * 0.12; skin(k, [[-0.44, 0.08, 0.02], [-0.26, 0.17, 0], [0.24, 0.16, 0], [0.42, 0.1, 0.1]].map(([x, r, e]) => Array.from({ length: 6 }, (_, i) => { const t = (-i / 5) * TURN; return [x, Math.cos(t) * r, z + e + s * x + Math.sin(t) * r * 1.15]; })), col, S.plain, true);
-  k.tube([[0.34, 0, z + 0.06 + s * 0.3], [0.5, 0, z + 0.3], [0.56, 0, z + 0.48]], (t) => 0.11 - 0.04 * t, 4, col, S.plain); k.tube([[0.52, 0, z + 0.5], [0.76, 0, z + 0.36]], (t) => 0.08 - 0.03 * t, 4, col, S.plain); k.box(-0.14, -0.17, z + 0.06, 0.14, 0.17, z + 0.19, saddle, S.plain, 'dlr'); k.tube([[-0.42, 0, z + 0.06], [-0.66, 0, z - 0.26]], (t) => 0.05 - 0.02 * t, 3, '#3a2f2a', S.plain);
+  k.tube([[0.34, 0, z + 0.06 + s * 0.3], [0.5, 0, z + 0.3], [0.56, 0, z + 0.48]], (t) => 0.11 - 0.04 * t, 4, col, S.plain); k.tube([[0.52, 0, z + 0.5], [0.76, 0, z + 0.36]], (t) => 0.08 - 0.03 * t, 4, col, S.plain); k.box(-0.14, -0.17, z + 0.06, 0.14, 0.17, z + 0.19, saddle, S.plain, 'dbf'); k.tube([[-0.42, 0, z + 0.06], [-0.66, 0, z - 0.26]], (t) => 0.05 - 0.02 * t, 3, '#3a2f2a', S.plain);
   for (const [x, d, y] of [[0.32, 0.26, 0.08], [0.3, 0.12, -0.08], [-0.32, -0.2, 0.08], [-0.34, -0.06, -0.08]]) k.tube([[x, y, z - 0.08], [x + d * 0.7, y, z - 0.55]], 0.038, 3, col, S.plain);
 }
 /** Meadow, hills, trees and flowers in soft colours, made up for the walls whose paintings cannot be made out on the photograph */

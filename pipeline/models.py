@@ -100,6 +100,16 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
            (1075028642, 'plaza', -66.9, -1125.1, 0, 30.7, 25.7, 5), (1346027560, 'loggias', -20.8, -1071.2, 1.5708, 29.95, 25.1, 4),
            (190556274, 'cornershop', -48.1, -1273.6, 0, 30.65, 8.3, 2), (1073291662, 'whiterow', -25.6, -1268.9, 1.5708, 30.95, 7.3, 2), (1346027561, 'diamondrow', -25.4, -1249.4, 1.5708, 31.15, 8.4, 2),
            (58426266, 'gymhouse', -107.3, -1245.8, 0, 31.0, 16.4, 4), (1073291686, 'cafes', -30.7, -1207.9, 1.5708, 31.3, 9.7, 1), (190556328, 'glassrow', -29.6, -1189.2, 1.5708, 31.1, 10.4, 1))},
+       # the shops behind the triangular island by the crossing at the metro (src/rows/isletrow.js)
+       1073350056: dict(form='glasspass', x=7.7, y=-1359.3, a=-0.7959, z=30, h=6.4, floors=2, src=7), 1073350057: dict(form='longboard', x=12.4, y=-1364.1, a=-0.8071, z=30, h=5.4, floors=2, src=7),
+       1073350058: dict(form='bluecorner', x=16.9, y=-1368.8, a=-0.7770, z=30, h=5.1, floors=2, src=7), 1073350059: dict(form='dormers', x=33.9, y=-1373, a=0, z=30, h=8.9, floors=2, src=7),
+       # the start of Vekua street, west side: white corner shop, row between piers of travertine, glass front, eight-cornered tower (src/rows/pillarrow.js)
+       1071332744: dict(form='whitebow', x=-96.9, y=-1523.4, a=0, z=20, h=12.9, floors=3, src=7), 1071332746: dict(form='redpiers', x=-71.2, y=-1510, a=1.1556, z=20, h=12.0, floors=2, src=7),
+       1071332747: dict(form='fashionbay', x=-58.9, y=-1482.1, a=1.1738, z=20, h=13.1, floors=2, src=7), 1071332748: dict(form='stonerow', x=-49.3, y=-1459.2, a=1.1586, z=20, h=13, floors=2, src=7),
+       1071332751: dict(form='bankrow', x=-36.9, y=-1429.1, a=1.1951, z=20, h=13.5, floors=2, src=7), 187777187: dict(form='glasshead', x=-29.8, y=-1411.1, a=1.2736, z=20, h=16.2, floors=2, src=7),
+       1071332753: dict(form='lantern', x=-31, y=-1371.3, a=0, z=20, h=32.4, floors=6, src=7),
+       # the supermarket in the yellow frame and the shop for tools south of the bridge building (src/rows/khizshops.js)
+       1342982809: dict(form='yellowframe', x=-106.5, y=-506.4, a=-1.5708, z=60, h=4.4, floors=2, src=7), 1344369892: dict(form='bluetools', x=-128.5, y=-419.3, a=1.5708, z=60, h=8.8, floors=2, src=7),
        # Khizanishvili street, west side by the footbridge (src/rows/bridgerow.js)
        **{way: dict(form=form, x=x, y=y, a=a, z=z, h=h, floors=1, src=7) for way, form, x, y, a, z, h in (
            (1344369877, 'pinkrow', -132.75, -953.75, 1.5398, 43, 4), (1344369878, 'breadkiosk', -133.8, -927.8, 1.543, 43.5, 3.4), (1344369880, 'greylow', -131.5, -859.2, 1.5493, 45.6, 5.4))},
@@ -148,7 +158,8 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
-RING = {1247791909: [(249.1, -1203.9), (234.35, -1211.65), (258.56, -1262.5), (262.8, -1269.2), (270.5, -1274.6), (282.07, -1271), (317.8, -1253.4), (292.1, -1199.7), (274.1, -1208.6), (290.4, -1243.7), (273.1, -1252.6)],  # its west side lies 3.6 m farther in on photographs
+RING = {1342982809: [(-91.8, -506.4), (-106.5, -506.4), (-106.5, -535), (-91.8, -535)], 1344369892: [(-128.5, -419.3), (-128.5, -400.8), (-134.1, -400.8), (-134.1, -419.3)],  # as on the photographs
+        1247791909: [(249.1, -1203.9), (234.35, -1211.65), (258.56, -1262.5), (262.8, -1269.2), (270.5, -1274.6), (282.07, -1271), (317.8, -1253.4), (292.1, -1199.7), (274.1, -1208.6), (290.4, -1243.7), (273.1, -1252.6)],  # its west side lies 3.6 m farther in on photographs
         1342982786: [(266.9, 475.2), (267, 481.8), (252.8, 482), (252.9, 485.4), (229.6, 485.8), (229.5, 475.8)],  # the shop of the gas station goes on to the west (aerial photograph)
         1343862647: [(131.7, -1170.4), (134.7, -1170.4), (137.8, -1170.4), (137.8, -1168.7), (137.8, -1167), (134.7, -1167), (131.7, -1167), (131.7, -1168.7)], 1343862652: [(154.6, -1170.4), (161, -1170.4), (161, -1168.2), (154.6, -1168.2)], 1343862651: [(162, -1169.6), (169, -1169.6), (169, -1166.9), (162, -1166.9)], 1343856423: [(113, -1147.4), (120.7, -1147.4), (120.8, -1132.9), (114.2, -1132.2)],
         292052830: [(25.7, -1189.8), (32.1, -1189.8), (32.1, -1188.5), (39.9, -1188.5), (43.8, -1186.9), (45.4, -1183), (45.4, -1174.1), (43.7, -1170.2), (39.9, -1168.6), (31.6, -1168.6), (31.6, -1165.5), (25.6, -1165.5), (25.6, -1178)],  # store rooms behind the stalls of the market street

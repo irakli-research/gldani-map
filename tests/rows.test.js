@@ -9,12 +9,14 @@ const FRONT = { redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, cl
 /** The yard of the cafés to the south of their house; the stair tower behind the white house */
 const LEFT = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13 },
   /** The walls and poles that go on beyond the end of the row */
-  END = { stallrow: 12, curtainhouse: 9, tyreshop: 17 };
+  END = { stallrow: 12, curtainhouse: 9, tyreshop: 17 },
+  /** Metres that a billboard stands above the roof */
+  SIGN = { clinic: 7.3, longboard: 4.2, bluecorner: 4.7 };
 for (const f of Object.keys(ROWS)) test(`${f}: a whole shape on its footprint, as high as the data say`, () => {
   const b = own[f]; assert.ok(b); assert.equal(LOOKS[b.osm], undefined, 'a front by rule would hide the model'); const m = b.model, { k } = ROWS[f].make((u, v) => { const [x, y] = from(m, u, v); return d.ground(x, y) - m.z; });
   for (const a of [k.p, k.n, k.u]) assert.ok(a.every(Number.isFinite)); assert.ok(k.v > 200 && k.v < 65536 && k.i.length % 3 === 0 && k.i.every((i) => i < k.v));
-  const R = b.rings[0].map(([x, y]) => to(m, x, y)), U = R.map((p) => p[0]), V = R.map((p) => p[1]), at = (e) => Array.from({ length: k.p.length / 3 }, (_, i) => k.p[i * 3 + e]), tall = Math.max(...at(2)); assert.ok(Math.abs(b.top - m.z - tall) < 2.6, `${b.top - m.z} and ${tall}`);
-  let hi = 0; for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) hi = Math.max(hi, ROWS[f].top(Math.min(...U) + ((Math.max(...U) - Math.min(...U)) * i) / 40, Math.min(...V) + ((Math.max(...V) - Math.min(...V)) * j) / 40)); assert.ok(Math.abs(hi - tall) < 2.6, `${hi} and ${tall}`);
+  const R = b.rings[0].map(([x, y]) => to(m, x, y)), U = R.map((p) => p[0]), V = R.map((p) => p[1]), at = (e) => Array.from({ length: k.p.length / 3 }, (_, i) => k.p[i * 3 + e]), tall = Math.max(...at(2)); const roof = tall - (SIGN[f] ?? 0); assert.ok(Math.abs(b.top - m.z - roof) < 2.6, `${b.top - m.z} and ${roof}`);
+  let hi = 0; for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) hi = Math.max(hi, ROWS[f].top(Math.min(...U) + ((Math.max(...U) - Math.min(...U)) * i) / 40, Math.min(...V) + ((Math.max(...V) - Math.min(...V)) * j) / 40)); assert.ok(Math.abs(hi - roof) < 2.6, `${hi} and ${roof}`);
   const X = at(0), Y = at(1); assert.ok(Math.min(...X) > Math.min(...U) - (LEFT[f] ?? 9) && Math.max(...X) < Math.max(...U) + (END[f] ?? 8) && Math.min(...Y) > Math.min(...V) - (FRONT[f] ?? 4) && Math.max(...Y) < Math.max(...V) + (BACK[f] ?? 4), `${[Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)].map((v) => v.toFixed(1))} on ${[Math.min(...U), Math.max(...U), Math.min(...V), Math.max(...V)].map((v) => v.toFixed(1))}`);
 });
 test('no other building has a form of the same name', () => { for (const f of Object.keys(ROWS)) for (const o of [MALLS, VEKUA, SOLO]) assert.ok(!(f in o), f); });
@@ -27,7 +29,7 @@ test('railings stand where the photographs have them, trees and posts keep out o
   const sum = RAILS.reduce((s, [a, b, c, e]) => s + Math.hypot(c - a, e - b), 0); assert.ok(Math.abs(n * 2 - sum) < RAILS.length * 2, `${n * 2} m of ${sum}`);
   const in_ = (x, y) => { const b = model.grid.at(x, y); return b?.model && b.model.form in ROWS ? b.model.form : null; }, bad = [];
   for (let i = 0; i < B.v_k.length; i++) if (B.v_h[i] && in_(st.v_xy[i * 2], st.v_xy[i * 2 + 1])) bad.push(`tree ${st.v_xy[i * 2]} ${st.v_xy[i * 2 + 1]}`);
-  for (let i = 0; i < B.f_k.length; i++) if (in_(st.f_xy[i * 2], st.f_xy[i * 2 + 1])) bad.push(`${st.furn[B.f_k[i]]} ${st.f_xy[i * 2]} ${st.f_xy[i * 2 + 1]}`); assert.deepEqual(bad, []);
+  for (let i = 0; i < B.f_k.length; i++) if (st.furn[B.f_k[i]] !== 'terminal' /* those mapped indoors get no body, src/world/machines.js */ && in_(st.f_xy[i * 2], st.f_xy[i * 2 + 1])) bad.push(`${st.furn[B.f_k[i]]} ${st.f_xy[i * 2]} ${st.f_xy[i * 2 + 1]}`); assert.deepEqual(bad, []);
 });
 
 test('pieces hung on ordinary buildings belong to a building of the board and stand on the ground', () => {

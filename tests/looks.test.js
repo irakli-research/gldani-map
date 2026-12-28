@@ -19,5 +19,5 @@ test('a pattern falls on the bays as it was written, and floors that differ keep
   const b = (osm, floors) => ({ id: 7, osm, kind: 1, floors, area: 600 }), wall = (n) => ({ L: 34, i: 0, long: 1, n, doors: [], street: false }), at = (p, f, k) => p.cells[(f * p.nb + k) * 4];
   const id = 933972521, st = styleOf(b(id, 9), null, 1), front = planWall(b(id, 9), st, wall([0, 1]), 9); assert.equal(st, STYLE.modern);
   assert.equal(at(front, 0, 0), CELL.blank | (1 << 5)); assert.equal(at(front, 0, 1), CELL.curtain | (1 << 5)); assert.equal(at(front, 5, 0) & 31, CELL.balc); assert.equal(at(front, 5, 1), CELL.win | (1 << 5)); assert.ok(front.balc.length > 20);
-  const side = planWall(b(830709657, 9), st, wall([0, -1]), 9); for (let k = 0; k < side.nb; k++) assert.equal(at(side, 6, k), CELL.blank | ((k + 0.5) / side.nb > 0.6 ? 1 << 5 : 0));
+  const side = planWall(b(830709657, 9), st, wall([-1, 0]), 9); assert.deepEqual(Array.from({ length: side.nb }, (_, k) => at(side, 6, k)), [0, 0, 0, 0, CELL.win | (1 << 5), ...[1, 1, 1, 1].map((q) => CELL.blank | (q << 5)), 0], 'the blank end wall with its dark band and one row of windows');
 });

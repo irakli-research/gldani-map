@@ -111,7 +111,7 @@ export function blockshops(ground) {
   // Folding board of the pet shop, rusted frame of an old board among the trees, telephone booth without a telephone
   { const x = 3.6, y = -4.6, z = k.ground(x, y); k.at(); for (const s of [-1, 1]) { east(k, x + (s > 0 ? 0 : -0.35), y, 0.85); if (s < 0) { k.at(); k.wall([x - 0.35, y + 0.42], [x - 0.35, y - 0.42]); } k.board(0, z + 0.12, 0.85, z + 1.2, 0, { g: '#c7a253', d: 0.03, px: 60, name: 'petshop', t: [['ზოო', 0.2, 0.1, 0.6, 0.24, '#3b3127'], ['მაღაზია', 0.1, 0.42, 0.8, 0.24, '#3b3127']], draw: strokes(7, '#5a4c3a', 0.2, 0.6, 0.78, 0.1) }); } k.at(); }
   { const x = 36.4, y = -7.6, z = k.ground(x, y); for (const b of [0, 1.9]) k.box(x - 0.05, y + b, z - 0.3, x + 0.05, y + b + 0.09, z + 3.9, '#5e4538', S.metal); east(k, x + 0.06, y + 0.97, 1.8); k.box(0, 0, z + 1.9, 1.8, 0.06, z + 3.9, '#5b7f96', S.metal); k.sheet(0.08, z + 1.98, 1.72, z + 3.82, -0.01, '#c6b18d', S.plaster); strokesOn(k, z); k.at(); }
-  { const x = 14.2, y = -5.4, z = k.ground(x, y); k.box(x, y, z - 0.1, x + 0.5, y + 0.32, z + 1.1, '#cfcfc6', S.metal); k.box(x - 0.03, y - 0.3, z + 1.1, x + 0.53, y + 0.34, z + 2.05, '#3f6da3', S.metal, 'f'); k.sheet(x + 0.02, z + 1.12, x + 0.48, z + 2, y + 0.1, '#6d8399', S.metal); }
+  { const x = 14.2, y = -5.4, z = k.ground(x, y); k.box(x, y, z - 0.1, x + 0.5, y + 0.32, z + 1.1, '#cfcfc6', S.metal); k.box(x - 0.03, y - 0.3, z + 1.1, x + 0.53, y + 0.34, z + 2.05, '#3f6da3', S.metal, 'r'); k.sheet(x + 0.02, z + 1.12, x + 0.48, z + 2, y + 0.1, '#6d8399', S.metal); }
   return { k };
 }
 const strokesOn = (k, z) => [[0.3, 3.3, 0.9], [0.3, 2.9, 0.6], [0.4, 2.45, 0.8]].forEach(([x, h, w]) => k.sheet(x, z + h, x + w, z + h + 0.2, -0.016, '#a5795a', S.plaster));

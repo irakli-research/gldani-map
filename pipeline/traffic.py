@@ -61,7 +61,7 @@ for e in osm:
         if k == 3: w = 3.8 if slim else max(w, 6.2)
         one = t.get('oneway') in ('yes', '-1') or t.get('junction') in ('roundabout', 'circular')
         if t.get('oneway') == '-1': c = c[::-1]
-        f = (ONE if one else 0) | (BUS if t.get('busway:left') == 'opposite_lane' else 0) | (CYC if t.get('cycleway:right') in ('lane', 'yes', 'track') else 0) | (SLIM if slim else 0) | (BRIDGE if t.get('bridge') == 'yes' else 0)
+        f = (ONE if one else 0) | (BUS if t.get('busway:left') == 'opposite_lane' or e['id'] in BUS_TOO else 0) | (CYC if t.get('cycleway:right') in ('lane', 'yes', 'track') else 0) | (SLIM if slim else 0) | (BRIDGE if t.get('bridge') == 'yes' else 0)
         if t.get('surface') in LOOSE and not slim: f |= SLIM
         if f & SLIM and not one: continue                                # one car wide, both ways: no way for through traffic
         cars += [(p, (k, round(w * 10), lanes, f)) for p in inside(c)]

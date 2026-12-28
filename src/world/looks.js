@@ -42,11 +42,10 @@ export const LOOKS = {
   1073317716: { s: 'plaster', c: '#a89c8d', '-x': '=x0', long: 'w0 x0', end: 'w0 x0', roof: 'flat', shops: false, fr: 'white', top: 'plain' }, 1073317718: { s: 'house', c: '#b9ac98', r: '#97806f' }, 1073317717: { s: 'house', c: '#b3a694', r: '#a4705c' },
   1073317720: { s: 'plaster', c: '#8f8a82', '-x': '=x0', long: 'w0 x0', end: 'x0', roof: 'flat', shops: false, fr: 'dark', top: 'plain' }, 1073317719: { s: 'plaster', c: '#a99e8d', '-x': 'h0', long: 'x0 w0', end: 'x0', roof: 'flat', fr: 'dark' },
   1346065239: { s: 'clad', c: '#cfd1d0', a: '#3f5690', long: 'c0 x0 c0', end: 'x0', crown: 1, fr: 'white' },
-  878896615: { s: 'modern', c: '#dedcd6', a: '#ae685c', b: '#a3a6a8', long: 'b1 x0 w1 b1 w2 w0', end: 'x0', bal: ['#e6e4de', 0.9], fr: 'white', top: 'plain' }, // no. 4
+  878896615: { s: 'modern', c: '#e6e4de', a: '#cd978d', b: '#a3a6a8', long: 'b1 x0 w1 b1 w2 w0', end: 'x0', bal: ['#e6e4de', 0.9], fr: 'white', top: 'plain' }, // no. 4
   377885354: { s: 'castle', c: '#cbb490', a: '#77533a', b: '#ab8b66', long: 'w5 g5 w5', end: 'w5 x5 w5', bal: ['#d8ccb4', 0.3], top: 'plain' }, // no. 48
   377885355: { s: 'castle', c: '#dcd5c2', a: '#60989e', b: '#ddd2ad', long: 'x6 w1 s6 w1', end: 'w1 x1 s1 w1', bal: ['#cfd8d2', 0.4], crown: 8, top: 'plain' }, // no. 50
   293014467: { s: 'stone', c: '#d9cdb2', a: '#82a5c0', long: 'T0 x0 T0 c1', end: 'c1 c1 x0', fr: 'white' },
-  1344369892: { s: 'clad', c: '#364f93', long: 'c0', end: 'c0', fr: 'dark' },
   // Blocks above Khizanishvili street, west side
   258887995: { s: 'white', c: '#dddad2', bal: ['#e6e3dc', 0.85] }, // no. 24B
   476042080: { s: 'frame16', c: '#d9cdb9', end: 'x0 s0 x0' }, // no. 35
@@ -80,19 +79,10 @@ export const LOOKS = {
   1346061297: { s: 'paint', c: '#b2aea8', end: 'w0 w0', long: 'x0', roof: 'flat', fr: 'dark' },
   459007199: { s: 'stone', c: '#cab493', a: '#3a3d40', b: '#a68f6b', long: 'x0 v0 x0 x0 v0 x0 x0', end: 'x0 v0 x0', rows: [[0, 1, 'c1']], fr: 'dark', shops: false }, // Gldani Mall
   190556309: { s: 'paint', c: '#d5d6d6', a: '#3c3f44', b: '#a0476a', long: 'r0', end: 'r0', rows: [[0, 0, 'c1'], [1, 1, 'r2 r1 r1 r1']], fr: 'dark' }, // Eurasia
-  1342982809: { s: 'clad', c: '#2a2c2f', a: '#c7a25c', long: 'c0', end: 'c0', crown: 1, fr: 'dark' },
   // Vekua street, west side
-  187777187: { s: 'clad', c: '#8d9296', long: 'r0 x0' },
-  1071332746: { s: 'paint', c: '#d9d6cf', long: 'T0 T0 x0', end: 'T0 x0', fr: 'white' },
-  1071332747: { s: 'paint', c: '#c6bda9', long: 'c0 c0 x0', end: 'c0 x0', fr: 'dark' },
-  1071332748: { s: 'paint', c: '#cbc3b0', long: 'c0 c0 x0', end: 'c0 x0', fr: 'dark' },
-  1071332751: { s: 'paint', c: '#c2b8a3', long: 'c0 x0', end: 'c0 x0', fr: 'dark' },
   1211300098: { s: 'paint', c: '#dcd6c8', b: '#4a4744', long: 'T0 x0 T0', end: 'T0 x0', roof: 'flat', crown: 2, fr: 'dark' },
   // Vekua street, east side: the row of shops
-  1073350057: { s: 'clad', c: '#a9acae', '-x': 'r0 r0 x0', long: 'r0 r0 x0', fr: 'white' },
-  1073350058: { s: 'clad', c: '#b6b8b9', '-x': 'r0 r0 x0', long: 'r0 r0 x0', fr: 'white' },
-  1073350059: { s: 'clad', c: '#b0b2b3', '-x': 'r0 r0 x0', long: 'r0 r0 x0', fr: 'white' },
-  1073350060: { s: 'clad', c: '#aaadaf', '-x': 'r0 r0 x0', long: 'r0 r0 x0', fr: 'white' },
+  1073350060: { s: 'clad', c: '#5a5048', '-x': 'x0 r0 x0', long: 'x0 r0 x0', fr: 'white' },
   1073350048: { s: 'plaster', c: '#c4b195', long: 'w0 w0 x0', end: 'w0 w0 x0', top: 'plain', shops: false },
   1073350050: { s: 'plaster', c: '#cfc7b4', a: '#a48d79', b: '#8f7967', long: 'w0 w0 x0', '-x': 'x5', shops: false },
   1213848261: { s: 'clad', c: '#c9ccce', a: '#b55882', '-x': 'r0 r0 x0', fr: 'white' },
@@ -101,7 +91,7 @@ export const LOOKS = {
   // Blocks above Vekua street and round the microdistricts on that side
   880304573: { s: 'modern', c: '#d0bfaf', a: '#8d8078', '-x': '=x0 x0 x0 v0 x0 x0', '+x': 'b1 w0 w0 b1', '-y': 'b1 w1 b1', '+y': 'b1 w1 b1', bal: ['#d9d6d0', 0.8], top: 'plain' },
   880304575: { s: 'modern', c: '#e0d8c9', a: '#e8e5de', '-x': 'b1 w0 b1', '+x': 'b1 w0 b1', '-y': 'x0 x0 v0 x0 x0', '+y': 'b1 w0 w0', bal: ['#eae8e3', 1], top: 'plain' },
-  830709657: { s: 'modern', c: '#dfddd7', a: '#5d6272', '-x': 'b0 w0 b0', '+x': 'b0 w0 b0', '-y': '=x0 x0 x0 x1 x1', '+y': 'b0 w0 w1 b0', bal: ['#e4e2dc', 0.8], top: 'plain' }, // no. 6
+  830709657: { s: 'modern', c: '#dfddd3', a: '#66696d', '-x': '=x0 x0 x0 x0 w1 x1 x1 x1 x1 x0', '+x': 'b0 w0 b0', '-y': 'w0 b0 w0', '+y': 'b0 w0 w0 b0', bal: ['#e4e2dc', 0.8], top: 'plain' }, // no. 6
   291880327: { s: 'white', c: '#c6b392', bal: ['#c9c0ac', 0.5] }, // no. 9
   291903385: { s: 'frame16', c: '#a8a59c', end: 'x0 w0 x0' }, // no. 11
   291892362: { s: 'frame16', c: '#c9bfae', a: '#93655a', b: '#a09a8d', d: '#cfc5ab', '-x': 'g0 x3 s3 x3', '+x': 'x3 s3 x3 g0', long: 'w1 g0 w2 w1 g0 g0 w2 g0 w1 l0 w2 g0 w2', rows: [[1, 'w2 g0 w1 g0 l0 g0 w1 w2 g0 w2 g0 g0 w1'], [3, 'g0 w1 w1 w1 g0 w2 g0 g0 w2 g0 w1 l0 g0'], [5, 'w1 g0 g0 l0 w1 w1 g0 g0 w2 w2 g0 w2 g0'], [6, 'w1 w2 w2 w2 g0 g0 g0 w2 g0 w2 w2 l0 w1'], [8, 'g0 w1 w1 w1 g0 g0 w2 w2 w2 g0 g0 w2 g0'], [10, 'w2 g0 w1 w2 g0 l0 g0 w1 g0 w1 g0 w2 w2'], [12, 'g0 w2 g0 w1 w1 g0 w2 g0 l0 g0 w2 w1 g0'], [14, 'w1 g0 w2 g0 g0 w1 g0 w2 w2 g0 g0 g0 w1']].flatMap(([f, v]) => ['-y', '+y'].map((s) => [f, f, v, s])) }, // no. 12, after street photographs of its south side

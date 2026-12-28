@@ -60,6 +60,7 @@ def parts(g):
 ROAD_W = dict(motorway=14, trunk=14, primary=14, secondary=11, tertiary=9, primary_link=6, secondary_link=6, trunk_link=6,
               tertiary_link=6, residential=6, unclassified=6, living_street=5.5, service=4, pedestrian=5, track=3,
               footway=1.8, path=1.2, steps=2, cycleway=2, construction=6)
+BUS_TOO = {180544708}                          # first stretch of Vekua street: photographs of June 2024 show the bus lane with its double yellow line there too, the map has no tag for it
 def road_width(t):
     try: return max(3.0, float(str(t['width']).split()[0]))
     except (KeyError, ValueError): pass
