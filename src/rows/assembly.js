@@ -9,7 +9,7 @@ const paler = (c) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseIn
 /** Top of the walls of a part */
 export const topOf = (p) => p.z + p.n * (p.s ?? 3.3) + (p.up ?? 0.8);
 /** Height above `zero` at x, y: the highest part there */
-export const heights = (q) => (x, y) => { let h = 0.4; for (const p of q.parts) if (inside(p.ring, x, y)) h = Math.max(h, topOf(p) - q.zero + (p.hips ? Math.max(0, ...p.hips.map(([a, b, c, d]) => p.pitch * Math.min(1, Math.max(0, Math.min(x - a, c - x, y - b, d - y) / (Math.min(c - a, d - b) / 2))))) : 0)); return h; };
+export const heights = (q) => (x, y) => { let h = 0.4; for (const p of q.parts) if (inside(p.ring, x, y)) h = Math.max(h, topOf(p) - q.zero + (p.hips ? Math.max(0, ...p.hips.map(([a, b, c, d, r = p.pitch]) => r * Math.min(1, Math.max(0, Math.min(x - a, c - x, y - b, d - y) / (Math.min(c - a, d - b) / 2))))) : 0)); return h; };
 export const rect = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 /** One pane of glass and a sill: the shader draws its frames, so that hundreds of them stay light */
 const sash = (k, a, z0, b, z1, n, tint) => { k.glaze(a, z0, b, z1, -0.02, n, 1, tint, S.glass); k.box(a - 0.05, -0.1, z0 - 0.06, b + 0.05, 0, z0, SILL, S.metal, 'ld'); };
@@ -43,7 +43,7 @@ function wall(k, q, p, i) {
 export function assemble(k, q) {
   q.parts.forEach((p, j) => {
     const T = topOf(p), R = p.ring; R.forEach((_, i) => wall(k, q, p, i));
-    if (p.hips) { for (const h of p.hips) hip(k, h, T, p.pitch, p.roof); return; }
+    if (p.hips) { for (const h of p.hips) hip(k, h, T, h[4] ?? p.pitch, p.roof); return; }
     deck(k, R, T, p.roof, p.hole && [...p.hole].reverse()); for (const [a, b, c, d, col] of p.strips ?? []) k.flat([[a, b], [c, b], [c, d], [a, d]], T - 0.29, col, S.roof);
     if (p.hole) { const H = p.hole, n = H.length; H.forEach((a, i) => { const b = H[(i + 1) % n], L = k.wall(b, a), w = Math.floor(L / 3); k.sheet(0, q.zero - 0.7, L, p.z, 0, PLINTH, S.concrete); k.sheet(0, p.z, L, T, 0, p.wall, S.plaster); k.box(0, 0, T - 0.32, L, 0.24, T, paler(p.wall), S.concrete, 'd'); for (let c = 0; c < w; c++) for (let f = 0; f < p.n; f++) { const x = ((c + 0.5) * L) / w, z0 = Math.max(p.z + f * (p.s ?? 3.3) + 0.85, k.ground(x, -0.3) + 0.2), z1 = p.z + f * (p.s ?? 3.3) + 2.7; if (z1 - z0 > 0.6) sash(k, x - 1.05, z0, x + 1.05, z1, 3, GLASS[(c + f) % 3]); } k.at(); }); }
     const xs = R.map((a) => a[0]), ys = R.map((a) => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), along = y1 - y0 > x1 - x0, l = along ? y1 - y0 : x1 - x0, w = along ? x1 - x0 : y1 - y0, m = Math.floor(l / 9), spot = (u, v) => (along ? [x0 + v, y0 + u] : [x0 + u, y0 + v]), free = (x, y) => [-1.2, 1.2].every((e) => inside(R, x + e, y) && inside(R, x, y + e)) && !(p.hole && inside(p.hole, x, y)) && !q.parts.some((o) => o !== p && topOf(o) > T && inside(o.ring, x, y));

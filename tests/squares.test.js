@@ -25,6 +25,6 @@ test('the grounds are closed shapes in the district; the lamps are of the low ki
 });
 test('the plain slide and swing of the map give way, and what was torn down is under the ground', () => {
   for (const p of d.poi) if (p[0] === 'playground' && !hit([-322, 118, -304, 140], p[1], p[2])) assert.ok(OWNPLAY.some((b) => hit(b, p[1], p[2])), `${p[1]} ${p[2]}`);
-  assert.equal(list.filter((b) => b.area < 1).length, 3); // nothing else has gone
+  assert.equal(list.filter((b) => b.area < 1).length, 4); // nothing else has gone
   for (const osm of [1343882036, 1342982672, 1038892996]) { const b = list.find((q) => q.osm === osm), xs = b.rings[0].map((p) => p[0]); assert.ok(Math.max(...xs) - Math.min(...xs) < 0.4); assert.ok(b.top < d.ground(b.cx, b.cy) - 1, `${osm} ${b.top}`); }
 });

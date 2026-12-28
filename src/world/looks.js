@@ -286,7 +286,7 @@ export const LOOKS = {
   1213880792: { s: 'modern' }, 1213880794: { s: 'modern' }, 1344782681: { s: 'modern' }, 1059813834: { s: 'modern' }, 1247791913: { s: 'modern' }, // not there yet in 2013
   1061630095: { c: '#dfd6c6' },
   1062295687: { r: '#93281f' }, 1062295688: { r: '#93281f' }, 1062295689: { r: '#93281f' }, // the long market halls east of the station: red and dark red sheet roofs
-  933972519: { c: '#d3d1c6', r: '#cbcac0' }, 64941204: { r: '#a4abb3' }, 480147879: { r: '#8b5e5a' }, // light, blue-grey and red roofs in the north and the west
+  933972519: { c: '#d3d1c6', r: '#cbcac0' }, // light, blue-grey and red roofs in the north and the west
   // Heights corrected by the lean of the walls on satellite pictures of June 2022 (looked at only): colours, rows of windows and roofs as they can be seen there from above, the rest assumed
   1342982958: { s: 'white', c: '#dcd8ce', a: '#bdb8ac', r: '#38584f', bay: 2.6, '+x': '=w0 w0 w0 s1 w0 w0 w0', '-x': '=w0 w0 w0 s1 w0 w0 w0', '+y': 'w0 x0 w0', '-y': 'w0 x0 w0', shops: false }, // green sheet roof
   1222949317: { s: 'white', c: '#d9d0bd', a: '#c5baa4', r: '#b9b8b0', roof: 'flat', '+x': 'b0', '-x': 'w0 s1', end: 'x0', bal: ['#ddd5c5', 0.6], shops: false }, 1222949318: { s: 'white', c: '#e0dacd', a: '#cbc3b2', r: '#77736a', roof: 'flat', '+x': '=x0 s0 x0', '-x': 'x0', long: 'b0 w0 w0 b0', bal: ['#ddd6c8', 0.5], shops: false },
@@ -300,8 +300,12 @@ export const LOOKS = {
   // Low houses between the blocks: roofs after the same pictures
   // long house of brick by the church behind the bridge building, red-brown sheet (photograph from above, 2025)
   1342982799: { s: 'brick', c: '#9a6f5c', r: '#6d4a45', roof: 'gable', rise: 2.4, shops: false }, 1342982800: { s: 'brick', c: '#9a6f5c', r: '#6d4a45', roof: 'gable', rise: 2.4, shops: false },
-  64953050: { c: '#dbdad4', r: '#a9b0b1', roof: 'hip', rise: 2.6 }, 1222949314: { c: '#dbdad4', r: '#a7b2b3', roof: 'hip', rise: 2.6 }, 64959615: { r: '#a8b0b0', roof: 'hip', rise: 2.4 }, 292677735: { r: '#7c4640', roof: 'hip', rise: 1.8 }, 1342983059: { r: '#6c4440', roof: 'hip', rise: 2.2 }, 1343570511: { c: '#cfcbc0', r: '#cfcdc6', roof: 'gable', rise: 2.4 },
+  64953050: { c: '#dbdad4', r: '#a9b0b1', roof: 'hip', rise: 2.6 }, 1222949314: { c: '#dbdad4', r: '#a7b2b3', roof: 'hip', rise: 2.6 }, 64959615: { r: '#a8b0b0', roof: 'hip', rise: 2.4 }, 292677735: { r: '#7c4640', roof: 'hip', rise: 1.8 }, 1342983059: { r: '#6c4440', roof: 'hip', rise: 2.2 },
   1343585604: { r: '#8f9a9b' }, 184922356: { r: '#a3a7a2' }, 184920671: { r: '#a6aca8' }, 539351003: { r: '#716b62' }, 1342982890: { r: '#a7aaa7' }, 1342982888: { r: '#a7aaa7' }, 174896712: { r: '#716c63' }, 127758162: { r: '#6f6961' }, 1343570460: { r: '#a5aaa5' }, 174962474: { r: '#8d8b86' }, 1342982923: { r: '#857a6b' },
   291892367: { r: '#6d6257' }, 291892365: { r: '#85857f' }, 79860328: { r: '#8a998f' }, 74165192: { r: '#5f625f' }, 1342983086: { r: '#857d70' }, 1342983108: { r: '#7d584c' }, 292677730: { r: '#85827a' }, 292677728: { r: '#9ea69e' }, 1343594202: { r: '#6d665c' }, 1241984437: { r: '#634340' }, 377885348: { r: '#4a5157' }, 79864209: { r: '#949b8f' },
   1241987473: { r: '#70483f' }, 880304572: { r: '#7d8a94' }, 1073373844: { r: '#98999a' }, 1222606913: { r: '#b3b3ac' }, 1342262628: { r: '#a19a8d' }, 1241987470: { c: '#dedbd3', r: '#55595c' }, // the last six outside the microdistricts
+  // round the works of rows/workyards.js, after satellite pictures of 2025 (looked at only)
+  1343570490: { c: '#c9c7be', r: '#ced2cf' }, 1344881031: { r: '#8a453e', roof: 'hip', rise: 1.5 }, 1344881032: { r: '#8a453e', roof: 'hip', rise: 1.5 }, 1344881033: { r: '#8a453e', roof: 'hip', rise: 1.6 }, 1344881034: { c: '#d8d6cd', r: '#c9c8c2', roof: 'flat' }, 1344881036: { c: '#9d9484', r: '#8d887d' },
+  1342496843: { c: '#c8c6bd', r: '#a5a69f', roof: 'flat' }, 1342496840: { r: '#c6c6bc', roof: 'flat' }, 1342496841: { r: '#c6c6bc', roof: 'flat' }, 1342496845: { r: '#c2c5bf', roof: 'flat' }, 1342496846: { r: '#b9c5c2', roof: 'gable', rise: 1.2 }, 1343513977: { c: '#cfccc2', r: '#aab4b2', roof: 'hip', rise: 2.4 },
+  1343516979: { c: '#d3d0c6', r: '#c9cecb', roof: 'flat' }, 1059584664: { c: '#cbc8be', r: '#bcc4c0', roof: 'flat' },
 };
