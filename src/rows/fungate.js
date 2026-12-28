@@ -3,7 +3,7 @@
 // its gondolas are left out; what stands behind the walls and in the gondolas is made up. The sign carries the older name of the park, cut through the wood, as on a photograph of 2013 (looked at only).
 import { TURN, YELLOW, ball } from './funbits.js';
 import { BARS, GATE, GREEN, RIDE, atGate } from './funplace.js';
-import { S } from './kit.js';
+import { PAINT, S } from './kit.js';
 import { pen } from './sheet.js';
 import { drawn, rubble, stone as laid } from './stones.js';
 import { two } from './upper.js';
@@ -20,7 +20,7 @@ function carved(k, text, x0, z0, x1, z1, y, d = 0.07) {
     const p = pen(c, W, H), cut = [0, 0.23, 0.77, 1], tone = ['#8f7263', '#866757', '#8a6c5c']; for (let i = 0; i < 3; i++) { p.rect(0, cut[i], 1, cut[i + 1] - cut[i], tone[i]); for (let j = 0; j < 9; j++) { const v = cut[i] + (0.06 + 0.1 * j) * (cut[i + 1] - cut[i]), q = () => v + (p.rnd() - 0.5) * 0.02; p.line([[0, q()], [0.25, q()], [0.5, q()], [0.75, q()], [1, q()]], ['rgba(70,44,32,.3)', 'rgba(178,152,136,.26)', 'rgba(60,38,30,.2)'][j % 3], 0.008 + 0.006 * p.rnd()); } if (i) p.rect(0, cut[i] - 0.007, 1, 0.014, '#33221b'); }
     const L = [...text], wide = (l) => (l === ' ' ? 1 : 'რდ'.includes(l) ? 1.16 : 1), all = L.reduce((t, l) => t + wide(l), 0); let x = 0.022; c.globalCompositeOperation = 'destination-out'; for (const l of L) { const u = (wide(l) / all) * 0.925; if (l !== ' ') p.text(l, x + u * 0.09, 0.27, u * 0.82, 0.46, '#000', { weight: 800, full: true }); x += u; } c.globalCompositeOperation = 'source-over';
   }), at = (v) => [[x0, v, z0], [x1, v, z0], [x1, v, z1], [x0, v, z1]], back = (v) => [[x1, v, z0], [x0, v, z0], [x0, v, z1], [x1, v, z1]], turn = [uv[1], uv[0], uv[3], uv[2]];
-  k.quad(...at(y - d), '#ffffff', S.picture, uv); for (const t of [0.15, 0.32, 0.5, 0.68, 0.85]) { k.quad(...at(y - d * t), '#3a261d', S.letter, uv); k.quad(...back(y - d * t), '#3a261d', S.letter, turn); } k.quad(...back(y), '#ffffff', S.picture, turn);
+  k.quad(...at(y - d), PAINT, S.picture, uv); for (const t of [0.15, 0.32, 0.5, 0.68, 0.85]) { k.quad(...at(y - d * t), '#3a261d', S.letter, uv); k.quad(...back(y - d * t), '#3a261d', S.letter, turn); } k.quad(...back(y), PAINT, S.picture, turn);
   for (const z of [z0, z1]) { const q = [[x0, y - d, z], [x1, y - d, z], [x1, y, z], [x0, y, z]]; k.quad(...(z === z1 ? q : q.reverse()), '#7b5c4c', S.wood); } k.quad([x0, y, z0], [x0, y - d, z0], [x0, y - d, z1], [x0, y, z1], '#7b5c4c', S.wood); k.quad([x1, y - d, z0], [x1, y, z0], [x1, y, z1], [x1, y - d, z1], '#7b5c4c', S.wood);
 }
 

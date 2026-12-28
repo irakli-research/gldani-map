@@ -2,7 +2,7 @@
 // upper floor on iron struts, the supermarket in the foot of the yellow block, the shops round the yard of the brick tower, the gas pipe, the annex with its garage,
 // the white podium of the new block. Measured on 39 photographs taken from a car in June 2024 (Mapillary, user mapilarria, CC BY-SA 4.0) whose cameras were worked
 // out; none is kept here. Places are good to about 1 m, south of the yellow block to about 3 m. Backs, roofs and what stands behind the walls are assumed.
-import { S } from './kit.js';
+import { PAINT, S } from './kit.js';
 import { ribs } from './hillside.js';
 import { bars } from './moreti.js';
 import { leaf, opener, rails } from './parts.js';
@@ -22,7 +22,7 @@ const TONES = { tan: ['#b7aa92', '#a99c84', '#c0b39b', '#a4977f', '#857a66'], pa
 const share = ([a, b, c, d], f) => { const m = (p, q) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; return [a, m(a, b), m(d, c), d]; };
 function blocks(k, a, b, h, tone, d = 0.1) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 3.12)), C = TONES[tone], at_ = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], uv = [0, 1].map((e) => k.page.room(`blockwall${tone}${e}`, 128, 80, (c, W, H) => { c.fillStyle = C[4]; c.fillRect(-2, -2, W + 4, H + 4); let s = 7 + e * 31; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let j = 0; j < 10; j++) for (let i = -1; i < 8; i++) { c.fillStyle = C[[0, 0, 2, 1, 0, 2, 3][Math.floor(r() * 7)]]; c.fillRect(((i + (j % 2) / 2) * W) / 8 + W * 0.005, (j * H) / 10 + H * 0.009, W / 8 - W * 0.01, H / 10 - H * 0.018); } }));
-  for (let i = 0; i < n; i++) { const p = at_(i / n), q = at_((i + 1) / n), z = Math.min(k.ground(...p), k.ground(...q)), t = Math.max(k.ground(...p), k.ground(...q)) + h; for (const [u, v] of [[p, q], [q, p]]) { const w = k.wall(u, v); k.quad([0, -d, z - 0.15], [w, -d, z - 0.15], [w, -d, t], [0, -d, t], '#ffffff', S.picture, share(uv[i % 2], Math.min(1, w / 3.12))); } const w = k.wall(p, q); k.box(0, -d + 0.004, z - 0.4, w, d - 0.004, t + 0.02, C[1], S.concrete, 'd'); } k.at();
+  for (let i = 0; i < n; i++) { const p = at_(i / n), q = at_((i + 1) / n), z = Math.min(k.ground(...p), k.ground(...q)), t = Math.max(k.ground(...p), k.ground(...q)) + h; for (const [u, v] of [[p, q], [q, p]]) { const w = k.wall(u, v); k.quad([0, -d, z - 0.15], [w, -d, z - 0.15], [w, -d, t], [0, -d, t], PAINT, S.picture, share(uv[i % 2], Math.min(1, w / 3.12))); } const w = k.wall(p, q); k.box(0, -d + 0.004, z - 0.4, w, d - 0.004, t + 0.02, C[1], S.concrete, 'd'); } k.at();
 }
 const dice = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
 

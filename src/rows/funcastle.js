@@ -1,7 +1,7 @@
 // The blue castle at the north end of the amusement park: halls behind walls with waves along the top, a porch with a six-sided roof, a covered terrace with paintings.
 // After one aerial photograph from the south-west (looked at only) on the outline of the map data; its north and east sides are assumed to be plainer. The paintings are made up.
 import { BLUE, SKY, STONE, WHITE, YELLOW, meadow } from './funbits.js';
-import { S } from './kit.js';
+import { PAINT, S } from './kit.js';
 import { opener } from './parts.js';
 import { FUN } from './sheet.js';
 import { two } from './upper.js';
@@ -27,7 +27,7 @@ export function castle(ground) {
     arched(k, 4.3, 7, 4.35, 4.75, 3); arched(k, 1.7, 2.3, 4, 4.1, 1); k.window(2.1, 1.7, 2.85, 3.3, 0, { n: 2, col: FRAME, pane: '#28313c' }); k.box(3.8, -0.05, 1.05, 4.35, 0, 2.9, '#3f86b8', S.metal, 'l');
     // painted bow with a little house front under it
     const uv = k.page.room('castle bow', 420, 350, (c, W, H) => { meadow(c, W, H, 5, '#cfdcd2'); for (const [r, col] of [[0.5, '#e4b86a'], [0.44, '#e9dfa8'], [0.38, '#a9d3c4'], [0.32, '#8fc0d8']]) { c.beginPath(); c.ellipse(W * 0.47, H * 0.56, W * r * 0.92, H * r * 1.06, 0, Math.PI, 2 * Math.PI); c.strokeStyle = col; c.lineWidth = H * 0.055; c.stroke(); } c.fillStyle = '#b9c9b4'; c.fillRect(W * 0.24, H * 0.52, W * 0.4, H * 0.5); });
-    { const P = [[7.7, 1.2], [13.2, 0.9], ...k.arc(7.7, 13.2, 3.5, 12).reverse()], i0 = k.v, [a, , c] = uv, at = ([x, z]) => [a[0] + ((x - 7.7) / 5.5) * (c[0] - a[0]), a[1] + (Math.max(z - 0.9, 0) / 5.4) * (c[1] - a[1])]; for (const p of P) k.vert([p[0], -0.03, p[1]], [0, -1, 0], '#ffffff', S.picture, ...at(p)); for (let i = 1; i + 1 < P.length; i++) k.i.push(i0, i0 + i, i0 + i + 1); }
+    { const P = [[7.7, 1.2], [13.2, 0.9], ...k.arc(7.7, 13.2, 3.5, 12).reverse()], i0 = k.v, [a, , c] = uv, at = ([x, z]) => [a[0] + ((x - 7.7) / 5.5) * (c[0] - a[0]), a[1] + (Math.max(z - 0.9, 0) / 5.4) * (c[1] - a[1])]; for (const p of P) k.vert([p[0], -0.03, p[1]], [0, -1, 0], PAINT, S.picture, ...at(p)); for (let i = 1; i + 1 < P.length; i++) k.i.push(i0, i0 + i, i0 + i + 1); }
     for (const [x, z0, z1] of [[9.6, 1.4, 3.1], [11, 2.2, 2.9], [11.1, 1, 1.7], [12.4, 1, 2.2]]) k.window(x, z0, x + 0.42, z1, -0.05, { n: 1, col: FRAME, pane: '#262d33' }); disc(k, 9.8, 4.75, 0.3, '#2c3a40', -0.03);
     // the door under the porch
     k.box(6.05, -0.06, 0.8, 7.55, 0.02, 3.05, '#5d8fbe', S.metal, 'l'); k.sheet(6.2, 0.82, 7.4, 2.9, -0.07, '#1d2226', S.glassDark); }
@@ -45,7 +45,7 @@ export function castle(ground) {
     for (const [x, y, r] of [[1.2, 0.3, 0.32], [5.5, 0.7, 0.36]]) k.pole(x, y, 0.2, e - 0.2, r * 1.15, r * 0.85, 8, STONE, S.stone); k.box(5.9, 1.2, 0.3, 6.2, 3.8, e - 0.2, '#3f86b8', S.metal, 'du'); k.box(0.2, -0.2, 0, 6.3, 3.85, 0.85, STONE, S.stone, 'dl'); }
   // the terrace: a sloping roof on posts of wood, paintings and barred windows at its back; above the roof the wall goes on in one great wave
   { const L = Q([[10.65, 5.4], [24.15, 5.4]]), hi = 6, lo = 5.35; wavy(k, L, 0, [[0, 9.3], [2.6, 8.4], [4.4, 9.1], [6.6, 9.75], [8.2, 9.2], [10, 8.6], [11.4, 9], [13.5, 9.6]], roof); disc(k, 6.5, 8.7, 0.8, '#a5a3bb');
-    { const uv = k.page.room('castle terrace', 900, 210, (c, W, H) => meadow(c, W, H, 9, '#a5c9c4')); k.quad([0.1, -0.03, 0.4], [L - 0.2, -0.03, 0.4], [L - 0.2, -0.03, 3.4], [0.1, -0.03, 3.4], '#ffffff', S.picture, uv); } for (const [a, b] of [[1.2, 3.9], [5, 7.3]]) { k.window(a, 1.1, b, 3.2, -0.04, { n: 2, col: FRAME, pane: '#1f3440' }); for (let x = a + 0.2; x < b - 0.1; x += 0.22) k.box(x, -0.14, 1.1, x + 0.03, -0.11, 3.2, FRAME, S.metal, 'dul'); }
+    { const uv = k.page.room('castle terrace', 900, 210, (c, W, H) => meadow(c, W, H, 9, '#a5c9c4')); k.quad([0.1, -0.03, 0.4], [L - 0.2, -0.03, 0.4], [L - 0.2, -0.03, 3.4], [0.1, -0.03, 3.4], PAINT, S.picture, uv); } for (const [a, b] of [[1.2, 3.9], [5, 7.3]]) { k.window(a, 1.1, b, 3.2, -0.04, { n: 2, col: FRAME, pane: '#1f3440' }); for (let x = a + 0.2; x < b - 0.1; x += 0.22) k.box(x, -0.14, 1.1, x + 0.03, -0.11, 3.2, FRAME, S.metal, 'dul'); }
     k.sheet(L - 1.4, 0, L - 0.4, 2.5, -0.05, '#8a5a40', S.wood); const f = -5.2, A = [-0.3, f, lo], B = [L + 0.5, f, lo], C = [L + 0.5, 0, hi], D = [-0.3, 0, hi], dn = (p) => [p[0], p[1], p[2] - 0.42]; k.quad(A, B, C, D, '#4d6c99', S.metal); k.quad(dn(A), dn(B), B, A, BLUE, S.metal); k.quad(dn(B), dn(C), C, B, BLUE, S.metal); k.quad(dn(D), dn(A), A, D, BLUE, S.metal); k.deep(1); k.quad(dn(D), dn(C), dn(B), dn(A), '#6d5a4a', S.wood); k.deep();
     for (const x of [0.25, 4.6, 9, L - 0.1]) k.box(x - 0.14, f + 0.3, -1.6, x + 0.14, f + 0.58, lo - 0.4, POST, S.wood, 'du'); k.box(-0.1, f + 0.1, -1.9, L + 0.3, 0, 0.35, '#a7a59f', S.concrete, 'dl'); for (const [a, b] of [[0.4, 4.4], [4.8, 8.8], [9.2, L - 0.3]]) { k.box(a, f + 0.38, 1.15, b, f + 0.46, 1.23, YELLOW, S.metal); for (let x = a + 0.3; x < b; x += 0.62) k.box(x, f + 0.4, 0.35, x + 0.04, f + 0.44, 1.15, YELLOW, S.metal, 'du'); }
     ['#7a4fa0', '#c98a3a', '#4f8fc0', '#b8504a', '#6a9a50', '#d0b040'].forEach((c, i) => { const x = 1.4 + i * 1.9; k.box(x, f + 1.4, 0.35, x + 0.8, f + 2.2, 1 + 0.3 * (i % 2), c, S.plain, 'd'); }); }
@@ -60,7 +60,7 @@ export const roundTop = () => 5.3;
 export function yellowround(ground) {
   const k = opener(FUN, 0)(ground), n = 16, z = Math.max(...Array.from({ length: 8 }, (_, i) => k.ground(Math.cos(i * 0.785) * 7, Math.sin(i * 0.785) * 7))), at = (i, r) => [Math.cos((i / n) * 2 * Math.PI) * r, Math.sin((i / n) * 2 * Math.PI) * r], e = z + 2.45, t = z + 3.95, uv = k.page.room('round house wall', 520, 150, (c, W, H) => { meadow(c, W, H, 3, '#d5e6ea'); });
   for (let i = 0; i < n; i++) {
-    const L = k.wall(at(i, 7.05), at(i + 1, 7.05)), side = (i + 0.5) / n, blue = side > 0.7 && side < 0.83, open = side < 0.1 || side > 0.94; k.sheet(0, z - 0.8, L, z + 0.25, -0.05, '#a08a86', S.stone); if (blue) { const [a, , c] = uv, u = (side - 0.7) / 0.125 - 0.25, x = a[0] + (c[0] - a[0]) * Math.max(0, Math.round(u * 2) / 2), w = (c[0] - a[0]) / 2; k.quad([0, 0, z + 0.2], [L, 0, z + 0.2], [L, 0, e], [0, 0, e], '#ffffff', S.picture, [[x, a[1]], [x + w, a[1]], [x + w, c[1]], [x, c[1]]]); }
+    const L = k.wall(at(i, 7.05), at(i + 1, 7.05)), side = (i + 0.5) / n, blue = side > 0.7 && side < 0.83, open = side < 0.1 || side > 0.94; k.sheet(0, z - 0.8, L, z + 0.25, -0.05, '#a08a86', S.stone); if (blue) { const [a, , c] = uv, u = (side - 0.7) / 0.125 - 0.25, x = a[0] + (c[0] - a[0]) * Math.max(0, Math.round(u * 2) / 2), w = (c[0] - a[0]) / 2; k.quad([0, 0, z + 0.2], [L, 0, z + 0.2], [L, 0, e], [0, 0, e], PAINT, S.picture, [[x, a[1]], [x + w, a[1]], [x + w, c[1]], [x, c[1]]]); }
     else if (open) { k.sheet(0, z + 0.2, L, e, 0, '#5a4a44', S.wood); k.window(0.5, z + 0.3, L - 0.5, z + 2.2, -0.06, { n: 2, col: '#8a6a52', pane: '#22282c' }); } else { k.sheet(0, z + 0.2, L, e, 0, '#d6bb45', S.plaster); if (i % 3 === 1) k.window(0.8, z + 0.95, L - 0.8, z + 1.95, -0.06, { n: 2, col: '#ece8da', pane: '#2a3236' }); }
     k.box(-0.09, -0.12, z - 0.4, 0.09, 0.02, e, '#8d6a5c', S.wood, 'dul');
   } k.at();

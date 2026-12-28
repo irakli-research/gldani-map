@@ -3,7 +3,7 @@
 // After about twenty photographs of 2013 and 2019 in a database of roller coasters and one from the air (all looked at only). The paintings on the wall are my own; plans of the track come from the picture from the air, its heights from the others.
 import { TURN, ball, skin } from './funbits.js';
 import { AT, EASTERN, RING, onMap } from './funplace.js';
-import { S } from './kit.js';
+import { PAINT, S } from './kit.js';
 import { two } from './upper.js';
 
 const RAIL = '#d3a63a', STEEL = '#9da2a4', DARK = '#3b3d3f', PLATE = '#8f9496', LEAF = '#6db45f', LIME = '#8cc874', MOSS = '#4a8f5e', APPLE = '#7f3236', BASE = 65.45;
@@ -78,7 +78,7 @@ export function coaster(k, P) {
   const o0 = [...k.o], ground = (u, v) => k.ground(...P(...onMap(u, v))); k.at0(o0, ...P(AT[0], AT[1]), AT[2]); track(k, ground); apple(k, 4.3, -9.9, ground(4.3, -9.9) - 0.2);
   // platform of ribbed plate on both sides of the train; its painted front ends in a slope over the stairs at either end
   const D = BASE + 0.92, y0 = -6.4, y1 = 3.9, low = (v) => ground(-6.75, v) - 0.1; k.box(-6.7, y0, D - 0.1, -5.5, y1, D, PLATE, S.metal); k.box(-4.25, y0, D - 0.1, -3.3, y1, D, PLATE, S.metal); k.quad([-5.5, y1, D - 0.35], [-5.5, y0, D - 0.35], [-5.5, y0, D], [-5.5, y1, D], '#7c8183', S.metal, undefined, [1, 0, 0]); k.box(-6.6, y0, BASE - 0.1, -3.4, y1, BASE + 0.3, '#5d6062', S.metal, 'd');
-  const uv = k.page.room('caterpillar wall', 1240, 112, painting), T = (f, h) => [uv[0][0] + (uv[1][0] - uv[0][0]) * f, uv[0][1] + (uv[3][1] - uv[0][1]) * h], a = y1 + 0.95, b = y0 - 0.95, L = a - b, spot = (v, z) => [-6.74, v, z], f0 = 0.95 / L, f1 = 1 - f0; k.quad(spot(y1, low(y1)), spot(y0, low(y0)), spot(y0, D), spot(y1, D), '#ffffff', S.picture, [T(f0, 0), T(f1, 0), T(f1, 1), T(f0, 1)]); k.quad(spot(a, low(a)), spot(y1, low(y1)), spot(y1, D), spot(a, low(a) + 0.35), '#ffffff', S.picture, [T(0, 0), T(f0, 0), T(f0, 1), T(0, 0.35)]); k.quad(spot(y0, low(y0)), spot(b, low(b)), spot(b, low(b) + 0.35), spot(y0, D), '#ffffff', S.picture, [T(f1, 0), T(1, 0), T(1, 0.35), T(f1, 1)]);
+  const uv = k.page.room('caterpillar wall', 1240, 112, painting), T = (f, h) => [uv[0][0] + (uv[1][0] - uv[0][0]) * f, uv[0][1] + (uv[3][1] - uv[0][1]) * h], a = y1 + 0.95, b = y0 - 0.95, L = a - b, spot = (v, z) => [-6.74, v, z], f0 = 0.95 / L, f1 = 1 - f0; k.quad(spot(y1, low(y1)), spot(y0, low(y0)), spot(y0, D), spot(y1, D), PAINT, S.picture, [T(f0, 0), T(f1, 0), T(f1, 1), T(f0, 1)]); k.quad(spot(a, low(a)), spot(y1, low(y1)), spot(y1, D), spot(a, low(a) + 0.35), PAINT, S.picture, [T(0, 0), T(f0, 0), T(f0, 1), T(0, 0.35)]); k.quad(spot(y0, low(y0)), spot(b, low(b)), spot(b, low(b) + 0.35), spot(y0, D), PAINT, S.picture, [T(f1, 0), T(1, 0), T(1, 0.35), T(f1, 1)]);
   for (const [v, e] of [[y1, 1], [y0, -1]]) { for (let i = 0; i < 4; i++) k.box(-6.7, Math.min(v + e * i * 0.27, v + e * (i + 1) * 0.27), low(v) - 0.1, -5.6, Math.max(v + e * i * 0.27, v + e * (i + 1) * 0.27), D - (i + 1) * 0.21, PLATE, S.metal, 'd'); for (const u of [-6.68, -5.62]) k.tube([[u, v, D + 0.95], [u, v + e * 1.05, D + 0.05]], 0.022, 3, STEEL, S.metal); for (const u of [-6.68, -5.62]) k.beam([u, v + e * 1.05, low(v)], [u, v + e * 1.05, D + 0.06], 0.045, 0.045, STEEL, S.metal); }
   for (let i = 0; i < 4; i++) bars(k, [-6.68, y0 + ((y1 - y0) * i) / 4, D], [-6.68, y0 + ((y1 - y0) * (i + 1)) / 4, D], 1.02); train(k, -4.9, 2.2, BASE + 0.86);
   // sheet of brown cloth over the man with the levers

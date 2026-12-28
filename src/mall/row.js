@@ -88,6 +88,27 @@ export function tall(ground) {
 }
 
 // ---------------------------------------------------------------- the round corner
+/** What closes the corner between the drum and the body towards the crossing, seen on street photographs of June 2024 (KartaView, CC BY-SA 4.0): from the body's
+ * corner a narrow strip of glass, silver panels that bend a little, a pilaster and, set back beside the drum, a silver strip with narrow windows one over the other.
+ * Under a black canopy the second door of the restaurant. Assumed: the short side towards the north, the roof. The corner stands 2 m west of the outline of the map */
+const NOOK = [[0.7, -1412.6], [-1.4, -1412.3], [-1.7, -1412.65], [-2.6, -1413.7], [-3.6, -1414.8], [-4.55, -1415.95], [-5.3, -1416.95], [-5.75, -1417.45]].map((p) => at(...p));
+function nook(k, c, r, g) {
+  const T = g + 17.9, low = 0.5, [P, C, G, B1, B2, B3, A, E] = NOOK, D = turn(c, r - 0.02, 134), F = E.map((v, i) => v + (c[i] - v) * 0.06), f0 = k.ground(...at(-4.6, -1417)), panels = (a, b, col, m, u = 0) => k.quad([...a, low], [...b, low], [...b, T], [...a, T], col, m, [[u, low * 1.17], [u + len(a, b), low * 1.17], [u + len(a, b), T * 1.17], [u, T * 1.17]]);
+  panels(P, C, SILVER, S.tall); panels(C, G, '#a7adb0', S.metal);
+  { const L = k.wall(G, B1); k.sheet(0, low, L, f0 + 0.35, 0, SILVER, S.tall); k.glaze(0.04, f0 + 0.35, L - 0.04, T - 0.35, 0.05, 1, 10, GREEN, S.glass); k.sheet(0, T - 0.35, L, T, 0, SILVER, S.metal); for (const x of [0, L - 0.05]) k.box(x, -0.03, f0 + 0.35, x + 0.05, 0.06, T - 0.35, '#b4b9bb', S.metal, 'ud'); k.at(); }
+  // large panels with dark joints, one bay of 2.9 m over the other; the last of them turns towards the avenue
+  const J = [f0 + 2.75, f0 + 5.6, f0 + 8.45, f0 + 11.3, f0 + 14.15]; [[B1, B2, '#8b9296'], [B2, B3, '#8d9498'], [B3, A, '#99a0a4']].forEach(([a, b, col]) => { const L = k.wall(a, b); k.sheet(0, low, L, T, 0, col, S.plain); for (const z of J) k.sheet(0, z - 0.018, L, z + 0.018, -0.006, '#3a3f42', S.plain); k.sheet(L - 0.03, low, L, T, -0.006, '#4a5053', S.plain); k.at(); });
+  { const L = k.wall(A, E); k.sheet(0, low, L, T, 0, '#b3b8b8', S.metal); for (const z of J) k.sheet(0, z - 0.018, L, z + 0.018, -0.006, '#6d5a50', S.plain); k.at(); } panels(E, F, '#7f868a', S.metal);
+  { const L = k.wall(F, D), x0 = 0.12, x1 = 0.74, W = [[f0 + 1.25, f0 + 2.95], [f0 + 3.85, f0 + 6.65], [f0 + 7.4, f0 + 10.2], [f0 + 10.95, f0 + 13.75], [f0 + 14.5, Math.min(f0 + 16.4, T - 0.4)]]; k.poly([[0, low], [L, low], [L, T], [0, T]], 0, SILVER, S.metal, W.map(([a, b]) => [[x0, a], [x0, b], [x1, b], [x1, a]]));
+    for (const [a, b] of W) { k.glaze(x0, a, x1, b, 0.1, 1, Math.max(1, Math.round((b - a) / 1.15)), GREEN, S.glass); for (const [u, v] of [[x0, x0 + 0.04], [x1 - 0.04, x1]]) k.box(u, -0.01, a, v, 0.1, b, '#c3c7c8', S.metal, 'ud'); } for (const z of J) k.sheet(x1, z + 0.6, L, z + 0.63, -0.006, '#4a5053', S.plain); k.at(); }
+  // roof with a low parapet, down behind the panels
+  k.flat([P, C, G, B1, B2, B3, A, E, F, D, c, at(0.7, -1420)], T - 0.35, '#8d8b85', S.roof); { const O = [P, C, G, B1, B2, B3, A, E, F, D]; k.deep(1); for (let i = 0; i + 1 < O.length; i++) k.quad([...O[i + 1], T - 0.35], [...O[i], T - 0.35], [...O[i], T], [...O[i + 1], T], '#7c8387', S.metal); k.deep(0); }
+  // the door in dark stone, the grey board with the red name on it and two small floodlights, a round canopy with scrolls of iron
+  { k.wall(B2, A); const z = f0 + 3.1, m = 1.35; k.box(m - 1.05, -0.14, low, m + 1.05, 0.02, f0 + 2.55, '#4c4038', S.sand, 'd'); k.deep(1).sheet(m - 0.72, f0, m + 0.72, f0 + 2.2, -0.15, '#17191b', S.plain); k.glaze(m - 0.68, f0 + 0.05, m + 0.68, f0 + 2.15, -0.16, 2, 1, '#54666d', S.shop); k.deep(0);
+    k.box(m - 1.5, -0.3, z + 0.12, m + 1.35, 0, z + 0.82, '#c9cccb', S.metal); k.sign('khSmall', m - 1.4, z + 0.24, -0.31, '#c4202f', { k: 0.66, thick: 0.08 }); for (const x of [m - 0.9, m + 0.8]) { k.tube([[x, -0.1, z + 0.82], [x, -0.42, z + 1.12]], 0.018, 4, '#25282a', S.metal); k.box(x - 0.13, -0.56, z + 1.06, x + 0.13, -0.38, z + 1.16, '#25282a', S.metal); }
+    const n = 9, Q = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 + i / n); return [m + Math.cos(a) * 1.75, Math.sin(a) * 1.55]; }); for (let i = 0; i < n; i++) { const [a, b] = [Q[i], Q[i + 1]]; k.quad([...a, z - 0.1], [...b, z - 0.1], [...b, z + 0.06], [...a, z + 0.06], '#1c1e20', S.metal); const o = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], t = [(b[0] - a[0]) / 2, (b[1] - a[1]) / 2]; k.tube(Array.from({ length: 8 }, (_, j) => { const q = j * 0.9; return [o[0] + t[0] * 0.75 * Math.cos(q) * (1 - j * 0.07), o[1] + t[1] * 0.75 * Math.cos(q) * (1 - j * 0.07), z - 0.24 + Math.sin(q) * 0.12 * (1 - j * 0.07)]; }), 0.012, 3, '#1c1e20', S.metal); }
+    k.flat(Q, z + 0.06, '#232628', S.metal); k.deep(2).flat([...Q].reverse(), z - 0.08, '#2a2c2e', S.metal).deep(0); k.at(); }
+}
 const DRUM = { c: at(-3, -1422.7), r: 5.1, g: 4.9 }, BODY = [[-2, -1427.7], [1.3, -1432], [8.1, -1433.4], [15.5, -1427.3], [15.7, -1418.3], [10.1, -1413], [0.7, -1412.9]].map((p) => at(...p));
 export function drum(ground) {
   const k = new Front(ground), { c, r, g } = DRUM, arc = (a, b, n, q = r) => Array.from({ length: n + 1 }, (_, i) => turn(c, q, a + ((b - a) * i) / n)), T = g + 18.5, low = 1.5; k.sweep(arc(90, 215, 10), g - 1, T, 1, 10, GREEN, S.glass);
@@ -100,6 +121,7 @@ export function drum(ground) {
   for (let i = 0; i < N; i++) { const L = k.wall(B1[i], B1[(i + 1) % N]), n = Math.max(1, Math.round(L / 2.1)); k.glaze(0, g + 15.1, L, g + 17.1, 0.1, n, 1, '#c3c6be', S.shop); for (let j = 0; j <= n; j++) k.box((L * j) / n - 0.07, 0, g + 15.1, (L * j) / n + 0.07, 0.14, g + 17.1, WINE, S.metal, 'du'); } k.at();
   k.hull(B2, g + 17, g + 17.45, WINE, S.metal); k.deep(1).flat([...B2].reverse(), g + 17, '#54191d').deep(0); for (let i = 0; i < N; i++) { const j = (i + 1) % N; k.quad([...B2[i], g + 17.45], [...B2[j], g + 17.45], [...B3[j], g + 18.9], [...B3[i], g + 18.9], WINE, S.metal); } k.flat(B3, g + 18.9, '#77706a', S.roof);
   { const q = at(8.4, -1422.6), R = 2.5, h = 2.3, P = [0, 1, 2, 3].map((i) => turn(q, R, 20 + i * 90)); for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; k.quad([...a, g + 18.9], [...b, g + 18.9], [...q, g + 18.9 + h], [...q, g + 18.9 + h], '#9fbfae', S.glass, [[0, 0], [3, 0], [1.5, 1.4], [1.5, 1.4]]); } }
+  nook(k, c, r, g);
   { const [x, y] = turn(c, 3, 225); k.at(x, y, 0, -0.7854); const z = g + 20; k.sign('khinkali', -1.3, z + 0.3, 0, '#c4202f', { thick: 0.22 }); k.rack(-1.4, 3.5, z + 0.1, 1.5, 0.12); k.sign('sakhli', 4.1, z - 0.25, 0, '#c4202f', { thick: 0.22 }); k.rack(4, 10.8, z - 0.4, 1.5, 0.12); }
   { const [x, y] = turn(c, r + 0.12, 258); k.at(x, y, 0, (258 + 90) * 0.0174533); k.box(-0.7, -0.05, g + 2.2, 1.5, 0.35, g + 3.9, '#d9dbda', S.metal); k.sign('khSmall', -1.8, g + 2.85, -0.07, '#c4202f', { thick: 0.08 }); k.deep(1).glaze(-0.6, g - 0.3, 1.6, g + 2.2, -0.03, 2, 1, '#6f8078', S.shop).deep(0); k.box(-0.9, -0.9, g + 2.2, 1.9, 0, g + 2.32, '#8a7a68', S.metal); } k.at(); return { k, g: null };
 }

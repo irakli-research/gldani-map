@@ -1,5 +1,5 @@
 // Walls of natural stone, drawn on the sheet of the street and laid on the walls in metres: flat stones of many shapes without order, and squared slabs in courses.
-import { S } from './kit.js';
+import { PAINT, S } from './kit.js';
 
 /** Number from 0 to 1, always in the same order */
 const dice = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -27,12 +27,12 @@ export const drawn = (name, px, make, o) => ({ name, W: o.W, H: o.H, px, draw: m
 /** Wall of drawn stone in the plane y between x0 and x1, from z0 up to z1 at the left and z2 at the right end. from: corner of the drawing [m, m]; up: the drawing stands upright, its long side along the height */
 export function stone(k, D, x0, z0, x1, z1, y, { z2 = z1, from = [0, 0], up = false, flip = false } = {}) {
   const { W, H } = D, o = k.page.room(D.name, W * D.px, H * D.px, D.draw), [u0, v0] = o[0], [u1, v1] = o[2], uv = (x, z) => { let [a, b] = up ? [z - z0, x - x0] : [x - x0, z - z0]; a = Math.min((a + from[0]) / W, 1); b = Math.min((b + from[1]) / H, 1); if (flip) b = 1 - b; return [u0 + (u1 - u0) * a, v0 + (v1 - v0) * b]; };
-  return k.quad([x0, y, z0], [x1, y, z0], [x1, y, z2], [x0, y, z1], '#ffffff', S.picture, [uv(x0, z0), uv(x1, z0), uv(x1, z2), uv(x0, z1)]);
+  return k.quad([x0, y, z0], [x1, y, z0], [x1, y, z2], [x0, y, z1], PAINT, S.picture, [uv(x0, z0), uv(x1, z0), uv(x1, z2), uv(x0, z1)]);
 }
 /** Longer wall of drawn stone: the drawing goes on as in a mirror. from: metres into the drawing; base: height of its lower edge; cuts: openings [x0, z0, x1, z1]; top(x): upper edge, straight between the knots */
 export function masonry(k, D, x0, z0, x1, z1, y, { from = 0, base = z0, cuts = [], top = null, knots = [] } = {}) {
   const { W, H } = D, o = k.page.room(D.name, W * D.px, H * D.px, D.draw), [u0, v0] = o[0], [u1, v1] = o[2], T = top ?? (() => z1), X = new Set([x0, x1, ...knots, ...cuts.flatMap((c) => [c[0], c[2]])]); for (let i = Math.ceil((from + 1e-6) / W); i * W - from < x1 - x0 - 1e-6; i++) X.add(x0 + i * W - from);
   const xs = [...X].filter((x) => x >= x0 && x <= x1).sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i++) { const [a, b] = [xs[i], xs[i + 1]]; if (b - a < 1e-4) continue; const n = Math.floor(((a + b) / 2 - x0 + from) / W), U = (x) => { const t = (x - x0 + from) / W - n; return u0 + (u1 - u0) * Math.min(Math.max(n % 2 ? 1 - t : t, 0), 1); }, V = (z) => v0 + (v1 - v0) * Math.min(Math.max((z - base) / H, 0), 1);
-    const put = (l, r, m, s) => { if (Math.max(m - l, s - r) > 1e-4) k.quad([a, y, l], [b, y, r], [b, y, s], [a, y, m], '#ffffff', S.picture, [[U(a), V(l)], [U(b), V(r)], [U(b), V(s)], [U(a), V(m)]]); }; let z = z0;
+    const put = (l, r, m, s) => { if (Math.max(m - l, s - r) > 1e-4) k.quad([a, y, l], [b, y, r], [b, y, s], [a, y, m], PAINT, S.picture, [[U(a), V(l)], [U(b), V(r)], [U(b), V(s)], [U(a), V(m)]]); }; let z = z0;
     for (const c of cuts.filter((c) => c[0] < b - 1e-4 && c[2] > a + 1e-4).sort((p, q) => p[1] - q[1])) { if (c[1] > z) put(z, z, c[1], c[1]); z = c[3]; } put(z, z, T(a), T(b)); }
 }

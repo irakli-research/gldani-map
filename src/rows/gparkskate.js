@@ -3,7 +3,7 @@
 // Places and heights from three aerial photographs (looked at only) by solving for their cameras, good to some 30 cm. The paintings are drawings of our own.
 import { MINT, PALE, arc, beside, between, mural, plateau, plot, stakes, wall } from './gparkbits.js';
 import { BASIN, COIL as INNER, DECK, RIM as OUTER, YOUNG, curve } from './gparkplace.js';
-import { S } from './kit.js';
+import { PAINT, S } from './kit.js';
 import { clamp, smooth } from '../util.js';
 
 /** Both lines as smooth bends: two pieces between every two points that were read off */
@@ -36,7 +36,7 @@ export function skatepark(ground) {
   for (const [x0, x1, ya, yb, H, hill] of [[-165, -161.4, 149, 152, 0.95, 0], [-157, -152.4, 149, 152, 0.75, 1]]) {
     const n = 8, z = g((x0 + x1) / 2, ya), f = (t) => (hill ? H * Math.sin(Math.PI * clamp(t)) ** 0.8 : H * (1 - Math.cos(t * 1.45)) / (1 - Math.cos(1.45))) + 0.03, X = (i) => mix(x0, x1, i / n), A = [], B = []; for (let i = 0; i <= n; i++) { A.push([...P(X(i), ya), z + f(i / n)]); B.push([...P(X(i), yb), z + f(i / n) + 0.12]); } between(k, A, B, '#b7b1a8');
     for (let i = 0; i < n; i++) { const low = z - 0.2; k.quad([A[i][0], A[i][1], low], [A[i + 1][0], A[i + 1][1], low], A[i + 1], A[i], hill ? '#86a598' : '#8f8d8b', S.plaster); k.quad([B[i + 1][0], B[i + 1][1], low], [B[i][0], B[i][1], low], B[i], B[i + 1], '#a49e95', S.plaster); }
-    if (!hill) { const uv = k.page.room('ramp', 170, 60, (c, W, H2) => mural(c, W, H2, 9, '#8f9a9c')); const [a, b] = [P(x1, ya), P(x1, yb)]; k.quad([a[0], a[1], z - 0.2], [b[0], b[1], z - 0.2], [b[0], b[1], z + H + 0.15], [a[0], a[1], z + H + 0.03], '#ffffff', S.picture, uv); }
+    if (!hill) { const uv = k.page.room('ramp', 170, 60, (c, W, H2) => mural(c, W, H2, 9, '#8f9a9c')); const [a, b] = [P(x1, ya), P(x1, yb)]; k.quad([a[0], a[1], z - 0.2], [b[0], b[1], z - 0.2], [b[0], b[1], z + H + 0.15], [a[0], a[1], z + H + 0.03], PAINT, S.picture, uv); }
   }
   // the raised floor: its outline round the middle, in three rings, and the tongue that runs down to the skaters
   const C = [-127.4, 158.8], O = [...RIM.slice(8), [-137.9, 157.4], [-138.2, 160], [-138.4, 163]], z = (x, y) => deck(x, y, g(x, y)), pt = (x, y) => [...P(x, y), z(x, y)], ring = (f) => [...O, O[0]].map(([x, y]) => pt(mix(C[0], x, f), mix(C[1], y, f)));
@@ -47,7 +47,7 @@ export function skatepark(ground) {
   { const n = COIL.length, D = [...COIL], h = (i) => DECK + 0.36 + 0.72 * smooth(0, 14, i), uv = k.page.room('coil', 2000, 46, (c, W, H) => { c.fillStyle = '#97c0b2'; c.fillRect(-2, -2, W + 4, H + 4); for (let x = 20, i = 0; x < W; x += 47, i++) figure(c, x, H * 0.52, H * 0.3, i); }); wall(k, line(D), 0.4, () => DECK - 0.05, h, { right: EDGE, left: MINT, top: '#aed3c7' }); wall(k, beside(line(D), -0.21).reverse(), 0.01, () => DECK, (i) => h(n - 1 - i) - 0.14, { art: uv, ends: false }); }
   // painted wall with buttresses in the south
   { const a = 26, b = 40, Q = RIM.slice(a, b + 1), uv = k.page.room('deck south', 1500, 130, (c, W, H) => mural(c, W, H, 21, '#8fbdaf')); const F = beside(line(Q), -0.27); let run = 0; const all = F.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - F[i][0], p[1] - F[i][1]), 0);
-    for (let i = 0; i + 1 < F.length; i++) { const l = Math.hypot(F[i + 1][0] - F[i][0], F[i + 1][1] - F[i][1]), u = (s) => mix(uv[0][0], uv[1][0], 1 - s / all), lo = (e) => g(...Q[e]) - 0.2, hi = (e) => z(...Q[e]) + 0.1; k.quad([...F[i + 1], lo(i + 1)], [...F[i], lo(i)], [...F[i], hi(i)], [...F[i + 1], hi(i + 1)], '#ffffff', S.picture, [[u(run + l), uv[0][1]], [u(run), uv[0][1]], [u(run), uv[2][1]], [u(run + l), uv[2][1]]]); run += l; }
+    for (let i = 0; i + 1 < F.length; i++) { const l = Math.hypot(F[i + 1][0] - F[i][0], F[i + 1][1] - F[i][1]), u = (s) => mix(uv[0][0], uv[1][0], 1 - s / all), lo = (e) => g(...Q[e]) - 0.2, hi = (e) => z(...Q[e]) + 0.1; k.quad([...F[i + 1], lo(i + 1)], [...F[i], lo(i)], [...F[i], hi(i)], [...F[i + 1], hi(i + 1)], PAINT, S.picture, [[u(run + l), uv[0][1]], [u(run), uv[0][1]], [u(run), uv[2][1]], [u(run + l), uv[2][1]]]); run += l; }
     Q.forEach(([x, y], i) => { if (i % 2) return; const o = [...k.o], t = Math.atan2(y - C[1], x - C[0]), [u, v] = P(x, y); k.at0(o, u, v, t); k.box(0.1, -0.2, g(x, y) - 0.3, 0.75, 0.2, DECK + 0.3, i % 4 ? MINT : '#9cc7b9', S.plaster, 'db'); k.o = o; }); }
   // earth that leans against the wall in the east, beams that run down over it, the stairs with their two cheeks, the basin
   const rays = [[[-120.8, 150.1], [-117.6, 146.8]], [[-118.6, 152.1], [-114.6, 148.6]], [[-117.4, 154.9], [-112.7, 152.8]], [[-117.2, 156.6], [-113.8, 156.4]], [[-117.2, 158.9], [-113.8, 159.1]], [[-117.4, 161.1], [-112.7, 162]], [[-119.5, 165.9], [-116.6, 167.6]]], foot = ([x, y]) => [...P(x, y), g(x, y) + 0.02], head = ([x, y]) => [...P(x, y), z(x, y) + 0.12];

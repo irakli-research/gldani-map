@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { board, json } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { MALLS, MALL_TOP } from '../src/mall/index.js'; import { DISCS } from '../src/mall/row.js'; import { BASE, ORIGIN, S } from '../src/mall/front.js'; import { SHEET, size, tile } from '../src/mall/sheet.js';
+import { board, json } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { MALLS, MALL_TOP } from '../src/mall/index.js'; import { DISCS } from '../src/mall/row.js'; import { BASE, ORIGIN, S, at } from '../src/mall/front.js'; import { SHEET, size, tile } from '../src/mall/sheet.js';
 
 const d = await board(), model = buildBuildings(d, json('blocks')), of = (f) => model.list.find((b) => b.model?.form === f), ground = (x, y) => d.ground(ORIGIN[0] + x, ORIGIN[1] + y) - BASE, parts = Object.fromEntries(Object.entries(MALLS).map(([f, make]) => [f, make(ground).k])), each = (k, f) => { for (let i = 0; i < k.p.length; i += 3) f(k.p[i], k.p[i + 1], k.p[i + 2]); };
 
@@ -14,4 +14,10 @@ test('they stand on the ground and reach the height that the map tells', () => {
 test('cars fit under the round roofs of the petrol station', () => { for (const [f, { c, r, z }] of Object.entries(DISCS)) { const G = ground(...c); assert.ok(z - 1.45 - G > 4.5, f); let n = 0; const k = parts[f]; each(k, (x, y, h) => { if (Math.hypot(x - c[0], y - c[1]) > r * 0.7 && h < G + 4.4 && h > G + 1) n++; }); assert.equal(n, 0, f); } });
 test('names on them are plain lettering from our own sheet', () => {
   const src = ['sheet', 'mall', 'row', 'look'].map((f) => readFileSync(new URL(`../src/mall/${f}.js`, import.meta.url), 'utf8')).join('\n'); for (const m of src.matchAll(/k\.sign\('(\w+)'/g)) assert.ok(SHEET.at[m[1]], m[1]); assert.ok(!/\.(png|jpe?g|webp)/.test(src)); const boxes = Object.values(SHEET.at); boxes.forEach(([x, y, w, h], i) => { assert.ok(x >= 0 && y >= 0 && x + w <= SHEET.w && y + h <= SHEET.h); boxes.forEach(([a, b, c, e], j) => assert.ok(i === j || x + w <= a || a + c <= x || y + h <= b || b + e <= y)); }); for (const n of Object.keys(SHEET.at)) { assert.ok(size(n).every((v) => v > 0)); assert.ok(tile(n).flat().every((v) => v >= 0 && v <= 1)); }
+});
+test('the corner between the glass drum and the white building is closed: from the crossing no look goes in between them', () => {
+  const k = parts.drum, P = (i) => k.p.slice(i * 3, i * 3 + 3), T = []; for (let i = 0; i < k.i.length; i += 3) T.push([P(k.i[i]), P(k.i[i + 1]), P(k.i[i + 2])]);
+  const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const hit = (o, v) => T.some(([a, b, c]) => { const e = sub(b, a), f = sub(c, a), q = cross(v, f), D = dot(e, q); if (D < 1e-9) return false; const s = sub(o, a), u = dot(s, q) / D, r = cross(s, e), w = dot(v, r) / D; return u >= 0 && w >= 0 && u + w <= 1 && dot(f, r) / D > 0; }); // front faces only, as they are drawn
+  const from = at(-14, -1400), A = at(0.6, -1412.6), B = at(-6.4, -1420.4); for (let n = 0; n <= 24; n++) for (const z of [2.03, 5.07, 8.11, 11.13, 14.17, 17.03]) { const h = ground(...A) + z, o = [...from, h], t = [A[0] + ((B[0] - A[0]) * n) / 24, A[1] + ((B[1] - A[1]) * n) / 24, h]; assert.ok(hit(o, sub(t, o)), `${n} ${z}`); }
 });

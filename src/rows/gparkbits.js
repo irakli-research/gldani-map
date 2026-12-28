@@ -1,6 +1,6 @@
 // What stands about in Gldani park more than once: benches with a bin between them, seats round a planter, round pavilions, wooden tables like
 // stars, stakes that hold young trees. Shapes after aerial photographs, so what is under a roof or a seat is assumed.
-import { S } from './kit.js';
+import { PAINT, S } from './kit.js';
 import { opener } from './parts.js';
 import { PARK } from './sheet.js';
 
@@ -18,7 +18,7 @@ export function wall(k, P, t, lo, hi, { right, left, top, m = S.plaster, ends = 
   const R = beside(P, t / 2, closed), L = beside(P, -t / 2, closed), n = P.length, N = closed ? n : n - 1; let run = 0; const all = P.reduce((s, p, i) => (i < N ? s + Math.hypot(P[(i + 1) % n][0] - p[0], P[(i + 1) % n][1] - p[1]) : s), 0);
   for (let i = 0; i < N; i++) {
     const j = (i + 1) % n, l = Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]), at = (Q, e, f) => [...Q[e], f(e)];
-    if (art) { const [a, , c] = art, u = (s) => a[0] + (c[0] - a[0]) * (s / all); k.quad(at(R, i, lo), at(R, j, lo), at(R, j, hi), at(R, i, hi), '#ffffff', S.picture, [[u(run), a[1]], [u(run + l), a[1]], [u(run + l), c[1]], [u(run), c[1]]]); }
+    if (art) { const [a, , c] = art, u = (s) => a[0] + (c[0] - a[0]) * (s / all); k.quad(at(R, i, lo), at(R, j, lo), at(R, j, hi), at(R, i, hi), PAINT, S.picture, [[u(run), a[1]], [u(run + l), a[1]], [u(run + l), c[1]], [u(run), c[1]]]); }
     else if (right) k.quad(at(R, i, lo), at(R, j, lo), at(R, j, hi), at(R, i, hi), right, m); if (left) k.quad(at(L, j, lo), at(L, i, lo), at(L, i, hi), at(L, j, hi), left, m); if (top) k.quad(at(R, i, hi), at(R, j, hi), at(L, j, hi), at(L, i, hi), top, m); run += l;
   }
   if (ends && !closed) for (const [e, a, b] of [[0, L, R], [n - 1, R, L]]) k.quad([...a[e], lo(e)], [...b[e], lo(e)], [...b[e], hi(e)], [...a[e], hi(e)], top ?? right ?? left, m); return k;
