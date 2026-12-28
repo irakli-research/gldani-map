@@ -28,7 +28,8 @@ for way, m in OWN.items():
 S['poi'] = [q for q in S['poi'] if not (q[0] == 'playground' and any(np.hypot(q[1] - x, q[2] - y) < 3 for x, y in PLAY))]
 first, start = (np.concatenate([[0], np.cumsum(G[k].astype(int))]) for k in ('b_rings', 'b_rn'))
 for way, r in RING.items():
-    i = int(np.flatnonzero(G['b_osm'] == way)[0]); j = first[i]; assert G['b_rings'][i] == 1 and G['b_rn'][j] == len(r); G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(r) * 10).astype(int).ravel()
+    i = int(np.flatnonzero(G['b_osm'] == way)[0]); j = first[i]; assert G['b_rn'][j] == len(r), way  # the outer line only: a court inside stays as it is
+    G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(r) * 10).astype(int).ravel()
 for way in COURTS:
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); R = court(way); assert [int(n) for n in G['b_rn'][first[i]:first[i + 1]]] == [len(r) for r in R]
     for j, r in enumerate(R, first[i]): G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(r) * 10).astype(int).ravel()

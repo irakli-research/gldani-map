@@ -67,6 +67,9 @@ import { courtTop, courtyard, greenshed, markethall, containers, marketTop, gree
 import { LORRIES } from './bridgeyardplace.js';
 import { KERCHI, kerchi, kerchiTop } from './kerchi.js';
 import { HANGAR, LARGE, hangar, hangarTop, large, largeTop } from './largehouses.js';
+import { greenMallTop, greenmall, hallTopAt, metrohall, sheetway, wayTop } from './metrohall.js';
+import { openmarket } from './openmarket.js';
+import { awningrow, greenRowTop, greenstalls, leanTop, longStallTop, longstalls, wideTop, widehouse } from './stallrows.js';
 import { washHutTop, washNorthTop, washSouthTop, washhut, washnorth, washsouth, washyard } from './washlot.js';
 import { HIPPED, hiphouse, hipTop } from './hiphouses.js';
 import { hexTop, hexgarden } from './hexgarden.js';
@@ -95,7 +98,7 @@ export const ROWS = {
   bowtower: of(SOUTH, bowtower, bowTowerTop), bowtower2: of(SOUTH, bowtower2, bowTower2Top), fuelcorner: of(SOUTH, fuelcorner, fuelCornerTop), fuelshop: of(SOUTH, fuelshop, fuelShopTop), redframes: of(SOUTH, redframes, redFramesTop),
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),
-  roundhouse: of(MARKET, roundhouse, houseTop), foodhouse: of(MARKET, foodhouse, foodTop), drumroof: of(PARK, drumroof, pavilionTop),
+  roundhouse: of(MARKET, roundhouse, houseTop), metrohall: of(MARKET, metrohall, hallTopAt), sheetway: of(MARKET, sheetway, wayTop), greenmall: of(MARKET, greenmall, greenMallTop), longstalls: of(MARKET, longstalls, longStallTop), greenstalls: of(MARKET, greenstalls, greenRowTop), awningrow: of(MARKET, awningrow, leanTop), widehouse: of(MARKET, widehouse, wideTop), foodhouse: of(MARKET, foodhouse, foodTop), drumroof: of(PARK, drumroof, pavilionTop),
   theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop), tiledbow: of(SOUTH, tiledbow, tiledBowTop),
   archangel: of(ANGEL, archangel, archangelTop), parish: of(ANGEL, parish, parishTop), blueglass: of(ANGEL, blueglass, blueTop),
   castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop), photorow: of(FUN, photorow, photoTop), redband: of(FUN, redband, hallsTop),
@@ -146,4 +149,4 @@ export const HUNG = {
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
 /** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building, the play grounds of the long park in the fifth microdistrict, the yards of two kindergartens, the new squares between the blocks */
-export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...LORRIES, SOUTH, containers, 48], [...LORRIES, TEMKA, washyard, 64], [-42, -465, TEMKA, hallyard, 34], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...PLACES.map(([x, y, make, far]) => [x, y, TEMKA, make, far]), [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
+export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...LORRIES, SOUTH, containers, 48], [...LORRIES, TEMKA, washyard, 64], [-42, -465, TEMKA, hallyard, 34], [170, -1205, MARKET, openmarket, 78], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...PLACES.map(([x, y, make, far]) => [x, y, TEMKA, make, far]), [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
