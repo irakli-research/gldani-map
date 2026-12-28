@@ -46,6 +46,9 @@ export const SCHOOLS = {
   schoolwhite: { zero: 96.6, parts: [
     { ring: long(-24.8, -24.8, -10.7, -7.3, [-41.8, -30, -27.9], [41.9, 30, 30.5]).filter(([x, y]) => !(x < -24 && Math.abs(y) === 30)), z: 98.7, n: 4, wall: '#cfc5b4', roof: '#84847e', hatches: [[-17, 14], [-17, -14]], sides: ['w', 'x', 'x', three(20), 'x', 'x', 'w', [['x', 7], ['w', 24], ['w', 0], ['w', 24], ['x', 7]]] },
     { ring: rect(8.1, -26.8, 24.9, 27.3), z: 99.3, ...hall(22), wall: '#cfc5b4', roof: '#a19480' }, { ring: rect(-10.8, -2.7, 8.2, 2.7), z: 98.9, ...link, wall: '#cfc5b4', roof: '#7d7c76' }], porches: [{ part: 0, edge: 7, u: 42, w: 10 }] },
+  school8m: { zero: 102, parts: [
+    { ring: long(4, 6.75, 20.7, 23.65, [-41.6, -29.7, -34.6], [41.7, 30, 34.4]), z: 104.2, n: 4, wall: '#d0c6b3', roof: '#84858a', hatches: [[13, 14], [13, -21]], sides: sides({ east: three(20), west: three(20), ne: [['x', 0, { c: '#626b85' }]] }) },
+    { ring: rect(-23.85, -26, -7.5, 27), z: 104.8, ...hall(22), wall: '#d0c6b3', roof: '#8e8f8f' }, { ring: rect(-7.6, .5, 6.85, 5), z: 104.6, ...link, wall: '#d0c6b3', roof: '#a5a49e' }], porches: [{ part: 0, edge: 3, u: 39, w: 10 }] },
   school173: { zero: 52.7, parts: [
     { ring: long(-55, -52.9, -39.5, -37.6, [-34.9, -28.3, -27.6], [37.1, 30.4, 30.4]), z: 58.1, n: 4, wall: '#c9c298', roof: '#85847f', hatches: [[-46, 10], [-46, -8]], sides: sides({ east: [['w', 24], ['w', 0], ['w', 16]], west: three(20), se: 'c' }) },
     { ring: long(38.6, 40.5, 53.3, 55, [-37.1, -31.4, -31], [35.8, 29.5, 29.5]), z: 55.4, n: 4, wall: '#cfcaa6', roof: '#85847f', hatches: [[47, 10], [47, -8]], sides: sides({ east: three(20), west: three(20) }) },

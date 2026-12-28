@@ -14,13 +14,15 @@ BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 649
           293014943: 9, 293014955: 9, 292677729: 9, 293014457: 9,  # seen from an aeroplane, see FLOORS
           # a storey or two by the estimate, blocks on satellite pictures, see FLOORS
           1247791910: 12, 1334576196: 13, 880304569: 8, 1351917866: 8, 1351917865: 8, 1062295686: 7, 836413563: 8, 1073373827: 9, 1073373828: 5, 1342982832: 7, 1343856472: 10, 1213880793: 9, 476042085: 12, 1213808184: 12,
-          1342983193: 13, 1213609613: 8, 64220094: 9, 64220095: 9}
+          1342983193: 13, 1213609613: 8, 64220094: 9, 64220095: 9,
+          # three storeys by the estimate or one; found when every roof was measured by how far it leans off its footprint, see FLOORS
+          293014458: 9, 291892350: 7, 64953025: 7, 79812743: 5, 63951669: 5, 1342982958: 8, 1222949317: 8, 1222949318: 8}
 # Not a housing block, though the map or the estimate said so: a kindergarten of two storeys with its playground, low houses, sheds and shops
-KIND = {1212682382: 5, 1342982884: 5, 3301155: 5, 3887389: 5, 1243550643: 0, 1222941796: 0, 1222941797: 0, 1073373825: 0, 1343585564: 0, 127758124: 0, 1336513869: 0}
+KIND = {127758199: 4, 1213880789: 0, 1212682382: 5, 1342982884: 5, 3301155: 5, 3887389: 5, 1243550643: 0, 1222941796: 0, 1222941797: 0, 1073373825: 0, 1343585564: 0, 127758124: 0, 1336513869: 0}
 KNOWN = {292695074, 292695076, 64941800}
 # Still in building in December 2026 on the same photographs: storeys that stood and the height of the frame in metres
 SITES = {1342982874: (12, 37.6), 1342982875: (12, 37.6), 64953814: (8, 26.2), 1239960545: (6, 21.0), 1061630106: (7, 23.0), 184922358: (4, 14.8), 1343862662: (7, 24.4), 1343862661: (2, 8.2),
-         1343570510: (10, 30.5), 1334576194: (14, 43.5), 1334576195: (14, 43.5), 1344880873: (3, 9), 1213880789: (1, 3.6)}  # the second line on satellite pictures of October 2025; the last one is a hollow of walls
+         1343570510: (10, 30.5), 1334576194: (14, 43.5), 1334576195: (14, 43.5), 1344880873: (3, 9), 1342982957: (4, 14.0)}  # the second line on satellite pictures of October 2025
 # Buildings that OpenStreetMap does not have yet, worked out from those photographs: a number of our own, outline (against the clock), kind, storeys, height
 ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307.7), (-935.9, -1317.9)], kind=12, floors=10, h=28.0),
          dict(id=102, ring=[(-858.2, -1262.4), (-831.5, -1262.4), (-831.5, -1238.4), (-858.2, -1238.4)], kind=12, floors=11, h=33.0),
@@ -31,13 +33,17 @@ ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307
 # Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
 FLOORS = {587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 33.7), 188462635: (16, 50), 293014466: (5, 23.7), 1343862647: (1, 3.2), 1343862652: (1, 2.5), 1343862651: (1, 2.2), 1343856423: (1, 3.2), 1213609611: (4, 13.6), 1073350049: (5, 17.2), 1342983202: (17, 54.4), 1073373812: (3, 13.2), 1073373813: (1, 5.7), 1073317720: (2, 9.3), 1342982816: (9, 28.5), 1342982812: (7, 25.2), 1342982814: (9, 28.2), 1342982815: (9, 28.2), 1342982881: (8, 25.6), 1343481659: (11, 40), 127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 190556207: 5, 1342982880: (13, 41.0), 74168491: (9, 30.0), 1342982831: (11, 36.0), 1343570513: (10, 32.0), 1342262600: (12, 36.5), 1222606914: (16, 50.0), 1073350048: (5, 18.8), 1073350050: (5, 20.0),
           # Jabidze street: nine storeys of 3 m and more, a kiosk that the map takes for a house of five
-          179238311: (9, 31.0), 64951035: (9, 30.0), 64951041: (9, 30.0), 64941940: (9, 30.6), 79812498: (9, 30.6), 184342106: (9, 30.4), 208561344: (9, 31.0), 1343570512: (9, 30.6), 933972521: (9, 30.4), 142380848: (1, 3.6),
+          179238311: (9, 31.0), 64951035: (9, 30.0), 64951041: (9, 30.0), 64941940: (9, 30.6), 79812498: (9, 30.6), 184342106: (9, 30.4), 208561344: (9, 31.0), 1343570512: (5, 17.2), 933972521: (9, 30.4), 142380848: (1, 3.6),
           74156612: (4, 13.6),  # school no. 6: four storeys on the photograph in the register of schools
           2529135: (4, 15.4),  # with a courtyard, by the footbridge over Vekua street
           293014943: (9, 26.7), 293014955: (9, 26.7), 292677729: (9, 26.7), 293014457: (9, 26.7), 3888060: (2, 7.4),  # against the blocks around them on two photographs out of an aeroplane (James Emery, 4 May 2013, CC BY 2.0)
           # new houses, counted on dated photographs of their building progress
           1073373824: (12, 38), 1241987476: (10, 32), 1344782687: (8, 26), 1343862658: (11, 36), 1351917867: (7, 24.5), 64963299: (7, 23.5), 1343856407: (8, 26.5), 1343585558: (16, 48.5), 1344782683: (13, 41), 1344782682: (15, 47), 1214014824: (15, 46.5),
           1038902512: 2,  # behind the street along the lake side
+          # measured on the satellite picture of June 2022 by the lean of the walls and by the shadow: blocks that were too low, low houses that were too high
+          293014458: (9, 27.2), 291892350: (7, 23.0), 64953025: (7, 22.5), 79812743: (5, 17.5), 63951669: (5, 17.0), 63954662: (4, 13.8), 63954664: (5, 17.0), 63954668: (5, 17.0), 63951663: (2, 9.0), 1073373830: (3, 10.5),
+          190556229: (5, 19.5), 1213880789: (4, 13.2), 74165192: (1, 5.4), 292573642: (1, 5.6), 1241984437: (1, 4.2), 1342982769: (1, 3.8), 1061630091: (1, 5.2), 1222949316: (1, 5.4),
+          1342982958: (8, 25.5), 1222949317: (8, 25.0), 1222949318: (8, 25.0), 933972520: (2, 8.0), 1344782700: (2, 8.4), 1343585614: (2, 8.0),
           # microdistrict 5, counted by eye on street and satellite pictures: new blocks and houses that the map gave one or two storeys
           1343585606: (10, 32), 1343585608: (11, 35), 1344782685: (13, 42), 1343585605: (5, 18), 1344782686: (3, 11.4), 18438306: (2, 8.7), 106: (8, 25.5), 184912530: (2, 8.6), 1343585632: (2, 8.2), 1343585594: (3, 12.4), 1343585607: (2, 8), 1343585577: (1, 4), 1343585603: (1, 3.4),
           # Measured on satellite pictures of June 2022 and October 2025 (Esri World Imagery): the lean of the walls and the length of the shadow over the ground of this map,
@@ -86,10 +92,11 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        18429974: dict(form='twinG', x=-34.4, y=871.1, a=1.5746, z=100.6, h=8.2, floors=2, src=2), 3301155: dict(form='twinH', x=1.1, y=465.9, a=1.5631, z=90.1, h=9.9, floors=2, src=2), 17174925: dict(form='twinI', x=542, y=-838.9, a=1.5803, z=45.3, h=8.6, floors=2, src=2),
        3887389: dict(form='twinJ', x=206.1, y=-596.3, a=1.5745, z=52.8, h=8.5, floors=2, src=2), 3889135: dict(form='twinK', x=348.9, y=-510.0, a=1.591, z=55.3, h=8.3, floors=2, src=2), 3888945: dict(form='twinL', x=475.1, y=-224.9, a=1.5965, z=63, h=9.0, floors=2, src=2),
        3876491: dict(form='twinM', x=705.6, y=571.9, a=1.5689, z=80.6, h=11.2, floors=2, src=2), 18437938: dict(form='twinN', x=617.9, y=817.1, a=1.5766, z=91, h=8.7, floors=2, src=2), 18438305: dict(form='twinO', x=329.8, y=-21.2, a=0.0074, z=69.9, h=7.9, floors=2, src=2),
+       79864207: dict(form='bluehips', x=-129.8, y=647.8, a=-0.0111, z=103.5, h=10.6, floors=2, src=7), 79812739: dict(form='brickhips', x=-856.2, y=-354.0, a=0.1581, z=72.7, h=13.8, floors=3, src=7),
        184259818: dict(form='school132', x=-498.0, y=268.5, a=0.0028, z=97.1, h=18.2, floors=4, src=7), 184340090: dict(form='school167', x=-630.8, y=-730.4, a=0.0000, z=64.4, h=18.0, floors=4, src=7), 184914282: dict(form='school177', x=725.9, y=-78.9, a=1.5472, z=58.1, h=18.0, floors=4, src=7),  # schools: a main house of four storeys, a lower house, a passage (src/rows/schoolhouses.js)
        188512814: dict(form='school115', x=-396.7, y=475.8, a=-0.0014, z=103.1, h=16.8, floors=4, src=7), 188566145: dict(form='school191', x=799.2, y=231.2, a=-0.0056, z=70.8, h=16.4, floors=4, src=7), 291902974: dict(form='school39', x=547.7, y=-733.3, a=-0.0014, z=47.5, h=17.3, floors=4, src=7),
        1062628560: dict(form='school79', x=525.8, y=-1080.7, a=-0.0323, z=27.1, h=16.8, floors=4, src=7), 102845348: dict(form='school160', x=-670.4, y=-1066.2, a=-0.0180, z=49.1, h=17.7, floors=4, src=7), 51876198: dict(form='school136', x=-442.6, y=-1256.8, a=-0.0233, z=37.6, h=15.9, floors=4, src=7),
-       1247772398: dict(form='school136w', x=-477.6, y=-1241.4, a=-0.0397, z=39.6, h=16.1, floors=4, src=7), 127758175: dict(form='schoolwhite', x=676.4, y=981.7, a=1.5720, z=96.6, h=16.1, floors=4, src=7), 3889134: dict(form='school173', x=600.1, y=-486.5, a=0.0149, z=52.7, h=19.4, floors=4, src=7),
+       1247772398: dict(form='school136w', x=-477.6, y=-1241.4, a=-0.0397, z=39.6, h=16.1, floors=4, src=7), 127758199: dict(form='school8m', x=-122.1, y=795.4, a=-0.0029, z=102.0, h=16.2, floors=4, src=7), 127758175: dict(form='schoolwhite', x=676.4, y=981.7, a=1.5720, z=96.6, h=16.1, floors=4, src=7), 3889134: dict(form='school173', x=600.1, y=-486.5, a=0.0149, z=52.7, h=19.4, floors=4, src=7),
        208569378: dict(form='blueglass', x=178.8, y=311, a=-.0629, z=80, h=7.9, floors=2),
        174965339: dict(form='archangel', x=168.43, y=263.68, a=.5236, z=79, h=14.9, floors=1), 190556313: dict(form='parish', x=150, y=270, a=0, z=79, h=5.9, floors=1),  # church of the Holy Archangels, after photographs of the parish
        184342105: dict(form='photorow', x=82.5, y=-118, a=-.0157, z=67, h=5.7, floors=1), 184340089: dict(form='redband', x=101.6, y=-120.3, a=-.0157, z=67, h=7, floors=2),
@@ -252,7 +259,7 @@ TOLD = {1343570518: dict(floors_c='told', people=None), 64941800: dict(series=No
         1342982960: dict(series=None, series_c=None, y0=None, y1=None, y_c=None, wall=None, stairs=None, stairs_c=None, era='post-Soviet'),  # a new building on the photographs
         **{w: dict(series=None, series_c=None, y0=None, y1=None, y_c=None, wall=None, stairs=None, stairs_c=None, era='post-Soviet') for w in (1241141581, 1342982880, 74168491, 1342982831, 1343570513, 1342262600, 1222606914, 1073373824, 1241987476, 1344782687, 1343862658, 1351917867, 64963299, 1343856407, 1343585558, 1344782683, 1344782682, 1214014824, 103, 827199308,
                          1343585606, 1343585608, 106, 1344782685, 1343585605,
-                         1247791910, 1334576196, 880304569, 1351917866, 1351917865, 1062295686, 1073373827, 1342982832, 1343856472, 1213880793, 1213808184, 1342983193, 1213609613)},
+                         1247791910, 1334576196, 880304569, 1351917866, 1351917865, 1062295686, 1073373827, 1342982832, 1343856472, 1213880793, 1213808184, 1342983193, 1213609613, 291892350, 1342982958)},
         **{w: dict(series=None, series_c=None) for w in (836413563, 476042085, 1073373828)}}
 TOLD[1334576196].update(doors=None, doors_c=None)  # its nearest road lies behind the neighbour's wall: doors.py finds the open side
 SHAPE = {'aframe': [(-6.1, 0), (6.1, 0), (6.1, 1), (8.7, 1), (8.7, 7), (6.1, 7), (6.1, 9), (-6.1, 9)]}

@@ -13,7 +13,7 @@
 //   rows  [first floor, last floor, bays or number of a paint, side]: floors that differ, counted from below or, if negative, from above; the side may be '#n' too
 //   bal  [colour of the balconies, share of open ones]; below 0 the open ones have bars instead of a parapet
 //   fr  window frames, crown  paint of the upper edge (8: with a drawing), top  'teeth', 'crown' or 'plain', shops  whether the ground floor is made of shops
-//   roof  'gable' or 'flat', rise  its height, bay  width of a bay in metres
+//   roof  'gable', 'hip' or 'flat', rise  its height, bay  width of a bay in metres
 //   the letter n is an open recess with bars along its edge: the paint is that of its back, its frame has the colour of the wall; open: 1  no loggia is glazed
 
 export const LOOKS = {
@@ -22,7 +22,6 @@ export const LOOKS = {
   127758101: { s: 'lattice', c: '#aaa092' },
   1344868318: { s: 'house', c: '#e6e3da', r: '#8d9194' },
   1344868316: { s: 'house', c: '#b7b0a2', r: '#85827c' },
-  2529135: { s: 'plaster', c: '#b3a184' },
   64941800: { s: 'castle' },
   // The upper street of the seventh microdistrict and the blocks beside it
   127758095: { s: 'castle', c: '#e0d8ca', a: '#c3b5a0', '-x': 'x7 w7 w7 b7 w7 s7', '+y': 'b7 x7 b7', long: 'b7 w7 s7 w7 b7 w7', end: 'x7 w7 x7', bal: ['#cbbfac', 0.45] }, // no. 121
@@ -152,7 +151,6 @@ export const LOOKS = {
   1073373829: { s: 'modern', c: '#d3c4a0', a: '#bdaf90', long: 'b0 b0 w0', end: 'b0 w0 b0', bal: ['#dbcfb2', 0.7], fr: 'white', shops: false }, // no. 21
   1073373831: { s: 'modern', c: '#d1cec6', a: '#b48f82', bay: 2.8, long: 'b0 w0 b1 w0', end: 'b0 w1 b0', bal: ['#dcdad4', 0.7], fr: 'dark', shops: false, top: 'plain' },
   1343570510: { s: 'unfinished', c: '#a5a099', bay: 3, long: 'f0 f0 l0', end: 'f0 x0 f0', shops: false, top: 'plain' }, 1344880873: { s: 'unfinished', c: '#a29b91', bay: 3.4, long: 'f0', end: 'f0', shops: false, top: 'plain' },
-  1213880789: { s: 'unfinished', c: '#a8a49b', bay: 3.2, long: 'x0 x0 f0', end: 'x0', shops: false, top: 'plain' },
   1212682382: { s: 'school', c: '#e3e1da', a: '#c8ad80', b: '#9fb0b5', long: 'w0 x1 w0 w0 x2 w0', end: 'w0 x0 w0', fr: 'white', top: 'plain', shops: false }, // no. 15, a kindergarten by its playground
   1243550639: { s: 'plaster', c: '#c3b8a4', long: 'w0 b0', end: 'x0 w0', roof: 'flat', shops: false }, 1243550643: { s: 'plaster', c: '#bfaa94', long: 'w0', end: 'x0 w0', roof: 'flat', shops: false },
   1073373825: { s: 'plaster', c: '#d3ccba', r: '#5c8b71', long: 'w0', end: 'x0 w0', roof: 'gable', rise: 2.6, shops: false }, 127758124: { s: 'plaster', c: '#d5c8ab', long: 'h0 x0', end: 'x0', roof: 'flat' }, 1336513869: { s: 'plaster', c: '#b9b1a3', long: 'w0 x0', end: 'x0', roof: 'flat', shops: false },
@@ -176,7 +174,6 @@ export const LOOKS = {
   79812498: { s: 'plaster', c: '#bbb2a3', a: '#ab9a86', long: 'w0 w0 b1 w0 b0 w0', end: 'x0 s0 w0 x0', bal: ['#aba292', 0.5] },
   184342106: { s: 'lattice', c: '#d3cfc4', a: '#b9b3a6', long: 'w0 b0 w0 t0 w0 b0', end: 'x0 b0 x0 x0', bal: ['#c6c1b5', 0.55] },
   208561344: { s: 'plaster', c: '#b8afa1', a: '#a59683', long: 'w0 b0 w0 b1 w0 w0', end: 'x0 s0 x0', bal: ['#a9a093', 0.5], shops: false },
-  1343570512: { s: 'lattice', c: '#c6b496', a: '#ae9a7d', long: 'w0 b0 w0 t0 w0 w0', end: 'x0 s0 x0', bal: ['#b8a688', 0.5] },
   184259766: { s: 'plaster', c: '#c9b799', a: '#b09b7e', long: 'w0 b0 w0 w0 b0 w0', end: 'x0 s0 x0', bal: ['#bba98b', 0.5] },
   127758075: { s: 'lattice', c: '#c9c0ae', a: '#b0a48f', long: 'w0 w0 t0 w0 b0 w0', end: 'x0 s0 x0', bal: ['#b4aa98', 0.6], top: 'teeth' },
   933972521: { s: 'modern', c: '#e3e1dc', a: '#9a4a49', b: '#54575a', '+y': 'b0 w1 w0 b1', '-y': 'b0 w1 w0 b1', end: 'w0 b0 w2', bal: ['#4a4e51', -0.9], rows: [[0, 0, 'x1 c1 w0 x2']], fr: 'dark', top: 'plain', shops: false },
@@ -286,7 +283,22 @@ export const LOOKS = {
   1061630092: { s: 'modern' }, // no. 70
   184342111: { s: 'white' }, // no. 17
   1213880792: { s: 'modern' }, 1213880794: { s: 'modern' }, 1344782681: { s: 'modern' }, 1059813834: { s: 'modern' }, 1247791913: { s: 'modern' }, // not there yet in 2013
-  64953050: { c: '#dbdad4' }, 79812739: { c: '#b06f5e', r: '#b9b5ae' }, 1061630095: { c: '#dfd6c6' },
+  1061630095: { c: '#dfd6c6' },
   1062295687: { r: '#93281f' }, 1062295688: { r: '#93281f' }, 1062295689: { r: '#93281f' }, // the long market halls east of the station: red and dark red sheet roofs
   933972519: { c: '#d3d1c6', r: '#cbcac0' }, 64941204: { r: '#a4abb3' }, 480147879: { r: '#8b5e5a' }, // light, blue-grey and red roofs in the north and the west
+  // Heights corrected by the lean of the walls on satellite pictures of June 2022 (looked at only): colours, rows of windows and roofs as they can be seen there from above, the rest assumed
+  1342982958: { s: 'white', c: '#dcd8ce', a: '#bdb8ac', r: '#38584f', bay: 2.6, '+x': '=w0 w0 w0 s1 w0 w0 w0', '-x': '=w0 w0 w0 s1 w0 w0 w0', '+y': 'w0 x0 w0', '-y': 'w0 x0 w0', shops: false }, // green sheet roof
+  1222949317: { s: 'white', c: '#d9d0bd', a: '#c5baa4', r: '#b9b8b0', roof: 'flat', '+x': 'b0', '-x': 'w0 s1', end: 'x0', bal: ['#ddd5c5', 0.6], shops: false }, 1222949318: { s: 'white', c: '#e0dacd', a: '#cbc3b2', r: '#77736a', roof: 'flat', '+x': '=x0 s0 x0', '-x': 'x0', long: 'b0 w0 w0 b0', bal: ['#ddd6c8', 0.5], shops: false },
+  293014458: { s: 'lattice', c: '#c3b8a6', a: '#aa9e8b', r: '#77736b', long: 'w0 b0 w0 t0 w0 b0', end: 'x0 s0 x0', bal: ['#b9ae9b', 0.5], shops: false },
+  291892350: { s: 'modern', c: '#c8bfae', a: '#a1917f', b: '#6f6a63', r: '#756f66', long: 'b0 w1 b0 w0', end: 'w0 b1', bal: ['#c9bba3', 0.7], fr: 'dark' },
+  64953025: { s: 'plaster', c: '#cfc5b3', a: '#b7ab97', r: '#716e68', long: 'w0 b0 w0', end: 'x0 s0 x0', bal: ['#c2b7a4', 0.55], shops: false },
+  1343570512: { s: 'plaster', c: '#c6b496', a: '#ae9a7d', r: '#75695a', bay: 2.8, long: 'w0', end: 'w0 x0 w0', shops: false },
+  190556229: { s: 'plaster', c: '#9c8c77', a: '#857663', r: '#7d7266', long: 'w0', end: 'w0 x0', shops: false, top: 'plain' },
+  1213880789: { s: 'modern', c: '#d2cbbc', a: '#5f5e59', r: '#8f897d', bay: 3, long: 'w0 w0 g1', end: 'w0', fr: 'dark', shops: false, top: 'plain' },
+  933972520: { c: '#d8d2c4', r: '#75695a', roof: 'flat' }, 1344782700: { c: '#d9d5cb', r: '#7d7870', roof: 'flat' }, 1343585614: { c: '#d3c4ab', r: '#73464a', roof: 'gable' },
+  // Low houses between the blocks: roofs after the same pictures
+  64953050: { c: '#dbdad4', r: '#a9b0b1', roof: 'hip', rise: 2.6 }, 1222949314: { c: '#dbdad4', r: '#a7b2b3', roof: 'hip', rise: 2.6 }, 64959615: { r: '#a8b0b0', roof: 'hip', rise: 2.4 }, 292677735: { r: '#7c4640', roof: 'hip', rise: 1.8 }, 1342983059: { r: '#6c4440', roof: 'hip', rise: 2.2 }, 1343570511: { c: '#cfcbc0', r: '#cfcdc6', roof: 'gable', rise: 2.4 },
+  1343585604: { r: '#8f9a9b' }, 184922356: { r: '#a3a7a2' }, 184920671: { r: '#a6aca8' }, 539351003: { r: '#716b62' }, 1342982890: { r: '#a7aaa7' }, 1342982888: { r: '#a7aaa7' }, 174896712: { r: '#716c63' }, 127758162: { r: '#6f6961' }, 1343570460: { r: '#a5aaa5' }, 174962474: { r: '#8d8b86' }, 1342982923: { r: '#857a6b' },
+  291892367: { r: '#6d6257' }, 291892365: { r: '#85857f' }, 79860328: { r: '#8a998f' }, 74165192: { r: '#5f625f' }, 1342983086: { r: '#857d70' }, 1342983108: { r: '#7d584c' }, 292573642: { r: '#a2a6a0' }, 292677730: { r: '#85827a' }, 292677728: { r: '#9ea69e' }, 1343594202: { r: '#6d665c' }, 1241984437: { r: '#634340' }, 377885348: { r: '#4a5157' }, 79864209: { r: '#949b8f' },
+  1241987473: { r: '#70483f' }, 880304572: { r: '#7d8a94' }, 1073373844: { r: '#98999a' }, 1222606913: { r: '#b3b3ac' }, 1342262628: { r: '#a19a8d' }, 1241987470: { c: '#dedbd3', r: '#55595c' }, // the last six outside the microdistricts
 };

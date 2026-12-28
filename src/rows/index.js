@@ -58,6 +58,7 @@ import { drumTop as pavilionTop, drumroof, parkwest } from './gparkwest.js';
 import { PLAY, TOP101, garden101, yard101 } from './garden101.js';
 import { SPOT35, garden35, top35, yard35 } from './garden35.js';
 import { SCHOOLS, school, schoolTop } from './schoolhouses.js';
+import { HIPPED, hiphouse, hipTop } from './hiphouses.js';
 import { hexTop, hexgarden } from './hexgarden.js';
 import { KINDERS, kinder, kinderTop } from './kinders.js';
 import { VPARK, vpark } from './vpark.js';
@@ -89,7 +90,7 @@ export const ROWS = {
   redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop),
   clinkermarket: of(TEMKA, clinkermarket, clinkerTop), tinroofshop: of(TEMKA, tinroofshop, tinTop), blockhouse: of(TEMKA, blockhouse, blockTop), redgarage: of(TEMKA, redgarage, garageTop), beigewall: of(TEMKA, beigewall, beigeTop),
   sheetterrace: of(CREST, sheetterrace, terraceRoof), overfloor: of(CREST, overfloor, overTop),
-  yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), hexgarden: of(TEMKA, hexgarden, hexTop), garden101: of(TEMKA, garden101, TOP101), garden35: of(TEMKA, garden35, top35), ...Object.fromEntries(Object.entries(SCHOOLS).map(([f, q]) => [f, of(TEMKA, school(f), schoolTop(q))])), ...Object.fromEntries(Object.entries(KINDERS).map(([f, q]) => [f, of(TEMKA, kinder(f), kinderTop(q))])), muralbox: of(TEMKA, muralbox, muralTop),
+  yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), hexgarden: of(TEMKA, hexgarden, hexTop), garden101: of(TEMKA, garden101, TOP101), garden35: of(TEMKA, garden35, top35), ...Object.fromEntries(Object.entries(SCHOOLS).map(([f, q]) => [f, of(TEMKA, school(f), schoolTop(q))])), ...Object.fromEntries(Object.entries(HIPPED).map(([f, q]) => [f, of(TEMKA, hiphouse(f), hipTop(q))])), ...Object.fromEntries(Object.entries(KINDERS).map(([f, q]) => [f, of(TEMKA, kinder(f), kinderTop(q))])), muralbox: of(TEMKA, muralbox, muralTop),
   ...Object.fromEntries(Object.entries({ redhouse, slathouse, blockkiosk, finhall, tyrehut, sheds, leanhouse, brickhouse }).map(([f, make]) => [f, of(UPPER, make, TOPS[f])])) };
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
 /** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */

@@ -47,8 +47,8 @@ export const SCRIPT = {
       en: ['The blocks were put together from large concrete panels, cast in advance and brought to the site as finished walls.', 'The first residents came from old quarters of Tbilisi, from run-down and flooded homes. Others came from villages, to work in the factories.', 'Flats were given out by a norm: nine square metres for each person.'],
     },
     today: {
-      ka: ['დღეს [37|ოცდაჩვიდმეტ] კორპუსში დაახლოებით [9300|ცხრა ათას სამასი] ადამიანი ცხოვრობს.', 'ათი მიკრორაიონიდან ეს ყველაზე მწვანეა. ფართობის ნახევარზე მეტი ხეებსა და ბალახს უჭირავს.'],
-      en: ['Today about [9,300|nine thousand three hundred] people live here, in [37|thirty-seven] blocks.', 'Of the ten microdistricts this is the greenest. Trees and grass cover more than half of it.'],
+      ka: ['დღეს [38|ოცდათვრამეტ] კორპუსში დაახლოებით [9300|ცხრა ათას სამასი] ადამიანი ცხოვრობს.', 'ათი მიკრორაიონიდან ეს ყველაზე მწვანეა. ფართობის ნახევარზე მეტი ხეებსა და ბალახს უჭირავს.'],
+      en: ['Today about [9,300|nine thousand three hundred] people live here, in [38|thirty-eight] blocks.', 'Of the ten microdistricts this is the greenest. Trees and grass cover more than half of it.'],
     },
     places: {
       ka: ['ეზოებში სკოლები და საბავშვო ბაღებია, ქუჩის პირას კი აფთიაქები, საცხობები და ტანსაცმლის მაღაზიები.'],
@@ -107,8 +107,8 @@ export const SCRIPT = {
       en: ['Soon the blocks came up. Some are much higher than nine storeys. The sixteen-storey towers are the work of the architect Vakhtang Kvimsadze.'],
     },
     today: {
-      ka: ['დღეს აქ დაახლოებით [5900|ხუთი ათას ცხრაასი] ადამიანი ცხოვრობს, [28|ოცდარვა] კორპუსში.', 'არის საბავშვო ბაღი, სასურსათო მაღაზიები, სტომატოლოგები და სასტუმრო.'],
-      en: ['Today about [5,900|five thousand nine hundred] people live here, in [28|twenty-eight] blocks.', 'There are a kindergarten, groceries, dentists and a hotel.'],
+      ka: ['დღეს აქ დაახლოებით [5900|ხუთი ათას ცხრაასი] ადამიანი ცხოვრობს, [30|ოცდაათ] კორპუსში.', 'არის საბავშვო ბაღი, სასურსათო მაღაზიები, სტომატოლოგები და სასტუმრო.'],
+      en: ['Today about [5,900|five thousand nine hundred] people live here, in [30|thirty] blocks.', 'There are a kindergarten, groceries, dentists and a hotel.'],
     },
     park: {
       ka: ['გვერდით, ორ ქუჩას შორის, ვარდების რევოლუციის პარკია, თავისი ატრაქციონებით.'],
