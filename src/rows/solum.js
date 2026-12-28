@@ -1,6 +1,6 @@
 // Block of eleven storeys on Mirakishvili street, 2022: a bare concrete frame filled with brick, balconies in every second field like the squares of a chessboard, solar panels on the roof, a row of garages along its foot in the yard.
 // After a drone photograph of October 2023 on the developer's page (solum.ge) and one from the street during the works (ec.ge), both looked at only, none is kept here. The camera of the first was worked out; fields, storeys, roof and garages are measured on it, the place on satellite pictures.
-// Assumed: the ground floor towards the street, the southern third of the west end, the eastern half of the garages.
+// Assumed: the ground floor towards the street (that a pharmacy is in it is known, its front is not), the southern third of the west end, the eastern half of the garages.
 // Axes: x along the front to the yard from its western corner, y into the building, heights as on the map.
 import { S } from './kit.js';
 import { opener } from './parts.js';
@@ -51,10 +51,11 @@ function long(k, A, B, west, yard) {
   });
   for (const i of [1, 3, 5, 7]) { const x = yard ? LONG[i] + 0.31 : L - LONG[i] - 0.31, z = yard ? 87.2 : k.here(x, -0.2) - 0.1; k.box(x - 0.06, -0.14, z, x + 0.06, -0.02, SLABTOP + 0.35, PIPE, S.metal, 'dl'); }
 }
-/** Ground floor to the street: plain wall set back between the posts, doors to the two stairs */
+/** Ground floor to the street: plain wall set back between the posts, doors to the two stairs, the pharmacy that gives this address on its own page. In which field it is, is a guess after the point there */
 function street(k, a, b, n) {
   k.sheet(a, 82, b, T(11), 0.42, BACK, S.plaster); k.quad([a, 0.16, T(11)], [a, 0.42, T(11)], [b, 0.42, T(11)], [b, 0.16, T(11)], SLAB, S.plaster); for (const x of [a, b]) k.side(0.1, 82, 0.42, T(11), x, POST, S.plaster); const c = (a + b) / 2;
-  if (n === 3 || n === 6) { const z = high(k, c - 1, c + 1, -0.2) + 0.04; k.box(c - 1.05, 0.3, z - 0.6, c + 1.05, 0.42, Math.min(T(11), z + 2.3), IRON, S.metal, 'dl'); k.glaze(c - 0.95, z, c + 0.95, Math.min(T(11) - 0.08, z + 2.2), 0.28, 2, 1, PANE, S.glassDark); k.box(c - 1.3, -0.5, z - 0.7, c + 1.3, 0.42, z, '#9d988e', S.plaster, 'dl'); } else for (const x of [c - 1.2, c + 1.2]) { k.sheet(x - 0.6, T(11) - 0.85, x + 0.6, T(11) - 0.2, 0.4, IRON, S.metal); k.glaze(x - 0.55, T(11) - 0.8, x + 0.55, T(11) - 0.25, 0.38, 2, 1, PANE, S.glassDark); }
+  if (n === 2) { const z = high(k, a, b, -0.2) + 0.03, t = T(11) + 0.12; k.box(a, 0.24, z - 0.6, b, 0.42, z, '#9d988e', S.plaster, 'dl'); k.shop(a + 0.05, z, b - 0.05, t, 0.3, { n: 4, door: 2, col: '#8f9598' }); k.board(a - 0.1, t - 0.04, b + 0.1, F(10) - 0.2, -0.03, { g: '#eeedea', d: 0.1, px: 60, t: [['ავერსი', 0.07, 0.14, 0.36, 0.72, '#c52231'], ['აფთიაქი', 0.57, 0.27, 0.34, 0.5, '#c52231']] }); }
+  else if (n === 3 || n === 6) { const z = high(k, c - 1, c + 1, -0.2) + 0.04; k.box(c - 1.05, 0.3, z - 0.6, c + 1.05, 0.42, Math.min(T(11), z + 2.3), IRON, S.metal, 'dl'); k.glaze(c - 0.95, z, c + 0.95, Math.min(T(11) - 0.08, z + 2.2), 0.28, 2, 1, PANE, S.glassDark); k.box(c - 1.3, -0.5, z - 0.7, c + 1.3, 0.42, z, '#9d988e', S.plaster, 'dl'); } else for (const x of [c - 1.2, c + 1.2]) { k.sheet(x - 0.6, T(11) - 0.85, x + 0.6, T(11) - 0.2, 0.4, IRON, S.metal); k.glaze(x - 0.55, T(11) - 0.8, x + 0.55, T(11) - 0.25, 0.38, 2, 1, PANE, S.glassDark); }
 }
 /** The west end: three fields in the same pattern, narrower balconies, the way down to the cars under the corner by the street */
 function west(k) {

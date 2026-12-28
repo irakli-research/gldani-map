@@ -12,8 +12,8 @@ export const TRADE = {
   bank: [5, 7, 9.5, 18], loans: [5, 3.8, 10, 19], exchange: [5, 2.8, 9, 21], notary: [5, 3.4, 10, 18], post: [5, 6, 9, 17], telecom: [5, 4.6, 10, 19], office: [5, 4.4, 10, 18], print: [6, 3.4, 10, 19], electronics: [6, 4.8, 10, 19], home: [6, 6, 10, 19], household: [6, 5.2, 10, 20], auto: [6, 5.4, 9, 20], service: [6, 3.4, 10, 19], pet: [6, 4, 10, 20], books: [6, 4.2, 10, 20], flowers: [6, 3.4, 9, 21], shop: [6, 4.6, 10, 20], gambling: [5, 5, 10, 26],
 };
 const REACH = 9, MIN = 2.3, GAP = 0.22;
-/** Places whose front is part of a building of its own; without this their neighbour would get a second one: the restaurant in the red house */
-const BUILT = new Set(['ov:6c669c33-c95f-45eb-b25b-1d3d33f23a6e', 'n12445261480']);
+/** Places whose front is part of a building of its own; without this their neighbour would get a second one: the restaurant in the red house, the pharmacy in the block on Mirakishvili street */
+const BUILT = new Set(['ch:aversi-2', 'ov:6c669c33-c95f-45eb-b25b-1d3d33f23a6e', 'n12445261480']);
 
 /**
  * places: [{ id, cat, x, y, ... }]; model: buildings with their grid. Returns fronts:
