@@ -115,7 +115,6 @@ export const LOOKS = {
   292677724: { s: 'white', c: '#c2b9a9', bal: ['#85807a', 0.55], end: 'x0 s0 x0' }, // no. 13
   1213878416: { s: 'castle', c: '#cbbd9f', a: '#b5765a', end: 'x0 w0 x0', bal: ['#b9ad97', 0.35] },
   184910617: { s: 'castle', c: '#cbbc9e', bal: ['#b9ab90', 0.35], end: 'x0 s0 b0' },
-  18438305: { s: 'plaster', c: '#d8ca9f', long: 'x0 s0 x0 s0', end: 'x0 s0 x0', roof: 'flat', shops: false },
   // Jabidze street by the way into the fifth microdistrict: new blocks of ten to thirteen storeys, a cream house of five, a glass shop. How they are painted
   // was noted by eye from street pictures that may only be looked at; the walls behind and the bays are typical, not counted
   1343585606: { s: 'modern', c: '#e2dfd8', a: '#a57f64', '-y': '=w1 w0 b0 w0 b0 w0 w0 b0 w0 w1 w1 b0 x0 x0', '+y': '=x0 w0 b0 w1 b0 w0 w0 b0 w1 b0 w0 x0', '+x': '=b0 w1 w1 b0', '-x': '=b0 w0 x0 b0', bal: ['#56544f', -1], fr: 'dark', shops: false, top: 'plain' },

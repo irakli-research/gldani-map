@@ -11,6 +11,7 @@ import { Stops } from '../stops/stops.js';
 import { lights } from '../traffic/net.js';
 import { CARS, mine } from '../lane/place.js';
 import { PARKED } from '../rows/policeplace.js';
+import { OWNPLAY } from '../rows/gardensplace.js';
 import { ours } from '../under/place.js';
 import { FORM, reachOf } from '../porches/place.js';
 import { hash } from '../util.js';
@@ -33,7 +34,7 @@ export class Props {
     }); for (const n in sg) put(n, sg[n], reach(420, 950));
     put('kiosk', (objects?.kiosk || []).map((p) => at(p)), reach(420, 1600));
     // benches by the entrances, playgrounds where they are mapped
-    const be = []; for (const p of model.inst.porch) if (p.form !== FORM.back && hash(p.x * 13 + p.y) < 0.55) for (const s of [1, -1]) { const c = Math.cos(p.a), n = Math.sin(p.a), v = reachOf(p) + 0.9, u = p.half + 0.95, x = p.x + n * v + c * u * s, y = p.y - c * v + n * u * s; be.push([x, y, g(x, y), p.a + (s > 0 ? Math.PI : 0), 1, 1, 1, 0]); } put('bench', be, reach(170, 520)); this.benches = be; const pg = d.poi.filter((p) => p[0] === 'playground'); put('slide', pg.map((p) => at([p[1], p[2], hash(p[1]) * 6])), reach(420, 900)); put('swing', pg.map((p) => at([p[1] + 5, p[2] + 1.5, hash(p[1]) * 6])), reach(420, 900));
+    const be = []; for (const p of model.inst.porch) if (p.form !== FORM.back && hash(p.x * 13 + p.y) < 0.55) for (const s of [1, -1]) { const c = Math.cos(p.a), n = Math.sin(p.a), v = reachOf(p) + 0.9, u = p.half + 0.95, x = p.x + n * v + c * u * s, y = p.y - c * v + n * u * s; be.push([x, y, g(x, y), p.a + (s > 0 ? Math.PI : 0), 1, 1, 1, 0]); } put('bench', be, reach(170, 520)); this.benches = be; const pg = d.poi.filter((p) => p[0] === 'playground' && !OWNPLAY.some(([a, b, c, e]) => p[1] > a && p[1] < c && p[2] > b && p[2] < e)); put('slide', pg.map((p) => at([p[1], p[2], hash(p[1]) * 6])), reach(420, 900)); put('swing', pg.map((p) => at([p[1] + 5, p[2] + 1.5, hash(p[1]) * 6])), reach(420, 900));
     this.cars(st, g); this.walls(st, g); this.kerbs(st, g);
   }
   cars(st, g) {

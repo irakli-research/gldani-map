@@ -5,7 +5,7 @@ import numpy as np
 import shapely
 from shapely.geometry import Polygon
 from common import X0, Y0, pack, shapes
-from models import ADDED, BLOCKS, FLOORS, KIND, KNOWN, OWN, PLAY, RING, SHAPE, SITES, TOLD, block, entry, height, told, shore, storeys
+from models import ADDED, BLOCKS, COURTS, FLOORS, KIND, KNOWN, OWN, PLAY, RING, SHAPE, SITES, TOLD, block, court, entry, height, told, shore, storeys
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'public/data')
 
@@ -29,7 +29,10 @@ S['poi'] = [q for q in S['poi'] if not (q[0] == 'playground' and any(np.hypot(q[
 first, start = (np.concatenate([[0], np.cumsum(G[k].astype(int))]) for k in ('b_rings', 'b_rn'))
 for way, r in RING.items():
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); j = first[i]; assert G['b_rings'][i] == 1 and G['b_rn'][j] == len(r); G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(r) * 10).astype(int).ravel()
-ring, roads = shapes(G); inside = shapely.union_all([Polygon(r).buffer(.6) for r in [*RING.values(), *(q['ring'] for q in ADDED)]]); xy = G['t_xy'].reshape(-1, 2) * .1; keep = ~shapely.contains_xy(inside, xy[:, 0], xy[:, 1])  # no tree stands inside a house
+for way in COURTS:
+    i = int(np.flatnonzero(G['b_osm'] == way)[0]); R = court(way); assert [int(n) for n in G['b_rn'][first[i]:first[i + 1]]] == [len(r) for r in R]
+    for j, r in enumerate(R, first[i]): G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(r) * 10).astype(int).ravel()
+ring, roads = shapes(G); inside = shapely.union_all([Polygon(r).buffer(.6) for r in [*RING.values(), *(q['ring'] for q in ADDED)]] + [Polygon(o, [h]).buffer(.6) for o, h in map(court, COURTS)]); xy = G['t_xy'].reshape(-1, 2) * .1; keep = ~shapely.contains_xy(inside, xy[:, 0], xy[:, 1])  # no tree stands inside a house
 G['t_xy'], G['t_h'], G['t_r'] = G['t_xy'].reshape(-1, 2)[keep].ravel(), G['t_h'][keep], G['t_r'][keep]; print('trees taken away', int((~keep).sum()))
 for way, (F, H) in SITES.items(): i = int(np.flatnonzero(G['b_osm'] == way)[0]); g = ground(ring[i]).min(); G['b_kind'][i], G['b_floors'][i], G['b_src'][i], G['b_roof'][i], G['b_base'][i], G['b_top'][i] = 12, F, 7, 0, round(g * 10), round((g + H) * 10)
 for way, F in BLOCKS.items():

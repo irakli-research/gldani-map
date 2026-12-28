@@ -55,7 +55,10 @@ import { funeast } from './funeast.js';
 import { funmid } from './funmid.js';
 import { funwest } from './funwest.js';
 import { drumTop as pavilionTop, drumroof, parkwest } from './gparkwest.js';
+import { PLAY, TOP101, garden101, yard101 } from './garden101.js';
+import { SPOT35, garden35, top35, yard35 } from './garden35.js';
 import { hexTop, hexgarden } from './hexgarden.js';
+import { KINDERS, kinder, kinderTop } from './kinders.js';
 import { VPARK, vpark } from './vpark.js';
 import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js';
 
@@ -85,7 +88,7 @@ export const ROWS = {
   redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop),
   clinkermarket: of(TEMKA, clinkermarket, clinkerTop), tinroofshop: of(TEMKA, tinroofshop, tinTop), blockhouse: of(TEMKA, blockhouse, blockTop), redgarage: of(TEMKA, redgarage, garageTop), beigewall: of(TEMKA, beigewall, beigeTop),
   sheetterrace: of(CREST, sheetterrace, terraceRoof), overfloor: of(CREST, overfloor, overTop),
-  yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), hexgarden: of(TEMKA, hexgarden, hexTop), muralbox: of(TEMKA, muralbox, muralTop),
+  yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), hexgarden: of(TEMKA, hexgarden, hexTop), garden101: of(TEMKA, garden101, TOP101), garden35: of(TEMKA, garden35, top35), ...Object.fromEntries(Object.entries(KINDERS).map(([f, q]) => [f, of(TEMKA, kinder(f), kinderTop(q))])), muralbox: of(TEMKA, muralbox, muralTop),
   ...Object.fromEntries(Object.entries({ redhouse, slathouse, blockkiosk, finhall, tyrehut, sheds, leanhouse, brickhouse }).map(([f, make]) => [f, of(UPPER, make, TOPS[f])])) };
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
 /** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */
@@ -126,5 +129,5 @@ export const HUNG = {
   142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72], [263.6, 461.54, 0, -0.028, of(JABIDZE, banners), 26]],
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
-/** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building, the play grounds of the long park in the fifth microdistrict */
-export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...VPARK, TEMKA, vpark, 96], [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
+/** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building, the play grounds of the long park in the fifth microdistrict, the yards of two kindergartens */
+export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);

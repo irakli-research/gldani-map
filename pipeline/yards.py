@@ -20,7 +20,7 @@ def rings(xy, rn, count, scale, at):
         for _ in range(c): m = int(rn[r]); R.append(xy[k * 2:(k + m) * 2].reshape(-1, 2) * scale + at); r += 1; k += m
         out.append(R)
     return out
-houses = [Polygon(R[0]).buffer(0) for R in rings(G['b_xy'].astype(float), G['b_rn'], G['b_rings'], .1, 0)]
+houses = [Polygon(R[0], R[1:]).buffer(0) for R in rings(G['b_xy'].astype(float), G['b_rn'], G['b_rings'], .1, 0)]
 hard = [Polygon(R[0], R[1:]).buffer(0) for R, c in zip(rings(S['s_xy'].astype(float), S['s_rn'], S['s_r'], 1 / 16, np.array([X0, Y0])), S['s_c']) if NAMES[c] not in ('dirt', 'trail') and len(R[0]) > 2]
 def flat(r): x, y, a, l, w = r[2:7]; c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return Polygon([(x + c * u * l / 2 - s * v * w / 2, y + s * u * l / 2 + c * v * w / 2) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 pitch = [flat(r) for r in json.load(open(f'{OUT}/sport.json'))['rects']]

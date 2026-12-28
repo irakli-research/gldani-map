@@ -17,11 +17,11 @@ const turn = (R, a) => { const c = Math.cos(a), s = Math.sin(a); return R.map(([
 /** Height of the roof at x, y: the hall rises over the wings */
 export const hexTop = (x, y) => TOP - ZERO + (Math.hypot(x, y) < 9.6 ? 2 : 0);
 /** Flat roof with a low wall round it; hole: what stands on it */
-function deck(k, R, z, col, hole) { const I = inset(R, 0.24); k.at(); k.flat(I, z - 0.32, col, S.roof, hole ? [hole] : []); R.forEach((a, i) => { const j = (i + 1) % R.length, b = R[j]; k.quad([...a, z], [...b, z], [...I[j], z], [...I[i], z], RIM, S.concrete); k.quad([...I[j], z - 0.32], [...I[i], z - 0.32], [...I[i], z], [...I[j], z], RIM, S.concrete); }); }
+export function deck(k, R, z, col, hole) { const I = inset(R, 0.24); k.at(); k.flat(I, z - 0.32, col, S.roof, hole ? [hole] : []); R.forEach((a, i) => { const j = (i + 1) % R.length, b = R[j]; k.quad([...a, z], [...b, z], [...I[j], z], [...I[i], z], RIM, S.concrete); k.quad([...I[j], z - 0.32], [...I[i], z - 0.32], [...I[i], z], [...I[j], z], RIM, S.concrete); }); }
 /** Wall from a to b: render over a plinth, one wide window to a room in each storey from `from` on */
 function side(k, a, b, top, { from = 0, col = WALL, door = false, blank = false } = {}) {
   const L = k.wall(a, b), n = Math.round((top - 0.3 - FLOOR) / STOREY), w = Math.min(2.9, L - 0.9); k.sheet(0, FOOT, L, FLOOR, 0, BASE, S.concrete); k.sheet(0, FLOOR, L, top, 0, col, S.plaster);
-  for (let i = from; i < n; i++) { const z = FLOOR + i * STOREY, m = L / 2, y = -0.03; if (i || from) k.box(0, -0.05, z - 0.12, L, 0, z + 0.12, RIM, S.concrete, 'l'); if (blank) continue; if (door && !i) { k.window(m - 1.1, z + 0.02, m + 1.1, z + 2.5, y, { n: 2, sub: 0.82, col: '#7a5a45' }); k.box(m - 1.7, -1.5, z + 2.7, m + 1.7, 0, z + 2.86, RIM, S.concrete); k.steps(m - 1.6, m + 1.6, z, -0.02, 4); continue; } k.window(m - w / 2, z + 0.85, m + w / 2, z + 2.55, y, { n: 3, sub: 0.3, col: PVC, sill: true }); }
+  for (let i = from; i < n; i++) { const z = FLOOR + i * STOREY, m = L / 2, y = -0.03; if (i || from) k.box(0, -0.05, z - 0.12, L, 0, z + 0.12, RIM, S.concrete, 'l'); if (blank) continue; if (door && !i) { k.window(m - 1.1, z + 0.02, m + 1.1, z + 2.5, y, { n: 2, sub: 0.82, col: '#7a5a45' }); k.box(m - 1.7, -1.5, z + 2.7, m + 1.7, 0, z + 2.86, RIM, S.concrete); k.steps(m - 1.6, m + 1.6, z, -0.02, 4); continue; } k.window(m - w / 2, z + 0.85, m + w / 2, z + 2.55, y, { n: 3, sub: 0.3, col: PVC, glass: '#79858a', sill: true }); }
   k.box(0, -0.06, top - 0.16, L, 0, top, RIM, S.concrete, 'l'); k.at();
 }
 export function hexgarden(ground) {

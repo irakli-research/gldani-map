@@ -16,7 +16,7 @@ BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 649
           1247791910: 12, 1334576196: 13, 880304569: 8, 1351917866: 8, 1351917865: 8, 1062295686: 7, 836413563: 8, 1073373827: 9, 1073373828: 5, 1342982832: 7, 1343856472: 10, 1213880793: 9, 476042085: 12, 1213808184: 12,
           1342983193: 13, 1213609613: 8, 64220094: 9, 64220095: 9}
 # Not a housing block, though the map or the estimate said so: a kindergarten of two storeys with its playground, low houses, sheds and shops
-KIND = {1212682382: 5, 1243550643: 0, 1222941796: 0, 1222941797: 0, 1073373825: 0, 1343585564: 0, 127758124: 0, 1336513869: 0}
+KIND = {1212682382: 5, 1342982884: 5, 3301155: 5, 3887389: 5, 1243550643: 0, 1222941796: 0, 1222941797: 0, 1073373825: 0, 1343585564: 0, 127758124: 0, 1336513869: 0}
 KNOWN = {292695074, 292695076, 64941800}
 # Still in building in December 2026 on the same photographs: storeys that stood and the height of the frame in metres
 SITES = {1342982874: (12, 37.6), 1342982875: (12, 37.6), 64953814: (8, 26.2), 1239960545: (6, 21.0), 1061630106: (7, 23.0), 184922358: (4, 14.8), 1343862662: (7, 24.4), 1343862661: (2, 8.2),
@@ -34,7 +34,7 @@ FLOORS = {587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 33.7), 188462
           179238311: (9, 31.0), 64951035: (9, 30.0), 64951041: (9, 30.0), 64941940: (9, 30.6), 79812498: (9, 30.6), 184342106: (9, 30.4), 208561344: (9, 31.0), 1343570512: (9, 30.6), 933972521: (9, 30.4), 142380848: (1, 3.6),
           74156612: (4, 13.6),  # school no. 6: four storeys on the photograph in the register of schools
           2529135: (4, 15.4),  # with a courtyard, by the footbridge over Vekua street
-          293014943: (9, 26.7), 293014955: (9, 26.7), 292677729: (9, 26.7), 293014457: (9, 26.7), 17174925: (2, 7.4), 3889135: (2, 7.4), 3888060: (2, 7.4),  # against the blocks around them on two photographs out of an aeroplane (James Emery, 4 May 2013, CC BY 2.0)
+          293014943: (9, 26.7), 293014955: (9, 26.7), 292677729: (9, 26.7), 293014457: (9, 26.7), 3888060: (2, 7.4),  # against the blocks around them on two photographs out of an aeroplane (James Emery, 4 May 2013, CC BY 2.0)
           # new houses, counted on dated photographs of their building progress
           1073373824: (12, 38), 1241987476: (10, 32), 1344782687: (8, 26), 1343862658: (11, 36), 1351917867: (7, 24.5), 64963299: (7, 23.5), 1343856407: (8, 26.5), 1343585558: (16, 48.5), 1344782683: (13, 41), 1344782682: (15, 47), 1214014824: (15, 46.5),
           1038902512: 2,  # behind the street along the lake side
@@ -80,6 +80,12 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        1342982960: dict(form='frametower', x=-74.5, y=-111.2, a=1.5708, z=73, h=26.5, floors=8, src=7), 1342982959: dict(form='blueroof', x=-80.1, y=-126.1, a=1.189, z=72, h=7.3, floors=2, src=7),
        533144885: dict(form='police', x=40, y=5, a=0, z=75, h=10.6, floors=2, src=7),  # the police building on its lawn
        184269591: dict(form='hexgarden', x=385.6, y=250, a=0, z=78.6, h=9.6, floors=2, src=7),  # kindergarten no. 205, a round hall with three wings of six-sided rooms, after satellite pictures
+       1342982884: dict(form='garden101', x=-335.7, y=127.4, a=0, z=90, h=7.3, floors=2, src=7), 1213609612: dict(form='garden35', x=465.6, y=-908.4, a=0, z=45, h=8.4, floors=2, src=7),  # kindergartens no. 101 and no. 35, after news photographs of their openings in 2021 and 2016
+       18429982: dict(form='twinA', x=-423.7, y=-691.5, a=-0.0019, z=58.4, h=9.9, floors=2, src=2), 18429981: dict(form='twinB', x=-352.9, y=-36.4, a=1.5634, z=85.8, h=8.9, floors=2, src=2), 18429977: dict(form='twinC', x=-306.1, y=298.7, a=1.5727, z=94, h=8.5, floors=2, src=2),  # fifteen kindergartens of one design, two houses and two low passages (src/rows/kinders.js)
+       18429980: dict(form='twinD', x=-216.0, y=12.2, a=1.567, z=84.5, h=8.5, floors=2, src=2), 18429979: dict(form='twinE', x=-293.2, y=-599.6, a=-0.0115, z=58.4, h=9.8, floors=2, src=2), 3893264: dict(form='twinF', x=-302.1, y=-267.2, a=1.5778, z=73.6, h=10.1, floors=2, src=2),
+       18429974: dict(form='twinG', x=-34.4, y=871.1, a=1.5746, z=100.6, h=8.2, floors=2, src=2), 3301155: dict(form='twinH', x=1.1, y=465.9, a=1.5631, z=90.1, h=9.9, floors=2, src=2), 17174925: dict(form='twinI', x=542, y=-838.9, a=1.5803, z=45.3, h=8.6, floors=2, src=2),
+       3887389: dict(form='twinJ', x=206.1, y=-596.3, a=1.5745, z=52.8, h=8.5, floors=2, src=2), 3889135: dict(form='twinK', x=348.9, y=-510.0, a=1.591, z=55.3, h=8.3, floors=2, src=2), 3888945: dict(form='twinL', x=475.1, y=-224.9, a=1.5965, z=63, h=9.0, floors=2, src=2),
+       3876491: dict(form='twinM', x=705.6, y=571.9, a=1.5689, z=80.6, h=11.2, floors=2, src=2), 18437938: dict(form='twinN', x=617.9, y=817.1, a=1.5766, z=91, h=8.7, floors=2, src=2), 18438305: dict(form='twinO', x=329.8, y=-21.2, a=0.0074, z=69.9, h=7.9, floors=2, src=2),
        208569378: dict(form='blueglass', x=178.8, y=311, a=-.0629, z=80, h=7.9, floors=2),
        174965339: dict(form='archangel', x=168.43, y=263.68, a=.5236, z=79, h=14.9, floors=1), 190556313: dict(form='parish', x=150, y=270, a=0, z=79, h=5.9, floors=1),  # church of the Holy Archangels, after photographs of the parish
        184342105: dict(form='photorow', x=82.5, y=-118, a=-.0157, z=67, h=5.7, floors=1), 184340089: dict(form='redband', x=101.6, y=-120.3, a=-.0157, z=67, h=7, floors=2),
@@ -225,6 +231,14 @@ RING = {1351917865: [(668, -1095.9), (699.8, -1051.1), (685.7, -1041.8), (654.7,
         1066980478: [(-110.1, -1124.2), (-87.1, -1124.2), (-86.6, -1097.3), (-109.6, -1096.9)], 1066980479: [(-110.5, -1142.8), (-99.2, -1142.8), (-98.9, -1124.3), (-110.1, -1124.3)],
         1073291685: [(-111.7, -1219.8), (-50.2, -1220), (-50.1, -1192.2), (-101.7, -1192), (-101.7, -1195.8), (-111.7, -1195.8)],
         1073291662: [(-30.8, -1263), (-31.1, -1268.8), (-25.6, -1268.9), (-25.5, -1249.5), (-32.6, -1249.4), (-32.9, -1253.8), (-36.3, -1253.8), (-36.5, -1262.5)], 1346027561: [(-32.4, -1249.3), (-25.4, -1249.4), (-25.2, -1227.9), (-32.1, -1227.8)]}
+# Kindergartens of one design (src/rows/kinders.js): half the way between the middles of the two houses, middles of the two passages. Their outlines, with the court as a hole, follow from the place in OWN
+COURTS = {18429982: (15.5, -9.3, 8.7), 18429981: (15.5, -10.2, 10.2), 18429977: (15.5, -9.2, 9.6), 18429980: (15.5, -9.6, 9.2), 18429979: (15.5, -9.6, 10.4),
+          3893264: (12.8, -10.4, 11), 18429974: (15.5, -10.2, 10), 3301155: (15.5, -9.2, 9.1), 17174925: (15.5, -10.8, 10.2), 3887389: (15.5, -9.8, 9.4),
+          3889135: (15.5, -9.4, 9.4), 3888945: (15.5, -10.2, 10.2), 3876491: (15.5, -8.6, 8.8), 18437938: (15.5, -9.4, 9.2), 18438305: (15.5, -9.7, 10.4)}
+def court(way):
+    c, p, q = COURTS[way]; m = OWN[way]; L, W, H = 26.3, 6.4, 1.55; i, o = c - W, c + W; cs, sn = math.cos(m['a']), math.sin(m['a'])
+    out = [(-L, -o), (L, -o), (L, -i), (q + H, -i), (q + H, i), (L, i), (L, o), (-L, o), (-L, i), (p - H, i), (p - H, -i), (-L, -i)]; hole = [(p + H, -i), (p + H, i), (q - H, i), (q - H, -i)]
+    return [[(m['x'] + u * cs - v * sn, m['y'] + u * sn + v * cs) for u, v in r] for r in (out, hole)]
 # Height of a building: metres per floor and what the roof adds, by kind (1 apartment block, 2 house, ...)
 def height(kind, floors):
     per, add = {1: (2.8 if floors in (5, 8, 9, 14, 16, 17) else 3.0, 1.5), 2: (2.8, .3), 3: (2.4, .2), 4: (3.4, .8), 5: (3.3, .6), 6: (4.2, 0), 7: (3.6, .6), 8: (4.6, .5), 9: (3.4, .8), 10: (4.0, .6), 11: (4.0, .3), 12: (3.0, .5), 13: (2.8, .2)}.get(kind, (3.1, .5))
