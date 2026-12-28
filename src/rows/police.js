@@ -77,7 +77,7 @@ export function police(ground) {
 }
 
 // ---- the lawn and the street before it: stairs, flags, lamps, a stone with names, the island between the two carriageways, the green fence of the park
-export const YARD = [40, -20];
+export const YARD = [40, -20], POLICE_POLES = [[32.7, -8], [34.3, -8], [35.8, -8]];
 const IRON = '#2a2b2d', GREY = '#a8a196', POST = '#d5d8d8';
 const seeded = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
 export function policeyard(ground) {
@@ -93,10 +93,8 @@ export function policeyard(ground) {
     Z.forEach(([t, h], i) => { const to = i === 6 ? 3.55 : i === 15 ? 7.7 : Z[i + 1][0], was = i ? Z[i - 1][1] : -0.4; k.quad([-w, t, z0 + was], [w, t, z0 + was], [w, t, z0 + h], [-w, t, z0 + h], '#6f6a61', S.concrete); k.quad([-w, t, z0 + h], [w, t, z0 + h], [w, to, z0 + h], [-w, to, z0 + h], '#9a9488', S.concrete); });
     for (const s of [-1, 1]) { const T = [[-0.25, 0.2], [2.45, 1.24], [3.55, 1.24], [6.85, 2.56], [7.7, 2.56]]; for (let i = 0; i + 1 < T.length; i++) { const [a, h] = T[i], [b, q] = T[i + 1], x0 = s > 0 ? w : -w - 0.32, x1 = x0 + 0.32, C = '#aaa398'; k.quad([x0, a, z0 + h], [x1, a, z0 + h], [x1, b, z0 + q], [x0, b, z0 + q], '#b9b3a7', S.concrete); k.quad([x1, a, z0 + h - 1.6], [x1, b, z0 + q - 1.6], [x1, b, z0 + q], [x1, a, z0 + h], C, S.concrete); k.quad([x0, b, z0 + q - 1.6], [x0, a, z0 + h - 1.6], [x0, a, z0 + h], [x0, b, z0 + q], C, S.concrete); if (!i) k.quad([x0, a, z0 - 0.4], [x1, a, z0 - 0.4], [x1, a, z0 + h], [x0, a, z0 + h], C, S.concrete); } } }
 
-  // three flags hanging in still air: blue with a ring of stars, dark blue and white, the red crosses of Georgia
-  home(); [[32.7, -8], [34.3, -8], [35.8, -8]].forEach(([x, y], n) => { const z = G(x, y), t = z + 8.6; k.pole(x - X, y - Y, z - 0.2, t, 0.055, 0.035, 8, POST, S.metal).pole(x - X, y - Y, t, t + 0.09, 0.05, 0.03, 8, '#c9a24a', S.metal);
-    k.at0(o, x - X, y - Y, 0.5 + n * 0.12); const W = 0.62, H = 1.75, F = 6, fold = (i) => 0.09 * Math.sin(i * 2.1 + n), drop = (i) => (i / F) * 0.55, cloth = (i, a, b, col) => two(k, [[0.05 + (i * W) / F, fold(i), t - 0.15 - drop(i) - b * H], [0.05 + ((i + 1) * W) / F, fold(i + 1), t - 0.15 - drop(i + 1) - b * H], [0.05 + ((i + 1) * W) / F, fold(i + 1), t - 0.15 - drop(i + 1) - a * H], [0.05 + (i * W) / F, fold(i), t - 0.15 - drop(i) - a * H]], col, S.plain);
-    for (let i = 0; i < F; i++) for (const [a, b, col] of [[[0, 0.4, '#274a9e'], [0.4, 0.62, i % 2 ? '#d8b64a' : '#274a9e'], [0.62, 1, '#274a9e']], [[0, 0.45, '#1e2c54'], [0.45, 0.62, '#e6e6e2'], [0.62, 1, '#1e2c54']], i === 2 ? [[0, 1, '#c22a34']] : [[0, 0.42, '#ececea'], [0.42, 0.6, '#c22a34'], [0.6, 1, '#ececea']]][n]) cloth(i, a, b, col); home(); });
+  // three poles; their flags are in src/flags
+  home(); for (const [x, y] of POLICE_POLES) { const z = G(x, y), t = z + 8.6; k.pole(x - X, y - Y, z - 0.2, t, 0.055, 0.035, 8, POST, S.metal).pole(x - X, y - Y, t, t + 0.09, 0.05, 0.03, 8, '#c9a24a', S.metal); }
 
   // lamps with a wide white hat, posts with two floodlights
   for (const [x, y] of [[43.4, -7.8], [48.8, -7.9], [31.1, -8.3], [33.5, -10.5], [26.2, -8], [24.1, -1.8], [21.4, -5], [15.6, -7.4], [53.4, 5.8]]) { const z = G(x, y), u = x - X, v = y - Y; k.pole(u, v, z - 0.2, z + 1.1, 0.06, 0.06, 8, POST, S.metal).pole(u, v, z + 1.1, z + 2.95, 0.04, 0.04, 8, POST, S.metal).pole(u, v, z + 2.95, z + 3.2, 0.07, 0.13, 8, '#e9ecea', S.gloss).pole(u, v, z + 3.2, z + 3.26, 0.32, 0.3, 14, POST, S.metal).pole(u, v, z + 3.26, z + 3.36, 0.3, 0.04, 14, '#e4e6e5', S.metal); }

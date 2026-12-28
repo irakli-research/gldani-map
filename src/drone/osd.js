@@ -3,13 +3,17 @@
 import * as THREE from 'three';
 
 /** One letter in pixels, letters in a row and rows of the sheet, most cells across and down */
-export const GLYPH = [20, 36], SHEET = [16, 10], MOST = [96, 72];
+export const GLYPH = [20, 36], SHEET = [16, 12], MOST = [96, 72];
 /** Signs that no font has in this look, drawn by hand: [x, y] in shares of the cell */
 const SIGNS = {
   '●': (g) => { g.beginPath(); g.arc(0.5, 0.54, 0.34, 0, 7, false); }, '┼': (g) => { g.beginPath(); g.rect(0.44, 0.22, 0.12, 0.56); g.rect(0.08, 0.46, 0.84, 0.08); }, '─': (g) => { g.beginPath(); g.rect(0.05, 0.46, 0.9, 0.08); }, '⌂': (g) => { g.beginPath(); for (const [x, y] of [[0.5, 0.2], [0.94, 0.5], [0.8, 0.5], [0.8, 0.8], [0.2, 0.8], [0.2, 0.5], [0.06, 0.5]]) g.lineTo(x, y); g.closePath(); },
   ...Object.fromEntries([0, 1, 2, 3].map((n) => ['▁▃▅▇'[n], (g) => { g.beginPath(); g.rect(0.2, 0.62 - n * 0.14, 0.6, 0.2 + n * 0.14); }])),
+  // the battery: three cells side by side, each more or less full
+  ...Object.fromEntries([0, 1, 2].flatMap((p) => Array.from({ length: 6 }, (_, n) => [String.fromCharCode(0xe200 + p * 8 + n), (g) => { const T = 0.26, B = 0.78, l = 0.1, a = p ? -0.1 : 0.12, b = p === 2 ? 0.72 : 1.1, w = (x, y, u, v) => g.rect(x, y, u, v); g.beginPath(); w(a, T, b - a, 0.07); w(a, B - 0.07, b - a, 0.07); if (!p) w(a, T, l, B - T); if (p === 2) { w(b - l, T, l, B - T); w(b, 0.42, 0.14, 0.2); } if (n) { const x0 = p ? 0 : a + 0.2, x1 = p === 2 ? b - 0.2 : 1; w(x0, T + 0.13, ((x1 - x0) * n) / 5, B - T - 0.26); } }]))),
   ...Object.fromEntries(Array.from({ length: 16 }, (_, n) => [String.fromCharCode(0xe100 + n), (g) => { const a = (n / 16) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), at = (x, y) => g.lineTo(0.5 + (x * c - y * s), 0.5 + (x * s + y * c) * 0.667); g.beginPath(); at(0, -0.46); at(0.34, 0.1); at(0.12, 0.05); at(0.12, 0.44); at(-0.12, 0.44); at(-0.12, 0.05); at(-0.34, 0.1); g.closePath(); }])),
 };
+/** The battery, three letters wide. v: 0 to 1 */
+export const battery = (v) => [0, 1, 2].map((p) => String.fromCharCode(0xe200 + p * 8 + Math.min(Math.max(Math.ceil(v * 15 - 1e-6) - p * 5, 0), 5))).join('');
 /** The arrow that points a (radians, 0 is up, growing to the right) */
 export const arrow = (a) => String.fromCharCode(0xe100 + (((Math.round((a / (2 * Math.PI)) * 16) % 16) + 16) % 16));
 
