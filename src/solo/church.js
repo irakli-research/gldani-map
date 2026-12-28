@@ -1,27 +1,27 @@
 // St George's church of Lomisi beside Khizanishvili street: the hall of the church, the bell tower of brick, a chapel of stone and the wall round the yard.
-// Tower, chapel, wall and gate follow street photographs of June 2024. Of the church itself they show only the gable behind cypresses: its walls and windows are assumed.
+// Tower, chapel, wall and gate follow street photographs of June 2024. Of the church itself they show only the gable behind cypresses; a photograph from a roof near by (2025) shows its plain east wall and the tiles. The windows of the long sides are assumed.
 // Axes: from the middle of the west front of the church, x to the right as seen from the street, y along the nave, height above the yard.
 import { S, Solo } from './tools.js';
 import { foot, BANKS } from '../banks/place.js';
 
 export const CHURCH = { x: -100.45, y: -315.55, a: -1.0555, z: 63.5, W: 4.55, L: 19.1 };
 const c = Math.cos(CHURCH.a), s = Math.sin(CHURCH.a), into = (x, y) => [(x - CHURCH.x) * c + (y - CHURCH.y) * s, (y - CHURCH.y) * c - (x - CHURCH.x) * s];
-const STONE = '#a8a59a', PALE = '#c4bba0', BRICK = '#98705f', DARKBRICK = '#84604f', TILE = '#a47866', OLD = '#7c7064', LEAD = '#97a39c', IRON = '#222326', LINE = '#a9836f', WALLSTONE = '#a09d92';
+const STONE = '#a8a59a', PALE = '#c2b8a8', BRICK = '#98705f', DARKBRICK = '#84604f', TILE = '#a47866', OLD = '#8a5f4e', LEAD = '#97a39c', IRON = '#222326', LINE = '#a9836f', WALLSTONE = '#a09d92';
 const CHAPEL = { x: 0, y0: 0, y1: 5, w: 2.2, ze: 5.2, zr: 7 }, SPOT = [1, -6.26] /* middle of the chapel's gable: its ridge runs across the nave */, TOWER = { x: 9.55, y: -6.4, r: 2.5, top: 11, floor: 11.35, head: 15.5, tip: 19.4, oct: 2.02 };
 
 function hall(k, { x, y0, y1, w, ze, zr }, col) {
   const at = [[x - w, y0], [x + w, y0], [x + w, y1], [x - w, y1]]; at.forEach((p, i) => { const L = k.wall(p, at[(i + 1) % 4]); i % 2 ? k.sheet(0, -0.8, L, ze, 0, col, S.sand) : k.poly([[0, -0.8], [L, -0.8], [L, ze], [L / 2, zr], [0, ze]], 0, col, S.sand); }); k.at();
 }
 export function church() {
-  const k = new Solo(), { W, L } = CHURCH, H = { x: 0, y0: 0, y1: L, w: W, ze: 8.4, zr: 12.2 }; hall(k, H, PALE); k.gable(0, 0, L, W, H.ze, H.zr, 0.35, [OLD, TILE]);
+  const k = new Solo(), { W, L } = CHURCH, H = { x: 0, y0: 0, y1: L, w: W, ze: 8.4, zr: 12.2 }; hall(k, H, PALE); k.gable(0, 0, L, W, H.ze, H.zr, 0.35, [OLD, OLD]);
   // west front: portal and window; three narrow windows on either side
   k.wall([-W, 0], [W, 0]); k.plate([[W - 1.1, -0.6], [W + 1.1, -0.6], ...k.arc(W - 0.9, W + 0.9, 2.2, 8, 0.2).reverse()], 0, 0.1, STONE, S.sand); k.poly([[W - 0.8, -0.6], [W + 0.8, -0.6], ...k.arc(W - 0.8, W + 0.8, 2.2).reverse()], -0.11, '#4a3323', S.wood); k.slit(W, 5.6, 0.55, 1.7, STONE, S.sand); k.cross(W, -0.1, H.zr + 0.05, 1.5);
   for (const [a, b] of [[[W, 0], [W, L]], [[-W, L], [-W, 0]]]) { k.wall(a, b); for (const x of [3.6, 9.5, 15.4]) k.slit(x, 3.4, 0.5, 2, STONE, S.sand); k.box(0, -0.12, H.ze - 0.42, L, 0, H.ze - 0.1, STONE, S.sand); }
-  // the round apse with a lower roof
-  k.at(); const n = 10, R = 3, A = Array.from({ length: n + 1 }, (_, i) => { const t = (Math.PI * i) / n; return [Math.cos(t) * R, L + Math.sin(t) * R]; }); let u = 0; for (let i = 0; i < n; i++) { const [p, q] = [A[i], A[i + 1]], d = Math.hypot(q[0] - p[0], q[1] - p[1]), o = (e) => [e[0] * 1.08, L + (e[1] - L) * 1.08]; k.quad([...p, -0.8], [...q, -0.8], [...q, 6.2], [...p, 6.2], PALE, S.sand, [[u, 0], [u + d, 0], [u + d, 7], [u, 7]]); k.quad([...o(p), 6.15], [...o(q), 6.15], [0, L, 8.3], [0, L, 8.3], TILE, S.tile, [[u, 0], [u + d, 0], [u + d / 2, 3.6], [u + d / 2, 3.6]]); u += d; }
+  // east wall: plain, one narrow window, a small cross on the gable
+  k.wall([W, L], [-W, L]); k.slit(W, 4.2, 0.4, 1.8, STONE, S.sand); k.at(); k.cross(0, L + 0.1, H.zr + 0.05, 0.9);
   return { k };
 }
-export const churchTop = (x, y) => (Math.abs(x) < 0.4 && Math.abs(y) < 0.4 ? 13.8 /* the cross */ : Math.abs(x) < CHURCH.W + 0.4 && y > -0.4 && y < CHURCH.L + 0.4 ? 12.2 - Math.abs(x) * 0.83 : Math.hypot(x, y - CHURCH.L) < 3.2 && y > 0 ? 7.5 : 0.3);
+export const churchTop = (x, y) => (Math.abs(x) < 0.4 && Math.abs(y) < 0.4 ? 13.8 /* the cross */ : Math.abs(x) < CHURCH.W + 0.4 && y > -0.4 && y < CHURCH.L + 0.4 ? 12.2 - Math.abs(x) * 0.83 : 0.3);
 
 /** Corners of the wall round the yard: along the inner edge of the pavement, round the corner of the side street. Board metres */
 export const WALL = (() => { const b = BANKS.find((q) => q.at === 'inner'), at = (y) => [foot(b, y) - 1.2, y]; return { long: [-320.2, -303, -287, -271, -256.5].map(at), turn: [[-106.1, -254.6], [-104, -253.9], [-90.5, -253.7]], gate: [at(-323.2), at(-320.7)], end: [at(-329), at(-323.7)] }; })();

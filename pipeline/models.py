@@ -111,6 +111,8 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        1343882037: dict(form='hall', x=198.8, y=1057.9, a=0.0, z=100.28, h=19.3, floors=3, src=7),  # the Public Service Hall: axes and heights after two photographs and its shadow in a satellite picture (src/hall)
        352513657: dict(form='market', x=63.6, y=99.8, a=-.4999, z=72.75, h=10.9, floors=1, src=7),  # shopping centre with Carrefour (src/vekua): outline of the map data, heights and roof after four photographs and a satellite picture
        471661781: dict(form='college', x=152.4, y=178.7, a=1.0829, z=77.9, h=14.5, floors=2, src=7), 184272570: dict(form='pool', x=226.1, y=140.9, a=-1.6298, z=74.6, h=11.2, floors=2, src=7),  # the college behind it, the swimming pool across the street
+       # behind the bridge building (src/rows/bridgeyard.js): the restaurant round its court, the shed beside it, the market hall
+       1343882023: dict(form='courtyard', x=-40, y=-340, a=0, z=60.2, h=6.5, floors=2, src=7), 1342982798: dict(form='greenshed', x=-45, y=-338, a=0, z=60.9, h=4.2, floors=1, src=7), 187776663: dict(form='markethall', x=-74, y=-346, a=0, z=62, h=3.4, floors=1, src=7),
        190556245: dict(LOMISI, form='church', h=13.9, floors=1, src=7), 1343882024: dict(LOMISI, form='belfry', h=20.4, floors=1, src=7),
        459007199: dict(form='gldanimall', x=-91.5, y=-1326.1, a=3.1176, z=30.5, h=26.1, floors=4, src=7),  # Gldani Mall: outline of the map data, heights after street photographs (src/solo/gldanimall.js)
        190556309: dict(form='eurasia', x=-65.6, y=-1252.9, a=3.14159, z=33.4, h=17.7, floors=4, src=7),  # Eurasia: outline of the map data, heights after three street photographs whose cameras were worked out (src/solo/eurasia.js)

@@ -11,6 +11,7 @@ import { Stops } from '../stops/stops.js';
 import { lights } from '../traffic/net.js';
 import { CARS, mine } from '../lane/place.js';
 import { PARKED } from '../rows/policeplace.js';
+import { RIGS } from '../rows/bridgeyardplace.js'; import { LORRY, drawBox, drawCab } from '../cars/lorry.js';
 import { OWNPLAY } from '../rows/gardensplace.js';
 import { OWNPLAY as SQUAREPLAY } from '../rows/squareplace.js';
 import { ours } from '../under/place.js';
@@ -43,7 +44,10 @@ export class Props {
     for (const [kind, x, y, a, c] of [...CARS, ...PARKED]) by[kind].push([x, y, g(x, y), a, ...rgb(c), hash(x)]);
     // they stand on their wheels where the street climbs
     for (const L of Object.values(by)) for (const r of L) { const c = Math.cos(r[3]) * 1.35, s = Math.sin(r[3]) * 1.35, f = g(r[0] + c, r[1] + s), b = g(r[0] - c, r[1] - s); if (Math.abs(f - b) < 0.9) { r[8] = (f - b) / 2.7; r[2] = (f + b) / 2; } }
-    const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Parked(this.e, new Model(this.e, BODY[k], drawCar), by[k])); this.sets.push(new Parked(this.e, new Model(this.e, BUS.van, drawVan, { cover: 9, see: 0.5 }), by.van, { cap: 16 })); if (!tier.lean) this.sets.push(new Specks(this.e, by)); this.parked = this.sets.slice(from);
+    const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Parked(this.e, new Model(this.e, BODY[k], drawCar), by[k])); this.sets.push(new Parked(this.e, new Model(this.e, BUS.van, drawVan, { cover: 9, see: 0.5 }), by.van, { cap: 16 }));
+    // lorries with their trailers: far away a cab is a box over its front axle, so its place moves forward
+    const rig = [], tilt = []; for (const [x, y, a, cab, cover] of RIGS) { const c = Math.cos(a), s = Math.sin(a); rig.push([x, y, g(x, y) + 0.02, a, ...rgb(cab), hash(x + y)]); if (cover) tilt.push([x - c * 6.65, y - s * 6.65, g(x - c * 6.65, y - s * 6.65) + 0.02, a, ...rgb(cover), hash(y)]); } for (const [n, draw, rows] of [['rig', drawCab, rig], ['tilt', drawBox, tilt]]) this.sets.push(new Parked(this.e, new Model(this.e, LORRY[n], draw, { cover: 9, see: 0.25 }), rows, { cap: 8 }));
+    if (!tier.lean) this.sets.push(new Specks(this.e, { ...by, tilt, rig: rig.map(([x, y, z, a, ...q]) => [x + Math.cos(a) * 1.95, y + Math.sin(a) * 1.95, z, a, ...q]) })); this.parked = this.sets.slice(from);
   }
   /** Plot walls and fences: block, concrete, sheet and railings in one mesh */
   walls(st, g) {

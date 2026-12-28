@@ -3,6 +3,7 @@
 import { angelyard } from './angelyard.js';
 import { theatre, theatreTop } from './theatre.js';
 import { blueglass, blueTop } from './blueglass.js';
+import { longwall, whiteyard } from './whitehouse.js';
 import { KIOSK, WALL, blockwall, blueRoofTop, blueroof, endwall, frameTowerTop, frametower, guitarkiosk } from './bend.js';
 import { archangel, archangelTop, parish, parishTop } from './archangel.js';
 import { SPOT, metroisles } from './metroisles.js';
@@ -58,6 +59,8 @@ import { drumTop as pavilionTop, drumroof, parkwest } from './gparkwest.js';
 import { PLAY, TOP101, garden101, yard101 } from './garden101.js';
 import { SPOT35, garden35, top35, yard35 } from './garden35.js';
 import { SCHOOLS, school, schoolTop } from './schoolhouses.js';
+import { courtTop, courtyard, greenshed, markethall, containers, marketTop, greenShedTop } from './bridgeyard.js';
+import { LORRIES } from './bridgeyardplace.js';
 import { HIPPED, hiphouse, hipTop } from './hiphouses.js';
 import { hexTop, hexgarden } from './hexgarden.js';
 import { KINDERS, kinder, kinderTop } from './kinders.js';
@@ -80,7 +83,7 @@ export const ROWS = {
   bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
   ovenrow: of(HILLS, ovenrow, ovenTop), stallrow: of(HILLS, stallrow, stallTop), curtainhouse: of(HILLS, curtainhouse, curtainTop),
-  redpiers: of(SOUTH, redpiers, redPiersTop), fashionbay: of(SOUTH, fashionbay, fashionTop), stonerow: of(SOUTH, stonerow, stoneRowTop), bankrow: of(SOUTH, bankrow, bankRowTop), glasshead: of(SOUTH, glasshead, glassHeadTop), lantern: of(SOUTH, lantern, lanternTop), whitebow: of(SOUTH, whitebow, whiteBowTop),
+  courtyard: of(SOUTH, courtyard, courtTop), markethall: of(SOUTH, markethall, marketTop), greenshed: of(SOUTH, greenshed, greenShedTop), redpiers: of(SOUTH, redpiers, redPiersTop), fashionbay: of(SOUTH, fashionbay, fashionTop), stonerow: of(SOUTH, stonerow, stoneRowTop), bankrow: of(SOUTH, bankrow, bankRowTop), glasshead: of(SOUTH, glasshead, glassHeadTop), lantern: of(SOUTH, lantern, lanternTop), whitebow: of(SOUTH, whitebow, whiteBowTop),
   bowtower: of(SOUTH, bowtower, bowTowerTop), bowtower2: of(SOUTH, bowtower2, bowTower2Top), fuelcorner: of(SOUTH, fuelcorner, fuelCornerTop), fuelshop: of(SOUTH, fuelshop, fuelShopTop), redframes: of(SOUTH, redframes, redFramesTop),
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),
@@ -120,7 +123,7 @@ export const HUNG = {
   190556286: [[-35, -145, 66, 0, of(FUN, funwest), 56], [-5, -168, 66, 0, of(FUN, funmid), 44], [26, -135, 66, 0, of(FUN, funeast), 80]],
   // Kurdadze street
   1342982935: [[-240.4, -143.6, 80, Math.PI, of(TEMKA, temkabread), 16]], 1342982933: [[-210.6, -145.2, 80, Math.PI, of(TEMKA, filmfence), 48]], 1342982930: [[-298.6, -143.2, 80, Math.PI, of(TEMKA, playyard), 56]],
-  293014948: [[-378.4, -138.9, 80, Math.PI, of(TEMKA, slategarage), 14]], 293014466: [[-134.2, -147.2, 74, Math.PI, of(TEMKA, boardhut), 12], [-115.2, -184.4, 74.7, 1.582, of(SKY, endwall), 28]],
+  293014948: [[-378.4, -138.9, 80, Math.PI, of(TEMKA, slategarage), 14]], 293014466: [[-134.2, -147.2, 74, Math.PI, of(TEMKA, boardhut), 12], [-115.2, -184.4, 74.7, 1.582, of(SKY, endwall), 28], [-169.1, -185.1, 74.7, 0.013, of(SKY, longwall), 58], [-168.6, -205.2, 73, 0, of(SKY, whiteyard), 32]],
   // Moreti street
   1213785770: [[-405, 0, 80, 0, of(TEMKA, moretiwest), 48]], 1342982814: [[-395, 0, 80, 0, of(TEMKA, moretieast), 70]], 1342982816: [[-410, -105, 80, 0, of(TEMKA, moretisouth), 42], [-446, -116, 80, 0, of(CREST, towershops), 30]], 1342982810: [[-408, -136, 80, 0, of(TEMKA, redkiosk), 8]],
   // Khergiani street and the lane between the two
@@ -133,4 +136,4 @@ export const HUNG = {
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
 /** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building, the play grounds of the long park in the fifth microdistrict, the yards of two kindergartens, the new squares between the blocks */
-export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...PLACES.map(([x, y, make, far]) => [x, y, TEMKA, make, far]), [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
+export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...LORRIES, SOUTH, containers, 48], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...PLACES.map(([x, y, make, far]) => [x, y, TEMKA, make, far]), [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
