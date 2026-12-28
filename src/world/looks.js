@@ -116,6 +116,19 @@ export const LOOKS = {
   1213878416: { s: 'castle', c: '#cbbd9f', a: '#b5765a', end: 'x0 w0 x0', bal: ['#b9ad97', 0.35] },
   184910617: { s: 'castle', c: '#cbbc9e', bal: ['#b9ab90', 0.35], end: 'x0 s0 b0' },
   18438305: { s: 'plaster', c: '#d8ca9f', long: 'x0 s0 x0 s0', end: 'x0 s0 x0', roof: 'flat', shops: false },
+  // Jabidze street by the way into the fifth microdistrict: new blocks of ten to thirteen storeys, a cream house of five, a glass shop. How they are painted
+  // was noted by eye from street pictures that may only be looked at; the walls behind and the bays are typical, not counted
+  1343585606: { s: 'modern', c: '#e2dfd8', a: '#a57f64', '-y': '=w1 w0 b0 w0 b0 w0 w0 b0 w0 w1 w1 b0 x0 x0', '+y': '=x0 w0 b0 w1 b0 w0 w0 b0 w1 b0 w0 x0', '+x': '=b0 w1 w1 b0', '-x': '=b0 w0 x0 b0', bal: ['#56544f', -1], fr: 'dark', shops: false, top: 'plain' },
+  1343585608: { s: 'modern', c: '#e2dfd8', a: '#a0795f', '+x': '=b0 w1 w1 b0', '-y': '=w0 x0 b0 w0 w1', '+y': '=w1 b0 w0 b0 w0', '-x': '=b1 w1 b1', bal: ['#56544f', -1], fr: 'dark', shops: false, top: 'plain', rows: [[0, 0, 1], [7, -2, '=w1 w1 w1 b0', '+x'], [-1, -1, 1]] },
+  106: { s: 'modern', c: '#e2dfd8', a: '#a0795f', '-y': '=w0 x0 w0', '-x': '=b1 w0 b0', '+y': '=w0 b0 w0', '+x': 'x0', bal: ['#56544f', -1], fr: 'dark', shops: false, top: 'plain', rows: [[0, 0, 1], [-1, -1, 1]] },
+  1344782685: { s: 'modern', c: '#e4e2dc', a: '#8b847a', '-x': '=b1 T0 b1 T0 b1 T0', '+y': '=T0 b1 T0 b1', '-y': '=b1 T0 x0 b1', '+x': '=b1 T0 x1 T0 b1', bal: ['#4c4b49', -1], fr: 'white', shops: false, top: 'plain', rows: [[0, 0, 'W1'], [1, 1, 'W1'], [0, 0, 'h1', '-x']] },
+  104: { s: 'plaster', c: '#8f887e', long: 'T0 x0 T0 W0', end: 'T0 x0 W0', roof: 'flat', shops: false }, 105: { s: 'plaster', c: '#8f887e', long: 'T0 W0 x0', end: 'W0 T0', roof: 'flat', shops: false }, 1344782686: { s: 'plaster', c: '#958e84', long: 'x0 T0 W0', end: 'W0 T0', roof: 'flat', shops: false },
+  1343585605: { s: 'plaster', c: '#c9b796', a: '#6f635b', bay: 2.4, '#0': '=x0 x0 s0', '#1': 'x0', '#2': 'x0', '#3': 'x0', '#4': 's0', '#5': '=W0 x1 W0', '#6': 'x0', '#7': '=W0 x1 W0 x1 W0 s0', fr: 'dark', roof: 'flat', shops: false },
+  1343585607: { s: 'clad', c: '#dcdcd7', long: 'c0', end: 'c0', roof: 'flat', fr: 'dark' },
+  18438306: { s: 'plaster', c: '#b9b0a1', a: '#d3cec3', long: 'w0', end: 'x0 w0 x0', roof: 'flat', shops: false }, // no. 21ა, a kindergarten once, now flats: two storeys
+  // Ketskhoveli street, the corner with the covered market: two storeys of stone, the white pharmacy behind, glass over a yellow shop across the lane
+  184912530: { s: 'stone', c: '#c6b49a', long: 'T0 T0 x0', end: 'T0 x0', roof: 'flat', rows: [[0, 0, 'h0']] }, 1343585632: { s: 'clad', c: '#e8e6e1', long: 'r0', end: 'r0', roof: 'flat', rows: [[0, 0, 'x0 W0']] },
+  1343585594: { s: 'clad', c: '#aaa69e', long: 'c0', end: '=x0 c0 c0', roof: 'flat', fr: 'dark', rows: [[0, 0, 'h0']] },
   1343585586: { s: 'plaster', c: '#beae92', long: 'x0', end: 'x0', roof: 'flat', shops: false },
   1343585585: { s: 'garage', c: '#97605a', long: 'x0', end: 'x0' },
   1343585565: { s: 'garage', c: '#b5aa96', end: 'x0' },

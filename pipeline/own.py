@@ -17,7 +17,7 @@ B = json.loads((OUT / 'blocks.json').read_text())
 for q in ADDED:  # at the end of the list, so that every other building keeps its number
     if q['id'] in G['b_osm']: continue
     g, r = ground(q['ring']), np.array(q['ring'])
-    for k, v in dict(b_rings=1, b_base=round(g.min() * 10), b_top=round((g.min() + q['h']) * 10), b_floors=q['floors'], b_kind=q['kind'], b_md=0, b_src=7, b_roof=0, b_osm=q['id'], b_num=S['num'].index(''), b_st=S['st'].index('|'), b_rel=0, b_rn=len(r), b_xy=np.rint(r * 10).astype(int).ravel()).items(): G[k] = np.concatenate([G[k], np.atleast_1d(v).astype(G[k].dtype)])
+    for k, v in dict(b_rings=1, b_base=round(g.min() * 10), b_top=round((g.min() + q['h']) * 10), b_floors=q['floors'], b_kind=q['kind'], b_md=q.get('md', 0), b_src=7, b_roof=0, b_osm=q['id'], b_num=S['num'].index(''), b_st=S['st'].index('|'), b_rel=0, b_rn=len(r), b_xy=np.rint(r * 10).astype(int).ravel()).items(): G[k] = np.concatenate([G[k], np.atleast_1d(v).astype(G[k].dtype)])
     B['z'] += '.'
 for way, m in OWN.items():
     if m['form'] in SHAPE: continue
