@@ -1,0 +1,6 @@
+// Ground round the middle-sized houses of midhouses.js: trees that give way to an outline corrected after the satellite pictures, and three lots where the map still knew a building:
+// a car park, a lawn between trees, a shop torn down between February and October 2025. Which cars stand there is made up; their places follow the pictures.
+export const BARE = [[-92, -750, -70.5, -700], [39.5, -1448.5, 49.5, -1436], [-88.5, -568.5, -82, -559], [-72, -515.5, -67, -508], [-240, -1489, -215, -1450], [232, 732, 251, 752], [-634, -1103, -621, -1082]];
+export const CLEAR = [[-90, -583, -84, -579], [-240, -1489, -215, -1450], [232, 732, 251, 752]];
+export const SURFACES = [['earth', [[-240, -1488], [-216, -1488], [-216.4, -1470], [-216, -1450], [-239, -1450], [-241, -1468]]], ['asphalt', [[232.6, 732.6], [250.2, 732.6], [250, 751.4], [232.4, 751.4]]], ['lawn', [[-639, -1107], [-621, -1107], [-621, -1100], [-632, -1086], [-639, -1086]]]];
+export const CARS = [[-234.4, -1453, 0.04], [-234.6, -1456.7, 3.12], [-235, -1460.3, 0], [-235.4, -1464, 0.06], [-236.2, -1467.8, 0.1], [-219, -1454.4, 0.1], [-219.2, -1467, 3.1], [-220.4, -1475, 2.9], [235.8, 743.4, 0.02], [235.4, 748.3, 3.12], [247.6, 743, 1.55], [245.2, 737.8, 2.6]];
