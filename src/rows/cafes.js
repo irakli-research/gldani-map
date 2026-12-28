@@ -8,7 +8,7 @@ import { led } from './signs.js';
 import { CAFES } from './sheet.js';
 
 const start = opener(CAFES, 30), ROOF = '#8d8a84', PVC = '#e4e3de', DARK = '#2b2d30', CREAM = '#c9c4b4', STEEL = '#8f9496';
-const floorAt = (k, a, b, y = 0) => Math.max(k.ground(a, y - 0.3), k.ground(b, y - 0.3)) + 0.06, shopAt = (k, a, b, z1, y, o = {}) => k.shop(a, floorAt(k, a, b, y), b, z1, y, o), pier = (k, a, b, z1, y, col, m = S.plaster) => k.box(a, y - 0.1, 27, b, y + 0.25, z1, col, m, 'd');
+const floorAt = (k, a, b, y = 0) => Math.max(k.here(a, y - 0.3), k.here(b, y - 0.3)) + 0.06, shopAt = (k, a, b, z1, y, o = {}) => k.shop(a, floorAt(k, a, b, y), b, z1, y, o), pier = (k, a, b, z1, y, col, m = S.plaster) => k.box(a, y - 0.1, 27, b, y + 0.25, z1, col, m, 'd');
 const post = (k, x, y, z0, z1, r, col) => k.tube([[x, y, z0], [x, y, z1]], r, 7, col, S.metal);
 
 /** Corner shop: a dark red board round the corner, a grey hood with a round window over it, a lilac wing with a tin roof along the market street */

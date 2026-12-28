@@ -9,6 +9,8 @@ const dark = (c, k = 0.55) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.s
 export class Row extends Solo {
   /** page: the sheet its boards are on */
   constructor(ground, page) { super(ground); this.page = page; }
+  /** Height of the ground at u, v of the axes in use; `ground` always asks in the axes of the model */
+  here(u, v = 0) { const [x, y, , a] = this.o, c = Math.cos(a), t = Math.sin(a); return this.ground(x + u * c - v * t, y + u * t + v * c); }
   /**
    * A board on the plane y, d thick. o.g: its colour; o.t: lines [text, x, y, w, h, colour, options] in shares of the board from its upper left corner;
    * o.draw(pen): what is drawn before the lines; o.px: pixels to a metre; o.edge: colour of its sides; o.paint: lit by the street alone, not by itself
@@ -38,5 +40,5 @@ export class Row extends Solo {
   /** Small floodlights on arms over a board */
   spots(x0, x1, z, n, y = 0, reach = 0.55) { for (let i = 0; i < n; i++) { const x = x0 + ((i + 0.5) * (x1 - x0)) / n; this.tube([[x, y, z], [x, y - reach, z + 0.22]], 0.014, 4, '#2a2c2e', S.metal); this.box(x - 0.09, y - reach - 0.08, z + 0.16, x + 0.09, y - reach + 0.06, z + 0.24, '#26282a', S.metal); } return this; }
   /** Steps down to the pavement in front of a door */
-  steps(x0, x1, z, y, n = 2, col = '#a5a199') { const low = Math.min(this.ground(x0, y - 0.4 * n), this.ground(x1, y - 0.4 * n)) - 0.4; for (let i = 0; i < n; i++) this.box(x0, y - 0.35 * (i + 1), low, x1, y - 0.35 * i, z - i * 0.15, col, S.plaster, 'ld'); return this; }
+  steps(x0, x1, z, y, n = 2, col = '#a5a199') { const low = Math.min(this.here(x0, y - 0.4 * n), this.here(x1, y - 0.4 * n)) - 0.4; for (let i = 0; i < n; i++) this.box(x0, y - 0.35 * (i + 1), low, x1, y - 0.35 * i, z - i * 0.15, col, S.plaster, 'ld'); return this; }
 }

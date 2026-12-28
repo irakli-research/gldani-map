@@ -48,7 +48,7 @@ export const kerchiTop = (form) => heights(KERCHI[form]);
 /** Makes one of them; gates of sheet metal at the sheds, vents on the long roofs */
 export const kerchi = (form) => (ground) => {
   const q = KERCHI[form], k = opener(TEMKA, q.zero)(ground); assemble(k, q); const T = topOf(q.parts[0]);
-  if (form === 'yardsheds') for (const [p, e, u] of [[0, 0, 12], [2, 1, 9], [4, 5, 8], [1, 0, 13]]) { const R = q.parts[p].ring, A = R[e], B = R[(e + 1) % R.length], L = k.wall(A, B), x = Math.min(u, L - 4), g = Math.max(k.ground(x, -0.4), k.ground(x + 3.4, -0.4)) + 0.03; k.shutter(x, g, x + 3.4, g + 3.3, -0.05, ['#5f7480', '#7c8286', '#6d6a63', '#77604f'][p % 4]); k.box(x - 0.12, -0.09, g, x, 0, g + 3.42, '#55595b', S.metal, 'd'); k.box(x + 3.4, -0.09, g, x + 3.52, 0, g + 3.42, '#55595b', S.metal, 'd'); k.box(x, -0.09, g + 3.3, x + 3.4, 0, g + 3.42, '#55595b', S.metal); k.at(); }
+  if (form === 'yardsheds') for (const [p, e, u] of [[0, 0, 12], [2, 1, 9], [4, 5, 8], [1, 0, 13]]) { const R = q.parts[p].ring, A = R[e], B = R[(e + 1) % R.length], L = k.wall(A, B), x = Math.min(u, L - 4), g = Math.max(k.here(x, -0.4), k.here(x + 3.4, -0.4)) + 0.03; k.shutter(x, g, x + 3.4, g + 3.3, -0.05, ['#5f7480', '#7c8286', '#6d6a63', '#77604f'][p % 4]); k.box(x - 0.12, -0.09, g, x, 0, g + 3.42, '#55595b', S.metal, 'd'); k.box(x + 3.4, -0.09, g, x + 3.52, 0, g + 3.42, '#55595b', S.metal, 'd'); k.box(x, -0.09, g + 3.3, x + 3.4, 0, g + 3.42, '#55595b', S.metal); k.at(); }
   else if (form === 'liftedhall') { const H = topOf(q.parts[1]); for (const x of [36, 38.4]) k.pole(x, 21, H - 0.4, H + 1, 0.4, 0.4, 9, '#b8bbbb', S.metal); k.box(33, 20.6, T - 0.3, 34, 21.4, H + 0.5, '#a5a29a', S.concrete, 'd'); }
   return { k };
 };

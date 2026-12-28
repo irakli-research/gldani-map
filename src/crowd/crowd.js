@@ -11,6 +11,7 @@ import { ROUTES, strip } from '../walkway/place.js';
 import { descend } from '../under/place.js';
 import { on } from '../sport/place.js';
 import { DOORS, ROUTE, STALLS, steps as flights } from '../rows/crestplace.js';
+import { INSIDE } from '../rows/hallplan.js';
 import { SELLERS } from '../rows/openmarketplace.js';
 import { isle } from '../rows/southplace.js';
 import { Town } from './town.js';
@@ -28,7 +29,7 @@ export const season = (feels, was) => (feels < 13 ? 'cold' : feels > 16 ? 'warm'
 export function places(w, b) {
   const { x0, y0 } = w.d.meta, out = (a) => a - Math.PI / 2, front = (x, y, a, r) => ({ x: x + Math.sin(a) * r, y: y - Math.cos(a) * r, a: out(a) });
   return {
-    stalls: [...STALLS, ...SELLERS], doors: w.model.inst.porch.filter((p) => !p.back).map((p) => { const d = SIZE[p.form].door + 0.7; return { ...front(p.x, p.y, p.a, d), out: Math.max(3.4, reachOf(p) - d + 1) }; }), shops: (w.shops.list || []).map((s) => ({ ...front(s.x + Math.cos(s.a) * s.m.dx, s.y + Math.sin(s.a) * s.m.dx, s.a, 0.6), out: 2.3 })).concat(DOORS.map(([x, y]) => ({ x, y, a: 0, out: 1.6 }))), benches: (w.props.benches || []).map((p) => ({ x: p[0], y: p[1], a: p[3] })),
+    stalls: [...INSIDE, ...STALLS, ...SELLERS], doors: w.model.inst.porch.filter((p) => !p.back).map((p) => { const d = SIZE[p.form].door + 0.7; return { ...front(p.x, p.y, p.a, d), out: Math.max(3.4, reachOf(p) - d + 1) }; }), shops: (w.shops.list || []).map((s) => ({ ...front(s.x + Math.cos(s.a) * s.m.dx, s.y + Math.sin(s.a) * s.m.dx, s.a, 0.6), out: 2.3 })).concat(DOORS.map(([x, y]) => ({ x, y, a: 0, out: 1.6 }))), benches: (w.props.benches || []).map((p) => ({ x: p[0], y: p[1], a: p[3] })),
     stops: w.props.halts.list.map((s) => ({ x: s.x, y: s.y, a: s.yaw, bench: s.kind.sh, busy: 1 + Math.min(s.kind.sh ? 2.4 : 1, 3) })), play: Array.from(b.p_r, (r, i) => ({ x: b.p_xy[i * 2] / 16 + x0, y: b.p_xy[i * 2 + 1] / 16 + y0, a: 0, r: Math.min((r / 8) * 0.75, 6.5), n: 5 })).filter((_, i) => !b.p_k[i]),
   };
 }

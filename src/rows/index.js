@@ -73,7 +73,7 @@ import { YARDFORMS, yard as workyard, yardTop as workyardTop } from './workyards
 import { MIDFORMS, mid as midhouse, midTop } from './midhouses.js';
 import { CORNERFORMS, corner as cornerhouse, cornerTop as cornerhouseTop, glasscorner, glasscornerTop, turfmall, turfmallTop, marychurch, marychurchTop, roundcorner, roundcornerTop } from './cornerhouses.js';
 import { LOTS, deserted, floorTop, lot, whiteTop, whiteroof } from './yardbits.js';
-import { greenMallTop, greenmall, hallTopAt, metrohall, sheetway, wayTop } from './metrohall.js';
+import { greenMallTop, greenmall, hallOpen, hallTopAt, metrohall, sheetway, wayOpen, wayTop } from './metrohall.js';
 import { openmarket } from './openmarket.js';
 import { awningrow, greenRowTop, greenstalls, leanTop, longStallTop, longstalls, wideTop, widehouse } from './stallrows.js';
 import { washHutTop, washNorthTop, washSouthTop, washhut, washnorth, washsouth, washyard } from './washlot.js';
@@ -84,7 +84,8 @@ import { PLACES } from './squares.js';
 import { VPARK, vpark } from './vpark.js';
 import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js';
 
-const of = (page, make, top) => ({ make, top, FS, VEIL_FS, paint: page.paint });
+/** open: height one can walk under, by place in the axes of the model */
+const of = (page, make, top, open) => ({ make, top, open, FS, VEIL_FS, paint: page.paint });
 export const ROWS = {
   desertedfloor: of(TEMKA, deserted, floorTop), lanewhite: of(TEMKA, whiteroof, whiteTop), ...Object.fromEntries(YARDFORMS.map((f) => [f, of(TEMKA, workyard(f), workyardTop(f))])), ...Object.fromEntries(MIDFORMS.map((f) => [f, of(TEMKA, midhouse(f), midTop(f))])), ...Object.fromEntries(CORNERFORMS.map((f) => [f, of(TEMKA, cornerhouse(f), cornerhouseTop(f))])),
   turfmall: of(TEMKA, turfmall, turfmallTop), glasscorner: of(TEMKA, glasscorner, glasscornerTop), roundcorner: of(TEMKA, roundcorner, roundcornerTop), marychurch: of(TEMKA, marychurch, marychurchTop), sporthall: of(TEMKA, sporthall, sportHallTop), servicehouse: of(TEMKA, servicehouse, centreTop), longhall: of(TEMKA, longhall, longHallTop), palehall: of(TEMKA, palehall, paleTop), ...Object.fromEntries(Object.keys(KERCHI).map((f) => [f, of(TEMKA, kerchi(f), kerchiTop(f))])), ...Object.fromEntries([...Object.keys(LARGE).map((f) => [f, of(TEMKA, large(f), largeTop(f))]), ...HANGAR.map((f) => [f, of(TEMKA, hangar(f), hangarTop(f))])]), washsouth: of(TEMKA, washsouth, washSouthTop), washnorth: of(TEMKA, washnorth, washNorthTop), washhut: of(TEMKA, washhut, washHutTop), universam: of(MARKET, universam, universamTop), bluevault: of(MARKET, bluevault, vaultTop),
@@ -105,7 +106,7 @@ export const ROWS = {
   bowtower: of(SOUTH, bowtower, bowTowerTop), bowtower2: of(SOUTH, bowtower2, bowTower2Top), fuelcorner: of(SOUTH, fuelcorner, fuelCornerTop), fuelshop: of(SOUTH, fuelshop, fuelShopTop), redframes: of(SOUTH, redframes, redFramesTop),
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),
-  roundhouse: of(MARKET, roundhouse, houseTop), metrohall: of(MARKET, metrohall, hallTopAt), sheetway: of(MARKET, sheetway, wayTop), greenmall: of(MARKET, greenmall, greenMallTop), longstalls: of(MARKET, longstalls, longStallTop), greenstalls: of(MARKET, greenstalls, greenRowTop), awningrow: of(MARKET, awningrow, leanTop), widehouse: of(MARKET, widehouse, wideTop), foodhouse: of(MARKET, foodhouse, foodTop), drumroof: of(PARK, drumroof, pavilionTop),
+  roundhouse: of(MARKET, roundhouse, houseTop), metrohall: of(MARKET, metrohall, hallTopAt, hallOpen), sheetway: of(MARKET, sheetway, wayTop, wayOpen), greenmall: of(MARKET, greenmall, greenMallTop), longstalls: of(MARKET, longstalls, longStallTop), greenstalls: of(MARKET, greenstalls, greenRowTop), awningrow: of(MARKET, awningrow, leanTop), widehouse: of(MARKET, widehouse, wideTop), foodhouse: of(MARKET, foodhouse, foodTop), drumroof: of(PARK, drumroof, pavilionTop),
   theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop), tiledbow: of(SOUTH, tiledbow, tiledBowTop),
   archangel: of(ANGEL, archangel, archangelTop), parish: of(ANGEL, parish, parishTop), blueglass: of(ANGEL, blueglass, blueTop),
   castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop), photorow: of(FUN, photorow, photoTop), redband: of(FUN, redband, hallsTop),

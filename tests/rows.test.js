@@ -5,7 +5,7 @@ const d = await board(), st = avenue(kerbs(clear(await streets(d)))), model = bu
 const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [(u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s]; }, from = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * c - v * s, y + u * s + v * c]; };
 
 /** Metres that lamp boards, umbrellas, planters and kiosks stand before these buildings */
-const FRONT = { school136: 7, redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, flaremarket: 13, lowterrace: 5, skyplaza: 5, redterrace: 7, stallrow: 7, bandhouse: 9 };
+const FRONT = { school136: 7, servicehouse: 6, redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, flaremarket: 13, lowterrace: 5, skyplaza: 5, redterrace: 7, stallrow: 7, bandhouse: 9 };
 /** The yard of the cafés to the south of their house; the stair tower behind the white house */
 const LEFT = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13, bridgehall: 25 /* the covered bridge */ },
   /** The walls and poles that go on beyond the end of the row */

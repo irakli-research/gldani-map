@@ -7,7 +7,7 @@ import { material, plain, attribute, HEAD, U, tier } from '../gfx/common.js';
 import { batch, joins } from '../gfx/batch.js';
 import { Kit, KIT_VS } from './kit.js';
 import { hash } from '../util.js';
-import { east, west, ramp, TOPS, OPEN } from '../bridge/form.js';
+import { east, west, ramp, TOPS, OPEN as BRIDGE_OPEN } from '../bridge/form.js';
 import { shell, SHELL_TOP } from '../bridge/shell.js';
 import { Art, FS as BRIDGE, DEPTH as BRIDGE_DEPTH } from '../bridge/bridge.js';
 import { MALLS, MALL_TOP } from '../mall/index.js';
@@ -90,6 +90,7 @@ const each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, 
 const HALLS = { ...HALL, ...VEKUA, ...SOLO, ...ROWS };
 /** The shapes by name: ground height around the model -> kits of solid parts and of glass */
 export const FORM = { aframe, dkd: east, dkdwest: west, dkdramp: ramp, shell, shed: () => shed(S), ...MALLS, ...each(HALLS, 'make') }, TOP = { ...TOPS, ...MALL_TOP, ...each(HALLS, 'top'), shell: SHELL_TOP, shed: SHED_TOP, aframe: (x) => Math.max(0.3, H - Math.abs(x) / K, x > 1 && x <= TX ? eave(x) + 0.2 : 0, x > TX && x <= WX ? 6.5 : 0) };
+const OPEN = { ...BRIDGE_OPEN, ...each(HALLS, 'open') };
 /** Height of the model above a spot, for picking, shade and sight lines */
 export const over = ({ form, x, y, a }, z) => { const c = Math.cos(a), s = Math.sin(a); return (u, v) => z + TOP[form]((u - x) * c + (v - y) * s, (v - y) * c - (u - x) * s); };
 /** Models with a way through: height of the opening above a spot, or null where the building stands on the ground */
