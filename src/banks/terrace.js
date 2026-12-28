@@ -1,7 +1,7 @@
 // The mouth of Kontradmiral Javakhishvili street on Vekua street. The heights from satellites spread its climb over a hundred metres; on street photographs of
 // June 2024 (KartaView) the street rises by more than three metres within some fourteen, from the zebra to a level place with shops, and cars stand on it at a
-// steep slant. Beside it a flight of stairs climbs along the end of the row, a wall holds the earth under the ramp of the footbridge, and a lower wall with a
-// balustrade the yard to the north. How the ground lies behind the row, one storey above the pavement, no photograph shows: it follows the floors of its upper storey.
+// steep slant. Beside it a flight of stairs climbs along the end of the row, a wall holds the earth under the ramp of the footbridge, and a lower wall with
+// painted animals and a balustrade the yard of the clinic to the north; two flights of steps lead up to that yard, one at each end of the wall. How the ground lies behind the row, one storey above the pavement, no photograph shows: it follows the floors of its upper storey.
 import { clamp, smooth } from '../util.js';
 
 /** Height of a table [place, value] at v, in straight lines */
@@ -21,13 +21,14 @@ function upper(x, y, n) { const a = line(LEVEL, y) + smooth(10, 26, x) * (1 - sm
 const raised = (x, y, n) => (x < 9.9 || x > 160 || y < -1050 || y > -800 ? 0 : Math.max(upper(x, y, n) - n, 0));
 
 /** Close to the street the ground is laid out cell by cell, as on the banks. at, line, s: the foot of the wall under the footbridge and round the yard, as in FOOT */
-export const TERRACE = { at: 'terrace', s: 1, x: [-10, 10], y: [-1050, -850], around: [-20, 180, -1080, -780], run: 6, stairs: [], cut: [], line: [[-1050, 10], [-900, 10], [-897.5, 7.3], [-895, 4.6], [-892.5, 3.5], [-850, 3.5]] };
+export const TERRACE = { at: 'terrace', s: 1, x: [-10, 10], y: [-1050, -850], around: [-20, 180, -1080, -780], run: 6, stairs: [], cut: [[-892.5, -890, 2.8], [-882.5, -880, 2.8]], line: [[-1050, 10], [-902.5, 10], [-900, 3.55], [-850, 3.5]] };
 /** Height of the ground at a point of the fine grid. nat: the map's own height; low: in front of the wall */
 function point(nat, x, y, low) {
   const n = nat(x, y), s = nat(-5.5, y), A = upper(Math.max(x, 10), y, nat(Math.max(x, 10), y)); if (x < -5) return n;
   if (y <= -900) { let i = 1; while (i < KIND.length - 1 && y > KIND[i][0]) i++; const [p, q] = [KIND[i - 1], KIND[i]], u = clamp((y - p[0]) / (q[0] - p[0])), t = line(p[1], x) * (1 - u) + line(q[1], x) * u; return n + (A - nat(Math.min(x, 0), y)) * t - (n - nat(Math.min(x, 0), y)) * t; }
-  const yard = n + 0.25 * smooth(-3, 3.5, x), way = s + (A - s) * line(ROAD, x), w = 1 - smooth(-900, -890, y); if (low) return yard + (way - yard) * w;
-  const f = line(TERRACE.line.map((p) => p), y), top = line([[-900, 46.4], [-897.5, 46.05], [-895, 45.6], [-892.5, 45.35], [-850, 45.3]], y), t = clamp((x - f) / 6); return top + (A - top) * (1 - (1 - t) ** 2);
+  const yard = n + smooth(-3, 3.5, x) * (0.33 + 0.2 * smooth(-890, -882.5, y) * (1 - smooth(-880, -870, y))), way = s + (A - s) * line(ROAD, x), w = 1 - smooth(-901, -893.4, y); if (low) return yard + (way - yard) * w;
+  // behind the wall: bare earth under the ramp, the level yard before the clinic, and the red house
+  const f = line(TERRACE.line, y), top = line([[-900, 46.2], [-897.5, 46.0], [-895, 45.95], [-892.5, 45.3], [-850, 45.3]], y), t = clamp((x - f) / 6), flat = y > -893 && y < -878; return top + (A - top) * (flat ? smooth(7.4, 10, x) : 1 - (1 - t) ** 2);
 }
 /** A ground given point by point, laid out straight between the points of its grid */
 export const woven = (point) => (nat) => { const M = new Map(), at = (i, j, low) => { const k = `${i},${j},${low ? 1 : 0}`; let v = M.get(k); if (v == null) M.set(k, (v = point(nat, i * STEP, j * STEP, low))); return v; }; return (x, y, low) => { const u = x / STEP, v = y / STEP, i = Math.floor(u + 1e-6), j = Math.floor(v + 1e-6), a = clamp(u - i), b = clamp(v - j), q = (e, f) => (e && !a) || (f && !b) ? 0 : at(i + e, j + f, low); return (q(0, 0) * (1 - a) + q(1, 0) * a) * (1 - b) + (q(0, 1) * (1 - a) + q(1, 1) * a) * b; }; };

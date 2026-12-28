@@ -41,3 +41,8 @@ test('people on foot get ways over the bridges', () => {
   for (const w of W.ways) if (w.busy && !w.high && (w.k === 2 || w.k === 4)) { const q = w.at(w.len / 2); assert.ok(!strip(q.x, q.y) || w.len < 1.5, `someone would walk through the air under ${q.x.toFixed(0)} ${q.y.toFixed(0)}`); }
 });
 test('raising the two low roofs touches nothing else', () => { const b = { b_osm: [5, 1342982808, 1342982807], b_top: [10, 20, 30] }; raise(b); assert.deepEqual(b.b_top, [10, 593, 593]); });
+test('the bridge over Vekua street by the third microdistrict stands on thick round columns in pairs, each pair under one heavy beam', () => {
+  const C = columns().filter((c) => c.stout), P = PARTS.filter((p) => p.bent); assert.equal(C.length, 4); for (const p of P) assert.equal(p.bent.girders.length, 2); for (const c of C) assert.ok(c.r > 0.5 && c.r < 0.6 && c.z1 - gz(c.x, c.y) > 2.5);
+  const { k } = build(gz, [[232.2, 662], [261.9, 662], [261.9, 710], [232.2, 710]]);
+  for (const c of C) { const R = [0, 0], g = gz(c.x, c.y); let n = 0; for (let i = 0; i < k.p.length / 3; i++) { const q = Math.hypot(k.p[i * 3] - c.x, k.p[i * 3 + 1] - c.y), z = k.p[i * 3 + 2] - g; if (q > c.r * 1.3 || k.p[i * 3 + 2] > c.z1 - 0.3) continue; n++; if (z > -0.05 && z < 0.12) R[0] = Math.max(R[0], q); if (z > 1.2) R[1] = Math.max(R[1], q); assert.equal(k.u[i * 2 + 1], 0, 'a column has no light of its own'); assert.ok(k.u[i * 2] > 0.5); } assert.ok(n > 100 && R[0] > R[1] * 1.12 && R[0] < R[1] * 1.3, `foot ${R[0]}, shaft ${R[1]}`); }
+});

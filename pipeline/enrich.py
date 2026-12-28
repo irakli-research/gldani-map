@@ -30,11 +30,14 @@ def name(k): return MD.get(k, k)
 KA = {'177 Skola': '177-ე საჯარო სკოლა', 'Gimnaziis Servantesi Aia-GESS': 'სერვანტესის გიმნაზია აია-GESS'}  # names that the sources give only in Latin letters
 idx = {('r' if rel else 'w') + str(o): i for i, (o, rel) in enumerate(zip(G['b_osm'], G['b_rel']))}
 MOVED = {'n6259837785': (370.2, 689.3)}  # stands somewhere else than OpenStreetMap has it: the monument is in the middle of the traffic circle (photograph, satellite picture)
+MOVED['n12445261489'] = (10.3, -887.4)  # the clinic for animals behind the painted wall by the footbridge over Vekua street, 7 m further from the street (photographs, 2024 and December 2026)
 GONE = {'ov:bb910291-22da-4836-8867-38827c311961', 'ov:dabb80d3-4032-4da6-a546-8de3da386114', 'ov:0b1ae8ab-7702-43c7-ae7c-bfb41dd668d4'}  # business pages of places that OpenStreetMap already has: the trampoline hall and, twice, the swimming pool
 GONE |= {'ov:a2f91a7a-5ef7-45d5-9b86-ec27edcac234', 'ov:249bb06b-9c67-43e7-a0d3-dd2c86402498', 'ov:1ef2ca61-4f97-44a0-9ec2-ccfc60cb0387'}  # only a business page put them at the Carrefour building; its front shows no such sign (photograph, November 2023)
 GONE |= {'ov:c19b02d1-1941-43cc-99e3-d02ed99ce80c'}  # a business page of the amusement park, which OpenStreetMap already has
 CALLED = {'w184340081': dict(ka='ვარდების რევოლუციის პარკი', en='Rose Revolution Park', also=['გლდანის პარკი', 'Gldani Park'])}  # the name cut into the sign over its gate (photograph of 2013); newer signs say Gldani Park
+CALLED['n12445261489'] = dict(cat='vet', sub='veterinary', ka='ვეტ-ექსპრესი', en='Vet Express', addr='ილია ვეკუას ქუჩა 77', checked='2026-12-28')  # clinic and shop in one, as its signs and the number plate on its wall have it (photographs, December 2026)
 CALLED['n12448648902'] = dict(en='Portal')  # the gas station by the padel courts: the sign on its roof in an aerial photograph of 2024 or later; OpenStreetMap still has the older name
+GONE |= {'n12445261490'}  # the same clinic a second time, without a name
 MORE = [dict(cat='sport', sub='sports_centre', ka='პადელ გლდანი', en='Padel Gldani', web='https://padelgldani.ge', hours='Mo-Su 08:00-02:00', addr='ილია ვეკუას ქუჩა 56', checked='2026-12-27', sport='padel', id='z:padel', x=263.6, y=461.5, src=['padel_site'], hs='padel_site', hc='2026-12-27')]  # not in the sources yet: from the club's own page
 CLUB = {'padel_site': {'title': 'Padel Gldani, address, courts and hours, read 27 December 2026', 'url': 'https://padelgldani.ge/', 'licence': 'facts cited'}}
 P = []

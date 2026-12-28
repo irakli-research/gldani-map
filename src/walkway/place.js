@@ -9,8 +9,11 @@ export const DEEP = 1.25, RAIL = 1.1, CLEAR = 5;
 export const HOUSE = { osm: 2529135, x0: 213.55, x1: 281.15, west: { y: 680.4, x: 232.2 }, east: { y: 686.4, x: 261.9 }, half: 2.1, tall: 2.9, yard: 94.7 };
 /** Ways into the southern building of the same kind: where the bridges meet its walls. [x, y, floor, direction one looks out, depth, half the width] */
 export const DOORS = [[-101.45, -897.9, 48.6, [-1, 0], 18, 2.1], [-32.25, -895.1, 48.6, [1, 0], 15, 2.1], [-67.6, -922.65, 48.4, [0, -1], 14, 1.2]];
+/** The thick round columns of the footbridge over Vekua street by the third microdistrict, measured on photographs of June 2024 and December 2026: wider at the foot, a heavy beam lies on each pair, two girders on the beam */
+export const BENT = { r: 0.555, v: 1.65, girders: [2.33, 0.25], beam: [0.665, 0.95, 2.55] };
 /** Each part is a straight strip from a to b: deck, stair (from the upper to the lower end), earth (a solid ramp or landing), room (a corridor inside) or yard. z: height at both ends, w: width.
- * cols: metres along the strip where a pair of columns stands; board: [from, to, side, kind]; rail: false for none; at: [open width, offset] of what goes on at the start or the end */
+ * cols: metres along the strip where a pair of columns stands; bent: what they are like where photographs show it: { r: radius of the shaft, v: distance from the middle, girders: [distance from the middle, half the width], beam: [half its length along the strip, height, half its width across] };
+ * screen: [from, to, side, height] of a ribbed sheet on the railing; board: [from, to, side, kind]; rail: false for none; at: [open width, offset] of what goes on at the start or the end */
 export const PARTS = [
   // from the park over Khizanishvili street to the courtyard building
   { k: 'earth', a: [159.6, 680.4], b: [163.4, 680.4], z: [95.45, 95.45], w: 5.6 }, { k: 'earth', a: [163.4, 680.4], b: [168.4, 680.4], z: [95.45, 96.9], w: 5.6, steps: 9 },
@@ -25,9 +28,9 @@ export const PARTS = [
   { k: 'stair', a: [246.8, 787.4], b: [247, 773.6], z: [98.7, 92.25], w: 3.4 }, { k: 'deck', a: [246.8, 787.4], b: [246.8, 821.6], z: [98.7, 98.7], w: 6, cols: [1.2, 17.8, 33], start: [3.4, 0], end: [3, 0.6] }, { k: 'stair', a: [246.2, 821.6], b: [246, 831.2], z: [98.7, 94.33], w: 3 },
   // the other courtyard building, to the south
   { k: 'stair', a: [-142, -898], b: [-151.6, -906.2], z: [50.5, 45.35], w: 3 }, { k: 'deck', a: [-142, -897.9], b: [-110.6, -897.9], z: [50.5, 50.5], w: 7.3, cols: [8.4, 27.2], board: [[7, 24.6, 1, 'red'], [7, 24.6, -1, 'red']], start: [3.6, 0] }, { k: 'deck', a: [-110.6, -897.9], b: [-101.5, -897.9], z: [50.5, 48.6], w: 7.3, steps: 12 },
-  { k: 'deck', a: [-32.2, -895.1], b: [-23.6, -895.1], z: [48.6, 49.1], w: 6.6, steps: 3 }, { k: 'deck', a: [-23.6, -895.1], b: [0.5, -895.1], z: [49.1, 49.1], w: 6.6, cols: [2, 20.1], block: true, board: [[4.6, 19.2, 1, 'red'], [4.6, 19.2, -1, 'red']] },
-  // its eastern end slopes down to the street that climbs beside it
-  { k: 'deck', a: [0.5, -895.1], b: [9.1, -895.1], z: [49.1, 46.42], w: 6.6, steps: 16 },
+  { k: 'deck', a: [-32.2, -895.1], b: [-23.6, -895.1], z: [48.6, 49.1], w: 6.6, steps: 3 }, { k: 'deck', a: [-23.6, -895.1], b: [0.5, -895.1], z: [49.1, 49.1], w: 6.6, cols: [2, 20.95], bent: BENT, board: [[4.6, 19.2, 1, 'red'], [4.6, 19.2, -1, 'red']] },
+  // its eastern end goes down to a landing above the yard of the clinic, level with the street that climbs beside it
+  { k: 'deck', a: [0.5, -895.1], b: [5.9, -895.1], z: [49.1, 46.42], w: 6.6, steps: 17, bent: BENT, screen: [[0.1, 5.3, 1, 1.15]], end: [5.9, -0.35] }, { k: 'earth', a: [5.9, -895.45], b: [8, -895.45], z: [46.42, 46.42], w: 5.9 },
   { k: 'deck', a: [-67.6, -922.4], b: [-68.8, -934.7], z: [48.4, 48.4], w: 3, cols: [10.6] }, { k: 'stair', a: [-68.8, -934.7], b: [-71.1, -948.4], z: [48.4, 41.4], w: 2.6 },
   { k: 'stair', a: [-73.7, -985.4], b: [-73.7, -978.6], z: [42.8, 39.8], w: 2.4 }, { k: 'deck', a: [-73.7, -985.4], b: [-73.9, -1012.8], z: [42.8, 42.8], w: 2.8, cols: [14, 26.4] }, { k: 'deck', a: [-73.9, -1012.8], b: [-73.9, -1015.5], z: [42.8, 43.5], w: 2.8, steps: 5 },
   { k: 'deck', a: [-73.9, -1015.5], b: [-74.1, -1049], z: [43.5, 43.5], w: 6.4, cols: [1.2, 15.6, 32.2], start: [2.8, 0], end: [2.6, 0] }, { k: 'stair', a: [-74.1, -1049], b: [-73.7, -1064.6], z: [43.5, 36.55], w: 2.6 },
@@ -57,12 +60,12 @@ export function floor(x, y, z, g, yard) {
 /** Can someone at height z not go there? The edge of a deck, a column, the low side of a stair or a landing */
 export function shut(x, y, z, g, yard) {
   if (away(x, y)) return false; const f = floor(x, y, z, g, yard); if (f < z - 0.9 && z > g + 0.9) return true; if (z < g + 0.9 || f === g) for (const p of over(x, y, 0.25)) { const h = at(p, into(p, x, y)[0]); if (h > f + 0.75 && (p.k === 'earth' || h - (p.k === 'deck' ? DEEP : 0.35) < f + 1.85)) return true; } if (z > g + 0.9) { const P = over(x, y); if (P.length && !P.some((p) => { const [, v] = into(p, x, y); return Math.abs(at(p, into(p, x, y)[0]) - f) < 0.8 && Math.abs(v) < p.w / 2 - 0.35; }) && !yard?.(x, y)) return true; }
-  return columns().some((c) => c.z1 > f + 0.5 && c.z1 < z + 9 && Math.hypot(c.x - x, c.y - y) < 0.85 && f < c.z1 - 1);
+  return columns().some((c) => c.z1 > f + 0.5 && c.z1 < z + 9 && Math.hypot(c.x - x, c.y - y) < c.r + 0.35 && f < c.z1 - 1);
 }
 /** Is someone at height z on a deck, in a corridor or in the yard here, so that walls of the building do not count? */
 export const inside = (x, y, z, yard) => !away(x, y) && (over(x, y).some((p) => p.k !== 'earth' && Math.abs(at(p, into(p, x, y)[0]) - z) < 0.9) || !!(yard?.(x, y) && Math.abs(HOUSE.yard - z) < 0.9));
 let cols; /** The columns: spot, height of their top, the direction of the deck they carry */
-export const columns = () => (cols ??= PARTS.flatMap((p) => (p.cols || []).flatMap((u) => (p.w > 4 ? [-1, 1] : [0]).map((s) => { const [x, y] = out(p, u, s * (p.w / 2 - 1.35)); return { x, y, z1: at(p, u) - DEEP - 0.5, a: Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]), slim: p.w <= 4, block: p.block }; }))));
+export const columns = () => (cols ??= PARTS.flatMap((p) => (p.cols || []).flatMap((u) => (p.w > 4 ? [-1, 1] : [0]).map((s) => { const [x, y] = out(p, u, s * (p.bent?.v ?? p.w / 2 - 1.35)); return { x, y, z1: at(p, u) - DEEP - (p.bent?.beam[1] ?? 0.5), a: Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]), slim: p.w <= 4, r: p.bent?.r ?? 0.5, stout: !!p.bent }; }))));
 
 /** Takes trees, lamps and parked cars out of the way of decks, columns and stairs */
 export function clear(st) {
@@ -81,5 +84,5 @@ export const strip = (x, y) => !away(x, y) && over(x, y, 0.3).length > 0;
 /** Ways for the people on foot over the bridges. dead: ends inside a building, where they turn back unseen */
 export const ROUTES = [
   { line: [[152.6, 681.1], [159.8, 680.6], [213.6, 680.4], [232.2, 680.5], [261.9, 686.4], [308.2, 686.4], [315.3, 686.4]] }, { line: [[234.8, 489.6], [234.85, 490.4], [235.2, 503.8], [235.5, 555.6], [235.7, 567.4], [235.8, 568.6]] }, { line: [[247.2, 772.4], [247, 773.6], [246.8, 787.4], [246.4, 821.6], [246, 831.2], [246, 836.4]] },
-  { line: [[-152.6, -907], [-151.6, -906.2], [-142, -898], [-101.5, -897.9], [-96.5, -897.9]], dead: 1 }, { line: [[11.4, -895.3], [9.1, -895.1], [0.5, -895.1], [-32.2, -895.1], [-37, -895.1]], dead: 1 }, { line: [[-71.3, -949.4], [-71.1, -948.4], [-68.8, -934.7], [-67.6, -922.6], [-67.4, -918.4]], dead: 1 }, { line: [[-73.7, -977.4], [-73.7, -985.4], [-73.9, -1015.5], [-74.1, -1049], [-73.7, -1064.6], [-73.7, -1065.8]] },
+  { line: [[-152.6, -907], [-151.6, -906.2], [-142, -898], [-101.5, -897.9], [-96.5, -897.9]], dead: 1 }, { line: [[11.4, -895.3], [8, -895.1], [5.9, -895.1], [0.5, -895.1], [-32.2, -895.1], [-37, -895.1]], dead: 1 }, { line: [[-71.3, -949.4], [-71.1, -948.4], [-68.8, -934.7], [-67.6, -922.6], [-67.4, -918.4]], dead: 1 }, { line: [[-73.7, -977.4], [-73.7, -985.4], [-73.9, -1015.5], [-74.1, -1049], [-73.7, -1064.6], [-73.7, -1065.8]] },
 ];

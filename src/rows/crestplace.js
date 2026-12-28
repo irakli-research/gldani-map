@@ -3,15 +3,16 @@
 // 2024 (KartaView, CC BY-SA 4.0). No open photograph shows the way behind the row: that shops open on it and that people sell old things there is known
 // from a resident; where each of them stands, and what lies before them, is made up.
 const HALF = Math.PI / 2;
-/** Pines behind the painted wall and the red house, thick green behind the black shop, planes between the pavilion and the row */
-export const TREES = [[6.6, -888.9, 'N', 13.5, 0.42], [10.9, -884.6, 'N', 13, 0.38], [10.6, -877.6, 'N', 13.5, 0.34], [11.6, -870.6, 'N', 12.5, 0.34], [15.4, -876, 'N', 13, 0.34], [15.6, -884.4, 'B', 13, 0.42], [21, -886.4, 'B', 14, 0.44], [21, -877.4, 'B', 13, 0.44], [26.4, -889, 'B', 12.5, 0.44], [5.1, -909.5, 'B', 13, 0.4], [11, -920.6, 'B', 15, 0.42]];
+/** Old pines in the yard behind the painted wall, bare up to above the roofs (a sixth value: metres by which the crown is raised; the thick trunks, and a fourth beside the bridge, stand in vetclinic.js), others behind the red house, thick green behind the black shop, planes between the pavilion and the row */
+export const TREES = [[5.45, -884.2, 'N', 11, 0.36, 3.6], [5.35, -886.35, 'N', 11.5, 0.35, 3.6], [5.55, -888.4, 'N', 11, 0.37, 3.6], [8.9, -879.9, 'N', 10.5, 0.34, 3.8], [10.6, -877.6, 'N', 13.5, 0.34], [11.6, -870.6, 'N', 12.5, 0.34], [15.4, -876, 'N', 13, 0.34], [15.6, -884.4, 'B', 13, 0.42], [21, -886.4, 'B', 14, 0.44], [21, -877.4, 'B', 13, 0.44], [26.4, -889, 'B', 12.5, 0.44], [5.1, -909.5, 'B', 13, 0.4], [11, -920.6, 'B', 15, 0.42]];
 export const BARE = [[-3.6, -892, 19.6, -866.5], [9, -899.6, 20, -888], [-3.4, -911.8, 9, -899.6], [4.4, -1023.9, 12.4, -905.6], [-3.2, -1023.9, 4.6, -1019.3]];
 export const LAMPS = [], LAMPED = [[-3.4, -911.8, 24, -893]], AWAY = [[-3.6, -912, 24, -866.5], [3.6, -1024, 14, -905]], OPEN = [[-3.4, -911.8, 24, -866.5], [3.6, -1024, 14, -905]], FRONT = [[8.6, -900, 21, -886]];
-/** In the yard under the bridge side by side with their backs to the street, before the black shop, and at the crest */
-export const CARS = [[1.9, -875.2, HALF + 0.12], [1.7, -881.4, HALF + 0.05], [-0.7, -878.8, HALF + 0.16], [-0.9, -885.2, HALF + 0.1], [14.6, -897.7, 0.04], [26.4, -907.2, Math.PI + 0.03], [32.2, -907.4, Math.PI]];
+/** In the yard before the red house side by side with their backs to the street, before the black shop, and at the crest; none before the painted wall, so that its pictures are seen */
+export const CARS = [[1.9, -875.2, HALF + 0.12], [-0.7, -874.6, HALF + 0.16], [14.6, -897.7, 0.04], [26.4, -907.2, Math.PI + 0.03], [32.2, -907.4, Math.PI]];
 export const BINS = [];
 export const SURFACES = [
   ['asphalt', [[-3.7, -899], [3.4, -899], [3.4, -866.6], [-3.7, -866.6]]], ['slabs', [[8.6, -899.6], [19.6, -899.2], [19.6, -893.6], [11, -893.6], [8.6, -891.6]]],
+  ['earth', [[3.86, -889.9], [6.9, -889.9], [6.9, -882.6], [3.86, -882.6]]], ['slabs', [[6.9, -892.4], [8.4, -892.4], [8.4, -882.6], [6.9, -882.6]]], ['slabs', [[6.3, -892.4], [6.9, -892.4], [6.9, -889.9], [6.3, -889.9]]],
   ['earth', [[-2.3, -911.3], [-2.4, -908.9], [0.4, -907.9], [4.8, -907], [8.6, -906.8], [8.4, -908.4], [5.2, -911.3]]], ['verge', [[-0.6, -910.4], [-0.8, -908.9], [1.6, -908.3], [4, -908], [2.6, -909.9]]],
   ['slabs', [[4.4, -913.4], [5, -911.3], [8, -908.3], [8.7, -908.1], [8.8, -918], [8.1, -921], [7.9, -1008], [7.3, -1018], [7.2, -1023.6], [3.9, -1023.6], [3.9, -996.8], [4.4, -995.6]]],
   ['earth', [[8.1, -921], [9.6, -919.4], [11.2, -921], [11, -1008], [10.2, -1018], [7.3, -1018], [7.9, -1008]]]];

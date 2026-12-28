@@ -7,7 +7,7 @@ const to = ({ x, y, a }, u, v) => { const c = Math.cos(a), s = Math.sin(a); retu
 /** Metres that lamp boards, umbrellas and kiosks stand before these buildings */
 const FRONT = { school136: 7, redband: 7, blackfront: 5, foodhouse: 8, bays: 5, bentrow: 7, clinic: 8, cafes: 10, glassrow: 9, flaremarket: 13, lowterrace: 5, skyplaza: 5, stallrow: 7 };
 /** The yard of the cafés to the south of their house; the stair tower behind the white house */
-const LEFT = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13 },
+const LEFT = { cafes: 21, longyellow: 11 }, BACK = { loggias: 7, carwash: 13, redterrace: 5 },
   /** The walls and poles that go on beyond the end of the row */
   END = { stallrow: 12, curtainhouse: 9, tyreshop: 17 },
   /** Metres that a billboard stands above the roof */

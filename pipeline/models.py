@@ -29,7 +29,8 @@ ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307
          dict(id=103, ring=[(359, 63), (358, 82), (329.6, 81), (330, 61.8)], kind=1, floors=17, h=52.0),  # OpenStreetMap has it in one outline with the lower tower west of it, 1214014824
          # Jabidze street by the way into microdistrict 5: the two low wings of the tower 1344782685 and the lower, stepped part of 1343585608, each in one outline with the tower on the map
          dict(id=104, ring=[(693.5, 14.2), (681.4, 14.6), (681.1, 4.3), (693.4, 3.9)], kind=0, floors=3, h=11.4), dict(id=105, ring=[(712.4, 34.7), (698.7, 35), (698.7, 21.3), (712, 21)], kind=0, floors=3, h=11.4),
-         dict(id=106, ring=[(621.4, 72.7), (607.7, 73.2), (608.4, 63.2), (614.7, 56.9), (621, 56.7)], kind=1, floors=8, h=25.5, md=9)]
+         dict(id=106, ring=[(621.4, 72.7), (607.7, 73.2), (608.4, 63.2), (614.7, 56.9), (621, 56.7)], kind=1, floors=8, h=25.5, md=9),
+         dict(id=107, ring=[(8.1, -892.8), (12.6, -892.8), (12.6, -882), (8.1, -882)], kind=9, floors=1, h=4.8, md=6, num='77', st='ილია ვეკუას ქუჩა|Ilia Vekua Street')]  # the clinic for animals behind the painted wall by the footbridge over Vekua street, on photographs of June 2024 and December 2026; its depth is a guess
 # Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
 FLOORS = {587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 33.7), 188462635: (16, 50), 293014466: (5, 23.7), 1343862647: (1, 3.2), 1343862652: (1, 2.5), 1343862651: (1, 2.2), 1343856423: (1, 3.2), 1213609611: (4, 13.6), 1073350049: (5, 17.2), 1342983202: (17, 54.4), 1073373812: (3, 13.2), 1073373813: (1, 5.7), 1073317720: (2, 9.3), 1342982816: (9, 28.5), 1342982812: (7, 25.2), 1342982814: (9, 28.2), 1342982815: (9, 28.2), 1342982881: (8, 25.6), 1343481659: (11, 40), 127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 190556207: 5, 1342982880: (13, 41.0), 74168491: (9, 30.0), 1342982831: (11, 36.0), 1343570513: (10, 32.0), 1342262600: (12, 36.5), 1222606914: (16, 50.0), 1073350048: (5, 18.8), 1073350050: (5, 20.0),
           # Jabidze street: nine storeys of 3 m and more, a kiosk that the map takes for a house of five
@@ -178,8 +179,9 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        # Kurdadze street in the 4th microdistrict (src/rows/temka.js)
        **{way: dict(form=form, x=x, y=y, a=3.14159, z=z, h=h, floors=1, src=7) for way, form, x, y, z, h in (
            (1342982935, 'yardshops', -251, -144.8, 80, 5.0), (1342982934, 'plotpharmacy', -193.5, -146.3, 76, 6.6), (1342982929, 'slatpavilion', -330.9, -147.6, 80, 6.6), (1342982930, 'muralbox', -293.2, -143.7, 80, 5.6))},
-       # by the footbridge over Vekua street: the red house on the painted wall, the pavilion at the crest of the side street (src/rows/crest.js)
+       # by the footbridge over Vekua street: the red house beside the painted wall, the pavilion at the crest of the side street (src/rows/crest.js), the clinic for animals behind the wall (src/rows/vetclinic.js)
        **{way: dict(form=form, x=x, y=y, a=a, z=44, h=h, floors=1, src=7) for way, form, x, y, a, h in ((1345232960, 'redterrace', 3.6, -870.2, -1.5708, 5.7), (1345232961, 'crestshops', 23.4, -909.5, 3.0534, 5.8))},
+       107: dict(form='vetclinic', x=8.1, y=-882, a=-1.5708, z=44, h=4.75, floors=1, src=7, name=['ვეტ-ექსპრესი', 'Vet Express']),
        # Moreti and Khergiani streets in the 4th microdistrict (src/rows/moreti.js, khergiani.js)
        **{way: dict(form=form, x=x, y=y, a=a, z=z, h=h, floors=floors, src=7) for way, form, x, y, a, z, h, floors in (
            (1213785770, 'clinkermarket', -404, 6.7, 1.5708, 89, 8, 2), (1213785771, 'tinroofshop', -405.6, -7.9, 1.5708, 88, 5.4, 1), (1213785772, 'blockhouse', -406.5, -17.4, 1.5708, 88, 12, 3),
@@ -219,7 +221,7 @@ RING = {1351917865: [(668, -1095.9), (699.8, -1051.1), (685.7, -1041.8), (654.7,
         64953814: [(0.5, 94.3), (0.7, 113.5), (-20.5, 113.8), (-20.5, 94)], 1222606914: [(-798, -1655), (-819.9, -1632.8), (-834, -1647), (-812.3, -1669)],
         1342982815: [(-435.2, -86.4), (-433.2, -86.6), (-432.9, -82.7), (-430, -82.9), (-429.4, -75.8), (-439.2, -75), (-438.8, -71), (-450.2, -70.2), (-450.9, -78.8), (-452.6, -78.7), (-453, -86.7), (-448.1, -87.1), (-448.5, -92.6), (-435.8, -93.6)],
         # by the tower on Vekua street: a garage and a hut stand behind the wall, not on the pavement; the shop for tyres stands in the wall itself
-        1345232960: [(3.6, -884), (8.6, -884), (8.6, -870.2), (3.6, -870.2)],  # as far north and as long as on the photographs
+        1345232960: [(3.6, -879.2), (8.6, -879.2), (8.6, -870.2), (3.6, -870.2)],  # as far north and as long as on the photographs
         1343570467: [(305.9, 700.4), (313.8, 700.4), (313.8, 707.6), (305.9, 707.6)],
         1343570470: [(311.5, 773), (311.5, 760.5), (320.5, 760.5), (320.5, 773)], 1343570414: [(311, 730.4), (320, 730.4), (320, 735.6), (311, 735.6)],
         # the houses on the upper street are as wide as on the photographs

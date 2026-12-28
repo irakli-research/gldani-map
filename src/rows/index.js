@@ -12,6 +12,7 @@ import { FS, VEIL_FS } from '../solo/look.js';
 import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, glassrow, glassTop, gymhouse, gymTop, whiterow, whiteRowTop } from './cafes.js';
 import { backs, goods } from './bazaar.js';
 import { climb, crestTop, crestshops, redTerraceTop, redterrace } from './crest.js';
+import { vetTop, vetclinic } from './vetclinic.js';
 import { corner, cornerTop, gable, gableTop, lowshop, lowTop, orange, orangeTop, purple, purpleTop, round, roundTop, shed, shedTop, stripes, stripesTop } from './crossing.js';
 import { cornerpharmacy, gasyard, greenTop, greenhall, pharmacyTop } from './greenhall.js';
 import { blackTop as flatsTop, blackwhite, caryard, cornerTop as whiteCornerTop, cornerwhite, endgarden, ivywall, oilTop, oilkiosk, playbank, silverTop, silvershed, stoneTop, stoneshop, tyreTop, tyreshop } from './hilleast.js';
@@ -91,7 +92,7 @@ export const ROWS = {
   theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop), tiledbow: of(SOUTH, tiledbow, tiledBowTop),
   archangel: of(ANGEL, archangel, archangelTop), parish: of(ANGEL, parish, parishTop), blueglass: of(ANGEL, blueglass, blueTop),
   castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop), photorow: of(FUN, photorow, photoTop), redband: of(FUN, redband, hallsTop),
-  redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop),
+  redterrace: of(CREST, redterrace, redTerraceTop), crestshops: of(CREST, crestshops, crestTop), vetclinic: of(CREST, vetclinic, vetTop),
   clinkermarket: of(TEMKA, clinkermarket, clinkerTop), tinroofshop: of(TEMKA, tinroofshop, tinTop), blockhouse: of(TEMKA, blockhouse, blockTop), redgarage: of(TEMKA, redgarage, garageTop), beigewall: of(TEMKA, beigewall, beigeTop),
   sheetterrace: of(CREST, sheetterrace, terraceRoof), overfloor: of(CREST, overfloor, overTop),
   yardshops: of(TEMKA, yardshops, yardTop), plotpharmacy: of(TEMKA, plotpharmacy, plotTop), slatpavilion: of(TEMKA, slatpavilion, slatTop), hexgarden: of(TEMKA, hexgarden, hexTop), garden101: of(TEMKA, garden101, TOP101), garden35: of(TEMKA, garden35, top35), ...Object.fromEntries(Object.entries(SCHOOLS).map(([f, q]) => [f, of(TEMKA, school(f), schoolTop(q))])), ...Object.fromEntries(Object.entries(HIPPED).map(([f, q]) => [f, of(TEMKA, hiphouse(f), hipTop(q))])), ...Object.fromEntries(Object.entries(KINDERS).map(([f, q]) => [f, of(TEMKA, kinder(f), kinderTop(q))])), muralbox: of(TEMKA, muralbox, muralTop),

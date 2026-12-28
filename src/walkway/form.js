@@ -6,7 +6,7 @@ import { DEEP, DOORS, HOUSE, PARTS, RAIL, at, columns, len, out, run } from './p
 
 /** Surfaces, the last byte of the vertex colour */
 export const S = { concrete: 0, deck: 1, rail: 2, dark: 3, grey: 4, metal: 5, hall: 6, plaster: 7, lamp: 8, paving: 9, red: 10, step: 11 };
-const CONC = '#9a9486', PALE = '#a8a294', SHADE = '#857f73', IRON = '#4c463f', DECK = '#77736b', BOARD = { dark: ['#1b1d1f', -0.9, 1.75], grey: ['#5b636b', -0.72, 2.3], red: ['#7e2f2a', -0.6, 1.7] };
+const CONC = '#9a9486', PALE = '#a8a294', SHADE = '#857f73', IRON = '#4c463f', DECK = '#77736b', STOUT = '#c2baa8', BOARD = { dark: ['#1b1d1f', -0.9, 1.75], grey: ['#5b636b', -0.72, 2.3], red: ['#7e2f2a', -0.6, 1.7] };
 
 /** Solid parts, small parts for close by, and the sheets of the railings. ground(x, y): height of the ground; hole: outline of the courtyard */
 export function build(ground, hole) {
@@ -28,9 +28,10 @@ export function build(ground, hole) {
     const L = len(p), a = Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]), h = p.w / 2, R = run(p), z = (u) => at(p, u); for (const q of all) q.at(p.a[0], p.a[1], 0, a);
     if (p.k === 'deck') {
       const [z0, z1] = p.z; bar(0, L, -h, h, z0 - 0.3, z0, z1 - 0.3, z1, CONC, S.concrete, 'u', [0.95, 0.4, 0.85]); if (p.steps) treads(R, p.steps, h - 0.02, PALE); else k.air(0.95).quad([0, -h + 0.02, z0 + 0.012], [L, -h + 0.02, z1 + 0.012], [L, h - 0.02, z1 + 0.012], [0, h - 0.02, z0 + 0.012], DECK, S.deck);
-      for (const s of [-1, 1]) { const v0 = s > 0 ? h - 0.16 : -h - 0.06, v1 = v0 + 0.22; bar(0, L, v0, v1, z0 - 0.42, z0 + 0.14, z1 - 0.42, z1 + 0.14, PALE); rail([0, s * (h - 0.05), z0 + 0.1], [L, s * (h - 0.05), z1 + 0.1]); } // the raised edge that the railing stands on
-      for (const v of h > 2 ? [-h + 0.95, 0, h - 0.95] : [-h + 0.5, h - 0.5]) bar(0, L, v - 0.24, v + 0.24, z0 - DEEP, z0 - 0.3, z1 - DEEP, z1 - 0.3, SHADE, S.concrete, 'u', [0.4, 0.34, 0.5]);
+      const [lo, hi] = p.bent ? [0.27, 0.06] : [0.42, 0.14]; for (const s of [-1, 1]) { const v0 = s > 0 ? h - 0.16 : -h - 0.06, v1 = v0 + 0.22; bar(0, L, v0, v1, z0 - lo, z0 + hi, z1 - lo, z1 + hi, PALE); rail([0, s * (h - 0.05), z0 + hi - 0.04], [L, s * (h - 0.05), z1 + hi - 0.04]); } // the raised edge that the railing stands on
+      const [gv, gw] = p.bent?.girders ?? [h > 2 ? h - 0.95 : h - 0.5, 0.24]; for (const v of h > 2 && !p.bent ? [-gv, 0, gv] : [-gv, gv]) bar(0, L, v - gw, v + gw, z0 - DEEP, z0 - 0.3, z1 - DEEP, z1 - 0.3, SHADE, S.concrete, 'u', [0.4, 0.34, 0.5]);
       for (const [i, q] of [[0, p.start], [1, p.end]]) if (q) { const u = i ? L - 0.05 : 0.05, [w, o] = q; rail([u, -h + 0.05, p.z[i] + 0.1], [u, o - w / 2, p.z[i] + 0.1]); rail([u, o + w / 2, p.z[i] + 0.1], [u, h - 0.05, p.z[i] + 0.1]); }
+      for (const [u0, u1, s, tall] of p.screen || []) { const v = s * (h - 0.05) - s * 0.05, q = (u, e) => [u, v, z(u) + e], P = [q(u0, 0.16), q(u1, 0.16), q(u1, 0.16 + tall), q(u0, 0.16 + tall)], uv = P.map((a) => [a[0], a[2]]); k.air(0.95).quad(...P, '#b4b5b0', S.grey, uv); k.quad(P[1], P[0], P[3], P[2], '#b4b5b0', S.grey, [uv[1], uv[0], uv[3], uv[2]]); }
       for (const [u0, u1, s, kind] of p.board || []) { // sheets along the side, with the arms of their lamps
         const [col, lo, hi] = BOARD[kind], v = s * (h + 0.2), zb = z0 + lo, zt = z0 + hi, y0 = Math.min(v, v - s * 0.09), y1 = y0 + 0.09, m = S[kind], uv = [[u0, zb], [u1, zb], [u1, zt], [u0, zt]]; k.quad([u0, v, zb], [u1, v, zb], [u1, v, zt], [u0, v, zt], col, m, uv); k.quad([u0, v - s * 0.09, zb], [u1, v - s * 0.09, zb], [u1, v - s * 0.09, zt], [u0, v - s * 0.09, zt], '#4d5054', S.metal);
         k.air(0.9); k.box(u0 - 0.05, y0 - 0.02, zt, u1 + 0.05, y1 + 0.02, zt + 0.07, '#2c2e30', S.metal); k.box(u0 - 0.05, y0 - 0.02, zb - 0.07, u1 + 0.05, y1 + 0.02, zb, '#2c2e30', S.metal); for (const u of [u0, u1]) k.box(u - 0.05, y0 - 0.02, zb, u + 0.05, y1 + 0.02, zt, '#2c2e30', S.metal, 'ud');
@@ -48,10 +49,20 @@ export function build(ground, hole) {
     }
   }
   for (const q of all) q.at();
-  for (const c of columns()) { // a thick round shaft with a square head, and the beam across that the girders lie on
-    const g = ground(c.x, c.y) - 0.5, r = c.slim ? 0.3 : 0.5; k.at(c.x, c.y, 0, c.a).air(0.75); k.tube([[0, 0, g], [0, 0, c.z1 - 0.45]], (t) => r * (1.08 - 0.2 * t), 14, CONC, S.concrete); if (c.block) { k.box(-0.62, -0.62, c.z1 - 1.05, 0.62, 0.62, c.z1, PALE, S.concrete); continue; } const b = r * 0.95, t = r * 1.42, z0 = c.z1 - 0.62, z1 = c.z1 - 0.1; for (let i = 0; i < 4; i++) { const A = [[-1, -1], [1, -1], [1, 1], [-1, 1]], [p, q] = [A[i], A[(i + 1) % 4]]; k.quad([p[0] * b, p[1] * b, z0], [q[0] * b, q[1] * b, z0], [q[0] * t, q[1] * t, z1], [p[0] * t, p[1] * t, z1], CONC, S.concrete); } k.box(-t, -t, z1, t, t, c.z1, CONC, S.concrete);
+  /** A round shaft; the shader reads the second pair of numbers of a corner as openness to the sky and light of the gallery, not as a place on the tube */
+  const shaft = (...a) => { const i = k.u.length; k.tube(...a); for (let j = i; j < k.u.length; j += 2) [k.u[j], k.u[j + 1]] = k.w; };
+  for (const c of columns()) { // a thick round shaft with a square head, and the beam across that the girders lie on; or a thicker one, wide at its foot, right under a heavy beam
+    const g = ground(c.x, c.y) - 0.5, r = c.slim ? 0.3 : 0.5; k.at(c.x, c.y, 0, c.a).air(0.75); if (c.stout) { const F = [[-0.5, 1.18], [0, 1.18], [0.08, 1.15], [0.22, 1.095], [0.45, 1.055], [0.85, 1.025], [1.3, 1], [c.z1 - g - 0.45, 0.955]]; shaft(F.map(([e]) => [0, 0, g + 0.5 + e]), (t) => c.r * F[Math.round(t * (F.length - 1))][1], 22, STOUT, S.concrete); continue; } shaft([[0, 0, g], [0, 0, c.z1 - 0.45]], (t) => r * (1.08 - 0.2 * t), 14, CONC, S.concrete); const b = r * 0.95, t = r * 1.42, z0 = c.z1 - 0.62, z1 = c.z1 - 0.1; for (let i = 0; i < 4; i++) { const A = [[-1, -1], [1, -1], [1, 1], [-1, 1]], [p, q] = [A[i], A[(i + 1) % 4]]; k.quad([p[0] * b, p[1] * b, z0], [q[0] * b, q[1] * b, z0], [q[0] * t, q[1] * t, z1], [p[0] * t, p[1] * t, z1], CONC, S.concrete); } k.box(-t, -t, z1, t, t, c.z1, CONC, S.concrete);
   } k.at();
-  for (const p of PARTS) for (const u of p.cols || []) { const h = p.w / 2, z = at(p, u) - DEEP; k.at(p.a[0], p.a[1], 0, Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0])); bar(u - 0.5, u + 0.5, -h + 0.25, h - 0.25, z - 0.5, z, z - 0.5, z, SHADE, S.concrete, 'u', [0.5, 0.45, 0.7]); } k.at();
+  for (const p of PARTS) for (const u of p.cols || []) {
+    const h = p.w / 2, z = at(p, u) - DEEP; k.at(p.a[0], p.a[1], 0, Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]));
+    if (p.bent) { // its lower edges are cut off a little
+      const [a, d, w] = p.bent.beam, c = 0.09, O = [[-a, z], [-a, z - d + c], [-a + c, z - d], [a - c, z - d], [a, z - d + c], [a, z]]; for (let i = 0; i + 1 < O.length; i++) { const [[e, f], [m, n]] = [O[i], O[i + 1]]; k.air([0.72, 0.5, 0.42, 0.5, 0.72][i]).quad([u + e, w, f], [u + e, -w, f], [u + m, -w, n], [u + m, w, n], STOUT, S.concrete); }
+      k.air(0.5).quad([u - a, -w, z], [u + a, -w, z], [u + a, w, z], [u - a, w, z], SHADE, S.concrete); k.air(0.9); for (const s of [-1, 1]) { const E = [[-a, z - d + c], [a, z - d + c], [a, z], [-a, z]], B = [[-a + c, z - d], [a - c, z - d], [a, z - d + c], [-a, z - d + c]]; for (const Q of [E, B]) { const P = Q.map(([e, f]) => [u + e, s * w, f]); k.quad(...(s < 0 ? P : P.reverse()), '#d3ccbd', S.concrete); } }
+      continue;
+    }
+    bar(u - 0.5, u + 0.5, -h + 0.25, h - 0.25, z - 0.5, z, z - 0.5, z, SHADE, S.concrete, 'u', [0.5, 0.45, 0.7]);
+  } k.at();
   // the building with the courtyard: ways in and out, the paved yard one storey up
   const { x0, x1, west, east, half, tall, yard } = HOUSE, up = Math.max(...PARTS.find((p) => p.k === 'room').z);
   for (const [x, y, z, [c, d], deep, w] of [[x0, west.y, up, [-1, 0], west.x - x0, half], [west.x, west.y, yard, [1, 0], west.x - x0, half], [east.x, east.y, yard, [-1, 0], x1 - east.x, half], [x1, east.y, up, [1, 0], x1 - east.x, half], ...DOORS]) {

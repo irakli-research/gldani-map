@@ -1,11 +1,11 @@
 // The side street that climbs by the footbridge over Vekua street, and the way for people on foot behind the row of shops.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { board, streets } from './node-data.js'; import { loadWalks } from '../src/data.js'; import { FOOT, STEPS, Walks } from '../src/crowd/walks.js'; import { PARTS } from '../src/walkway/place.js';
-import { CARS, DOORS, PLAIN, ROUTE, STAIRS, STALLS, TREES, market, steps } from '../src/rows/crestplace.js';
+import { CARS, DOORS, PLAIN, ROUTE, STAIRS, STALLS, TREES, market, steps } from '../src/rows/crestplace.js'; import { climb } from '../src/rows/crest.js'; import { PAINT, WALL } from '../src/rows/vetclinic.js'; import { S } from '../src/rows/kit.js';
 
 const d = await board(), st = await streets(d);
 test('the street climbs from the crossing, and the footbridge comes down on it', () => {
   const z = (x) => d.ground(x, -902); assert.ok(z(10) - z(-3) > 2.8, `${z(-3)} to ${z(10)}`); for (let x = -3; x < 9; x++) assert.ok(z(x + 1) > z(x) - 0.02 && z(x + 1) - z(x) < 0.45, `even at ${x}`);
-  const p = PARTS.find((q) => q.steps === 16); assert.ok(Math.abs(d.ground(p.b[0] + 0.3, p.b[1]) - p.z[1]) < 0.4, `${d.ground(p.b[0] + 0.3, p.b[1])} below ${p.z[1]}`);
+  const p = PARTS.find((q) => q.steps === 17); assert.ok(Math.abs(d.ground(p.b[0] + 0.3, p.b[1]) - p.z[1]) < 0.4, `${d.ground(p.b[0] + 0.3, p.b[1])} below ${p.z[1]}`);
   for (const q of PLAIN) assert.ok(d.cross.some((c) => c[0] === q[0] && c[1] === q[1]), 'the crossing it stands for is in the data');
 });
 test('both stairs begin and end on the ground', () => { for (const { x, y, z } of STAIRS) { const m = (y[0] + y[1]) / 2; for (const i of [0, 1]) { const g = d.ground(x[i] + (i ? 0.4 : -0.4), m); assert.ok(Math.abs(g - z[i]) < 0.45, `${x[i]}: ${z[i]} on ${g}`); } assert.equal(steps(x[0] - 1, m), null); assert.ok(steps((x[0] + x[1]) / 2, m) > z[0]); } });
@@ -17,4 +17,10 @@ test('one can walk behind the row from the side street down to Vekua street, cle
 test('those who sell are there by day and in dry weather, each at a place of their own', () => {
   assert.deepEqual([[8, 0], [12, 0], [18, 0], [19, 0], [12, 0.6]].map((q) => market(...q)), [false, true, true, false, false]); STALLS.forEach((p, i) => STALLS.slice(i + 1).forEach((q) => assert.ok(Math.abs(p.y - q.y) > 3.4, `${p.y} and ${q.y}`)));
   for (const [x, y] of DOORS) assert.ok(x > 4 && x < 6 && y > -1019 && y < -913); assert.ok(CARS.length && st.c_a.length);
+});
+test('the painted wall before the clinic stands free: ground at its foot, a level yard behind it, no parked car in front', () => {
+  for (const [a, b, h] of [[...WALL.long, 1.5], [...WALL.short, 1.58]]) for (let y = b + 0.1; y < a; y += 0.5) { const f = d.ground(WALL.x - 0.4, y - 900), z = WALL.top - f; assert.ok(z > h - 0.35 && z < h + 0.3, `${z.toFixed(2)} m of wall at ${y - 900}`); const g = d.ground(WALL.x + 1.2, y - 900); assert.ok(y < b + 1 || y > a - 1 || /* the steps beside it are cut into the yard */ Math.abs(g - WALL.top) < 0.4, `yard at ${g.toFixed(2)} behind ${y - 900}`); }
+  const { k } = climb((x, y) => d.ground(x, y - 900)), Q = []; for (let i = 0; i < k.v; i += 1) if ((k.c[i * 4 + 3] & 63) === S.picture && !k.c[i * 4] && Math.abs(k.p[i * 3] - WALL.x) < 0.02) Q.push(k.p[i * 3 + 1]); // paint, not a sign with a light of its own
+  assert.equal(PAINT, '#000000'); for (const y of [...WALL.long, ...WALL.short]) assert.ok(Q.some((q) => Math.abs(q - y) < 0.03), `a picture ends at ${y - 900}`);
+  for (let i = 0; i < st.c_a.length; i++) { const x = st.c_xy[i * 2], y = st.c_xy[i * 2 + 1]; assert.ok(!(x > -2 && x < WALL.x + 5 && y > -894 && y < -881), `a car at ${x.toFixed(1)}, ${y.toFixed(1)}`); }
 });

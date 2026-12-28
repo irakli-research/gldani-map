@@ -96,6 +96,7 @@ export function kerbs(st) {
 /** Plants those trees and clears the shrubs that stood there by rule */
 export function avenue(st) {
   const B = st.bin; for (let i = 0; i < B.v_k.length; i++) { const x = st.v_xy[i * 2], y = st.v_xy[i * 2 + 1]; if (BARE.some((b) => inside(b, x, y)) || TREES.some((t) => Math.hypot(t[0] - x, t[1] - y) < 2.5)) B.v_h[i] = 0; }
+  st.v_up = new Map(TREES.flatMap((t, i) => (t[5] ? [[B.v_k.length + i, t[5]]] : []))); // crowns that sit on a trunk of their own (rows/vetclinic.js)
   const add = TREES.map(([x, y, k, h, r = KIND[k][1]]) => [x, y, KIND[k][0], (h / KIND[k][2]) * 10, (h * r * 10) / 1.22]); st.v_xy = join(st.v_xy, add.flatMap((v) => [v[0], v[1]]));
   for (const [key, i] of [['v_k', 2], ['v_h', 3], ['v_r', 4]]) B[key] = join(B[key], add.map((v) => Math.round(v[i]))); return st;
 }

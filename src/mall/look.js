@@ -6,7 +6,7 @@ import { S } from './front.js';
 import { paint } from './sheet.js';
 
 export const DEPTH = /* glsl */ `precision mediump float; flat in vec4 vC; out vec4 o; void main(){ if (mod(floor(vC.a+.5),64.) == ${S.letter}.) discard; o = vec4(1.); }`;
-/** The shader of these surfaces. A building may bring its own: head (functions), first (surfaces with light of their own), more (surfaces lit like the rest), glow (light added at the end) */
+/** The shader of these surfaces. A picture is a sign with a light of its own (white corners) or paint on a wall, which only the lamps of the street light up (black corners). A building may bring its own: head (functions), first (surfaces with light of their own), more (surfaces lit like the rest), glow (light added at the end) */
 export const surfaces = ({ head = '', first = '', more = '', glow = '', lit = '1.15', shown = '.55' } = {}) => /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uHov, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint; uniform sampler2D uSheet;
 ${GLASS}${head}
 /** 1 on the joints of a grid with cells s and joints 2w wide; far away it fades to their share of the surface */
@@ -31,7 +31,7 @@ void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); ve
   else if (m == ${S.brick}) { vec2 p = q/vec2(.26,.078); float r = floor(p.y); p.x += .5*mod(r,2.); vec2 f = abs(fract(p)-.5), e = fwidth(p); float g = min(smoothstep(0.,.04+e.x,.5-f.x),smoothstep(0.,.10+e.y,.5-f.y)); alb *= mix(.66,1.,mix(g,.85,smoothstep(.3,.9,max(e.x,e.y))))*(.8+.4*hash2(vec2(floor(p.x),r))); }
   else if (m == ${S.roof}) { alb *= (.80+.32*noise(q*.021).g)*(.92+.16*noise(q*.23).b); alb *= 1.-.16*grid(q*mat2(.55,-.835,.835,.55),vec2(2.1,24.),.03); rough = .8; }
   else if (m == ${S.metal}) { rough = .42; metal = .35; alb *= .9+.2*noise(q*.6).b; }
-  else if (m == ${S.picture}) { vec4 t = texture(uSheet,q); if (t.a < .5) discard; alb = srgb(t.rgb); rough = .45; }
+  else if (m == ${S.picture}) { vec4 t = texture(uSheet,q); if (t.a < .5) discard; alb = srgb(t.rgb); rough = mix(.92,.45,vC.r); }
   else if (m == ${S.pave}) { vec2 s = vec2(.9,.45), p = q; p.x += .45*mod(floor(q.y/.45),2.); float j = grid(p,s,.006), h = hash2(floor(p/s)); alb *= (.84+.28*h)*(.86+.28*noise(q*2.9).b)*(1.-.5*j); rough = .75; }
   else if (m == ${S.hedge}) { float a = noise(vP.xz*.9+vP.y*.7).g, b = noise(vP.xy*2.3+vP.z*1.7).b; alb *= (.35+.9*a)*(.6+.8*b); n = normalize(n+(noise(vP.xy*3.1+vP.z).rgb-.5)*1.2); }
   else if (m == ${S.slat}) { float p = abs(fract(q.y/.16)-.5)*2.; alb *= mix(mix(.35,1.,smoothstep(.0,.25,p)),.85,smoothstep(.3,.9,fwidth(q.y/.16))); rough = .6; }
@@ -43,7 +43,7 @@ void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); ve
   ${more}
   else alb *= .93+.14*noise(q*.37).g;
   alb *= 1.-.18*uWet; if (ao > .5) alb = snowy(alb,n.z,vP.xy,rough); if (uTint.a > 0.) alb = mix(alb, srgb(uTint.rgb)*(.75+dot(alb,vec3(.5))), uTint.a);
-  vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.picture}) c += alb*on*${shown}; ${glow} o = vec4(fog(mark(c,v,n),vP),soft_); }`;
+  vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.picture}) c += alb*on*${shown}*vC.r; ${glow} o = vec4(fog(mark(c,v,n),vP),soft_); }`;
 export const FS = surfaces();
 
 /** The sheet of names and drawings, painted when someone comes near */
