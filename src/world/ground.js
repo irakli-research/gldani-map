@@ -4,7 +4,7 @@ import { SQUARE } from '../circle/place.js';
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
 import { U, material, plain, HEAD, LIGHT, geometry, copy, tier } from '../gfx/common.js';
-import { mirrored } from '../gfx/mirror.js';
+import { WIDE, mirrored } from '../gfx/mirror.js';
 import { batch, joins } from '../gfx/batch.js';
 import { hex, clamp, smooth } from '../util.js';
 import { EARTH } from '../yard/place.js';
@@ -142,10 +142,10 @@ export class Ground {
     const { e, gu: g, d } = this, on = U.uWet.value > 0.003 || U.uSnow.value > 0, s = g.uStreet.value; if (g.uHeatK.value === 0) g.uHeat.value = U.uHgt.value; if (!on) { e.street?.lay(null); s.set(0, 0, 0, 0); return; } this.roll();
     const deg = (down * 180) / Math.PI, K = !tier.level || tier.lean || U.uWet.value < 0.05 || g.uWaterK.value ? 0 : (1 - smooth(38, 50, deg)) * (1 - smooth(260, 420, high));
     if (K > 0.004) {
-      if (!e.street) { const m = (e.street = new Mirror(tier.level > 1 ? 0.5 : 0.4, true, 3)), none = (this.none = new THREE.DataTexture(new Uint8Array(4), 1, 1)); none.needsUpdate = true; g.uMir.value = m.vp; let keep; /* while it is drawn nothing may read it */ m.begin = () => { keep = [s.w, g.uWater.value]; s.w = 0; g.uWater.value = none; U.uGleam.value = 1 + 15 * U.uNight.value; }; m.end = () => { s.w = keep[0]; g.uWater.value = keep[1]; U.uGleam.value = 1; }; }
+      if (!e.street) { const m = (e.street = new Mirror(tier.level > 1 ? 0.5 : 0.4, true)), none = (this.none = new THREE.DataTexture(new Uint8Array(4), 1, 1)); none.needsUpdate = true; g.uMir.value = m.vp; let keep; /* while it is drawn nothing may read it */ m.begin = () => { keep = [s.w, g.uWater.value]; s.w = 0; g.uWater.value = none; U.uGleam.value = 1 + 15 * U.uNight.value; }; m.end = () => { s.w = keep[0]; g.uWater.value = keep[1]; U.uGleam.value = 1; }; m.shown = (t) => { g.uWater.value = t; }; }
       const r = clamp(high * 0.5 + 14, 14, 60), z = (x, y) => d.ground(clamp(x, d.meta.x0 + 1, d.meta.x1 - 1), clamp(y, d.meta.y0 + 1, d.meta.y1 - 1)), [x, y] = at, a = z(x + r, y), b = z(x - r, y), c = z(x, y + r), f = z(x, y - r), dx = clamp((a - b) / (2 * r), -0.09, 0.09), dy = clamp((c - f) / (2 * r), -0.09, 0.09), l = Math.hypot(dx, dy, 1); e.street.lay([x, y, z(x, y)], [-dx / l, -dy / l, 1 / l]); g.uWater.value = e.street.rt.texture;
     } else e.street?.lay(null);
-    s.set(K > 0.004 ? K : 0, +(g.uHeatK.value === 0), clamp((wx?.rain || 0) / 3), 1 / (U.uPx.value / (tier.level > 1 ? 0.5 : 0.4)));
+    s.set(K > 0.004 ? K : 0, +(g.uHeatK.value === 0), clamp((wx?.rain || 0) / 3), (WIDE * (tier.level > 1 ? 0.5 : 0.4)) / U.uPx.value);
   }
   refresh() { for (const l of this.lv) l.x = 1e9; this.e.dirty = true; }
 

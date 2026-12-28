@@ -1,5 +1,6 @@
 // A drawable that comes after the start must not hold up the page while its shaders are built: it waits unseen until they are ready.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { Engine } from '../src/gfx/engine.js';
@@ -72,4 +73,18 @@ test('what waits for its shaders stays out of the water mirror as well, and keep
   m.aim(20); m.draw(e); assert.deepEqual(seen, [[false, true]]);
   assert.equal(cold.layers.mask, 2, 'still among the mirrored, still unseen in the picture'); assert.equal(warm.layers.mask, 3);
   e.cold.length = 0; cold.layers.enable(0); e.dirty = true; m.draw(e); assert.deepEqual(seen[1], [true, true]);
+});
+
+test('the mirror of a wet street is drawn in pieces, one for each picture, and shown when it is whole', async () => {
+  const { Mirror, onStreet } = await import('../src/gfx/mirror.js'), drawn = [], scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 1, 1000); cam.position.set(0, 0, 50); cam.lookAt(100, 0, 0); cam.updateMatrixWorld(true);
+  const all = Array.from({ length: 12 }, (_, i) => { const m = onStreet(new THREE.Mesh(new THREE.BoxGeometry())); m.renderOrder = i % 3; scene.add(m); return m; }), masks = all.map((m) => m.layers.mask);
+  const e = { r: { setRenderTarget() {}, setClearColor() {}, clear() { drawn.push('clear'); }, render: (s, c) => drawn.push(...all.filter((m) => c.layers.test(m.layers))) }, sky: { du: { uInv: { value: new THREE.Matrix4() }, uSunDisc: { value: new THREE.Vector3() } } }, scene, cam, cold: [], W: 8, H: 8, dpr: 1, scale: 1 };
+  const m = new Mirror(0.5, true), shown = []; m.shown = (t) => shown.push(t); m.lay([0, 0, 0], [0, 0, 1]); m.draw(e); assert.equal(shown.length, 1, 'the first one is there at once'); assert.equal(drawn.length, 13);
+  drawn.length = 0; const counts = []; for (let k = 0; k < 4; k++) { const n = drawn.length; m.draw(e); counts.push(drawn.length - n); assert.equal(shown.length, k < 3 ? 1 : 2); }
+  assert.equal(drawn.filter((q) => q === 'clear').length, 1); assert.equal(new Set(drawn).size, 13); assert.equal(drawn.length, 13, 'each thing once'); assert.ok(Math.max(...counts) <= 5, counts.join()); assert.deepEqual(all.map((q) => q.layers.mask), masks); assert.notEqual(shown[0], shown[1]);
+  m.draw(e); m.draw(e, true); assert.equal(shown.length, 3, 'a picture that must be final has all of it');
+});
+
+test('no ray into a room behind glass runs backwards', () => {
+  for (const f of ['world/facadeGL.js', 'shops/shops.js', 'porches/porches.js']) assert.match(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), /max\(min\(min\([^;]*,\s*0\.\)/, f);
 });
