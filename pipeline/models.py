@@ -79,6 +79,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        # the bend of Khizanishvili street, after street photographs: a tower on a glass foot, the coffee house beside it
        1342982960: dict(form='frametower', x=-74.5, y=-111.2, a=1.5708, z=73, h=26.5, floors=8, src=7), 1342982959: dict(form='blueroof', x=-80.1, y=-126.1, a=1.189, z=72, h=7.3, floors=2, src=7),
        533144885: dict(form='police', x=40, y=5, a=0, z=75, h=10.6, floors=2, src=7),  # the police building on its lawn
+       184269591: dict(form='hexgarden', x=385.6, y=250, a=0, z=78.6, h=9.6, floors=2, src=7),  # kindergarten no. 156, a round hall with three wings of six-sided rooms, after satellite pictures
        208569378: dict(form='blueglass', x=178.8, y=311, a=-.0629, z=80, h=7.9, floors=2),
        174965339: dict(form='archangel', x=168.43, y=263.68, a=.5236, z=79, h=14.9, floors=1), 190556313: dict(form='parish', x=150, y=270, a=0, z=79, h=5.9, floors=1),  # church of the Holy Archangels, after photographs of the parish
        184342105: dict(form='photorow', x=82.5, y=-118, a=-.0157, z=67, h=5.7, floors=1), 184340089: dict(form='redband', x=101.6, y=-120.3, a=-.0157, z=67, h=7, floors=2),
