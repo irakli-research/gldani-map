@@ -3,17 +3,19 @@ import { S, Solo } from '../solo/tools.js';
 import { FORMS, pen } from './sheet.js';
 
 export { S, FORMS };
+/** Colour of the corners of a drawing that is paint on a wall: at night the lamps of the street light it. White corners make it a sign that shines by itself */
+export const PAINT = '#000000';
 const dark = (c, k = 0.55) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 export class Row extends Solo {
   /** page: the sheet its boards are on */
   constructor(ground, page) { super(ground); this.page = page; }
   /**
    * A board on the plane y, d thick. o.g: its colour; o.t: lines [text, x, y, w, h, colour, options] in shares of the board from its upper left corner;
-   * o.draw(pen): what is drawn before the lines; o.px: pixels to a metre; o.edge: colour of its sides
+   * o.draw(pen): what is drawn before the lines; o.px: pixels to a metre; o.edge: colour of its sides; o.paint: lit by the street alone, not by itself
    */
-  board(x0, z0, x1, z1, y, { g = '#e9e9e6', t = [], draw, d = 0.12, px = 56, edge, name = '' } = {}) {
+  board(x0, z0, x1, z1, y, { g = '#e9e9e6', t = [], draw, d = 0.12, px = 56, edge, name = '', paint = false } = {}) {
     const w = x1 - x0, h = z1 - z0, key = JSON.stringify([name, g, t, w.toFixed(2), h.toFixed(2)]), uv = this.page.room(key, w * px, h * px, (c, W, H) => { c.fillStyle = g; c.fillRect(-2, -2, W + 4, H + 4); const p = pen(c, W, H); draw?.(p); for (const [s, a, b, e, f, col, q] of t) p.text(s, a, b, e, f, col, q); });
-    if (d > 0.02) this.box(x0, y - d, z0, x1, y, z1, edge ?? dark(g, 0.8), S.metal, 'lr'); return this.quad([x0, y - d - 0.004, z0], [x1, y - d - 0.004, z0], [x1, y - d - 0.004, z1], [x0, y - d - 0.004, z1], '#ffffff', S.picture, uv);
+    if (d > 0.02) this.box(x0, y - d, z0, x1, y, z1, edge ?? dark(g, 0.8), S.metal, 'lr'); return this.quad([x0, y - d - 0.004, z0], [x1, y - d - 0.004, z0], [x1, y - d - 0.004, z1], [x0, y - d - 0.004, z1], paint ? PAINT : '#ffffff', S.picture, uv);
   }
   /** Board that stands out from the wall at x, seen from both sides; reach: how far, gap: clear of the wall */
   blade(x, z0, z1, reach, o = {}, gap = 0.15, y = 0) { const p = [...this.o], t = o.thick ?? 0.16, put = (u, v, a) => this.at0(p, u, v, a); put(x + t / 2, y - gap - reach, Math.PI / 2); this.board(0, z0, reach, z1, 0, { ...o, d: 0.004 }); put(x - t / 2, y - gap, -Math.PI / 2); this.board(0, z0, reach, z1, 0, { ...o, d: 0.004 }); this.o = p; const e = o.edge ?? dark(o.g ?? '#e9e9e6', 0.8); this.box(x - t / 2, y - gap - reach, z0, x + t / 2, y - gap, z1, e, S.metal, 'fb'); this.box(x - 0.02, y - gap, z1 - 0.14, x + 0.02, y, z1 - 0.1, '#2b2d2f', S.metal); return this.box(x - 0.02, y - gap, z0 + 0.1, x + 0.02, y, z0 + 0.14, '#2b2d2f', S.metal); }

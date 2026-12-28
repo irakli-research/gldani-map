@@ -12,6 +12,8 @@ export const TRADE = {
   bank: [5, 7, 9.5, 18], loans: [5, 3.8, 10, 19], exchange: [5, 2.8, 9, 21], notary: [5, 3.4, 10, 18], post: [5, 6, 9, 17], telecom: [5, 4.6, 10, 19], office: [5, 4.4, 10, 18], print: [6, 3.4, 10, 19], electronics: [6, 4.8, 10, 19], home: [6, 6, 10, 19], household: [6, 5.2, 10, 20], auto: [6, 5.4, 9, 20], service: [6, 3.4, 10, 19], pet: [6, 4, 10, 20], books: [6, 4.2, 10, 20], flowers: [6, 3.4, 9, 21], shop: [6, 4.6, 10, 20], gambling: [5, 5, 10, 26],
 };
 const REACH = 9, MIN = 2.3, GAP = 0.22;
+/** Places whose front is part of a building of its own; without this their neighbour would get a second one: the restaurant in the red house */
+const BUILT = new Set(['ov:6c669c33-c95f-45eb-b25b-1d3d33f23a6e']);
 
 /**
  * places: [{ id, cat, x, y, ... }]; model: buildings with their grid. Returns fronts:
@@ -20,7 +22,7 @@ const REACH = 9, MIN = 2.3, GAP = 0.22;
 export function placeShops(places, model, ground) {
   const walls = new Map(), out = [], around = (x, y) => new Set([-REACH, REACH].flatMap((i) => [-REACH, REACH].flatMap((j) => model.grid.near(x + i, y + j))));
   for (const p of places) {
-    const T = TRADE[p.cat]; if (!T || p.pos_c === 'mall' || (p.level && Number(p.level) !== 0)) continue; let best = null;
+    const T = TRADE[p.cat]; if (!T || BUILT.has(p.id) || p.pos_c === 'mall' || (p.level && Number(p.level) !== 0)) continue; let best = null;
     for (const b of around(p.x, p.y)) {
       if (b.model || HUNG[b.osm] || b.kind === 11 || b.kind === 12 || b.kind === 6) continue; const R = b.rings[0];
       for (let i = 0; i < R.length; i++) {

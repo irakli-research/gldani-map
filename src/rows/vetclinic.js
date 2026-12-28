@@ -3,7 +3,7 @@
 // 2026) and street photographs of June 2024 (KartaView, CC BY-SA 4.0), good to about a hand along the wall and half a metre at the clinic. No photograph shows
 // the back, the sides and the depth of the clinic: they are assumed. Signs in plain letters; the telephone number, a person's name and trade marks are left out.
 // Axes of the wall and the yard: x as on the board, y from -900. Axes of the clinic: along its front from the left end, seen from the street. Heights above the sea of the map.
-import { S } from './kit.js';
+import { PAINT, S } from './kit.js';
 import { hall, opener } from './parts.js';
 import { CREST } from './sheet.js';
 import { two } from './upper.js';
@@ -13,8 +13,6 @@ const start = opener(CREST, 44), CONC = '#a49c8c', OLD = '#8f8774', PALE = '#c9c
 /** Front of the wall, top of the wall, pixels to a metre of the pictures */
 export const WALL = { x: 3.5, top: 45.3, long: [17.6, 9.15], short: [8.08, 6.13] };
 const PX = 150;
-/** Colour of the corners of a drawing that is paint on a wall: it has no light of its own at night, as a sign has */
-export const PAINT = '#000000';
 
 /** One turned baluster: a square foot, a round belly, a slender neck, a ring under the rail */
 const TURNED = [[0, 0.055], [0.045, 0.055], [0.05, 0.036], [0.09, 0.05], [0.15, 0.067], [0.21, 0.055], [0.3, 0.032], [0.36, 0.036], [0.37, 0.05], [0.42, 0.052]];
@@ -55,9 +53,9 @@ export function vetwall(k) {
   const s0 = L, s1 = long[0] - short[0]; flight(k, s0, s1, 43.72, top, 9, 0.28, '#a29a8b'); k.box(L - 0.85, 0.34, low, s0, 2.84, top, CONC, S.concrete, 'dr'); k.box(s1, 0.34, low, s1 + 0.6, 2.84, top, CONC, S.concrete, 'dr');
   // The short picture
   L = k.wall([x, short[0]], [x, short[1]]); k.box(0, 0, low, L, 0.34, top, CONC, S.concrete, 'd'); { const h = SHORT[1] / 100; k.quad([0, -0.006, top - h], [L, -0.006, top - h], [L, -0.006, top], [0, -0.006, top], PAINT, S.picture, k.page.room('vetfish', (SHORT[0] / 100) * PX, h * PX, boredFish)); } balustrade(k, top, [0.14], 7, 0.04, L);
-  // Older steps to the left, rough and worn, and the block of earth that the red house stands on: red above, ochre below
+  // Older steps to the left, rough and worn, and the block of earth that the red house stands on: red with the number of the house, ochre at its end
   k.wall([x, 19.62], [x, long[0]]); flight(k, 0, 2.02, 43.95, top, 9, 0.28, OLD); k.box(2.02, 0.02, low, 2.14, 2.84, top, OLD, S.concrete, 'd');
-  k.box(-0.4, 0, low, 0, 5.1, 46.4, '#9a8464', S.plaster, 'd'); k.box(-1.22, 0, low, -0.4, 5.1, 46.42, '#8d4038', S.plaster, 'dl'); k.at();
+  k.box(-0.1, 0, low, 0, 5.1, 46.4, '#9a8464', S.plaster, 'd'); k.box(-1.22, 0, low, -0.1, 5.1, 46.42, '#a04542', S.plaster, 'dl'); k.board(-0.64, 45.55, -0.15, 45.84, 0, { g: '#3d7fc2', d: 0.03, px: 110, paint: true, name: 'no79', t: [['79', 0.56, 0.14, 0.32, 0.5, '#e6eaec']], draw: (p) => p.print(0.08, 0.2, 0.36, 0.42, 3, '#c9d8e6').rect(0.05, 0.74, 0.9, 0.03, '#c9d8e6').print(0.08, 0.82, 0.3, 0.1, 1, '#c9d8e6') }); k.at();
 
   // The yard: paving before the clinic, a kennel of boards with a low roof, a bench behind the fish, laurels and pots
   { const [X0, X1, Y0, Y1, z, e, r] = [4.25, 5.2, 11.35, 12.5, 45.3, 46.14, 46.38], c = (Y0 + Y1) / 2, W = '#8f6850'; for (let i = 0; i < 6; i++) k.box(X0, Y0, z + 0.06 + i * 0.13, X1, Y1, z + 0.185 + i * 0.13, i % 2 ? W : '#835d47', S.wood, 'ud'); k.box(X0 + 0.05, Y0 + 0.05, z, X1 - 0.05, Y1 - 0.05, z + 0.06, '#5a4030', S.wood, 'ud'); k.quad([X0 + 0.01, Y1, e - 0.02], [X0 + 0.01, Y0, e - 0.02], [X0 + 0.01, c - 0.02, r - 0.03], [X0 + 0.01, c + 0.02, r - 0.03], W, S.wood);

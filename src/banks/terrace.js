@@ -21,7 +21,7 @@ function upper(x, y, n) { const a = line(LEVEL, y) + smooth(10, 26, x) * (1 - sm
 const raised = (x, y, n) => (x < 9.9 || x > 160 || y < -1050 || y > -800 ? 0 : Math.max(upper(x, y, n) - n, 0));
 
 /** Close to the street the ground is laid out cell by cell, as on the banks. at, line, s: the foot of the wall under the footbridge and round the yard, as in FOOT */
-export const TERRACE = { at: 'terrace', s: 1, x: [-10, 10], y: [-1050, -850], around: [-20, 180, -1080, -780], run: 6, stairs: [], cut: [[-892.5, -890, 2.8], [-882.5, -880, 2.8]], line: [[-1050, 10], [-902.5, 10], [-900, 3.55], [-850, 3.5]] };
+export const TERRACE = { at: 'terrace', s: 1, x: [-10, 10], y: [-1050, -850], around: [-20, 180, -1080, -780], run: 6, stairs: [], cut: [[-892.5, -890, 2.8], [-882.5, -880, 2.8]], line: [[-1050, 10], [-902.5, 10], [-900, 3.55], [-880.2, 3.5], [-879.2, 3.8], [-866.6, 3.8], [-865.6, 3.5], [-850, 3.5]] }; // behind the front of the red house, whose wall stands 10 cm further back
 /** Height of the ground at a point of the fine grid. nat: the map's own height; low: in front of the wall */
 function point(nat, x, y, low) {
   const n = nat(x, y), s = nat(-5.5, y), A = upper(Math.max(x, 10), y, nat(Math.max(x, 10), y)); if (x < -5) return n;

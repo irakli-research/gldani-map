@@ -8,7 +8,7 @@ export const TREES = [[5.45, -884.2, 'N', 11, 0.36, 3.6], [5.35, -886.35, 'N', 1
 export const BARE = [[-3.6, -892, 19.6, -866.5], [9, -899.6, 20, -888], [-3.4, -911.8, 9, -899.6], [4.4, -1023.9, 12.4, -905.6], [-3.2, -1023.9, 4.6, -1019.3]];
 export const LAMPS = [], LAMPED = [[-3.4, -911.8, 24, -893]], AWAY = [[-3.6, -912, 24, -866.5], [3.6, -1024, 14, -905]], OPEN = [[-3.4, -911.8, 24, -866.5], [3.6, -1024, 14, -905]], FRONT = [[8.6, -900, 21, -886]];
 /** In the yard before the red house side by side with their backs to the street, before the black shop, and at the crest; none before the painted wall, so that its pictures are seen */
-export const CARS = [[1.9, -875.2, HALF + 0.12], [-0.7, -874.6, HALF + 0.16], [14.6, -897.7, 0.04], [26.4, -907.2, Math.PI + 0.03], [32.2, -907.4, Math.PI]];
+export const CARS = [[14.6, -897.7, 0.04], [26.4, -907.2, Math.PI + 0.03], [32.2, -907.4, Math.PI]];
 export const BINS = [];
 export const SURFACES = [
   ['asphalt', [[-3.7, -899], [3.4, -899], [3.4, -866.6], [-3.7, -866.6]]], ['slabs', [[8.6, -899.6], [19.6, -899.2], [19.6, -893.6], [11, -893.6], [8.6, -891.6]]],
