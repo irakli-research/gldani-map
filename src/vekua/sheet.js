@@ -9,7 +9,6 @@ const WORDS = {
   offer: [null, 4.6, 3, 80], dining: [null, 5.7, 3, 80], depot: [null, 5.5, 3, 80], drive: [null, 4.2, 3, 80], saloon: [null, 5.2, 3, 80], living: [null, 5.1, 3, 80], crazy: [null, 5.3, 3, 80], night: [null, 7, 3.5, 60], flyer: [null, 1.6, 1.3, 90],
   enter: [null, 1, 1, 170], park: [null, 0.72, 0.72, 170], notice: [null, 0.95, 1.95, 150], brand: [null, 0.95, 1.95, 150], chevron: [null, 1.5, 1.3, 90],
   satsurao: ['საცურაო', 10.6, 1.15, 72, 0, 46], auzi: ['აუზი', 5.6, 1.15, 72, 0, 46], wave: [null, 1.5, 1.5, 120], paper: [null, 0.4, 0.55, 90],
-  georgia: [null, 1.8, 1.2, 70], europe: [null, 1.8, 1.2, 70],
 };
 const W = 2048;
 /** Where everything lies on the sheet: [left, top, width, height] in its pixels */
@@ -57,9 +56,6 @@ const DRAW = {
   /** Waves in a ring */
   wave(g, w, h) { disc(g, w / 2, h / 2, w * 0.5, '#f2f5f7'); disc(g, w / 2, h / 2, w * 0.44, '#1d5fae'); g.save(); g.beginPath(); g.arc(w / 2, h / 2, w * 0.42, 0, 6.3); g.clip(); g.strokeStyle = '#eef6fa'; g.lineWidth = h * 0.055; for (let j = 0; j < 3; j++) { g.beginPath(); for (let i = 0; i <= 24; i++) g.lineTo((w * i) / 24, h * (0.58 + j * 0.12 + 0.028 * Math.sin(i * 0.9 + j))); g.stroke(); } disc(g, w * 0.64, h * 0.36, w * 0.055, '#eef6fa'); line(g, w, h, [[0.26, 0.48], [0.42, 0.34], [0.56, 0.45]], 0.07, '#eef6fa'); g.restore(); },
   paper(g, w, h) { g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); print(g, w * 0.14, h * 0.14, w * 0.72, 7, h * 0.105, '#5a5f66'); },
-  /** Flags: Georgia, Europe */
-  georgia(g, w, h) { g.fillStyle = '#f4f4f1'; g.fillRect(0, 0, w, h); g.fillStyle = '#d21f2b'; g.fillRect(w * 0.44, 0, w * 0.12, h); g.fillRect(0, h * 0.41, w, h * 0.18); for (const [x, y] of [[0.22, 0.2], [0.78, 0.2], [0.22, 0.8], [0.78, 0.8]]) { g.fillRect(w * (x - 0.018), h * (y - 0.09), w * 0.036, h * 0.18); g.fillRect(w * (x - 0.06), h * (y - 0.027), w * 0.12, h * 0.054); } },
-  europe(g, w, h) { g.fillStyle = '#1b3f95'; g.fillRect(0, 0, w, h); for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, x = w / 2 + Math.cos(a) * h * 0.32, y = h / 2 + Math.sin(a) * h * 0.32; g.fillStyle = '#f5cd1f'; g.beginPath(); for (let j = 0; j < 10; j++) { const q = -Math.PI / 2 + (j * Math.PI) / 5, r = h * (j % 2 ? 0.024 : 0.06); g.lineTo(x + Math.cos(q) * r, y + Math.sin(q) * r); } g.fill(); } },
 };
 /** Paints the sheet; canvas(w, h) makes the surface, k is the scale */
 export function paint(canvas, k = 1) {

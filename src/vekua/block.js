@@ -24,6 +24,4 @@ export class Block extends Front {
   lamp(x, y) { const G = '#a9adb0', E = '#b5b9bb'; this.at(x, y, this.ground(x, y)); this.pole(0, 0, -0.3, 6, 0.085, 0.055, 8, G, S.metal); this.box(-0.16, -0.16, -0.2, 0.16, 0.16, 0.25, '#8d9093', S.metal, 'd'); for (const s of [-1, 1]) { this.tube([[0, 0, 5.9], [s * 0.35, 0, 6.15], [s * 0.8, 0, 6.28]], 0.035, 5, G, S.metal); this.box(s > 0 ? 0.7 : -1.45, -0.17, 6.24, s > 0 ? 1.45 : -0.7, 0.17, 6.36, E, S.metal, 'd'); this.quad([s * 0.8, -0.13, 6.235], [s * 0.8, 0.13, 6.235], [s * 1.4, 0.13, 6.235], [s * 1.4, -0.13, 6.235], '#ffffff', S.lamp); } return this; }
   /** Round post */
   post(x, y, z0, z1, r, col, m = S.metal, n = 8) { return this.pole(x, y, z0, z1, r, r, n, col, m); }
-  /** Flag on a pole, as if a light wind held it: a few bent pieces */
-  flag(name, x, y, z, w, h) { const uv = tile(name), n = 6, q = (i) => [x + (w * i) / n * 0.93, y + Math.sin(i * 1.05) * 0.09 * (i / n + 0.3), -0.05 * w * (i / n) ** 2]; for (let i = 0; i < n; i++) { const a = q(i), b = q(i + 1), s = (t) => uv[0][0] + (uv[1][0] - uv[0][0]) * t; this.quad([a[0], a[1], z + a[2]], [b[0], b[1], z + b[2]], [b[0], b[1], z + h + b[2]], [a[0], a[1], z + h + a[2]], '#ffffff', S.picture, [[s(i / n), uv[0][1]], [s((i + 1) / n), uv[0][1]], [s((i + 1) / n), uv[2][1]], [s(i / n), uv[2][1]]]); } return this; }
 }

@@ -104,8 +104,8 @@ const EDGE = 2.6;
 function around(k) {
   const g = k.ground; for (const [s, x, w] of STEPS) { const { A, B } = SIDES[s]; k.wall(A, B); const c = [(B[0] - A[0]), (B[1] - A[1])], l = Math.hypot(...c), e = [c[0] / l, c[1] / l], at = (x, y) => [A[0] + e[0] * x - e[1] * y, A[1] + e[1] * x + e[0] * y], h = (y) => g(...at(x, y)); let y = EDGE + 0.02, z = 0.03; for (let i = 0; i < 22 && (!i || z > h(y) + 0.02); i++) { k.box(x - w / 2, y - 0.37, z - 0.6, x + w / 2, y + 0.02, z, C.stone, S.concrete, 'd'); y -= 0.37; z -= 0.16; } for (const q of [-1, 1]) k.quad([x + q * (w / 2 + 0.12), EDGE + 0.4, 0.14], [x + q * (w / 2 + 0.12), y, h(y) + 0.14], [x + q * (w / 2 - 0.06), y, h(y) + 0.14], [x + q * (w / 2 - 0.06), EDGE + 0.4, 0.14], '#b8b4aa', S.concrete); }
   for (const [x, y] of POLES) k.lamp(x, y);
-  // flags towards the street
-  k.at(); FLAGS.forEach(([x, y], i) => { const z = g(x, y); k.at(x, y, z, -Math.PI / 2 + 0.5); k.pole(0, 0, -0.2, 8.2, 0.06, 0.035, 8, '#d3d6d7', S.metal); k.flag(i === 1 ? 'europe' : 'georgia', 0.04, 0, 6.8, 1.8, 1.2); }); k.at();
+  // poles towards the street; their flags are in src/flags
+  k.at(); FLAGS.forEach(([x, y]) => { const z = g(x, y); k.at(x, y, z, -Math.PI / 2 + 0.5); k.pole(0, 0, -0.2, 8.2, 0.06, 0.035, 8, '#d3d6d7', S.metal); }); k.at();
 }
 
 /** The ground under the raised floor counts as open: light reaches it from the side */
