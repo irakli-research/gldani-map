@@ -129,6 +129,34 @@ export const LOOKS = {
   // Ketskhoveli street, the corner with the covered market: two storeys of stone, the white pharmacy behind, glass over a yellow shop across the lane
   184912530: { s: 'stone', c: '#c6b49a', long: 'T0 T0 x0', end: 'T0 x0', roof: 'flat', rows: [[0, 0, 'h0']] }, 1343585632: { s: 'clad', c: '#e8e6e1', long: 'r0', end: 'r0', roof: 'flat', rows: [[0, 0, 'x0 W0']] },
   1343585594: { s: 'clad', c: '#aaa69e', long: 'c0', end: '=x0 c0 c0', roof: 'flat', fr: 'dark', rows: [[0, 0, 'h0']] },
+  // Blocks that the map had as houses of a storey or two. Their colours and the strips of balconies were noted by eye from satellite pictures of June 2022 and
+  // October 2025, which show the walls at a slant; windows, bays and everything near the ground are typical, not counted
+  1247791910: { s: 'modern', c: '#d0c8b1', a: '#b59b74', b: '#8e8d89', bay: 2.8, long: 'b2 b2 w0 x1 w0', end: 'x0 x1 x1 w0', bal: ['#66655f', -1], fr: 'dark', shops: false, top: 'plain' },
+  1334576194: { s: 'unfinished', c: '#b3aea2', bay: 3.2, long: 'f0 f0 l0', end: 'x0 f0 x0', shops: false, top: 'plain' }, 1334576195: { s: 'unfinished', c: '#b3aea2', bay: 3.2, long: 'f0 f0 l0', end: 'x0 f0 x0', shops: false, top: 'plain' },
+  1334576196: { s: 'modern', c: '#c6cbcc', a: '#85898b', bay: 2.6, long: 'b1 w0 b1 w1', end: '=w0 w0 w0', bal: ['#75797b', 0.98], fr: 'dark', shops: false, top: 'plain' },
+  880304569: { s: 'modern', c: '#cdc9bf', a: '#81796f', bay: 2.7, long: 'n1 w0 b1 w0', end: '=x0 w0 x0', bal: ['#59544e', -1], fr: 'dark', shops: false, top: 'plain' }, 1351917866: { s: 'modern', c: '#cdc9bf', a: '#81796f', bay: 2.7, long: 'n1 w0 b1 w0', end: '=x0 w0 x0', bal: ['#59544e', -1], fr: 'dark', shops: false, top: 'plain' },
+  1351917865: { s: 'modern', c: '#c4beb2', a: '#8d857a', bay: 2.7, long: 'w0 w0 n1 b1 n1 w0', end: '=x0 w0 x0', bal: ['#59544e', -1], fr: 'dark', shops: false, top: 'plain' },
+  1062295686: { s: 'modern', c: '#a5a69f', a: '#8d6d58', bay: 2.6, long: 'w0 n0 x0 n0', end: '=x0 w0 x0 w0', bal: ['#55605c', -1], fr: 'dark', shops: false, top: 'plain' },
+  836413563: { s: 'plaster', c: '#d9d1c0', long: 'x0 g0 w0 l0 w0 x0', end: 'x0 l0 w0 x0', bal: ['#c5bca9', 0.4], shops: false }, // no. 42ბ
+  1073373827: { s: 'modern', c: '#d9c590', a: '#87503f', b: '#e6e2d8', bay: 2.9, long: 'x2 b1 b1 x2 w0', end: 'x0 w0 x0', bal: ['#e1ddd2', 0.7], fr: 'white', shops: false, top: 'plain' },
+  1342982832: { s: 'modern', c: '#dbcba4', a: '#c99a78', bay: 2.9, long: 'b1 w0 b1 x0', end: '=x0 w0 b0', bal: ['#d3a88a', 0.5], fr: 'dark', shops: false, top: 'plain' },
+  1343856472: { s: 'modern', c: '#e4e3df', a: '#744440', b: '#a5afb5', bay: 2.5, long: 'b2 x0 b1 x0', end: '=x0 b2 x1 b2 x0', bal: ['#74706c', -1], crown: 1, fr: 'dark', shops: false, top: 'plain' },
+  1213880793: { s: 'modern', c: '#c9c4b9', a: '#a0907e', long: 'x0 b1 b1 x0', end: 'x0 w0 b1', bal: ['#837b70', 0.5], fr: 'white', shops: false },
+  476042085: { s: 'modern', c: '#d9d0c0', a: '#bdb5a7', long: 'x0 w0 g1 w0 x0', end: 'x0 w0 l1 w0 x0', bal: ['#c9c0b1', 0.4], fr: 'white', shops: false },
+  1213808184: { s: 'modern', c: '#dedbd3', a: '#8f9799', b: '#c0988a', bay: 2.8, long: 'x0 b1 b1 x0 b2', end: 'x0 b1 x0', bal: ['#6f7779', 0.8], fr: 'dark', shops: false, top: 'plain' },
+  1342983193: { s: 'modern', c: '#b3b4b1', a: '#dedcd6', b: '#6c6f71', bay: 2.8, long: 'b1 w0 b1 w2', end: 'w1 b2 w1', bal: ['#dbd9d2', 0.9], fr: 'dark', shops: false, top: 'plain' },
+  1213609613: { s: 'modern', c: '#dcd8cc', a: '#a9b4ad', bay: 2.8, long: 'b0 w1 b0 x0', end: 'b0 w1 b0', bal: ['#e8e5dc', 0.6], fr: 'white', shops: false, top: 'plain' }, // no. 39
+  1343856471: { s: 'plaster', c: '#d2ae89', a: '#94999b', long: 'w0', end: 'x0', roof: 'flat', shops: false, fr: 'dark', rows: [[-1, -1, 'r1']] },
+  1343481648: { s: 'plaster', c: '#cfa08c', r: '#96504a', long: 's0', end: 's0', roof: 'gable', rise: 2.2, shops: false, fr: 'white' },
+  1222606911: { s: 'modern', c: '#c4c4be', a: '#cdc2aa', b: '#75797b', bay: 2.7, long: 'w0 b2 b2 w0 x1', end: 'w0 b2 w0', bal: ['#70777a', 0.9], fr: 'dark', shops: false, top: 'plain' }, // no. 2ა
+  1342983373: { s: 'modern', c: '#c9c1b2', a: '#935e4e', bay: 2.7, long: 'b0 w1 w1 b0', end: 'w0 b1 w0', bal: ['#5d5a54', -1], fr: 'dark', shops: false, top: 'plain' },
+  1073373829: { s: 'modern', c: '#d3c4a0', a: '#bdaf90', long: 'b0 b0 w0', end: 'b0 w0 b0', bal: ['#dbcfb2', 0.7], fr: 'white', shops: false }, // no. 21
+  1073373831: { s: 'modern', c: '#d1cec6', a: '#b48f82', bay: 2.8, long: 'b0 w0 b1 w0', end: 'b0 w1 b0', bal: ['#dcdad4', 0.7], fr: 'dark', shops: false, top: 'plain' },
+  1343570510: { s: 'unfinished', c: '#a5a099', bay: 3, long: 'f0 f0 l0', end: 'f0 x0 f0', shops: false, top: 'plain' }, 1344880873: { s: 'unfinished', c: '#a29b91', bay: 3.4, long: 'f0', end: 'f0', shops: false, top: 'plain' },
+  1213880789: { s: 'unfinished', c: '#a8a49b', bay: 3.2, long: 'x0 x0 f0', end: 'x0', shops: false, top: 'plain' },
+  1212682382: { s: 'school', c: '#e3e1da', a: '#c8ad80', b: '#9fb0b5', long: 'w0 x1 w0 w0 x2 w0', end: 'w0 x0 w0', fr: 'white', top: 'plain', shops: false }, // no. 15, a kindergarten by its playground
+  1243550639: { s: 'plaster', c: '#c3b8a4', long: 'w0 b0', end: 'x0 w0', roof: 'flat', shops: false }, 1243550643: { s: 'plaster', c: '#bfaa94', long: 'w0', end: 'x0 w0', roof: 'flat', shops: false },
+  1073373825: { s: 'plaster', c: '#d3ccba', r: '#5c8b71', long: 'w0', end: 'x0 w0', roof: 'gable', rise: 2.6, shops: false }, 127758124: { s: 'plaster', c: '#d5c8ab', long: 'h0 x0', end: 'x0', roof: 'flat' }, 1336513869: { s: 'plaster', c: '#b9b1a3', long: 'w0 x0', end: 'x0', roof: 'flat', shops: false },
   1343585586: { s: 'plaster', c: '#beae92', long: 'x0', end: 'x0', roof: 'flat', shops: false },
   1343585585: { s: 'garage', c: '#97605a', long: 'x0', end: 'x0' },
   1343585565: { s: 'garage', c: '#b5aa96', end: 'x0' },
@@ -257,8 +285,8 @@ export const LOOKS = {
   476042083: { s: 'tower', long: 'w0 w0 l0 w0 w0 s0', end: 'x0 w0 x0' }, // no. 39
   476042086: { s: 'tower', long: 'w0 w0 l0 w0 w0 s0', end: 'x0 w0 x0' }, // no. 32
   1061630092: { s: 'modern' }, // no. 70
-  184342111: { s: 'white' }, // no. 17, twelve storeys
-  1213880789: { s: 'modern' }, 1213880792: { s: 'modern' }, 1213880794: { s: 'modern' }, 1344782681: { s: 'modern' }, 1059813834: { s: 'modern' }, 1343585564: { s: 'modern' }, 1247791913: { s: 'modern' }, // not there yet in 2013
+  184342111: { s: 'white' }, // no. 17
+  1213880792: { s: 'modern' }, 1213880794: { s: 'modern' }, 1344782681: { s: 'modern' }, 1059813834: { s: 'modern' }, 1247791913: { s: 'modern' }, // not there yet in 2013
   51876198: { c: '#d9a08d', r: '#8d8b89' }, 1247772398: { c: '#d9a08d', r: '#8d8b89' }, // school no. 136 and the one beside it
   184259818: { c: '#e2ddd3' }, 184340090: { c: '#d8ccc1' }, 184914282: { c: '#cab99e' }, 188512814: { c: '#cbbda6' }, 188566145: { c: '#ebdfb8' }, // nos. 132, 167, 177, 115, 191
   291902974: { c: '#ebdbb0' }, 1062628560: { c: '#eadab6', r: '#8a7f74' }, 3889134: { c: '#e2ddaf' }, 102845348: { c: '#dacdb6' }, // nos. 39, 79, 173, 160

@@ -47,8 +47,8 @@ export const SCRIPT = {
       en: ['The blocks were put together from large concrete panels, cast in advance and brought to the site as finished walls.', 'The first residents came from old quarters of Tbilisi, from run-down and flooded homes. Others came from villages, to work in the factories.', 'Flats were given out by a norm: nine square metres for each person.'],
     },
     today: {
-      ka: ['დღეს [35|ოცდათხუთმეტ] კორპუსში დაახლოებით [9300|ცხრა ათას სამასი] ადამიანი ცხოვრობს.', 'ათი მიკრორაიონიდან ეს ყველაზე მწვანეა. ფართობის ნახევარზე მეტი ხეებსა და ბალახს უჭირავს.'],
-      en: ['Today about [9,300|nine thousand three hundred] people live here, in [35|thirty-five] blocks.', 'Of the ten microdistricts this is the greenest. Trees and grass cover more than half of it.'],
+      ka: ['დღეს [37|ოცდაჩვიდმეტ] კორპუსში დაახლოებით [9300|ცხრა ათას სამასი] ადამიანი ცხოვრობს.', 'ათი მიკრორაიონიდან ეს ყველაზე მწვანეა. ფართობის ნახევარზე მეტი ხეებსა და ბალახს უჭირავს.'],
+      en: ['Today about [9,300|nine thousand three hundred] people live here, in [37|thirty-seven] blocks.', 'Of the ten microdistricts this is the greenest. Trees and grass cover more than half of it.'],
     },
     places: {
       ka: ['ეზოებში სკოლები და საბავშვო ბაღებია, ქუჩის პირას კი აფთიაქები, საცხობები და ტანსაცმლის მაღაზიები.'],
@@ -79,8 +79,8 @@ export const SCRIPT = {
       en: ['This building crosses both streets like a bridge. The architect took an old bridge in Florence as his model, the Ponte Vecchio.', 'Shops, restaurants and barbers were planned inside, and people on foot were to cross the road above the cars.', 'The whole axis was meant to be like this, but in the seventies only the homes were finished.'],
     },
     today: {
-      ka: ['დღეს [III|მესამე] მიკრორაიონში [46|ორმოცდაექვსი] საცხოვრებელი კორპუსია, ყველაზე მეტი გლდანის მიკრორაიონებს შორის.', 'დაახლოებით [13 200|ცამეტი ათას ორასი] ადამიანი ცხოვრობს.'],
-      en: ['Today microdistrict [III|three] has [46|forty-six] apartment blocks, more than any other in Gldani.', 'About [13,200|thirteen thousand two hundred] people live here.'],
+      ka: ['დღეს [III|მესამე] მიკრორაიონში [47|ორმოცდაშვიდი] საცხოვრებელი კორპუსია, ყველაზე მეტი გლდანის მიკრორაიონებს შორის.', 'დაახლოებით [13 200|ცამეტი ათას ორასი] ადამიანი ცხოვრობს.'],
+      en: ['Today microdistrict [III|three] has [47|forty-seven] apartment blocks, more than any other in Gldani.', 'About [13,200|thirteen thousand two hundred] people live here.'],
     },
     places: {
       ka: ['ეზოებსა და ქუჩის პირას სკოლა, საბავშვო ბაღები, სასურსათო მაღაზიები და აფთიაქებია.'],
@@ -107,8 +107,8 @@ export const SCRIPT = {
       en: ['Soon the blocks came up. Some are much higher than nine storeys. The sixteen-storey towers are the work of the architect Vakhtang Kvimsadze.'],
     },
     today: {
-      ka: ['დღეს აქ დაახლოებით [5900|ხუთი ათას ცხრაასი] ადამიანი ცხოვრობს, [27|ოცდაშვიდ] კორპუსში.', 'არის საბავშვო ბაღი, სასურსათო მაღაზიები, სტომატოლოგები და სასტუმრო.'],
-      en: ['Today about [5,900|five thousand nine hundred] people live here, in [27|twenty-seven] blocks.', 'There are a kindergarten, groceries, dentists and a hotel.'],
+      ka: ['დღეს აქ დაახლოებით [5900|ხუთი ათას ცხრაასი] ადამიანი ცხოვრობს, [28|ოცდარვა] კორპუსში.', 'არის საბავშვო ბაღი, სასურსათო მაღაზიები, სტომატოლოგები და სასტუმრო.'],
+      en: ['Today about [5,900|five thousand nine hundred] people live here, in [28|twenty-eight] blocks.', 'There are a kindergarten, groceries, dentists and a hotel.'],
     },
     park: {
       ka: ['გვერდით, ორ ქუჩას შორის, ვარდების რევოლუციის პარკია, თავისი ატრაქციონებით.'],
@@ -149,8 +149,8 @@ export const SCRIPT = {
       en: ['Microdistrict [VII|seven] was begun in [1977|nineteen seventy-seven].', 'By the end of the seventies the homes of Gldani were almost ready. In about ten years more than two hundred blocks had been built.'],
     },
     today: {
-      ka: ['ეს ყველაზე ხალხმრავალი მიკრორაიონია. დაახლოებით [14 000|თოთხმეტი ათასი] ადამიანი, [42|ორმოცდაორი] კორპუსი.', 'ეზოებში სათამაშო მოედნები, აფთიაქები, სასურსათო მაღაზიები, სკოლა და საბავშვო ბაღია.'],
-      en: ['This is the most populous microdistrict: about [14,000|fourteen thousand] people in [42|forty-two] blocks.', 'In the yards there are playgrounds, pharmacies, groceries, a school and a kindergarten.'],
+      ka: ['ეს ყველაზე ხალხმრავალი მიკრორაიონია. დაახლოებით [14 000|თოთხმეტი ათასი] ადამიანი, [41|ორმოცდაერთი] კორპუსი.', 'ეზოებში სათამაშო მოედნები, აფთიაქები, სასურსათო მაღაზიები, სკოლა და საბავშვო ბაღია.'],
+      en: ['This is the most populous microdistrict: about [14,000|fourteen thousand] people in [41|forty-one] blocks.', 'In the yards there are playgrounds, pharmacies, groceries, a school and a kindergarten.'],
     },
     fruit: {
       ka: ['მის კიდეზე, მოედნის შუაგულში, ბროწეულის ძეგლი დგას.'],

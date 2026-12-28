@@ -11,3 +11,13 @@ test('no two houses of that corner stand in each other', () => {
   const L = [1343585606, 1343585608, 106, 1344782685, 104, 105, 1344782686, 1343585605, 1343585607].map(by);
   for (let x = 600.3; x < 725; x += 0.5) for (let y = 0.2; y < 112; y += 0.5) { const n = L.filter((b) => inside(b.rings[0], x, y)); assert.ok(n.length < 2, `${n.map((b) => b.osm)} at ${x}, ${y}`); }
 });
+test('blocks elsewhere that the map had as low houses have their storeys, and the other way round', () => {
+  for (const [way, floors, high] of [[1247791910, 12, 38], [1334576196, 13, 41], [880304569, 8, 25.5], [1351917866, 8, 25.5], [1351917865, 8, 25.5], [1062295686, 7, 24.5], [836413563, 8, 25], [1073373827, 9, 28], [1073373828, 5, 16.5], [1342982832, 7, 22.5], [1343856472, 10, 32], [1213880793, 9, 28.5], [476042085, 12, 37], [1213808184, 12, 38], [1342983193, 13, 41], [1213609613, 8, 25], [1222606911, 16, 49], [1071336227, 18, 55.5], [64220094, 9, 26.7], [64220095, 9, 26.7], [184342111, 9, 26.7], [292573640, 5, 16.5], [1212682382, 2, 8], [1222941796, 1, 4.5], [1343585564, 1, 4]]) {
+    const b = by(way); assert.ok(b, `${way} is there`); assert.equal(b.floors, floors, `storeys of ${way}`); assert.ok(Math.abs(b.h - high) < 2.2, `${way} is ${b.h.toFixed(1)} m high, not ${high}`);
+  }
+});
+test('raw frames are building sites and small houses are no housing blocks', () => {
+  for (const way of [1343570510, 1334576194, 1334576195, 1344880873, 1213880789]) assert.equal(by(way).kind, 12, `${way} is a site`);
+  for (const way of [1243550643, 1222941796, 1222941797, 1073373825, 1343585564, 127758124, 1336513869]) { assert.equal(by(way).kind, 0, `${way} is no block`); assert.ok(!json('blocks')[way]?.people, `nobody is counted in ${way}`); }
+  assert.equal(by(1212682382).kind, 5, 'the new kindergarten'); assert.equal(by(1343570510).floors, 10);
+});

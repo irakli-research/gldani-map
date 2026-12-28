@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter as gf, maximum_filter, map_coordinates
 from common import *
 import heights as H, terrain as T
 from match import CARS, follow, graph
-from models import BLOCKS, BUILT, FLOORS, KNOWN, OWN, RING, SHAPE, entry, footprint, height, shore, storeys
+from models import BLOCKS, BUILT, FLOORS, KIND, KNOWN, OWN, RING, SHAPE, entry, footprint, height, shore, storeys
 
 t0 = time.time(); OUT = os.path.join(HERE, '..', 'public', 'data')
 allj, relj = load('all'), load('rel'); STAMP = allj['osm3s']['timestamp_osm_base']
@@ -34,7 +34,7 @@ for e in osm:
         if not bp.contains(p): p = max(parts(p.intersection(BOARD)) or [Polygon()], key=lambda q: q.area)
         if p.area < 7: continue
         p = p.simplify(.35 if p.area < 400 else .5); d = next((i + 1 for i, m in enumerate(mdp) if m.contains(p.representative_point())), 0); B.append((e, e['tags'], p, d, 2 if OWN.get(e['id'], {}).get('form') == 'aframe' else kind(e['tags'], p, d > 0)))
-lv, est, F, hstat = H.estimate([b[1] for b in B], [b[2] for b in B]); B = [(e, t, p, d, 1 if e['id'] in BLOCKS or k == 0 and p.area > 180 and (lv[i] if lv[i] == lv[i] else est[i]) >= 5 else k) for i, (e, t, p, d, k) in enumerate(B)]; rows, rings, verts, nums, sts = [], [], [], [], []
+lv, est, F, hstat = H.estimate([b[1] for b in B], [b[2] for b in B]); B = [(e, t, p, d, KIND[e['id']] if e['id'] in KIND else 1 if e['id'] in BLOCKS or k == 0 and p.area > 180 and (lv[i] if lv[i] == lv[i] else est[i]) >= 5 else k) for i, (e, t, p, d, k) in enumerate(B)]; rows, rings, verts, nums, sts = [], [], [], [], []
 snum, sst = {'': 0}, {'': 0}; key = lambda dct, s: dct.setdefault(s, len(dct)); src_n = collections.Counter()
 for i, (e, t, p, d, k) in enumerate(B):
     L, src = (lv[i], 1) if not np.isnan(lv[i]) else (est[i], 2)

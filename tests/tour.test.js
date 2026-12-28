@@ -53,3 +53,9 @@ test('a narrow screen stands farther off than a wide one, within limits', () => 
 });
 
 test('a language is called voiced only when its recording is there', () => { for (const l of VOICED) { const V = json(`tour-${l}`); for (const c of CHAPTERS) { assert.ok(existsSync(new URL(`../public/tour/${l}-${c.id}.mp3`, import.meta.url))); for (const [b, q] of Object.entries(SCRIPT[c.id])) assert.equal(V[c.id][b].length, q[l].length, `${c.id}.${b}`); } } });
+
+test('the numbers of blocks in the text are those of the map', async () => {
+  const { board } = await import('./node-data.js'), { buildBuildings } = await import('../src/world/buildings.js'), d = await board(), L = buildBuildings(d, json('blocks')).list;
+  for (const c of CHAPTERS.filter((q) => q.md)) { const n = L.filter((b) => b.kind === 1 && b.md === d.md.findIndex((m) => m.ka === c.md) + 1).length;
+    for (const [l, re] of [['ka', /(?:^|\s)([0-9]+) (?:საცხოვრებელი )?კორპუს(?:ი|ში)(?![ა-ჰ])/], ['en', /\b([0-9]+) (?:apartment )?blocks/]]) for (const q of Object.values(SCRIPT[c.id])) for (const s of q[l]) { const m = shown(s).match(re); if (m) assert.equal(+m[1], n, `${c.id} ${l}: ${shown(s)}`); } }
+});

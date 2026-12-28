@@ -5,7 +5,7 @@ import numpy as np
 import shapely
 from shapely.geometry import Polygon
 from common import X0, Y0, pack, shapes
-from models import ADDED, BLOCKS, FLOORS, KNOWN, OWN, PLAY, RING, SHAPE, SITES, TOLD, block, entry, height, told, shore, storeys
+from models import ADDED, BLOCKS, FLOORS, KIND, KNOWN, OWN, PLAY, RING, SHAPE, SITES, TOLD, block, entry, height, told, shore, storeys
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'public/data')
 
@@ -40,6 +40,9 @@ for way in FLOORS:
     q = B['b'].get(str(i), {}); n = q.get('flats_c') == 'estimated'
     if n: q['flats'] = round(q['flats'] * F / was)
     if q.get('people') and (n or not q.get('flats')): q['people'] = round(q['people'] * F / was / 10) * 10
+for way in [*KIND, *SITES]:  # no housing block: nobody lives there and it has no stairs
+    i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_kind'][i] = KIND.get(way, 12); q = B['b'].get(str(i), {})
+    for k in ('series', 'series_c', 'flats', 'flats_c', 'people', 'stairs', 'stairs_c', 'doors', 'doors_c', 'gates'): q.pop(k, None)
 area = np.array([abs(np.dot(r[:, 0], np.roll(r[:, 1], -1)) - np.dot(r[:, 1], np.roll(r[:, 0], -1))) / 2 for r in ring])
 for k, m in enumerate(S['md']):
     a = G['b_md'] == k + 1; b_ = a & (G['b_kind'] == 1); fl = G['b_floors'][b_].astype(float)
