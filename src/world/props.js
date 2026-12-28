@@ -10,6 +10,7 @@ import { LIGHTS, onLanes } from '../rows/avenueplace.js';
 import { Stops } from '../stops/stops.js';
 import { lights } from '../traffic/net.js';
 import { CARS, mine } from '../lane/place.js';
+import { PARKED } from '../rows/policeplace.js';
 import { ours } from '../under/place.js';
 import { FORM, reachOf } from '../porches/place.js';
 import { hash } from '../util.js';
@@ -27,7 +28,7 @@ export class Props {
     this.halts = new Stops(e, d, places?.stops); this.stops = this.halts.list;
     // traffic lights stand on the right before the crossing and face the traffic; those of the two avenues where the photographs show them
     const sg = { signal: [], stand: [], boom: [], boomleft: [] }, phase = lights(d.signals); d.signals.forEach(([x, y, a, w], i) => {
-      const own = LIGHTS.find((l) => Math.hypot(l[0] - x, l[1] - y) < 1), add = (n, px, py, q) => sg[n].push([px, py, g(px, py), q + Math.PI, 1, 1, 1, phase[i] / 7]); if (own) { const q = x > -60 === Math.sin(a) > 0 ? a : a + Math.PI; for (const [n, px, py] of own.slice(2)) add(n, px, py, q); return; } // one way: north on Vekua street, south on Khizanishvili street
+      const own = LIGHTS.find((l) => Math.hypot(l[0] - x, l[1] - y) < 1), add = (n, px, py, q) => sg[n].push([px, py, g(px, py), q + Math.PI, 1, 1, 1, phase[i] / 7]); if (own) { const q = x > -60 === Math.sin(a) > 0 ? a : a + Math.PI; for (const [n, px, py, h = q] of own.slice(2)) add(n, px, py, h); return; } // one way: north on Vekua street, south on Khizanishvili street
       for (const k of [0, 1]) { const q = a + k * Math.PI, c = Math.cos(q), s = Math.sin(q), r = w / 2 + 0.7, px = x + s * r - c * 2.4, py = y - c * r - s * 2.4; if (!onLanes(d.signals, i, px, py)) add('signal', px, py, q); } // where the side street ends in the main one, none stands on the lanes of the main one
     }); for (const n in sg) put(n, sg[n], reach(420, 950));
     put('kiosk', (objects?.kiosk || []).map((p) => at(p)), reach(420, 1600));
@@ -37,7 +38,7 @@ export class Props {
   }
   cars(st, g) {
     const xy = st.c_xy, by = { sedan: [], hatch: [], suv: [], van: [] }; for (let i = 0; i < st.c_a.length; i++) { const h = hash(i * 11), k = h < 0.42 ? 'sedan' : h < 0.72 ? 'hatch' : h < 0.93 ? 'suv' : 'van', x = xy[i * 2], y = xy[i * 2 + 1]; by[k].push([x, y, g(x, y), st.c_a[i] + (hash(i * 3) < 0.5 ? Math.PI : 0), ...paint(k === 'van' ? hash(i * 17) * 0.42 : hash(i * 17)), hash(i * 23)]); }
-    for (const [kind, x, y, a, c] of CARS) by[kind].push([x, y, g(x, y), a, ...rgb(c), hash(x)]);
+    for (const [kind, x, y, a, c] of [...CARS, ...PARKED]) by[kind].push([x, y, g(x, y), a, ...rgb(c), hash(x)]);
     // they stand on their wheels where the street climbs
     for (const L of Object.values(by)) for (const r of L) { const c = Math.cos(r[3]) * 1.35, s = Math.sin(r[3]) * 1.35, f = g(r[0] + c, r[1] + s), b = g(r[0] - c, r[1] - s); if (Math.abs(f - b) < 0.9) { r[8] = (f - b) / 2.7; r[2] = (f + b) / 2; } }
     const from = this.sets.length; for (const k of ['sedan', 'hatch', 'suv']) this.sets.push(new Parked(this.e, new Model(this.e, BODY[k], drawCar), by[k])); this.sets.push(new Parked(this.e, new Model(this.e, BUS.van, drawVan, { cover: 9, see: 0.5 }), by.van, { cap: 16 })); if (!tier.lean) this.sets.push(new Specks(this.e, by)); this.parked = this.sets.slice(from);

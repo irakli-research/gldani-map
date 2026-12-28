@@ -1,5 +1,5 @@
 // The network of driving lanes: the mapped streets cut into lanes, joined by curves at every junction, with the places where cars have to stop.
-import { wide } from '../rows/street.js';
+import { beside, wide } from '../rows/street.js';
 import { clamp } from '../util.js';
 
 export const ONE = 1, BUS = 2, CYC = 4, SLIM = 8, BRIDGE = 16, LEFT = 32, RIGHT = 64, CYCLE = 60;
@@ -33,7 +33,7 @@ function over(W, x, y, a, far) { let best = far, s = null; const o = {}; for (le
 /** bin: ways.bin.gz unpacked; meta: that of the board; signals: [x, y, heading, width] */
 export function network(bin, { x0, y0 }, signals = [], cross = []) {
   const xy = (a, i) => { const x = a[i * 2] / 16 + x0; return [x, wide(x, a[i * 2 + 1] / 16 + y0)]; }, nodes = Array.from({ length: bin.n_rim.length }, (_, i) => ({ i, p: xy(bin.n_xy, i), rim: !!bin.n_rim[i], out: [], in: [], inner: [], conn: [], live: [], bus: [] })), dirs = [], segs = [];
-  let v = 0; const E = Array.from({ length: bin.e_c.length }, (_, i) => { const P = []; for (let k = 0; k < bin.e_c[i]; k++) P.push(xy(bin.e_xy, v++)); const [c, w, n, f] = bin.e_t.subarray(i * 4, i * 4 + 4); return { i, a: bin.e_n[i * 2], b: bin.e_n[i * 2 + 1], P, c, w: w / 10, n, f, len: new Path(P).len, cut: [0, 0] }; });
+  let v = 0; const E = Array.from({ length: bin.e_c.length }, (_, i) => { const P = []; for (let k = 0; k < bin.e_c[i]; k++) P.push(xy(bin.e_xy, v++)); const [c, w, n, f] = bin.e_t.subarray(i * 4, i * 4 + 4); return { i, a: bin.e_n[i * 2], b: bin.e_n[i * 2 + 1], P, c, w: w / 10, n, f: beside(P, f), len: new Path(P).len, cut: [0, 0] }; });
   // how far from the middle of a junction the lanes end
   const at = nodes.map(() => []); for (const e of E) { const h = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]), near = (P) => { let i = 1; while (i < P.length - 1 && Math.hypot(P[i][0] - P[0][0], P[i][1] - P[0][1]) < 6) i++; return h(P[0], P[i]); }; at[e.a].push({ e, k: 0, h: near(e.P) }); at[e.b].push({ e, k: 1, h: near([...e.P].reverse()) }); }
   at.forEach((L, i) => { for (const q of L) { let t = nodes[i].rim ? 0 : 0.6; for (const o of L) { if (o === q) continue; const d = Math.abs(wrap(o.h - q.h)), s = Math.sin(d); if (L.length < 3) { if (d < 2.7) t = Math.max(t, 3 + 3 * (2.7 - d)); continue; } if (d > 0.45 && d < 2.75) t = Math.max(t, (o.e.w / 2 + 0.6 + Math.max(0, Math.cos(d)) * (q.e.w / 2)) / Math.max(s, 0.42) + 1.2); else if (d <= 0.45) t = Math.max(t, Math.min((o.e.w + q.e.w) / 2 / Math.max(Math.tan(d), 0.2) * 0.8, 16)); } q.e.cut[q.k] = Math.min(t, q.e.len * 0.42); } });

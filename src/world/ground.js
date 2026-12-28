@@ -20,6 +20,7 @@ import { PLAIN } from '../rows/crestplace.js';
 import { CROSS as KETS } from '../rows/ketsplace.js';
 import { CROSS as TEMKA } from '../rows/temkaplace.js';
 import { SURFACES as ROWS } from '../rows/place.js';
+import { WHITE } from '../rows/street.js';
 import { earth } from '../banks/form.js';
 import { BANKS, foot, form } from '../banks/place.js';
 import { onMain } from './festive.js';
@@ -124,7 +125,7 @@ export class Ground {
     strip(ribbon(W(L[0], 0.62), false), 0.62, '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), 0.2, '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), 0.14, '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), 0.14, '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.15), false), 0.15, AMBER, 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), 0.4, '#d9d9d4', 0.02, 'paint');
     // bus lane and bicycle lane: yellow lines broken where cars turn across, two white lines, white blocks where cars cross the bicycle lane; then arrows, zigzags and words
     strip(ribbon(W(L[5], 0.15), false), 0.15, AMBER, 0.02, 'dash', { uDash: { value: new THREE.Vector2(0.9, 0.6) } }); strip(ribbon(W(L[6], 0.14), false), 0.14, '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[7], 0.45), false), 0.45, '#d9d9d4', 0.02, 'dash', { uDash: { value: new THREE.Vector2(0.45, 0.5) } });
-    { const { arrows, zigzags, words } = lanePaint(st.marks); add(fill(arrows.map((r) => ({ rings: [r], col: lin(LEMON), a: 0.02 }))), hard); strip(ribbon(W(zigzags, 0.12), false), 0.12, LEMON, 0.02, 'paint'); strip(ribbon(W(words, 0.2), false), 0.2, LEMON, 0.02, 'paint'); }
+    { const { arrows, zigzags, words } = lanePaint(st.marks); add(fill([...arrows.map((r) => ({ rings: [r], col: lin(LEMON), a: 0.02 })), ...WHITE.map((r) => ({ rings: [r], col: lin('#d9d9d4'), a: 0.02 }))]), hard); strip(ribbon(W(zigzags, 0.12), false), 0.12, LEMON, 0.02, 'paint'); strip(ribbon(W(words, 0.2), false), 0.2, LEMON, 0.02, 'paint'); }
     const zebra = [], red = []; for (const [x, y, a, w, plain] of [...d.cross.map((q) => { const p = PLAIN.find((p) => p[0] === q[0] && p[1] === q[1]); return p ? [...p.slice(2), true] : q; }), ...JABIDZE, ...KETS, ...TEMKA]) { const c = Math.cos(a), s = Math.sin(a), n = Math.max(3, Math.round(w / 1.0)), bar = (i) => { const t = ((i + 0.5) / n - 0.5) * (w - 0.6), q = [x - s * t, y + c * t]; return { pts: [[q[0] - c * 1.6, q[1] - s * 1.6], [q[0] + c * 1.6, q[1] + s * 1.6]], w: 0.48 }; }; for (let i = 0; i < n; i++) { zebra.push(bar(i)); if (i && !plain && onMain(x, y)) red.push(bar(i - 0.5)); } } strip(ribbon(red, false), 0.48, '#a8615c', 0.02, 'paint'); /* on the two avenues the gaps are painted red */ strip(ribbon(zebra, false), 0.48, '#d6d6d1', 0.02, 'paint');
     strip(ribbon(d.streams.map((s) => ({ pts: Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2] / 10, s[i * 2 + 1] / 10]), w: 2.2 }))), 2.2, '#5a6256', 0.4);
     // microdistrict colours, shown on demand

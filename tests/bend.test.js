@@ -3,7 +3,7 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { board, streets } from './node-data.js'; import { LOOSE, ROWS } from '../src/rows/index.js'; import { KIOSK, WALL } from '../src/rows/bend.js'; import { CARS } from '../src/rows/bendplace.js'; import { SIGNS } from '../src/rows/roadsigns.js'; import { avenue, kerbs } from '../src/rows/place.js';
 const d = await board(), st = avenue(kerbs(await streets(d)));
 test('the wall with its fence and the kiosk with its fence stay within the reach they are drawn with and stand on the ground', () => {
-  const free = LOOSE.slice(SIGNS.length); assert.deepEqual(free.map((q) => [q[0], q[1]]), [WALL, KIOSK]);
+  const free = LOOSE.slice(SIGNS.length, SIGNS.length + 2); assert.deepEqual(free.map((q) => [q[0], q[1]]), [WALL, KIOSK]);
   for (const [x, y, z, a, hall, far] of free) {
     const at = d.ground(x, y), { k } = hall.make((u, v) => d.ground(x + u, y + v)); assert.equal(z, 0); assert.equal(a, 0); assert.ok(k.v > 3000 && k.v < 30000, `${k.v}`); assert.ok(k.p.every(Number.isFinite));
     for (let i = 0; i < k.p.length; i += 3) { const [u, v, h] = [k.p[i], k.p[i + 1], k.p[i + 2]], over = h - d.ground(x + u, y + v); assert.ok(Math.hypot(u, v, h - at) < far, `${x} ${y}: ${u} ${v} ${h - at}`); assert.ok(over > -4.6 && over < 10, `${x + u} ${y + v} ${over}`); }

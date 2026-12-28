@@ -88,7 +88,6 @@ export const LOOKS = {
   1071332748: { s: 'paint', c: '#cbc3b0', long: 'c0 c0 x0', end: 'c0 x0', fr: 'dark' },
   1071332751: { s: 'paint', c: '#c2b8a3', long: 'c0 x0', end: 'c0 x0', fr: 'dark' },
   1211300098: { s: 'paint', c: '#dcd6c8', b: '#4a4744', long: 'T0 x0 T0', end: 'T0 x0', roof: 'flat', crown: 2, fr: 'dark' },
-  533144885: { s: 'paint', c: '#eceae4', a: '#496d97', long: 'r0 r0 x0', end: 'r0', crown: 1, fr: 'white' }, // 
   // Vekua street, east side: the row of shops
   1073350057: { s: 'clad', c: '#a9acae', '-x': 'r0 r0 x0', long: 'r0 r0 x0', fr: 'white' },
   1073350058: { s: 'clad', c: '#b6b8b9', '-x': 'r0 r0 x0', long: 'r0 r0 x0', fr: 'white' },

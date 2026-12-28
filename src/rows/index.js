@@ -5,6 +5,7 @@ import { theatre, theatreTop } from './theatre.js';
 import { blueglass, blueTop } from './blueglass.js';
 import { KIOSK, WALL, blockwall, blueRoofTop, blueroof, endwall, frameTowerTop, frametower, guitarkiosk } from './bend.js';
 import { archangel, archangelTop, parish, parishTop } from './archangel.js';
+import { YARD, police, policeTop, policeyard } from './police.js';
 import { FS, VEIL_FS } from '../solo/look.js';
 import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, glassrow, glassTop, gymhouse, gymTop, whiterow, whiteRowTop } from './cafes.js';
 import { backs, goods } from './bazaar.js';
@@ -62,7 +63,7 @@ export const ROWS = {
   whitedental: of(NORTH, whitedental, dentalTop), grill: of(NORTH, grill, grillTop), yellowrow: of(NORTH, yellowrow, yellowTop), bakery: of(NORTH, bakery, bakeryTop), bowglass: of(NORTH, bowglass, bowTop), longyellow: of(NORTH, longyellow, longYellowTop),
   woodribs: of(NORTH, woodribs, ribsTop), redrow: of(NORTH, redrow, redrowTop), redlong: of(NORTH, redlong, redlongTop), leaning: of(NORTH, leaning, leaningTop), partyrow: of(NORTH, partyrow, partyTop),
   lowterrace: of(PLANES, lowterrace, terraceTop), violetband: of(PLANES, violetband, violetTop), slabhouse: of(PLANES, slabhouse, slabTop), whiteportal: of(PLANES, portal, portalTop),
-  skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop), pinkrow: of(SKY, pinkrow, pinkTop), breadkiosk: of(SKY, breadkiosk, breadTop), greylow: of(SKY, greylow, greyLowTop), frametower: of(SKY, frametower, frameTowerTop), blueroof: of(SKY, blueroof, blueRoofTop),
+  skyplaza: of(SKY, skyplaza, skyTop), office21: of(SKY, office21, officeTop), porch21: of(SKY, porch21, porchTop), pinkrow: of(SKY, pinkrow, pinkTop), breadkiosk: of(SKY, breadkiosk, breadTop), greylow: of(SKY, greylow, greyLowTop), frametower: of(SKY, frametower, frameTowerTop), blueroof: of(SKY, blueroof, blueRoofTop), police: of(SKY, police, policeTop),
   flaremarket: of(JABIDZE, flaremarket, flareTop), greenhall: of(JABIDZE, greenhall, greenTop), cornerpharmacy: of(JABIDZE, cornerpharmacy, pharmacyTop), cakeshop: of(JABIDZE, cakeshop, cakeTop), gasshop: of(JABIDZE, gasshop, shopTop), gascanopy: of(JABIDZE, gascanopy, canopyTop),
   bricktower: of(LAKE, bricktower, brickTowerTop), twogables: of(LAKE, twogables, gablesTop), glasshall: of(LAKE, glasshall, glassHallTop), framehouse: of(LAKE, framehouse, frameHouseTop), lakehotel: of(LAKE, lakehotel, hotelTop), carservice: of(LAKE, carservice, serviceTop),
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
@@ -118,5 +119,5 @@ export const HUNG = {
   142380848: [[328, 388.6, 100, Math.PI, of(JABIDZE, darkkiosk), 22]], 587716965: [[280, 400, 100, 0, of(JABIDZE, gasyard), 72], [263.6, 461.54, 0, -0.028, of(JABIDZE, banners), 26]],
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
-/** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street */
-export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
+/** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building */
+export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);

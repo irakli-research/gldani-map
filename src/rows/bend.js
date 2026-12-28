@@ -102,10 +102,10 @@ export function blueroof(ground) {
 
 // ---- the wall of blocks, the ramp beside the tower, the fence of the park across the street
 const TONE = '#ab9f82', bank = BANKS.find((b) => b.at === 'bend'), ALONG = Math.hypot(1, 0.5075), SOUTH = -85;
-/** Fence of the park: slats of green sheet, some panels paler, a post at every second metre */
-function slats(k, line, X, Y, seed) {
+/** Fence of the park: `of` slats of green sheet between two posts, `wide` each, some panels paler, a post at every second metre */
+export function slats(k, line, X, Y, seed, { dark = '#2f5a41', light = '#66815a', post = '#27432f', of = 13, wide = 0.112 } = {}) {
   const o = [...k.o], r = seeded(seed), H = 2.1; for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 2), c = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], z = Array.from({ length: n + 1 }, (_, j) => k.ground(a[0] - X + (c[0] * l * j) / n, a[1] - Y + (c[1] * l * j) / n)); k.at0(o, a[0] - X, a[1] - Y, Math.atan2(c[1], c[0]));
-    for (let j = 0; j < n; j++) { const w = l / n, x = j * w, h = Math.max(z[j], z[j + 1]), pale = r() < 0.34, col = shade(pale ? '#66815a' : '#2f5a41', 0.92 + 0.16 * r()); k.box(x - 0.03, -0.03, z[j] - 0.3, x + 0.03, 0.03, h + H + 0.06, '#27432f', S.metal, 'd'); for (const e of [0.35, H - 0.3]) k.box(x, -0.02, h + e, x + w, 0.02, h + e + 0.05, '#27432f', S.metal, 'lr'); for (let q = 0; q < 13; q++) { const u = x + 0.04 + ((w - 0.08) * q) / 13; two(k, [[u, q % 2 ? 0.024 : -0.024, h + 0.1], [u + 0.112, q % 2 ? 0.024 : -0.024, h + 0.1], [u + 0.112, q % 2 ? 0.024 : -0.024, h + H], [u, q % 2 ? 0.024 : -0.024, h + H]], shade(col, 0.94 + 0.12 * r()), S.metal); } } } k.o = o;
+    for (let j = 0; j < n; j++) { const w = l / n, x = j * w, h = Math.max(z[j], z[j + 1]), pale = r() < 0.34, col = shade(pale ? light : dark, 0.92 + 0.16 * r()); k.box(x - 0.03, -0.03, z[j] - 0.3, x + 0.03, 0.03, h + H + 0.06, post, S.metal, 'd'); for (const e of [0.35, H - 0.3]) k.box(x, -0.02, h + e, x + w, 0.02, h + e + 0.05, post, S.metal, 'lr'); for (let q = 0; q < of; q++) { const u = x + 0.04 + ((w - 0.08) * q) / of; two(k, [[u, q % 2 ? 0.024 : -0.024, h + 0.1], [u + wide, q % 2 ? 0.024 : -0.024, h + 0.1], [u + wide, q % 2 ? 0.024 : -0.024, h + H], [u, q % 2 ? 0.024 : -0.024, h + H]], shade(col, 0.94 + 0.12 * r()), S.metal); } } } k.o = o;
 }
 /** Streaks that rain has drawn down from the edge of a block */
 const DRIP = (n) => (p) => { const r = seeded(n * 37 + 5); for (let i = 0; i < 7; i++) { const x = 0.06 + i * 0.13 + 0.05 * r(), w = 0.03 + 0.07 * r(), h = 0.35 + 0.6 * r(); p.poly([[x - w, 0], [x + w, 0], [x + w * 0.5, h * 0.7], [x + 0.01, h], [x - w * 0.4, h * 0.6]], '#ffffff'); } };

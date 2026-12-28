@@ -5,7 +5,7 @@
 import { clamp, smooth } from '../util.js';
 
 /** Height of a table [place, value] at v, in straight lines */
-const line = (T, v) => { let i = 1; while (i < T.length - 1 && v > T[i][0]) i++; const [a, b] = [T[i - 1], T[i]]; return a[1] + (b[1] - a[1]) * clamp((v - a[0]) / (b[0] - a[0])); };
+export const line = (T, v) => { let i = 1; while (i < T.length - 1 && v > T[i][0]) i++; const [a, b] = [T[i - 1], T[i]]; return a[1] + (b[1] - a[1]) * clamp((v - a[0]) / (b[0] - a[0])); };
 /** Metres between the points that the ground is made of here */
 const STEP = 2.5;
 /** Level of the upper ground along the street, [y, height] */
@@ -18,10 +18,10 @@ const KIND = [[-1025, HOUSE], [-1022.5, GAP], [-1020, GAP], [-1017.5, HOUSE], [-
 /** The upper ground: level near the row and the street, a little higher towards the towers, until the map's own hill is higher. n: the map's own height */
 function upper(x, y, n) { const a = line(LEVEL, y) + smooth(10, 26, x) * (1 - smooth(-925, -912, y)) + 0.012 * clamp(x - 10, 0, 100) * smooth(-925, -912, y), d = clamp((a - n + 0.7) / 1.4), k = a - n; return k > 0.7 ? a : k < -0.7 ? n : n + 1.4 * d * d * 0.5; }
 /** The part of the terrain that is raised as a whole, before the banks are laid out: metres to add at a point of its grid */
-export const raised = (x, y, n) => (x < 9.9 || x > 160 || y < -1050 || y > -800 ? 0 : Math.max(upper(x, y, n) - n, 0));
+const raised = (x, y, n) => (x < 9.9 || x > 160 || y < -1050 || y > -800 ? 0 : Math.max(upper(x, y, n) - n, 0));
 
 /** Close to the street the ground is laid out cell by cell, as on the banks. at, line, s: the foot of the wall under the footbridge and round the yard, as in FOOT */
-export const TERRACE = { at: 'terrace', s: 1, x: [-10, 10], y: [-1050, -850], run: 6, stairs: [], cut: [], line: [[-1050, 10], [-900, 10], [-897.5, 7.3], [-895, 4.6], [-892.5, 3.5], [-850, 3.5]] };
+export const TERRACE = { at: 'terrace', s: 1, x: [-10, 10], y: [-1050, -850], around: [-20, 180, -1080, -780], run: 6, stairs: [], cut: [], line: [[-1050, 10], [-900, 10], [-897.5, 7.3], [-895, 4.6], [-892.5, 3.5], [-850, 3.5]] };
 /** Height of the ground at a point of the fine grid. nat: the map's own height; low: in front of the wall */
 function point(nat, x, y, low) {
   const n = nat(x, y), s = nat(-5.5, y), A = upper(Math.max(x, 10), y, nat(Math.max(x, 10), y)); if (x < -5) return n;
@@ -29,5 +29,6 @@ function point(nat, x, y, low) {
   const yard = n + 0.25 * smooth(-3, 3.5, x), way = s + (A - s) * line(ROAD, x), w = 1 - smooth(-900, -890, y); if (low) return yard + (way - yard) * w;
   const f = line(TERRACE.line.map((p) => p), y), top = line([[-900, 46.4], [-897.5, 46.05], [-895, 45.6], [-892.5, 45.35], [-850, 45.3]], y), t = clamp((x - f) / 6); return top + (A - top) * (1 - (1 - t) ** 2);
 }
-/** The ground of the terrace: straight between the points of its grid */
-export function laid(nat) { const M = new Map(), at = (i, j, low) => { const k = `${i},${j},${low ? 1 : 0}`; let v = M.get(k); if (v == null) M.set(k, (v = point(nat, i * STEP, j * STEP, low))); return v; }; return (x, y, low) => { const u = x / STEP, v = y / STEP, i = Math.floor(u + 1e-6), j = Math.floor(v + 1e-6), a = clamp(u - i), b = clamp(v - j), q = (e, f) => (e && !a) || (f && !b) ? 0 : at(i + e, j + f, low); return (q(0, 0) * (1 - a) + q(1, 0) * a) * (1 - b) + (q(0, 1) * (1 - a) + q(1, 1) * a) * b; }; }
+/** A ground given point by point, laid out straight between the points of its grid */
+export const woven = (point) => (nat) => { const M = new Map(), at = (i, j, low) => { const k = `${i},${j},${low ? 1 : 0}`; let v = M.get(k); if (v == null) M.set(k, (v = point(nat, i * STEP, j * STEP, low))); return v; }; return (x, y, low) => { const u = x / STEP, v = y / STEP, i = Math.floor(u + 1e-6), j = Math.floor(v + 1e-6), a = clamp(u - i), b = clamp(v - j), q = (e, f) => (e && !a) || (f && !b) ? 0 : at(i + e, j + f, low); return (q(0, 0) * (1 - a) + q(1, 0) * a) * (1 - b) + (q(0, 1) * (1 - a) + q(1, 1) * a) * b; }; };
+Object.assign(TERRACE, { laid: woven(point), raised });

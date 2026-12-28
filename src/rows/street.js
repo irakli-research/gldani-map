@@ -39,8 +39,15 @@ export const shift = (list, k = 0) => { for (const p of list || []) p[k + 1] = +
 /** The broken line between the driving lane and the parked cars */
 export const PARKING = [[[478, 1076.3], [518, 1076.3]], [[537, 1076.3], [574, 1076.3]], [[606, 1076.1], [614, 1076.1], [719, 1075.6]], [[352, 395.7], [436, 395.6]], [[482, 395.6], [587, 395.6]], [[601, 395.6], [638, 395.6]], [[655, 395.6], [739, 395.6]],
   [[-334, -134.9], [-300, -135.8], [-247, -136.9]], [[-239, -137], [-200, -137.6], [-160, -138.1], [-128, -138.4]]];
+/** White paint on the way before the police building (src/rows/police.js), as polygons: the edge of the parked cars in short dashes, close to each other, and the arrow that sends drivers to the left */
+const EDGE = [[14, -32], [21.8, -31.2], [30.3, -30.25], [48.9, -28.2], [57, -27.1], [77, -25], [92, -23.7]], TURN = [[-4.6, 0], [0, 0], [0, 0.68], [0.5, 0.66], [-0.45, 1.08], [-1.5, 0.72], [-0.85, 0.72], [-0.85, 0.2], [-4.6, 0.2]];
+export const WHITE = [TURN.map(([u, v]) => { const c = Math.cos(3.229), s = Math.sin(3.229); return [27.5 + c * u - s * v, -31.95 + s * u + c * v]; }), ...EDGE.slice(1).flatMap(([x1, y1], i) => { const [x0, y0] = EDGE[i], l = Math.hypot(x1 - x0, y1 - y0), n = Math.round(l / 0.8), c = (x1 - x0) / l, s = (y1 - y0) / l; return Array.from({ length: n }, (_, k) => [[0, -0.06], [0.5, -0.06], [0.5, 0.06], [0, 0.06]].map(([u, v]) => [x0 + c * ((l * k) / n + u) - s * v, y0 + s * ((l * k) / n + u) + c * v])); })];
 /** The middle line of these streets and of Ketskhoveli street is broken too, not drawn through as the rule has it for streets with two lanes */
 const BROKEN = [[455, 1074, 770, 1084], [308, 397.5, 755, 402], [64, -141, 760, -133], [-388, -140, -95, -128]];
 export function broken(xy, n, kind, [solid, dash]) { for (let i = 0, v = 0; i < n.length; v += n[i++]) { let on = kind[i] === solid; for (let k = v; k < v + n[i]; k++) on &&= BROKEN.some(([x0, y0, x1, y1]) => xy[k * 2] > x0 && xy[k * 2] < x1 && xy[k * 2 + 1] > y0 && xy[k * 2 + 1] < y1); if (on) kind[i] = dash; } }
-/** Cars parked by rule where there is no room: one in the narrow drive beside the red house, and those on the north kerb of Kurdadze street, where people park on the pavement instead */
-export const tight = (x, y) => Math.hypot(x - 573.4, y - 1135.2) < 1 || (x > -392 && x < -95 && y > -137.5 && y < -128 && wide(x, y) > -132.6);
+/** Cars parked by rule where there is no room: one in the narrow drive beside the red house, those on the north kerb of Kurdadze street, where people park on the pavement instead, and those on the north kerb before the police building, where they stand along the island */
+export const tight = (x, y) => Math.hypot(x - 573.4, y - 1135.2) < 1 || (x > -392 && x < -95 && y > -137.5 && y < -128 && wide(x, y) > -132.6) || (x > 5 && x < 100 && y > -21.5 && y < -11.8);
+/** On which side of a street cars are parked, where it is not the one that the rule for the parked cars has found: [a point of its line, 32 for the left of the way that cars drive, 64 for the right].
+ *  Before the police building (src/rows/police.js) they stand along the island in the middle, not on the north kerb */
+const SIDES = [[57.1, -18.3, 64]];
+export const beside = (P, f) => { const s = SIDES.find(([x, y]) => P.some((p) => Math.hypot(p[0] - x, p[1] - y) < 0.3)); return s ? (f & ~96) | s[2] : f; };

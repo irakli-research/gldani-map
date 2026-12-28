@@ -64,6 +64,10 @@ const KIND = {
   wheelchair: (f) => { lane(f).put(ring(0.045, 8, -0.05, 0.21), WHITE_, 2).line([[-0.05, 0.14], [-0.04, -0.03], [0.1, -0.03], [0.16, -0.18]], 0.05, WHITE_, 2).line([[-0.05, 0.07], [0.07, 0.07]], 0.04, WHITE_, 2).line([[-0.09, 0.03], [-0.16, -0.06], [-0.13, -0.18], [-0.02, -0.22], [0.07, -0.14]], 0.035, WHITE_, 2); },
   /** Steel case on the mast of a traffic light */
   case: (f) => f.k.box(f.x - 0.2, -0.24, f.z - 0.34, f.x + 0.2, 0, f.z + 0.34, '#d5d9da', S.metal),
+  /** Give way; people cross here; one lane turns left, lorries and vans turn right */
+  yield: (f) => f.sheet([[0, -0.42], [0.44, 0.34], [-0.44, 0.34]], RED).put([[0, -0.27], [0.32, 0.27], [-0.32, 0.27]], WHITE_, 2),
+  zebra: (f) => { lane(f).put([[-0.26, -0.22], [0.26, -0.22], [0, 0.25]], WHITE_, 2).put(ring(0.032, 8, 0.0, 0.1), BLACK, 3).line([[0.0, 0.06], [-0.01, -0.05], [-0.07, -0.16]], 0.04, BLACK, 3).line([[-0.01, -0.05], [0.06, -0.16]], 0.04, BLACK, 3).line([[-0.06, -0.01], [0.0, 0.05], [0.06, -0.02]], 0.028, BLACK, 3); },
+  sides: (f) => { f.sheet(square(0.33, 0.29), WHITE_).put(square(0.315, 0.275, 0.028), BLUE).bar([-0.29, 0], [0.29, 0], 0.02, WHITE_, 2).arrow([0.24, 0.14], [-0.25, 0.14], 0.05, 0.12, WHITE_, 2).arrow([0.02, -0.14], [0.26, -0.14], 0.05, 0.12, WHITE_, 2).put([[-0.26, -0.2], [-0.02, -0.2], [-0.02, -0.12], [-0.07, -0.07], [-0.26, -0.07]], WHITE_, 2); for (const x of [-0.2, -0.08]) f.put(ring(0.03, 8, x, -0.21), WHITE_, 3); },
   small: (f) => { f.sheet(square(0.27, 0.15, 0.02), WHITE_); for (const z of [-0.06, 0.0, 0.06]) f.put([[-0.2, z - 0.012], [0.2, z - 0.012], [0.2, z + 0.012], [-0.2, z + 0.012]], GREY); },
 };
 
@@ -88,6 +92,7 @@ const SPANS = {
 };
 /** Signs on the poles of lamps and traffic lights: [heading, x and y of the pole, [[sign, height]...]] */
 const POLES = {
+  policeStreet: [[1.66, 3.6, -36.8, [['zebra', 2.7]]], [1.66, 28, -34.5, [['eye', 3.2]]]],
   vekuaSouth: [[N, -9.8, -1351.3, [['watch', 3]]], [N, -7.9, -1173, [['main', 3.5], ['turns', 2.75]]], [N, -7.6, -1147.2, [['cycle', 3.6, 1]]], [N, -6.9, -1087, [['watch', 3.2]]]],
   vekuaNorth: [[N, -6.2, -990.5, [['fifty', 2.9]]], [N, -5.7, -926, [['eye', 3.2]]], [N, -5.2, -792, [['case', 5]]], [N, -5.9, -883.6, [['cycle', 4, 1]]], [N, -5.2, -853, [['watch', 3.1]]], [N, -5.1, -823, [['eye', 3]]], [N, -4.7, -753, [['fifty', 2.9]]]],
   vekuaTop: [[N, -0.8, -609.5, [['watch', 3.75], ['fifty', 2.95]]], [N, -1, -576.7, [['eye', 3.1]]], [N, -0.6, -514.6, [['fifty', 3.1]]], [N, -0.4, -484, [['watch', 3.2]]], [N, 2.4, -281.3, [['eye', 3.1]]]],
@@ -102,6 +107,7 @@ const BOOMS = { vekuaNorth: [[N, -6.2, -1049.2, [['up', 3.35, 6.42], ['up', 5.2,
 const POSTS = {
   vekuaSouth: [[0.4, -14.4, -1403.9, [['fork', 2.75], ['chevron', 1.75]]], [0.1, -12.8, -1382.6, [['main', 3.15], ['ahead', 2.4]]], [0.6, -15.6, -1421.2, [['nostop', 3.1], ['small', 2.6]]]],
   vekuaTop: [[N, -17.9, -546.3, [['pass', 2.75], ['lean', 1.75]]], [N, 2.7, -392.2, [['wheelchair', 2.7], ['small', 2.2]]]],
+  policeStreet: [[1.66, 4, -31.2, [['yield', 3.55], ['sides', 2.35], ['zebra', 1.75]]]],
   khizSouth: [[E_, -121.4, -1354.3, [['goods', 2.7], ['small', 2.2]]]], khizMid: [[E_, -113.3, -764, [['noleft', 2.8]]]],
 };
 /** Large billboards on a black pole: [x and y of both ends of the board, its foot and top above the ground, where the pole stands (share of the width), what is on it] */
@@ -131,4 +137,4 @@ const make = (page, part, X, Y) => (ground) => {
 };
 const part = (page, name, x, y, far) => [x, y, page, make(page, name, x, y), far];
 /** The pieces: place on the board, sheet, form, how far they reach from their own place */
-export const SIGNS = [part(EAST, 'vekuaSouth', -16, -1265, 190), part(CREST, 'vekuaNorth', -10, -901, 160), part(CREST, 'vekuaTop', -2, -405, 215), part(WHITE, 'khizSouth', -128, -1300, 170), part(SKY, 'khizMid', -124, -875, 185), part(SKY, 'khizNorth', -122, -450, 195), part(FUN, 'khizTop', -78, -150, 115)];
+export const SIGNS = [part(EAST, 'vekuaSouth', -16, -1265, 190), part(CREST, 'vekuaNorth', -10, -901, 160), part(CREST, 'vekuaTop', -2, -405, 215), part(WHITE, 'khizSouth', -128, -1300, 170), part(SKY, 'khizMid', -124, -875, 185), part(SKY, 'khizNorth', -122, -450, 195), part(FUN, 'khizTop', -78, -150, 115), part(SKY, 'policeStreet', 14, -33, 16)];
