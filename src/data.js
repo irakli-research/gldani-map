@@ -2,7 +2,7 @@
 import { smooth } from './util.js';
 import { PATCH, height } from './vekua/ground.js';
 import { shape } from './banks/place.js';
-import { plant } from './banks/plants.js';
+import { join, plant } from './banks/plants.js';
 import { CROSSINGS } from './rows/avenueplace.js';
 import { PARKING, broken, shift, tight, wide } from './rows/street.js';
 const T = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array, i4: Int32Array, u4: Uint32Array, f4: Float32Array };
@@ -87,7 +87,7 @@ export const loadPlay = async (base = './data/') => gunzip(await get(base + 'pla
 const sample = (a, k) => a.filter((_, i) => i % k === 0);
 /** Street surfaces, kerbs, paint, furniture, parked cars, plot walls and trees (pipeline/streets.py), and the network of driving lanes (pipeline/traffic.py) */
 export async function loadStreets(board, base = './data/') {
-  const [d, b, s, ways] = await Promise.all([board, get(base + 'streets.bin.gz').then(gunzip).then(unpack), get(base + 'streets.json').then((r) => r.json()), get(base + 'ways.bin.gz').then(gunzip).then(unpack)]), { x0, y0 } = d.meta;
+  const [d, b, s, ways, y] = await Promise.all([board, get(base + 'streets.bin.gz').then(gunzip).then(unpack), get(base + 'streets.json').then((r) => r.json()), get(base + 'ways.bin.gz').then(gunzip).then(unpack), get(base + 'yards.bin.gz').then(gunzip).then(unpack)]), { x0, y0 } = d.meta; for (const k in y) b[k] = join(b[k], y[k]); // trees of the yards that the canopy map lacks (pipeline/yards.py)
   // parked cars that would stand in a driving lane are left out
   const off = new Set(ways.c_off), keep = Array.from(b.c_a.keys()).filter((i) => !off.has(i) && !tight(b.c_xy[i * 2] / 16 + x0, b.c_xy[i * 2 + 1] / 16 + y0)); b.c_xy = Uint16Array.from(keep.flatMap((i) => [b.c_xy[i * 2], b.c_xy[i * 2 + 1]])); b.c_a = Uint16Array.from(keep, (i) => b.c_a[i]);
   const xy = (a) => { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 2) { o[i] = a[i] / 16 + x0; o[i + 1] = wide(o[i], a[i + 1] / 16 + y0); } return o; }, ang = (a) => Float32Array.from(a, (v) => (v / 65535) * Math.PI * 2);

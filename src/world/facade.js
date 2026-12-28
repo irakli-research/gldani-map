@@ -3,6 +3,7 @@
 // Where a door, a stair count or a series is known it is used; the rest is typical for the type.
 import { hash } from '../util.js';
 import { LOOKS } from './looks.js';
+import { DEEP } from './garages.js';
 
 export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5, infill: 6, lattice: 7, stair: 8, door: 9, shop: 10, curtain: 11, garage: 12, wide: 13, frame: 14, siding: 15, ribbon: 16, louvre: 17, slit: 18, tall: 19, slats: 20, square: 21, niche: 22 };
 export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mono: 5, modern: 6, house: 7, shop: 8, works: 9, school: 10, garage: 11, church: 12, site: 13, plaza: 14, mall: 15, kiosk: 16, unfinished: 17, frame16: 18, clad: 19, stone: 20, brick: 21, paint: 22 };
@@ -46,7 +47,7 @@ export function planWall(b, st, w, F) {
   else if (st === S.school || st === S.plaster) for (let k = 0; k < nb; k++) col[k] = big ? (r(k) < 0.92 ? C.wide : C.blank) : r(k) < 0.45 ? C.win : C.blank;
   else if (st === S.shop || st >= S.clad) for (let k = 0; k < nb; k++) col[k] = big ? (r(1) < 0.45 ? C.curtain : C.wide) : r(k) < 0.4 ? C.wide : C.blank;
   else if (st === S.works) for (let k = 0; k < nb; k++) col[k] = r(k) < 0.28 && big ? C.wide : C.siding;
-  else if (st === S.garage) for (let k = 0; k < nb; k++) col[k] = w.long > 0.9 && w.first ? C.garage : C.blank;
+  else if (st === S.garage) for (let k = 0; k < nb; k++) col[k] = w.long > 0.9 && (w.first || w.deep > DEEP) ? C.garage : C.blank; // two rows back to back have doors on both sides
   else if (st === S.site) for (let k = 0; k < nb; k++) col[k] = C.frame;
   else if (st === S.kiosk) for (let k = 0; k < nb; k++) col[k] = w.first ? C.shop : r(k) < 0.3 ? C.small : C.blank;
   else if (st === S.plaza) for (let k = 0; k < nb; k++) col[k] = big && k % 6 > 3 ? C.curtain : C.blank;
