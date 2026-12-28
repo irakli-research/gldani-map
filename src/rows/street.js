@@ -26,7 +26,10 @@ const STREETS = [
 const PAVE = 3.5, NORTH = 3.6, WALK = 1.5;
 /** Ways on foot that meet a flight of stairs on Vekua street a little beside the place where it stands (src/banks/place.js): [x0, y0, x1, y1, how far along the street] */
 const AIM = [[300, 669, 325, 672.3, 1], [300, 696.2, 324.5, 699, 1.25], [300, 743.4, 313.3, 744.8, 5]];
+/** Khizanishvili street beside the wall of blocks (src/rows/bend.js): west kerb, and how far the way on foot, which the map has behind that wall, moves on to the pavement: [x, y of the kerb, metres] */
+const KERB = [[-74, -130.5, 5.2], [-72.6, -127.8, 5.6], [-40, -65.6, 11.4], [-26.3, -39.4, 12.6], [-16, -19, 13.4], [-5, 2.8, 13], [12, 36.3, 0]], OFF = [8.2, 21];
 export const wide = (x, y) => {
+  if (x > KERB[0][0] && x < KERB.at(-1)[0] && y > -125 && y < 58) { const i = KERB.findIndex((r) => r[0] > x), a = KERB[i - 1], b = KERB[i], f = (x - a[0]) / (b[0] - a[0]), d = y - a[1] - (b[1] - a[1]) * f; if (d > OFF[0] && d < OFF[1]) return y - a[2] - (b[2] - a[2]) * f; }
   if (x > 299 && x < 326) for (const [x0, y0, x1, y1, by] of AIM) if (x > x0 && x < x1 && y > y0 && y < y1) return y + by;
   const st = STREETS.find((o) => x > o.at[0][0] && x < o.at.at(-1)[0] && y >= o.band[0] && y <= o.band[1]); if (!st) return y; const AT = st.at, i = AT.findIndex((r) => r[0] > x), a = AT[i - 1], b = AT[i], f = (x - a[0]) / (b[0] - a[0]), [, n, c, s, N, C, S, p = PAVE, q] = a.map((v, k) => v + (b[k] - v) * f);
   const far = n + (st.north ?? NORTH), path = q === undefined ? [] : [n + WALK], from = [s - st.south, s - PAVE, s, c, n, ...path, far], to = [s - st.south, S - p, S, C, N, ...path.map(() => N + q), far]; if (y <= from[0] || y >= far) return y; const k = from.findIndex((v) => v > y); return to[k - 1] + ((y - from[k - 1]) * (to[k] - to[k - 1])) / (from[k] - from[k - 1]);

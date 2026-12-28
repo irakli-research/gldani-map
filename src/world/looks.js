@@ -61,9 +61,7 @@ export const LOOKS = {
   187776660: { s: 'frame16', c: '#c9bda9', top: 'crown' }, // no. 113
   293014454: { s: 'white', c: '#c6ced1', a: '#9cb2c3', end: 'w4 w4', long: 'w0 s0 w0 w0 b0 s0', bal: ['#dbe0e2', 0.6] }, // no. 107
   293014465: { s: 'white', c: '#dfd2ab', a: '#b6915b', long: 'w0 w0 t1 w0 b0 w0', bal: ['#e5d7b0', 0.8], crown: 1 }, // no. 106
-  293014466: { s: 'plaster', c: '#d9d4c1', long: 'T0 T0 T0 x0', end: '=x0 s0 x0 x0 s0', fr: 'white', shops: false },
-  1342982959: { s: 'paint', c: '#dfd1b1', a: '#4d7b9f', long: 'q0 r0 q0', end: 'q0 x0', crown: 1 },
-  1342982960: { s: 'modern', c: '#e6e4e0', a: '#a86651', b: '#2f3034', long: 'b0 w1 b2 b2', end: 'b2 w1 b0', bal: ['#7f8b91', -0.95], rows: [[0, 1, 'c2']], fr: 'dark', top: 'plain', shops: false },
+  293014466: { s: 'plaster', c: '#e0d9c3', long: 'T0 T0 T0 x0', '#0': 'x0', end: '=x0 s0 x0 x0 s0', fr: 'white', shops: false },
   188511479: { s: 'white', c: '#cdd8d1', bal: ['#e3e7e3', 0.7] }, // no. 6
   188462634: { s: 'castle', c: '#efe4d4', a: '#cfa646', d: '#efece6', '#0': '=s0 s0 x0 t1 s0 b0 b0 x0 s0 s0', '#2': '=s0 x0 b0 b0', '#3': '=x0 b0 s0 x0 b0 x0 b0 x0 s0 t1', '#5': '=s0 s0 b0 b0', long: 'w0 b0 w0 t1 w0 b0 w0 w0', bal: ['#e9e5da', 0.8], crown: 3, attic: 0.6, top: 'plain' }, // no. 1
   64959553: { s: 'white', c: '#d7a7a3', a: '#b5c1ca', long: 'w0 s0 w0 b0 w0 w0', end: 'w4 w4', bal: ['#918b87', 0.5] }, // no. 2

@@ -9,10 +9,12 @@ import { TERRACE, laid, raised } from './terrace.js';
 export const ROW = 2.5;
 /** Foot of the walls at the back of the pavements, [y, x], and to which side the ground rises */
 const FOOT = {
-  west: { s: -1, line: [[-1080, -133], [-1062.5, -132.9], [-930, -131.9], [-780, -130.1], [-740, -130.1], [-670, -130.4], [-640, -130.4], [-570, -129.5], [-420, -127.4], [-380, -126.8], [-340, -125.6], [-300, -125.9], [-262.5, -126.5], [-245, -125.2], [-222.5, -120.8], [-200, -111.2], [-165, -95.4], [-150, -88.5]] },
+  west: { s: -1, line: [[-1080, -133], [-1062.5, -132.9], [-930, -131.9], [-780, -130.1], [-740, -130.1], [-670, -130.4], [-640, -130.4], [-570, -129.5], [-420, -127.4], [-380, -126.8], [-340, -125.6], [-300, -125.9], [-262.5, -126.5], [-245, -125.2], [-222.5, -120.8], [-200, -111.2], [-165, -95.4], [-147.5, -87.2]] },
   inner: { s: 1, line: [[-880, -113.6], [-780, -111.5], [-760, -111.8], [-650, -112.6], [-575, -111.4], [-530, -109.3], [-260, -105.7]] },
   east: { s: 1, line: [[-1130, -5.2], [-920, -3.4], [-860, -2.4], [-800, -1.8], [-670, 3.1], [-650, 4.1], [-440, 3.3], [-400, 2.7], [-350, 3], [-290, 1.6]] },
   middle: { s: -1, line: [[-760, -20.1], [-700, -17.9], [-650, -16.4], [-400, -15], [-290, -16]] },
+  // the wall of concrete blocks north of the coffee house, on the bend of Khizanishvili street (src/rows/bend.js)
+  bend: { s: -1, line: [[-85, -55.5], [-45.4, -35.4], [12.5, -6.05]] },
   // Vekua street between the 4th and the 7th microdistrict
   hillwest: { s: -1, line: [[655, 284.3], [675, 285.2], [725, 284.6], [730, 284], [762.5, 284], [770, 284.6], [805, 285], [817.5, 286], [905, 286]] },
   hilleast: { s: 1, line: [[490, 307], [535, 306.5], [560, 308], [590, 310], [627.5, 304.8], [672.5, 305.4], [675, 306.6], [695, 306.6], [697.5, 306.3], [700, 306.3], [702.5, 306], [740, 306], [742.5, 304.7], [757.5, 304.7], [767.5, 306.2], [785, 306], [797.5, 304], [812.5, 304], [822.5, 305.5], [830, 306], [880, 303.6], [907.5, 303.4], [930, 304.5], [960, 306.5]] },
@@ -25,8 +27,9 @@ export const BANKS = [
   { at: 'west', y: [-890, -670], ends: [5, 4], wall: 1.2, up: 3.8, run: 12, stairs: [-831, -774.7], cut: [[-862.5, -840, 12]] },
   { at: 'west', y: [-650, -572.5], ends: [5, 3], wall: 1.1, up: 3.4, run: 11, stairs: [-576] },
   { at: 'west', y: [-527.5, -420], ends: [7, 3], wall: 1, up: 3.4, run: 11, stairs: [-477.4] },
-  { at: 'west', y: [-317.5, -237.5], ends: [6, 3], wall: 1, up: 3.2, run: 13, stairs: [-251.2] },
-  { at: 'west', y: [-222.5, -160], ends: [3, 9], wall: 0.95, up: 3.2, run: 13 },
+  // a kiosk stands in a place dug into this one; beyond y -195 the wall gets lower and lower towards the side street
+  { at: 'west', y: [-317.5, -147.5], ends: [6, 9], stairs: [-253.7], cut: [[-250, -237.5, 2.5]], knots: [[-317.5, 1, 3.2, 13], [-195, 1, 3.2, 13], [-172.5, 0.6, 3.2, 13], [-155, 0.4, 2.4, 12], [-147.5, 0.3, 0.8, 8]] },
+  { at: 'bend', y: [-85, 12.5], ends: [2.5, 15], back: [7, 18], knots: [[-85, 3.45, 0.3, 4], [-77.5, 3.4, 0.4, 4], [-75, 3.75, 0.4, 4], [-60, 3.35, 0.4, 4], [-52.5, 3.35, 0.5, 4], [-45, 3.1, 0.5, 4], [-30, 2.6, 0.6, 4.5], [-15, 2.3, 0.8, 5], [0, 1.8, 1, 5], [12.5, 1.2, 1, 5]] },
   { at: 'inner', y: [-735, -577.5], ends: [9, 5], wall: 1, up: 0.5, run: 6, back: [9, 24] },
   { at: 'inner', y: [-450, -380], ends: [5, 5], wall: 0.8, up: 0.2, run: 4, back: [8, 20] },
   { at: 'east', y: [-847.5, -690], ends: [2, 2], wall: 1.05, up: 3.6, run: 12, stairs: [-842.5, -757] },
@@ -40,7 +43,7 @@ export const BANKS = [
   { at: 'hilleast', y: [492.5, 590], ends: [5, 5], wall: 0.75, up: 1.1, run: 7, back: [7.5, 14], stairs: [515, 551] },
   // earth under trees, a wall of slabs by the footbridge, a tall one under ivy, grass up to the tower, terraces before the houses; stairs beside the wall, between the wall and the tyre shop, over the grass to the tower
   { at: 'hilleast', y: [627.5, 957.5], ends: [9, 8], back: [30, 62], stairs: [671, 699, 749], cut: [[700, 707.5, 8]], knots: [[627.5, 0, 2, 8], [667.5, 0, 2.5, 8], [670, 0, 2.5, 5, 1], [672.5, 0, 2.5, 5, 1], [675, 3, 0.4, 5], [710, 3.1, 0.5, 5], [712.5, 4.5, 0.3, 5], [732.5, 4.5, 0.3, 5], [735, 3.8, 0.4, 5], [740, 3.8, 0.4, 5], [742.5, 0, 3.4, 6.8, 1], [757.5, 0, 3.4, 6.8, 1], [762.5, 0, 3.7, 9], [785, 0, 3.6, 9], [795, 0.5, 1.4, 4], [812.5, 0.5, 1.1, 3], [817.5, 0, 3.1, 9], [875, 0, 2.9, 9], [885, 0, 1.4, 3], [907.5, 0, 1.4, 3], [915, 0, 1.3, 7], [957.5, 0, 1.3, 7]] },
-].map((b) => ({ back: [42, 78], stairs: [], cut: [], dry: { west: 1, inner: 0.6, east: 0.4, middle: 0.35, hillwest: 0.45, hilleast: 0.35 }[b.at], ...b, ...(b.knots && { run: Math.max(...b.knots.map((k) => k[3])) }), ...FOOT[b.at] }));
+].map((b) => ({ back: [42, 78], stairs: [], cut: [], dry: { west: 1, inner: 0.6, east: 0.4, middle: 0.35, bend: 0.5, hillwest: 0.45, hilleast: 0.35 }[b.at], ...b, ...(b.knots && { run: Math.max(...b.knots.map((k) => k[3])) }), ...FOOT[b.at] }));
 
 /** All places where the ground is laid out cell by cell: the banks and the terrace at the footbridge, which has walls of its own (rows/crest.js) */
 export const SITES = [...BANKS, TERRACE];

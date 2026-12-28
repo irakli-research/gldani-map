@@ -5,6 +5,8 @@ const KHIZANISHVILI = [[-126.6, -804.8], [-126.3, -770], [-126.5, -736.5], [-126
 export const LAMPS = [...VEKUA, ...KHIZANISHVILI.map(([x, y]) => [x, y, 0])];
 /** Where the lamps set by rule go; the lamps of the side streets stay */
 export const LAMPED = [[-18.5, -905, 6, -265], [-128.5, -835, -111, -265]];
+/** Crossings of Khizanishvili street that have lights on the photographs and none on the map: [x, y, heading of the street, its width] */
+export const CROSSINGS = [[-68, -130.3, -2.055, 14], [-113.5, -242.1, -1.694, 14]];
 /** Traffic lights of the two avenues, both one way: the crossing they belong to and the poles, [form in src/world/models.js, x, y]. A boom stands on the right
  *  and reaches over the lanes, a `boomleft` stands on the left past the crossing, a `stand` has no arm. Three left poles are assumed: (-25.7, -1385.4), (-18.3, -786.5), (-114.9, -919.6) */
 export const LIGHTS = [
@@ -12,6 +14,7 @@ export const LIGHTS = [
   [-8.3, -661.3, ['boom', -2.2, -667.2]], [-7.6, -651.7, ['stand', -17.9, -648.5], ['boomleft', -15.2, -646]], [-7.2, -550, ['boom', -1.1, -552.4], ['stand', -14.8, -549.4]], [-0.1, -244.3, ['boom', 7.4, -248.7], ['stand', -5, -233.6]],
   [-131.9, -1404.3, ['stand', -135.6, -1387.7], ['stand', -122.8, -1405.5]], [-128.3, -1383.8, ['boom', -135, -1381.4], ['stand', -122, -1385.6]], [-128.2, -1325.5, ['stand', -135.6, -1324.5], ['boomleft', -121.1, -1327.3]], [-125.9, -1139.9, ['signal', -132, -1141], ['stand', -120.1, -1143]],
   [-123.7, -1027.9, ['boom', -132, -1024.2], ['boomleft', -118.1, -1035.5]], [-122.6, -917.2, ['stand', -128.9, -915.4], ['stand', -114.9, -919.6]], [-121.2, -764.8, ['boom', -126.9, -763], ['stand', -115.7, -767.5]], [-119.7, -549.8, ['boom', -126.1, -547.8], ['stand', -113, -553]],
+  [-113.5, -242.1, ['boom', -121, -237.6], ['stand', -106.1, -245.4]], [-68, -130.3, ['boom', -73.7, -124.6], ['stand', -62.3, -136]],
 ];
 /** Whether a pole at x, y would stand on the lanes of a crossing other than its own, number i; crossings: [x, y, heading, width] */
 export const onLanes = (S, i, px, py) => S.some(([x, y, a, w], j) => { if (j === i) return false; const c = Math.cos(a), s = Math.sin(a), u = (px - x) * c + (py - y) * s, v = (py - y) * c - (px - x) * s; return Math.abs(u) < 16 && Math.abs(v) < w / 2 - 0.2; });

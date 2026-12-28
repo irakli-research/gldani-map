@@ -3,6 +3,7 @@ import { smooth } from './util.js';
 import { PATCH, height } from './vekua/ground.js';
 import { shape } from './banks/place.js';
 import { plant } from './banks/plants.js';
+import { CROSSINGS } from './rows/avenueplace.js';
 import { PARKING, broken, shift, tight, wide } from './rows/street.js';
 const T = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array, i4: Int32Array, u4: Uint32Array, f4: Float32Array };
 
@@ -34,7 +35,7 @@ export async function loadBoard(base = './data/') {
     return banks.ground(x, y);
   };
   const F = s.frame, inside = (x, y) => pip(F, x, y);
-  shift(s.stops, 3); return { ...s, bin, z, D, fine, banks, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
+  shift(s.stops, 3); return { ...s, signals: [...s.signals, ...CROSSINGS], bin, z, D, fine, banks, ground, inside, zmin: Math.min(...sample(z, 7)), zmax: Math.max(...sample(z, 7)), datum: z0 };
 }
 /** Ground that the satellite heights have too low, seen on the spot: metres to add, and where the rise begins, is whole, ends and is over, along x and along y */
 const LOW = [

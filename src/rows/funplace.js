@@ -34,11 +34,11 @@ export const atGate = (x, y) => { const c = Math.cos(GATE[2]), s = Math.sin(GATE
 const FENCE = [1.95, 4.15, 6.15].map((x) => atGate(x, -2.12));
 /** Fences of thin bars beside the pavements. Vekua street, green (drawn in fungate.js): from the coaster to the south end, between the tower and the small black gate, on from there to the car park in the north, from the stone house to the coaster */
 export const BARS = [[[33.8, -157.4], [30.4, -164], [26.4, -172], [21.9, -181], [17.8, -189], [10.9, -202.6]], [FENCE[0], FENCE[1]], [FENCE[2], [56.4, -106], [62.6, -95.4], [70.2, -83.6]], [[41, -141], [39.9, -145.4], [38.9, -147.4], [35.8, -153.4], [33.8, -157.4]],
-  // fence with trees behind it beside Khizanishvili street, open at the crossing
+  // fence of green slats with trees behind it beside Khizanishvili street, open at the crossing
   [[-15, -47.6], [-37, -89.4], [-57.4, -128.2]], [[-63.6, -141.6], [-75.4, -165.4], [-89.6, -194.6]]];
 
-/** Whether a fence of the map is one of the green ones, which are drawn with the gate */
-export const GREEN = 4, drawn = (p) => BARS.slice(0, GREEN).some((L) => L.length === p.length && Math.hypot(L[0][0] - p[0][0], L[0][1] - p[0][1]) < 0.1);
+/** So many of them are drawn with the gate, the others with the bend of Khizanishvili street (bend.js); drawn: whether a fence of the map is one of them all */
+export const GREEN = 4, drawn = (p) => BARS.some((L) => L.length === p.length && Math.hypot(L[0][0] - p[0][0], L[0][1] - p[0][1]) < 0.1);
 
 const way = (P, w) => lane(P, -w / 2, w / 2), bend = (P, w) => way(curve(P, 3), w), box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], put = (P) => P.map((p) => east(...p)), ring = ([x, y], r) => disc(x, y, r, r, 24);
 const COBBLE = 'cobble', PINK = '#9c8d90', EARTH = '#7d6a58';
