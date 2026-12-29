@@ -21,19 +21,21 @@ vec3 hair(vec3 alb, vec3 T, vec3 n, vec3 p, vec3 v, float ao, float id, float sh
 /** Hairs thinner than a pixel cover a share a of it. All of the same share would hide the same corners of the pixel and never close up, so some cover it whole and others less; z: a number of its own for each hair */
 float share(float a, float z){ float q = .5*a/(1.-.5*a), y = fract(z*7.31+.17); return z < q ? 1. : floor(a*2.+y)*.25; }
 `;
+/** Without samples short hairs are laid over the skin as thin as they are; the picture's alpha is something else and stays */
+const VEIL = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, depthWrite: false };
 const strip = (n) => { const p = [], i = []; for (let k = 0; k <= n; k++) { p.push(-1, k / n, 1, k / n); if (k < n) { const a = k * 2; i.push(a, a + 1, a + 3, a, a + 3, a + 2); } } return [new Float32Array(p), new Uint16Array(i)]; };
 
 const SHORT_VS = BEND + /* glsl */ `in vec2 aS; in vec4 iP, iD, iB, iL, iW; in uvec4 iI; in float iV; uniform float uWide, uFar; out vec3 vP, vT, vN; out vec4 vC; out float vY;
 void main(){ vec3 q = iP.xyz*2.-vec3(1.,1.,.05), n = vec3(0.); faced(int(iV+.5),q,n); q = lidded(q); mat4x3 M = bones(iI,iW); float t = aS.y, L = iL.x*.0255; vec3 d = iD.xyz, b = iB.xyz; q += L*(d*t+b*t*t); vec3 T = normalize(d+2.*b*t); vec3 p = uAt.xyz+out3(M*vec4(q,1.)); T = normalize(out3(mat3(M)*T)); vec3 v = p-uCam; float D = length(v), w = iL.w*.000255*(1.-.75*t*t)*mix(.55,1.,smoothstep(0.,.3,t))*uWide, px = D*uPx, W = max(w,px*.8); vec3 s = normalize(cross(T,v)); vP = p+s*aS.x*W*.5; vT = T; vN = normalize(out3(mat3(M)*mix(normalize(vec3(q.xy*vec2(1.,1.)-vec2(0.,.02),0.)),d,.3))); vC = vec4(iL.y, mix(iL.z,iD.w,uFar), clamp(w/W,0.,1.), fract(float(gl_InstanceID)*.6180340)); vY = t; gl_Position = uVP*vec4(vP,1.); }`;
 const SHORT_FS = LIT + SHINE + GLOSS + /* glsl */ `in vec3 vP, vT, vN; in vec4 vC; in float vY; out vec4 o; uniform vec3 uDark, uLight, uGreyC; uniform float uBed;
-void main(){ even_ = 1.; if (uBed > 0. && inHouse(vP).y < uBed) discard; vec3 v = normalize(vP-uCam), alb = mix(mix(uDark,uLight,vC.x),uGreyC,vC.y); vec3 c = hair(alb,normalize(vT),normalize(vN),vP,v,mix(.35,.9,vY),vC.w,.09); float a = uSamples > 0. ? share(vC.z,vC.w) : step(.62,vC.z); if (a < .1) discard; o = vec4(fog(c,vP),a); }`;
+void main(){ even_ = 1.; if (uBed > 0. && inHouse(vP).y < uBed) discard; vec3 v = normalize(vP-uCam), alb = mix(mix(uDark,uLight,vC.x),uGreyC,vC.y); vec3 c = hair(alb,normalize(vT),normalize(vN),vP,v,mix(.35,.9,vY),vC.w,.09); float a = uSamples > 0. ? share(vC.z,vC.w) : vC.z; if (a < .02) discard; o = vec4(fog(c,vP),a); }`;
 
 export class Short {
   constructor(e, m, u, { dark, light, grey }) {
     const n = (this.n = m.hpos.length / 4), [s, i] = strip(4), bi = new Uint8Array(n * 4), bw = new Uint8Array(n * 4), v = new Float32Array(n), P = new Uint16Array(n * 3), col = (c) => ({ value: new THREE.Vector3(...c) });
     for (let k = 0; k < n; k++) { const r = m.hpos[k * 4 + 3]; v[k] = r; for (let j = 0; j < 4; j++) { bi[k * 4 + j] = m.bi[r * 4 + j]; bw[k * 4 + j] = m.bw[r * 4 + j]; if (j < 3) P[k * 3 + j] = m.hpos[k * 4 + j]; } }
     const g = geometry({ aS: [s, 2], iP: [P, 3, true, true], iD: [m.hdir, 4, true, true], iB: [m.hbend, 4, true, true], iL: [m.hlook, 4, true, true], iW: [bw, 4, true, true], iV: [v, 1, false, true] }, i, null, n); g.setAttribute('iI', Object.assign(new THREE.InstancedBufferAttribute(bi, 4), { gpuType: THREE.IntType }));
-    this.wide = { value: 1 }; this.far = { value: 0 }; this.mesh = e.add(g, material(SHORT_VS, SHORT_FS, { ...u, uDark: col(dark), uLight: col(light), uGreyC: col(grey), uWide: this.wide, uFar: this.far, uSamples: SAMPLES }, { side: THREE.DoubleSide, alphaToCoverage: true }), { order: 4, cull: false });
+    this.wide = { value: 1 }; this.far = { value: 0 }; this.mesh = e.add(g, material(SHORT_VS, SHORT_FS, { ...u, uDark: col(dark), uLight: col(light), uGreyC: col(grey), uWide: this.wide, uFar: this.far, uSamples: SAMPLES }, { side: THREE.DoubleSide, ...(e.q?.msaa === 0 ? VEIL : { alphaToCoverage: true }) }), { order: 4, cull: false });
   }
   /** px: how large a pixel is there. Never thinner than half a pixel: rather fewer hairs, and thicker ones, whose greys draw nearer to each other */
   detail(px) { const k = Math.min(Math.max(0.0003 / px, 0.05), 1); this.far.value = Math.min(Math.max((px - 0.0003) / 0.0010, 0), 1) * 0.75; this.mesh.geometry.instanceCount = px > 0.02 ? 1 : Math.ceil(this.n * k); this.wide.value = k ** -0.85; }
