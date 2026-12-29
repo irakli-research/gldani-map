@@ -11,6 +11,8 @@ export const home = (b) => b.kind === 1 || b.kind === 2;
 export function nearest(list, pts) {
   const d = new Float32Array(list.length), i = new Int32Array(list.length); for (const b of list) { let m = Infinity, n = -1; for (let k = 0; k < pts.length; k++) { const q = (pts[k].x - b.cx) ** 2 + (pts[k].y - b.cy) ** 2; if (q < m) { m = q; n = k; } } d[b.id] = Math.sqrt(m); i[b.id] = n; } return { d, i };
 }
+/** Stands before a distance to a place whose own position is only roughly known */
+export const about = (p) => (p.pos_c && p.pos_c !== 'mall' ? '≈' : '');
 /** Milliseconds in which the lines grow to their full length */
 const GROW = 320;
 
@@ -47,13 +49,13 @@ export class Reach {
   counts(id) { const b = id >= 0 ? this.app.w.model.list[id] : null; return !!b && home(b) && b.model?.form !== 'aframe'; }
 
   // ---- words for the marks
-  metres(b, t) { return `${num(this.to[this.k].d[b.id])} ${t.m.m}`; }
+  metres(b, t) { const T = this.to[this.k]; return `${about(T.pts[T.i[b.id]])}${num(T.d[b.id])} ${t.m.m}`; }
   name(i) { const { app } = this, q = this.to[this.k].pts[i]; if (TO[this.k]) return app.nm(q) || app.t.cat[q.cat]; const s = app.d.stops[i]; return app.nm({ ka: s[1], en: s[2] }); }
   /** What the mark of a building adds: how far it is, and to which place */
   facts(b, t) { return this.counts(b.id) ? [{ label: t.l.to[this.k], value: this.metres(b, t) }, { value: this.name(this.to[this.k].i[b.id]) }] : []; }
-  /** What the mark of a place adds: how many buildings are measured from here, and how near and far they are */
+  /** What the mark of a place adds: how many buildings are measured from here, how near and far they are, and what is not certain about the place itself */
   sum(id, t) {
     const T = this.to[this.k], p = T.ids.indexOf(id), M = (this.sums ??= new Map()), key = `${id}${this.app.s.lang}`; if (p < 0) return []; if (M.has(key)) return M.get(key); let n = 0, m = 0, lo = Infinity, hi = 0; for (const b of this.app.w.model.list) if (home(b) && T.i[b.id] === p) { b.kind === 1 ? n++ : m++; lo = Math.min(lo, T.d[b.id]); hi = Math.max(hi, T.d[b.id]); }
-    const out = n + m ? [{ label: t.l.from, value: t.l.homes(n, m) }, { label: t.l.dist, value: num(lo) === num(hi) ? `${num(lo)} ${t.m.m}` : `${num(lo)}–${num(hi)} ${t.m.m}` }] : [{ value: t.l.noHomes }]; M.set(key, out); return out;
+    const q = T.pts[p], out = n + m ? [{ label: t.l.from, value: t.l.homes(n, m) }, { label: t.l.dist, value: `${about(q)}${num(lo) === num(hi) ? num(lo) : `${num(lo)}–${num(hi)}`} ${t.m.m}` }] : [{ value: t.l.noHomes }]; if (about(q)) out.push({ value: t.p.approx }); if (q.sat) out.push({ value: t.p.sat }); M.set(key, out); return out;
   }
 }

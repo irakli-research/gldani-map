@@ -155,4 +155,4 @@ def kiosk(p):
     return best
 K = [q for q in map(kiosk, K) if q]; print(len(K), 'kiosks', K)
 dump('objects', dict(kiosk=K))
-import city, heritage; city.add(); heritage.add()
+import city, heritage, playgrounds; city.add(); heritage.add(); playgrounds.add()
