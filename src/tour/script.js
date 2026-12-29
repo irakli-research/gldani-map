@@ -61,8 +61,8 @@ export const SCRIPT = {
       en: ['On the other side of the axis is microdistrict [II|two], built in the same years.', 'The microdistrict was a unit of Soviet planning. Blocks formed yards, and a school, a kindergarten and a shop had to be within walking distance.'],
     },
     today: {
-      ka: ['ეს აზრი დღესაც ჩანს. კორპუსიდან უახლოეს სასურსათო მაღაზიამდე საშუალოდ [80|ოთხმოც] მეტრზე ნაკლებია.', 'აქ დაახლოებით [7900|შვიდი ათას ცხრაასი] ადამიანი ცხოვრობს. კორპუსების უმეტესობა ცხრასართულიანია, ხუთი კი თექვსმეტსართულიანი.'],
-      en: ['The idea still shows. From a block to the nearest grocery it is less than [80|eighty] metres on average.', 'About [7,900|seven thousand nine hundred] people live here. Most of the blocks have nine storeys, and five have sixteen.'],
+      ka: ['ეს აზრი დღესაც ჩანს. კორპუსიდან უახლოეს სასურსათო მაღაზიამდე ფეხით საშუალოდ [100|ას] მეტრზე ნაკლებია.', 'აქ დაახლოებით [7900|შვიდი ათას ცხრაასი] ადამიანი ცხოვრობს. კორპუსების უმეტესობა ცხრასართულიანია, ხუთი კი თექვსმეტსართულიანი.'],
+      en: ['The idea still shows. From a block to the nearest grocery it is less than [100|a hundred] metres on foot on average.', 'About [7,900|seven thousand nine hundred] people live here. Most of the blocks have nine storeys, and five have sixteen.'],
     },
     places: {
       ka: ['ობიექტები უფრო ცოტაა, ვიდრე მეტროსთან: სასურსათო მაღაზიები, საჯარო სკოლები, ბანკი, ფოსტა და ცეკვის აკადემია.'],

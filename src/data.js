@@ -81,6 +81,8 @@ export async function loadCrowd(name, base = './data/') { const b = unpack(await
 export async function loadPomegranate(base = './data/') { const b = unpack(await gunzip(await get(base + 'pomegranate.bin.gz'))), sum = (a) => { for (let i = 3; i < a.length; i++) a[i] += a[i - 3]; return a; }; return ['near', 'far'].map((n) => ({ pos: sum(b[`${n}_pos`]), nor: b[`${n}_nor`], open: b[`${n}_open`], what: b[`${n}_what`], idx: sum(b[`${n}_idx`]) })); }
 /** The network of ways on foot (pipeline/walks.py) */
 export const loadWalks = async (base = './data/') => unpack(await gunzip(await get(base + 'walks.bin.gz')));
+/** How far every building is on foot from the places nearest to it, and the ways there (pipeline/reach.py) */
+export async function loadReach(base = './data/') { const [bin, s] = await Promise.all([get(base + 'reach.bin.gz').then(gunzip).then(unpack), get(base + 'reach.json').then((r) => r.json())]); return { ...s, bin }; }
 export const loadMotion = async (base = './data/') => gunzip(await get(base + 'motion.bin.gz'));
 /** Movements at football and basketball (pipeline/play.py), in the same form */
 export const loadPlay = async (base = './data/') => gunzip(await get(base + 'play.bin.gz'));

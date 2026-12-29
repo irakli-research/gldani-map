@@ -5,7 +5,7 @@ import { openAt, weekText } from './hours.js';
 import { catOf } from './icons.js';
 import { PLOT } from './maps.js';
 import { MARK } from './labels.js';
-import { TO, about } from './reach.js';
+import { about } from './reach.js';
 import { BOARD } from './boards.js';
 import { SEEN, areaName, areaText, seenKind } from './growth.js';
 
@@ -22,7 +22,13 @@ const shopsIn = (app, p) => {
   const L = app.places.filter((q) => q.in === p.id); if (!L.length) return null;
   return [...new Set(L.map((q) => +q.level || 0))].sort((a, b) => a - b).map((f) => { const S = L.filter((q) => (+q.level || 0) === f).sort((a, b) => placeName(app, a).localeCompare(placeName(app, b), app.s.lang)); return el('details', { class: 'more', open: f === 0 }, el('summary', {}, `${t.p.floor(f)}, ${num(S.length)}`), el('div', { class: 'list' }, S.map((q) => placeItem(app, q)))); });
 };
-const nearest = (app, b) => { const { t, places, d } = app, D = (x, y) => Math.hypot(x - b.cx, y - b.cy), L = [], pick = (f) => { let m = 1e9, o = null; for (const p of places) if (f(p)) { const q = D(p.x, p.y); if (q < m) { m = q; o = p; } } return o && [o, m]; }; let si = -1, sm = 1e9; app.w.props.stops.forEach((s, i) => { const q = D(s.x, s.y); if (q < sm) { sm = q; si = i; } }); L.push(item({ lead: el('span', { class: 'bd stop' }, icon('bus', 18)), title: app.nm({ ka: d.stops[si][1], en: d.stops[si][2] }), sub: t.tr.stopNo, end: `${num(sm)} ${t.m.m}`, go: () => app.select({ kind: 'stop', id: si }, true) })); for (const c of ['grocery', 'pharmacy', 'school', 'kindergarten', 'playground', 'atm']) { const q = pick(c === 'grocery' ? (p) => TO.shopd.has(p.cat) : (p) => p.cat === c); if (q) L.push(placeItem(app, q[0], `${about(q[0])}${num(q[1])} ${t.m.m}`)); } return L; };
+/** What lies nearest to a building, measured as the map measures now (reach.js) */
+const nearest = (app, b) => {
+  const { t, d, reach } = app, L = []; for (const k of ['stop', 'shopd', 'pharmacy', 'school', 'kindergarten', 'parkd', 'atm']) {
+    const T = reach.at(k), i = T.i[b.id], p = T.pts[i]; if (!p) continue; const end = `${about(p)}${num(T.d[b.id])} ${t.m.m}`, cat = k === 'stop' ? t.tr.stopNo : t.cat[p.cat], si = k === 'stop' && !p.out ? i : -1, lead = k === 'stop' ? el('span', { class: 'bd stop' }, icon('bus', 18)) : badge(p.cat);
+    L.push(p.out ? el('div', { class: 'item' }, lead, el('span', { class: 'im' }, el('b', {}, app.nm(p) || cat), el('small', {}, app.nm(p) ? `${cat}, ${t.l.outside}` : t.l.outside)), el('span', { class: 'ie' }, end)) : si >= 0 ? item({ lead, title: app.nm({ ka: d.stops[si][1], en: d.stops[si][2] }), sub: cat, end, go: () => app.select({ kind: 'stop', id: si }, true) }) : placeItem(app, p, end));
+  } return L;
+};
 export const photoFigure = (app, f, o = {}) => { const src = f.file ? `./photos/${f.file}` : f.remote, cap = app.nm(f), im = el('img', { src, alt: cap || '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', width: String(f.size?.[0] || 1280), height: String(f.size?.[1] || 720), onerror: (e) => { e.target.closest('figure')?.classList.add('gone'); } }); return el('figure', { class: `ph${o.big ? ' big' : ''}` }, o.big ? im : el('button', { type: 'button', 'aria-label': cap, onclick: () => app.select({ kind: 'photo', id: f.id }, true) }, im), el('figcaption', {}, o.big ? null : el('span', {}, cap), el('small', {}, `${f.author}, `, link(f.licence_url || f.source, f.licence), o.big ? [', ', link(f.page || f.source, host(f.page || f.source))] : null))); };
 const srcLine = (app, keys) => { const seen = new Set(), S = J(keys).map((k) => app.sources[k]).filter((q) => { const n = q?.title.split(/[,:(]/)[0].trim(); return q && !seen.has(n) && seen.add(n); }); return S.length ? el('p', { class: 'src' }, `${app.t.src}: `, S.flatMap((q, i) => [i ? ', ' : '', q.url ? link(q.url, q.title.split(/[,:(]/)[0].trim()) : q.title])) : null; };
 
@@ -36,7 +42,7 @@ const CARD = {
     const title = own || (main && app.nm(main)) || street || (b.num ? kind : kind), sub = [title !== kind ? kind : null, own || main ? street : null, md].filter(Boolean).join(', ');
     return [plate(b.num && app.no(b.num), title, sub), figures([[num(b.floors), t.b.floors, b.src === 2 || b.src === 3 || !b.src], [`${num(b.model?.tall ?? b.h)} ${t.m.m}`, t.b.height, b.src !== 4], [year, t.b.year], [f.flats ? num(f.flats) : null, t.b.flats, f.flats_c === 'estimated'], [f.people ? num(f.people) : null, t.b.people, true]]),
       f.project && app.projects.some((p) => p.id === f.project) ? el('div', { class: 'list' }, projectLink(app, f.project)) : null, ph.length ? el('div', { class: 'strip' }, ph.map((q) => photoFigure(app, q))) : null, pr.map((p) => projectRow(app, p)), S || f.wall ? rows([[t.b.series, S && app.nm({ ka: S.ka, en: S.name }), f.series_c && C[f.series_c]], [t.b.arch, S && (app.ka && ARCH[S.architect]) || S?.architect], [t.b.wall, t.b.material[f.wall]], [t.b.stairs, f.stairs && num(f.stairs), f.stairs_c && C[f.stairs_c]]]) : null,
-      inside.length ? [h(`${t.b.inside}`, el('em', {}, num(inside.length))), el('div', { class: 'list' }, inside.slice(0, 40).map((p) => placeItem(app, p)))] : null, h(t.b.near), el('div', { class: 'list' }, nearest(app, b)), note(t.l.straight + '.'), zoneRows(app, { zone: B.zones[B.z.charCodeAt(id) - 97] }),
+      inside.length ? [h(`${t.b.inside}`, el('em', {}, num(inside.length))), el('div', { class: 'list' }, inside.slice(0, 40).map((p) => placeItem(app, p)))] : null, h(t.b.near), el('div', { class: 'list' }, nearest(app, b)), note(`${app.s.foot ? t.l.onFoot : t.l.straight}.`), zoneRows(app, { zone: B.zones[B.z.charCodeAt(id) - 97] }),
       el('details', { class: 'more' }, el('summary', {}, t.b.known), rows([[t.b.floors, t.b.src[b.src] || '–'], [t.b.year, year && C[f.y_c]], [t.b.flats, f.flats && C[f.flats_c]], [t.b.people, f.people && t.b.peopleC], [t.b.foot, `${num(b.area)} ${app.ka ? 'მ²' : 'm²'}`], [t.b.elev, `${num(b.zg + d.datum)} ${t.m.m}`]]), srcLine(app, ['osm', f.series_c && 'photobuildings', f.y_c === 'satellite' && 'landsat_mss', b.src === 2 && 'globfp', f.people && 'geostat_2024d', 'genplan']), b.osm ? el('p', { class: 'src' }, link(`https://www.openstreetmap.org/${b.rel ? 'relation' : 'way'}/${b.osm}`, t.b.osm)) : null),
       el('div', { class: 'acts' }, btn(t.b.walk, () => { const p = app.labels.before(b); app.walkTo(p[0], p[1]); }, { icon: 'walk', text: 1 }))];
   },

@@ -22,7 +22,7 @@ import { HOME } from './dogs/place.js';
 import { Tip } from './ui/tip.js';
 import { Speech } from './patrol/speech.js';
 import { Paint } from './ui/paint.js';
-import { Reach } from './ui/reach.js';
+import { Reach, mark } from './ui/reach.js';
 import { Perf } from './ui/perf.js';
 import { load as lakeside } from './lake/gate.js';
 import { dayIn } from './world/season.js';
@@ -36,7 +36,7 @@ export const START = { x: 120, y: 40, dist: 1750, az: 205, el: 33 };
 export class App {
   constructor(data) {
     this.D = data; const { d } = data, q = new URLSearchParams(location.hash.slice(1)), tz = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Tbilisi', ka = tz || navigator.languages?.some((l) => l.startsWith('ka')); this.d = d; this.geo = makeGeo(d.meta); this.q = q; const lv = store.get('gldani-quality');
-    this.s = { lang: T[q.get('lang')] ? q.get('lang') : store.get('gldani-lang') || (ka ? 'ka' : 'en'), mode: q.get('mode') || 'district', page: null, sel: null, md: 0, zone: null, /* the area in focus: {kind, id, ring} */ open: innerWidth > 900, time: q.get('t') ? +new Date(q.get('t')) || Date.now() : Date.now(), live: !q.get('t'), playing: false, cats: new Set(), openNow: false, route: null, wx: 'real', labels: true, paint: 'none', layer: 'none', contours: false, storm: { T: 4, D: 1, amc: 2, drain: true, view: 0, on: false }, sunOn: true, sunDay: 3, cut: { on: false, dir: 'along', pos: 150 }, show: { work: true, room: true, plan: true, seen: false }, picking: false };
+    this.s = { lang: T[q.get('lang')] ? q.get('lang') : store.get('gldani-lang') || (ka ? 'ka' : 'en'), mode: q.get('mode') || 'district', page: null, sel: null, md: 0, zone: null, /* the area in focus: {kind, id, ring} */ open: innerWidth > 900, time: q.get('t') ? +new Date(q.get('t')) || Date.now() : Date.now(), live: !q.get('t'), playing: false, cats: new Set(), openNow: false, route: null, wx: 'real', labels: true, paint: 'none', foot: true, /* distances on foot, or in a straight line */ layer: 'none', contours: false, storm: { T: 4, D: 1, amc: 2, drain: true, view: 0, on: false }, sunOn: true, sunDay: 3, cut: { on: false, dir: 'along', pos: 150 }, show: { work: true, room: true, plan: true, seen: false }, picking: false };
     this.quality = lv == null ? undefined : +lv; this.wx = new Weather(); this.early = this.wx.load(); this.places = data.places.p; this.d.metroAt = [-71, -1412.5]; /* the entrance is at the edge of the market behind Gldani Mall */ this.facts = data.district; this.photos = data.photos; this.sources = data.sources; this.transport = data.transport; const C = data.construction; this.projects = C.projects; this.areas = C.areas; this.seen = [...C.seen].sort((a, b) => b.area_m2 - a.area_m2); this.zones = C.zones;
   }
   get t() { return T[this.s.lang]; }
@@ -54,7 +54,7 @@ export class App {
   }
   /** Places get a height, the building they are in, and a spot on the outside of its wall; a machine in the open keeps its mark above itself */
   prepare() {
-    const { w, d } = this, R = (c) => { const i = RANK.indexOf(c); return MINOR.has(c) ? 99 : i < 0 ? 40 : i; }; for (const p of this.places) {
+    const { w, d } = this; mark(w.model.list, this.D.far); const R = (c) => { const i = RANK.indexOf(c); return MINOR.has(c) ? 99 : i < 0 ? 40 : i; }; for (const p of this.places) {
       p.minor = MINOR.has(p.cat); const g = w.model.grid.at(p.x, p.y); let b = g && g.kind !== 11 ? g : null, best = 1e9, o = null; const near = b ? [b] : w.model.grid.near?.(p.x, p.y, 5) || []; for (const q of near) for (const r of [q.rings[0]]) for (let i = 0; i < r.length; i++) { const a = r[i], c = r[(i + 1) % r.length], ux = c[0] - a[0], uy = c[1] - a[1], L = Math.hypot(ux, uy); if (L < 0.6) continue; const k = clamp(((p.x - a[0]) * ux + (p.y - a[1]) * uy) / (L * L)), x = a[0] + ux * k, y = a[1] + uy * k, D = Math.hypot(p.x - x, p.y - y); if (D < best) { best = D; o = [x + (uy / L) * 0.9, y - (ux / L) * 0.9, q]; } }
       if (!b && o && best < 5) b = o[2]; p.b = b ? b.id : null; p.px = p.x; p.py = p.y; if (b && o && !['parking', 'playground', 'park'].includes(p.cat)) { p.x = o[0]; p.y = o[1]; } if (p.stand) [p.x, p.y] = p.stand; p.z = w.gz(p.x, p.y) + (p.stand ? 2.3 : b ? 3.7 + 3 * Math.max(0, (parseInt(p.level, 10) || 1) - 1) * (p.level ? 1 : 0) : 2.4);
     } this.places.sort((a, b) => R(a.cat) - R(b.cat)); this.byB = new Map(); for (const p of this.places) if (p.b != null) (this.byB.get(p.b) || this.byB.set(p.b, []).get(p.b)).push(p); this.photoB = new Map(); for (const f of this.photos) for (const b of f.b || []) (this.photoB.get(b) || this.photoB.set(b, []).get(b)).push(f);
@@ -201,7 +201,7 @@ export class App {
     const p = this.guide?.play || this.rig.walk?.drone || this.rig.walk?.bus ? null : this.ptr, L = this.labels, { w, s } = this, busy = this.rig.busy; if (!p || this.held || (this.noHover ??= matchMedia('(hover: none)')).matches) { this.pp = null; this.off = 0; return this.aim(null); }
     const cat = s.picking ? null : w.cats.at(p); if (cat) this.name(cat, 350); if (p === this.pp && cat === this.hc && !this.off && !busy && !this.hb) return; this.pp = p; this.hc = cat; this.hb = busy;
     const m = cat ? null : L.hitAt(p), hit = m?.it.hit; let b = null, at = null; if (hit?.building != null) { b = w.model.list[hit.building]; at = [m.x, m.y, m.z0]; } else if (!m && !cat && !s.picking && (!busy || L.point)) { w.place(); const h = w.pick(...p); if (h?.b && !(this.past && h.b.yr > s.year)) { b = h.b; at = [h.x, h.y, h.z]; } }
-    const id = m?.id || (b ? `b${b.id}` : null); if (L.hover && id !== L.hover && !busy) { this.off ||= t; if (t - this.off < PATIENCE) { this.need = true; return; } } this.off = 0; if (busy && id !== L.hover) { b = null; this.aim(null); } else this.aim(id, b, at); $('#gl').style.cursor = m || cat || b ? 'pointer' : s.picking ? 'crosshair' : '';
+    const id = m?.id || (b ? `b${b.id}` : null); if (L.hover && id !== L.hover && !busy) { this.off ||= t; if (t - this.off < PATIENCE) { this.need = true; return; } } this.off = 0; if (busy && id !== L.hover) { b = null; this.aim(null); } else this.aim(id, b, at); $('#gl').style.cursor = (m && !hit.out) || cat || b ? 'pointer' : s.picking ? 'crosshair' : '';
   }
   runStorm(t) { const s = this.s.storm, sim = this.sim, n = clamp(Math.round((Math.min(t - (this.st || t), 60) * 0.42) / DT) || 4, 4, this.e.level ? 16 : 8); this.st = t; sim.step(n); /* about seven minutes of storm a second */ const f = sim.t / 3600 < [0.5, 1, 3, 6][s.D]; if (f !== s.falling) { s.falling = f; this.applyTime(); } this.showWater(); if (t - (this.bt || 0) > 450) { this.bt = t; this.bal = sim.balance(); this.ui.balance(); if (this.probeAt && this.mark) this.probe(this.probeAt); } if (sim.t >= sim.end) { s.on = false; this.applyTime(); this.ui.panel(); } }
 }
