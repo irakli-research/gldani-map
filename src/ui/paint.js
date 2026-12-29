@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { hex, clamp } from '../util.js';
 import { MAPS } from './maps.js';
 import { ghosts, plots, YEARS, era } from './growth.js';
+import { home } from './reach.js';
 
 const SEQ = ['#d8e6ea', '#a9cbd6', '#6fa9bf', '#3b7fa3', '#1f5583', '#122f5a'], FAR = ['#2c7a56', '#83b266', '#ecd674', '#e8964b', '#bd4530'], CATS = { 'P9-slab': '#2f6db3', 'P9-stepped': '#58a6c9', 'P9-angled': '#7f7fc4', 'P9-point': '#a56fb0', 'T16-75': '#c8542f', 'T16-96': '#e39a3b', 'T16-64': '#8c3b4a', 'Monolit-1': '#5d8a3a', 'NS-77': '#8f7a3a' };
 const USE = ['#8d979c', '#4b80b8', '#c99b5a', '#9b9488', '#d6b02f', '#e2853a', '#8a5fa8', '#c3477f', '#6d7780', '#cc3b3b', '#2f8f86', '#b5b5ae', '#d8773f', '#7a848a'];
@@ -10,8 +11,7 @@ export const MD_COLORS = ['#c8542f', '#3b7fa3', '#e0a73a', '#4f9a5b', '#8a5fa8',
 
 export class Paint {
   constructor(app) {
-    this.app = app; const { w, places, d } = app, L = w.model.list, near = (pts) => L.map((b) => { let m = 1e9; for (const [x, y] of pts) m = Math.min(m, (x - b.cx) ** 2 + (y - b.cy) ** 2); return Math.sqrt(m); }), of = (f) => places.filter(f).map((p) => [p.px, p.py]);
-    this.dist = { stop: near(d.stops.map((s) => [s[3], s[4]])), shopd: near(of((p) => p.cat === 'grocery' || p.cat === 'market')), parkd: near(of((p) => p.cat === 'playground')) }; this.tex = {};
+    this.app = app; this.tex = {}; this.dist = Object.fromEntries(Object.entries(app.reach.to).map(([k, q]) => [k, q.d]));
   }
   year(b) { const i = b.info; return i?.y0 ? (i.y0 + (i.y1 || i.y0)) / 2 : i?.year || null; }
   /** id -> {f: building -> colour or null, legend: [[colour, label, count]]} */
@@ -19,13 +19,15 @@ export class Paint {
     const { t, w, d } = this.app, L = w.model.list, count = (f) => L.reduce((a, b) => a + (f(b) ? 1 : 0), 0); if (k === 'floors') { const S = [[1, 2], [3, 4], [5, 8], [9, 9], [10, 15], [16, 99]], N = ['1–2', '3–4', '5–8', '9', '10–15', '16+'], i = (b) => S.findIndex(([a, c]) => b.floors >= a && b.floors <= c); return { f: (b) => SEQ[i(b)], legend: N.map((n, j) => [SEQ[j], `${n} ${t.m.fl}`, count((b) => i(b) === j)]) }; }
     if (k === 'year') { const i = (b) => { const y = this.year(b); return y ? era(y) : -1; }; return { f: (b) => YEARS[i(b)]?.[1], legend: [...YEARS.map(([y, c], j) => [c, `${y}–${(YEARS[j + 1]?.[0] ?? 2027) - 1}`, count((b) => i(b) === j)]).filter((q) => q[2]), [null, t.l.unknown, count((b) => i(b) < 0)]] }; }
     if (k === 'series') { const S = w.blocks.series; return { f: (b) => CATS[b.info?.series], legend: Object.keys(S).map((s) => [CATS[s], this.app.nm({ ka: S[s].ka, en: S[s].name }), count((b) => b.info?.series === s)]).filter((q) => q[2]) }; } if (k === 'use') return { f: (b) => USE[b.kind], legend: USE.map((c, i) => [c, t.l.use_[i], count((b) => b.kind === i)]).filter((q) => q[2]).sort((a, b) => b[2] - a[2]) };
-    if (k === 'md') return { f: (b) => MD_COLORS[b.md - 1], legend: d.md.map((m, i) => [MD_COLORS[i], t.md(m.ka), count((b) => b.md === i + 1)]) }; if (this.dist[k]) { const D = this.dist[k], E = [100, 200, 300, 500], i = (b) => { const j = E.findIndex((e) => D[b.id] < e); return j < 0 ? 4 : j; }, ok = (b) => b.kind === 1 || b.kind === 2; return { f: (b) => (ok(b) ? FAR[i(b)] : null), legend: ['< 100', '100–200', '200–300', '300–500', '> 500'].map((n, j) => [FAR[j], `${n} ${t.m.m}`, count((b) => ok(b) && i(b) === j)]) }; } return null;
+    if (k === 'md') return { f: (b) => MD_COLORS[b.md - 1], legend: d.md.map((m, i) => [MD_COLORS[i], t.md(m.ka), count((b) => b.md === i + 1)]) }; if (this.dist[k]) { const D = this.dist[k], E = [100, 200, 300, 500], i = (b) => { const j = E.findIndex((e) => D[b.id] < e); return j < 0 ? 4 : j; }; return { f: (b) => (home(b) ? FAR[i(b)] : null), legend: ['< 100', '100–200', '200–300', '300–500', '> 500'].map((n, j) => [FAR[j], `${n} ${t.m.m}`, count((b) => home(b) && i(b) === j)]) }; } return null;
   }
   grid(k) {
     if (this.tex[k]) return this.tex[k]; const g = this.app.facts.grids, q = g[k], { rows, cols } = g, a = new Uint8Array(rows * cols), v = q.data.flat(), s = v.filter((x) => x != null).sort((x, y) => x - y), lo = k === 'heat' ? s[Math.floor(s.length * 0.03)] : 5, hi = k === 'heat' ? s[Math.floor(s.length * 0.97)] : 75; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) a[(rows - 1 - r) * cols + c] = 255 * clamp(((q.data[r][c] ?? lo) - lo) / (hi - lo)); const t = new THREE.DataTexture(a, cols, rows, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return (this.tex[k] = { t, lo: lo * q.scale, hi: hi * q.scale });
   }
+  /** Colours the buildings; while one looks at the buildings of one place (reach.js) only those */
+  colour() { const { s, w, reach } = this.app, an = s.mode === 'layers', S = an && s.paint !== 'none' ? this.scheme(s.paint) : null, of = reach.of; w.city.paint(S ? (b) => { const c = of && !of.has(b.id) ? null : S.f(b); return c ? [...hex(c), 0.82] : null; } : null, S || (an && MAPS.includes(s.layer)) ? 0.55 : 0); }
   apply() {
-    const { app } = this, s = app.s, w = app.w, g = w.ground.gu, an = s.mode === 'layers', S = an && s.paint !== 'none' ? this.scheme(s.paint) : null; w.city.paint(S ? (b) => { const c = S.f(b); return c ? [...hex(c), 0.82] : null; } : null, S || (an && MAPS.includes(s.layer)) ? 0.55 : 0); const L = an ? s.layer : 'none', on = (t, k) => { if (!t) return; g.uHeat.value = t; g.uHeatK.value = k; g.uHeatP.value = 2; }; g.uHeatK.value = 0; if (s.mode !== 'build') app.plans([]); app.maps.trace(L); if (MAPS.includes(L)) on(app.maps.draw(L), 0.86); else if (s.mode === 'build') { app.ghost.set(app.past ? null : ghosts(app)); const P = app.past ? [] : plots(app); app.plans(P); { if (P.length) on(app.maps.plots(P), 0.92); } } else if (L !== 'none') { g.uHeat.value = this.grid(L === 'ndvi' ? 'green' : 'heat').t; g.uHeatK.value = 0.72; g.uHeatP.value = L === 'ndvi' ? 1 : 0; } else if (s.mode === 'sun' && s.sunOn && w.fields.hrs) { g.uHeat.value = w.fields.normal(); g.uHeatK.value = 0.8; g.uHeatP.value = 0; }
+    const { app } = this, s = app.s, w = app.w, g = w.ground.gu, an = s.mode === 'layers'; this.colour(); const L = an ? s.layer : 'none', on = (t, k) => { if (!t) return; g.uHeat.value = t; g.uHeatK.value = k; g.uHeatP.value = 2; }; g.uHeatK.value = 0; if (s.mode !== 'build') app.plans([]); app.maps.trace(L); if (MAPS.includes(L)) on(app.maps.draw(L), 0.86); else if (s.mode === 'build') { app.ghost.set(app.past ? null : ghosts(app)); const P = app.past ? [] : plots(app); app.plans(P); { if (P.length) on(app.maps.plots(P), 0.92); } } else if (L !== 'none') { g.uHeat.value = this.grid(L === 'ndvi' ? 'green' : 'heat').t; g.uHeatK.value = 0.72; g.uHeatP.value = L === 'ndvi' ? 1 : 0; } else if (s.mode === 'sun' && s.sunOn && w.fields.hrs) { g.uHeat.value = w.fields.normal(); g.uHeatK.value = 0.8; g.uHeatP.value = 0; }
     g.uContour.value = an && s.contours ? 1 : 0; const c = s.cut, v = [c.dir === 'along' ? 1 : 0, c.dir === 'along' ? 0 : 1, c.pos, an && c.on ? 1 : 0]; g.uCut.value.set(...v); w.city.u.uCut.value.set(...v); w.ground.setTint(MD_COLORS, 0); app.need = true;
   }
 }

@@ -69,7 +69,7 @@ export class Marks {
       when a mark has come, gone, moved, faded or grown, or shows something else (same()), or when it is asked for with stale */
   paint(e, o) {
     const g = this.g, T = TONES[o.night ? 'night' : 'day'], still = o.still, dt = o.dt, near = (v, to, ms) => (still || Math.abs(to - v) < 0.004 ? to : v + (to - v) * (1 - Math.exp(-dt / ms))); let live = false, redo = this.stale, had = 0; this.calm = !o.moving; this.turn = -2.2 - ((o.turn || 0) * Math.PI) / 180; const L = this.L, G = this.G, E = e.vp.elements, go = (v, to, ms) => { const r = near(v, to, ms); if (r !== to) live = true; return r; }, is = (i, v) => { if (G[i] !== v) { G[i] = v; redo = true; } };
-    is(0, T); is(1, this.calm); is(2, this.turn); is(3, !!o.flat); is(4, o.hover); is(5, o.top); is(6, o.right); is(7, e.W); is(8, e.H); for (let i = 0; i < 16; i++) is(9 + i, E[i]); /* e.project() reads these */ L.length = 0;
+    is(0, T); is(1, this.calm); is(2, this.turn); is(3, !!o.flat); is(4, o.hover); is(5, o.top); is(6, o.right); is(7, e.W); is(8, e.H); for (let i = 0; i < 16; i++) is(9 + i, E[i]); is(25, o.rays); is(26, o.grown); /* e.project() reads these */ L.length = 0;
     for (const [id, q] of this.all) {
       const it = q.it, on = q.on, d = q.d; if (d) had++; if (on && q.wait > 0 && !still) { q.wait -= dt; live = true; if (d) { q.d = null; redo = true; } continue; } if (!on && q.a <= 0) { this.all.delete(id); if (d) redo = true; continue; } q.a = still ? +on : clamp(q.a + (on ? dt / (it.point ? IN / 2 : IN) : -dt / OUT)); if (o.flat && !still) q.a = clamp(q.a); if (!on && q.a <= 0) { this.all.delete(id); if (d) redo = true; continue; } if (on ? q.a < 1 : true) live = true;
       q.f = go(q.f, on ? it.f : q.f, 160); q.z = go(q.z, sizeOf(it.f) * (it.big || 1), 130); q.x = go(q.x, it.x, 150); q.y = go(q.y, it.y, 150); q.z0 = go(q.z0, it.z, 150); q.hot = go(q.hot, it.hot ? 1 : 0, 90); q.lift = go(q.lift, it.id === o.hover && !it.hot ? 1 : 0, 80);
@@ -79,7 +79,7 @@ export class Marks {
     if (had !== this.n) redo = true; /* a mark of the last picture was taken away from outside */ if (!redo) return live;
     // what this picture is drawn with is kept for every mark, then the marks are put where the eye sees them
     let n = 0; for (const q of L) { const d = q.d || (q.d = [0, 0, 0, 0, 0, 0, 0, 0, 0]); d[0] = q.a; d[1] = q.m; d[2] = q.f; d[3] = q.z; d[4] = q.x; d[5] = q.y; d[6] = q.z0; d[7] = q.hot; d[8] = q.lift; q.don = q.on; q.dit = q.it; if ((q.p = e.project(q.x, q.y, q.z0))) L[n++] = q; } this.n = L.length; L.length = n; this.stale = this.blank = false;
-    L.sort((a, b) => b.p[2] - a.p[2] + ((a.it.hot || 0) - (b.it.hot || 0)) * 1e6 + ((a.it.id === o.hover) - (b.it.id === o.hover)) * 1e5); g.setTransform(this.k, 0, 0, this.k, 0, 0); g.clearRect(0, 0, this.W, this.H); g.lineJoin = 'round'; this.panes = []; const ink = g.fillStyle; for (const q of L) this.one(g, q, T, e, o); g.globalAlpha = 1;
+    L.sort((a, b) => b.p[2] - a.p[2] + ((a.it.hot || 0) - (b.it.hot || 0)) * 1e6 + ((a.it.id === o.hover) - (b.it.id === o.hover)) * 1e5); g.setTransform(this.k, 0, 0, this.k, 0, 0); g.clearRect(0, 0, this.W, this.H); g.lineJoin = 'round'; this.panes = []; if (o.rays) this.lines(e, o.rays, o.grown); const ink = g.fillStyle; for (const q of L) this.one(g, q, T, e, o); g.globalAlpha = 1;
     if (g.fillStyle !== ink) this.stale = true; /* the first plate wipes with the colour that the picture before left behind (pane()): one more picture, and it is the colour this one leaves */ return live;
   }
   /** Height of the pole on the screen: a number of pixels, or as tall as it.tall metres look */
@@ -102,7 +102,15 @@ export class Marks {
     if (S.t && P.text > 0) { const pad = S.pad * k, b = Math.sqrt(A) * P.text, ty = y + h / 2, cx = (S.tile ? tx + pad : m > 0.02 ? lerp(left + (S.w * k - S.tw * k) / 2, left + 10, m) : left + (w - S.tw * k) / 2) - (1 - P.text) * 5; if (q.hot < 0.99) this.put(this.text(S.t, S.px, it.w || 600, T.text), cx, ty, k, b * (1 - q.hot)); if (q.hot > 0.01) this.put(this.text(S.t, S.px, it.w || 600, INK), cx, ty, k, b * q.hot); }
     // the facts unroll below it, one line after the other
     if (m > 0.02) { if (q.hot < 0.99) { g.globalAlpha = A * m * (1 - q.hot); g.fillStyle = T.rule; g.fillRect(left + 10, y + h - 0.5, Math.max(fw - 20, 0), 1); } S.rows.forEach((r, i) => { const b = A * clamp(m * (S.rows.length + 1.4) - i - 0.9), ry = y + h + 5 + 17 * i + 8.5; if (b <= 0.01 || ry > low) return; let rx = left + 10; if (r.dot) { g.globalAlpha = b; g.fillStyle = r.dot; g.beginPath(); g.arc(rx + 3, ry, 3, 0, 7); g.fill(); rx += 11; } if (r.l) this.put(this.text(r.l, 9.2, 540, T.soft, 0.35), rx, ry, 1, b); if (r.v) this.put(this.text(r.v, 12, 600, T.text), r.l ? left + w - 9 - r.vw : rx, ry, 1, b); }); }
-    q.r = [left - 4, Math.min(y, py - up) - 3, left + fw + 3, low + 3]; q.hold = hold(q.r, [x, y, x + S.w * k, py - this.rise(e, q) * P.pole + h]);
+    q.r = [left - 4, Math.min(y, py - up) - 3, left + (it.linked ? Math.min(h, fw) : fw) + 3, low + 3]; /* a name that shows because of something else (it.linked) must not take the pointer away from it */ q.hold = hold(q.r, [x, y, x + S.w * k, py - this.rise(e, q) * P.pole + h]);
+  }
+  /** Straight lines from one place of the scene to another, over the picture and under all marks: { from, to, color, w: width, dash, thin: without a dark edge }. t: how far they have grown, from 0 to 1 */
+  lines(e, rays, t) {
+    const { g } = this, k = out(clamp(t)), faint = clamp(50 / rays.length, 0.16, 0.45); /* hundreds of thin lines must not close into one surface */ g.save(); g.lineCap = 'round'; for (const r of rays) {
+      const A = r.from, B = r.to, at = (s) => e.project(A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s, A[2] + (B[2] - A[2]) * s); let p = at(0), q = at(k); if (!p && !q) continue; if (!p || !q) { let u = p ? 0 : k, v = p ? k : 0; for (let i = 0; i < 14; i++) { const m = (u + v) / 2; if (at(m)) u = m; else v = m; } if (p) q = at(u); else p = at(u); } if (!p || !q) continue; // the part behind the eye is left out
+      const line = () => { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }; if (!r.thin) { g.globalAlpha = 0.42; g.strokeStyle = '#0a0e11'; g.lineWidth = r.w + 2; line(); } g.globalAlpha = r.thin ? faint : 1; g.strokeStyle = r.color; g.lineWidth = r.w; if (r.dash) { g.setLineDash([7, 6]); g.lineCap = 'butt'; } line(); if (r.dash) { g.setLineDash([]); g.lineCap = 'round'; }
+      const [x, y] = r.dash ? p : q; if (!r.thin && k > 0.9) { g.globalAlpha = 1; g.fillStyle = r.color; g.strokeStyle = 'rgb(10 14 17 / .5)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r.dash ? 3.6 : 2.6, 0, 7); g.fill(); g.stroke(); }
+    } g.restore();
   }
   /** A district: its number, a fine line, its name and how many blocks it has. At the edge of the screen only the number (it.short) */
   disc(g, q, S, k, x, y, A, P, T, it) {
