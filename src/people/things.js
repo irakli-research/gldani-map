@@ -10,7 +10,7 @@ import { TOP } from '../yard/place.js';
 
 /** Surfaces: plain, wood by the direction of its grain, sawn end, bark, metal, glazed, paper, cloth, water, a top glued from staves, woven plastic, plastic, soft leather, chrome */
 const S = { plain: 0, wx: 1, wy: 2, wz: 3, end: 4, bark: 5, metal: 6, glaze: 7, paper: 8, cloth: 9, water: 10, stave: 11, weave: 12, plastic: 13, soft: 14, chrome: 15 };
-export const THINGS = ['stack', 'pile', 'lounge', 'table', 'chairM', 'chairW', 'block', 'horses', 'chairX', 'axe', 'log', 'h0', 'h1', 'h2', 'h3', 'h4', 'h5', 'plane', 'book', 'page', 'meal', 'forkM', 'forkW', 'glassM', 'glassW', 'mugM', 'mugW', 'can', 'water', 'remote', 'spoon', 'door'], id = {};
+export const THINGS = ['stack', 'pile', 'lounge', 'table', 'chairM', 'chairW', 'block', 'horses', 'chairX', 'axe', 'log', 'h0', 'h1', 'h2', 'h3', 'h4', 'h5', 'plane', 'book', 'page', 'meal', 'forkM', 'forkW', 'glassM', 'glassW', 'mugM', 'mugW', 'can', 'water', 'remote', 'spoon', 'door', 'tablet', 'crate'], id = {};
 THINGS.forEach((n, i) => (id[n] = i));
 const N = THINGS.length, PINE = '#c08d57', OAK = '#8a5f38', GREY = '#8d8375';
 
@@ -65,6 +65,10 @@ const MAKE = {
   remote(k) { k.box(-0.022, -0.08, -0.008, 0.022, 0.08, 0.008, '#17181a', S.plain); },
   /** Leaf of the glass door, hinge at the origin, closed along -x */
   door(k) { const c = '#101112', w = 1.24, h = 2.12; k.box(-0.07, -0.03, 0, 0, 0.03, h, c, S.metal); k.box(-w, -0.03, 0, -w + 0.07, 0.03, h, c, S.metal); k.box(-w, -0.03, 0, 0, 0.03, 0.09, c, S.metal); k.box(-w, -0.03, h - 0.07, 0, 0.03, h, c, S.metal); for (const s of [-1, 1]) k.tube([[-w + 0.035, s * 0.03, 1.0], [-w + 0.035, s * 0.075, 1.0], [-w + 0.05, s * 0.08, 1.0], [-w + 0.17, s * 0.08, 1.0]], 0.009, 6, '#8d9194', S.metal); },
+  /** Little round table: a top on three legs */
+  tablet(k) { k.tube([[0, 0, 0.678], [0, 0, 0.68], [0, 0, 0.698], [0, 0, 0.7], [0, 0, 0.7]], (t) => [0.19, 0.2, 0.2, 0.196, 0.001][Math.round(t * 4)], 28, '#9a6b41', S.wx); for (let i = 0; i < 3; i++) { const a = i * 2.0944 + 0.5, c = Math.cos(a), s = Math.sin(a); k.tube([[c * 0.06, s * 0.06, 0.68], [c * 0.19, s * 0.19, 0]], 0.0115, 8, '#2a2b2d', S.metal); } k.tube([[0.105, 0, 0.36], [0, 0.105, 0.36], [-0.105, 0, 0.36], [0, -0.105, 0.36], [0.105, 0, 0.36]], 0.006, 6, '#2a2b2d', S.metal); },
+  /** Slatted box, bottom up */
+  crate(k) { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = 0.05 + i * 0.105; k.box(-0.26, s * 0.18 - 0.007, z - 0.04, 0.26, s * 0.18 + 0.007, z + 0.04, i % 2 ? '#a98558' : '#9d7a50', S.wx); k.box(s * 0.253 - 0.007, -0.173, z - 0.04, s * 0.253 + 0.007, 0.173, z + 0.04, i % 2 ? '#a07d52' : '#ab8a5e', S.wy); } for (const x of [-0.235, 0.235]) for (const y of [-0.155, 0.155]) k.box(x - 0.018, y - 0.018, -0.12, x + 0.018, y + 0.018, 0.405, '#8f6d46', S.wz); for (let i = 0; i < 4; i++) k.box(-0.26, -0.187 + i * 0.096, 0.405, 0.26, -0.187 + i * 0.096 + 0.086, 0.42, i % 2 ? '#a98558' : '#b08f62', S.wx); },
   spoon(k) { k.tube([[0, -0.02, 0], [0, 0.2, 0]], 0.006, 6, PINE, S.wy); k.tube([[0, 0.19, 0], [0, 0.22, 0], [0, 0.25, 0]], (t) => [0.008, 0.022, 0.006][Math.round(t * 2)], 8, PINE, S.wy); },
 };
 const FROM = { chairM: ['shell'], chairW: ['armchair'], chairX: ['armchair'], forkM: ['fork'], forkW: ['fork'], glassM: ['glass'], glassW: ['glass'], mugM: ['mug', 0], mugW: ['mug', 1], ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`h${i}`, ['half', i]])) };

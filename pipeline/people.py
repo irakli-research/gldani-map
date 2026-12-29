@@ -1,9 +1,7 @@
-"""Builds public/data/people.bin.gz and people-*.webp: two people with clothes, hair and bones.
+"""What couple.py, crowd.py and rider.py share: bodies, clothes and skins of the MakeHuman community (CC0) read, shaped, dressed and packed for the page.
 
-Base mesh, shapes, clothes and skins come from the MakeHuman community and are CC0. Fetch and unpack
-  https://github.com/makehumancommunity/makehuman (makehuman/data) and the asset packs makehuman_system_assets, shirts01, pants01
-from https://files.makehumancommunity.org/asset_packs/ , then run:  python3 -I pipeline/people.py DATA SYSTEM SHIRTS PANTS OUT
-The curls are grown here, strand by strand.
+Fetch and unpack https://github.com/makehumancommunity/makehuman (makehuman/data) and the asset packs named in those files
+from https://files.makehumancommunity.org/asset_packs/ . They are called with  DATA SYSTEM SHIRTS PANTS OUT  (couple.py: see there).
 """
 import gzip, json, math, os, sys
 import numpy as np
@@ -172,36 +170,6 @@ def ball(X, joint, r, W, bone, m):
 
 
 CROWN = np.array([0, -.075, .02])                                                               # the middle of the skull, seen from between the eyes
-LINE = [30, 30, 26, 12, 8, -10, -30, -36]                                                       # the hairline: angle up from the ears' level at 0, 25, 48, 66, 84, 100, 125 and 180 degrees from the front
-
-
-def furry(P, C):
-    """1 where hair grows on the head"""
-    D = P - C; D /= np.maximum(np.linalg.norm(D, axis=1, keepdims=True), 1e-9); a = np.abs(np.degrees(np.arctan2(D[:, 0], D[:, 1]))); e = np.degrees(np.arcsin(D[:, 2])); return np.clip((e - np.interp(a, [0, 25, 48, 66, 84, 100, 125, 180], LINE)) / 7 + .4, 0, 1) * (P[:, 2] > C[2] - .11)
-
-
-def curls(P, N, F, K, C, rnd):
-    """Long curls: the line each lock follows from the scalp over the head, the shoulders and the back. C: centre of the skull"""
-    from scipy.spatial import cKDTree
-    tree = cKDTree(P); head = (K == 0) & (P[:, 2] > C[2] - .12); out = []; n = 500
-    i = np.arange(int(n * 2.4)) + .5; z = 1 - 2 * i / len(i); f = np.pi * (1 + 5 ** .5) * i; D = np.stack([np.sin(f) * np.sqrt(1 - z * z), np.cos(f) * np.sqrt(1 - z * z), z], 1); H = P[head]; HN = N[head]; U = H - C; U /= np.linalg.norm(U, axis=1, keepdims=True); near = cKDTree(U)
-    for d in D:
-        a = abs(math.degrees(math.atan2(d[0], d[1]))); e = math.degrees(math.asin(d[2])); line = np.interp(a, [0, 25, 48, 66, 84, 100, 125, 180], LINE)      # hairline: angle up from the ears' level, by direction
-        if e < line: continue
-        w, j = near.query(d, 4); p = H[j].mean(0); m = HN[j].mean(0); m /= np.linalg.norm(m); side = np.sign(p[0] - .012) or 1.; layer = rnd.random(); front = np.clip(math.cos(math.radians(a)), 0, 1); top = np.clip(d[2], 0, 1)
-        L = rnd.uniform(.40, .47) * (1 - .18 * (e < 0)); back = np.clip((a - 80) / 50, 0, 1); v = m * .28 + np.array([side * (.35 + .75 * front * (1 - .5 * top)) * (1 - back) + rnd.uniform(-.34, .34) * back, -.62 * front - .12, .05 * top]);     # parted in front, falling straight behind
-        v /= np.linalg.norm(v); p = p - m * .002; path = [p]; st = .009
-        for s in range(int(L / st)):
-            q = s * st; v = v + np.array([0, 0, -1.]) * (.10 + .10 * min(q / .14, 1)); v /= np.linalg.norm(v); o = p; p = p + v * st; _, g = tree.query(p, 3); b = P[g].mean(0); m = N[g].mean(0); m /= max(np.linalg.norm(m), 1e-6); h = (p - b) @ m; want = .004 + (.004 + .015 * layer) * min(q / .07, 1) + .040 * layer * np.clip((C[2] + .055 - p[2]) / .13, 0, 1); inside = np.linalg.norm(p - b) < .09
-            if inside: p = p + m * (want - h) * (.6 if h < want else .3 * np.clip((p[2] - C[2] + .10) / .10, 0, 1))   # pushed off the head, and kept close to it above the ears
-            if p[1] > C[1] + .035 and C[2] - .17 < p[2] < C[2] + .055:                          # stays out of the face
-                k = .076 + .012 * layer
-                if abs(p[0]) < k: p[0] += (side * k - p[0]) * .35
-            v = v * .35 + (p - o) / max(np.linalg.norm(p - o), 1e-6) * .65; v /= np.linalg.norm(v); path.append(p)
-        Q = np.array(path)
-        for _ in range(3): Q[1:-1] = Q[1:-1] * .5 + (Q[:-2] + Q[2:]) * .25
-        t = np.linspace(0, len(Q) - 1, 14); out.append(np.stack([np.interp(t, np.arange(len(Q)), Q[:, c]) for c in range(3)], 1))
-    return np.array(out)
 
 
 def airy(G, P):
@@ -216,58 +184,8 @@ def airy(G, P):
     return np.concatenate([N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9), (A / np.percentile(A, 97)).clip(0, 1)[:, None]], 1)
 
 
-def person(sex, S, M, spec):
-    X, T, F = body(sex, spec['shape'], spec['tall']); A = Atlas(); m = Mesh(); hide = set(); skin = f'{SYS}/skins/{spec["skin"]}'
-    wear = [(Cloth(p), q) for p, q in spec['wear']]
-    for c, _ in wear: hide |= set(c.hide)
-    B = [f[:2] for f in F if f[2] == 'body' and not all(i in hide for i in f[0])]
-    for keep, at in (((.638, .165, 1, .87), (0, 0, 536, 1024)), ((.35, .795, .775, 1), (544, 780, 512, 244)), ((.09, 0, .68, .27), (1064, 780, 340, 156)), ((.24, .63, .45, .84), (1064, 944, 80, 80)), ((.74, .85, .95, 1), (1152, 944, 80, 80)), ((0, .35, .16, .47), (1240, 944, 80, 80))):
-        L = island(B, T, keep); u = A.put(skin, keep, at, tint=spec.get('tone')); m.add(X, u(T), M, L, 0); used = {id(f) for f in L}; B = [f for f in B if id(f) not in used]
-    print(sex, 'body faces left out', len(B))
-    for (c, q) in wear:
-        Y = c.fit(X, q.get('grow', 0)); L = [f[:2] for f in c.F]
-        if q.get('loose'): a, b, k = q['loose']; o = Y * [1, 0, 1] - [0, 0, X[S['joints']['root____head']].mean(0)[2]]; Y = Y + o / np.linalg.norm(o, axis=1, keepdims=True) * (np.clip((b - Y[:, 1]) / (b - a), 0, 1) * k)[:, None]  # hangs clear of the trousers
-        if q.get('only'):                                                                      # part of a garment, by its place in the picture
-            L = [f for f in L if all(q['only'][0] <= c.T[t][0] <= q['only'][2] and q['only'][1] <= 1 - c.T[t][1] <= q['only'][3] for t in f[1])]
-        if q.get('waist'): L = [f for f in L if max(Y[i, 1] for i in f[0]) < q['waist']]        # the sleeves of the same suit stay out
-        if q.get('below'): L = [f for f in L if max(Y[i, 1] for i in f[0]) < q['below']]        # no socks where trousers cover them
-        t = np.array([c.T[t] for f in L for t in f[1]]); box = (max(t[:, 0].min() - .004, 0), max(1 - t[:, 1].max() - .004, 0), min(t[:, 0].max() + .004, 1), min(1 - t[:, 1].min() + .004, 1)); u = A.put(q['tex'], box, q['at'], q.get('relief'), q.get('crease'), q.get('tint'), q.get('alpha', False)); m.add(Y, u(c.T), c.carry(M), L, q['kind'])
-    at = lambda n, e: X[S['joints'][f'{n}____{e}']].mean(0) if n[:4] != 'toe.' else np.mean([X[S['joints'][f'toe{k}{"-1" if e == "head" else "-2"}{n[3:]}____{e}']].mean(0) for k in range(1, 6)], 0)
-    J, E = ({n: at(n, e) for n in KEEP if not n.startswith('hair')} for e in ('head', 'tail'))
-    for s, g in (('L', 'helper-l-eye'), ('R', 'helper-r-eye')):
-        c = sorted({i for f in F if f[2] == g for i in f[0]}); q = X[c]; o = S['joints'][f'eye.{s}____head']; r = np.linalg.norm(q - X[o].mean(0), axis=1); ball(X, o, np.percentile(r, 60), None, 'eye.' + s, m)
-    R = m.done(); solid = np.isin(R['K'], (0, 1, 2, 3)); R['ao'] = shade(R['P'], R['N'], R['F'], solid); R['J'] = swap(np.array([J.get(n, J['neck01']) for n in KEEP])); R['E'] = swap(np.array([E.get(n, J['neck01']) for n in KEEP])); return R, A
-
-
 def pack(items):
-    head, blob, off = [], [], 0; T = {'f4': np.float32, 'u2': np.uint16, 'u1': np.uint8, 'i1': np.int8, 'u4': np.uint32}
+    head, blob, off = [], [], 0; T = {'f4': np.float32, 'u2': np.uint16, 'u1': np.uint8, 'i1': np.int8, 'i2': np.int16, 'u4': np.uint32}
     for n, t, a in items:
         b = np.ascontiguousarray(np.asarray(a), dtype=T[t]).tobytes(); head.append([n, t, off, int(np.asarray(a).size)]); b += b'\0' * (-len(b) % 4); blob.append(b); off += len(b)
     h = json.dumps(head).encode(); h += b' ' * (-len(h) % 4); return gzip.compress(len(h).to_bytes(4, 'little') + h + b''.join(blob), 9, mtime=0)
-
-
-def main():
-    S, M = weights(); c = f'{SYS}/clothes'; mac = 'macrodetails'; ex = 'expression/units/caucasian'; grey = lambda a: a @ np.array([[.3], [.59], [.11]])
-    knit = lambda a: np.clip((grey(a) / 82) ** .8, 0, 1.25) * np.array([[[214, 196, 166]]]); black = lambda a: grey(a) * .5 * np.array([[[1.1, .95, .85]]])
-    she = dict(tall=1.66, skin='young_caucasian_female2/young_lightskinned_female_diffuse2.png', shape=[(f'{mac}/caucasian-female-young', 1), (f'{mac}/universal-female-young-averagemuscle-averageweight', .55), (f'{mac}/universal-female-young-averagemuscle-minweight', .45), (f'{mac}/proportions/female-young-averagemuscle-averageweight-idealproportions', .6), (f'{ex}/mouth-corner-puller', .32), (f'{ex}/eyebrows-left-inner-up', .7), (f'{ex}/eyebrows-right-inner-up', .7), ('eyes/l-eye-height2-incr', .35), ('eyes/r-eye-height2-incr', .35)], wear=[
-        (f'{SHIRTS}/clothes/toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo', dict(kind=1, at=(544, 0, 620, 620), tex=f'{SHIRTS}/clothes/toigo_fisherman_sweater/shirt-knit.png', relief=f'{SHIRTS}/clothes/toigo_fisherman_sweater/shirt-knit-NORM.png', tint=knit, grow=.25, loose=(.95, 1.06, .011))),
-        (f'{c}/female_casualsuit01/female_casualsuit01.mhclo', dict(kind=2, at=(1172, 0, 580, 620), waist=1.09, only=(0, .42, .78, 1), tex=f'{c}/female_casualsuit01/female_casualsuit01_diffuse.png', relief=f'{c}/female_casualsuit01/female_casualsuit01_normal.png', crease=f'{c}/female_casualsuit01/female_casualsuit01_ao.png')),
-        (f'{c}/shoes05/shoes05.mhclo', dict(kind=3, below=.112, at=(1760, 0, 288, 288), tex=f'{c}/shoes05/shoes05_diffuse.png')),
-        (f'{SYS}/eyebrows/eyebrow001/eyebrow001.mhclo', dict(kind=6, at=(1760, 296, 256, 128), tex=f'{SYS}/eyebrows/eyebrow001/eyebrow001.png', alpha=True)), (f'{SYS}/eyelashes/eyelashes02/eyelashes02.mhclo', dict(kind=8, at=(1760, 432, 256, 188), tex=f'{SYS}/eyelashes/eyelashes02/eyelashes02.png', alpha=True))])
-    he = dict(tall=1.77, skin='young_caucasian_male2/young_lightskinned_male_diffuse2.png', shape=[(f'{mac}/caucasian-male-young', 1), (f'{mac}/universal-male-young-averagemuscle-averageweight', 1), (f'{mac}/proportions/male-young-averagemuscle-averageweight-idealproportions', .5), (f'{ex}/mouth-corner-puller', .32), (f'{ex}/eyebrows-left-inner-up', .7), (f'{ex}/eyebrows-right-inner-up', .7), ('eyes/l-eye-height2-incr', .15), ('eyes/r-eye-height2-incr', .15)], wear=[
-        (f'{c}/male_casualsuit01/male_casualsuit01.mhclo', dict(kind=1, at=(544, 0, 772, 772), tex=f'{c}/male_casualsuit01/male_casualsuit01_diffuse.png', relief=f'{c}/male_casualsuit01/male_casualsuit01_normal.png', crease=f'{c}/male_casualsuit01/male_casualsuit01_ao.png')),
-        (f'{c}/shoes02/shoes02.mhclo', dict(kind=3, below=.112, at=(1412, 780, 244, 244), tex=f'{c}/shoes02/shoes02_diffuse.png')),
-        (f'{SYS}/hair/short01/short01.mhclo', dict(kind=7, at=(1324, 0, 724, 724), tex=f'{SYS}/hair/short01/short01_diffuse.png', alpha=True)),
-        (f'{SYS}/eyebrows/eyebrow012/eyebrow012.mhclo', dict(kind=6, at=(1664, 732, 256, 128), tex=f'{SYS}/eyebrows/eyebrow012/eyebrow012.png', alpha=True))])
-    items = []
-    for id, sex, spec in (('w', 'female', she), ('m', 'male', he)):
-        R, A = person(sex, S, M, spec); P = R['P']; q = lambda a, lo: np.clip(np.round((a - lo) / 2 * 65535), 0, 65535); lo = np.array([-1, -1, -.05])
-        print(id, len(P), 'points', len(R['F']), 'triangles', P.min(0).round(3), P.max(0).round(3), {int(k): int((R['K'] == k).sum()) for k in np.unique(R['K'])})
-        items += [(f'{id}_pos', 'u2', q(P, lo)), (f'{id}_nor', 'i1', np.round(np.concatenate([R['N'], R['ao'][:, None]], 1) * 127)), (f'{id}_uv', 'u2', np.clip(R['U'], 0, 1) * 65535), (f'{id}_bi', 'u1', R['bi']), (f'{id}_bw', 'u1', R['bw']), (f'{id}_kind', 'u1', np.stack([R['K'], furry(P, R['J'][[KEEP.index('eye.L'), KEEP.index('eye.R')]].mean(0) + CROWN) * 255 * (R['K'] == 0)], 1)), (f'{id}_idx', 'u2', R['F']), (f'{id}_joint', 'f4', R['J']), (f'{id}_tail', 'f4', R['E'])]
-        if id == 'w':
-            body_ = np.isin(R['K'], (0, 1)); eye = R['J'][[KEEP.index('eye.L'), KEEP.index('eye.R')]].mean(0); G = curls(P[body_], R['N'][body_], None, R['K'][body_], eye + CROWN, np.random.default_rng(7)); print('locks', G.shape, G.min((0, 1)).round(2), G.max((0, 1)).round(2)); items += [('w_locks', 'u2', q(G, lo)), ('w_air', 'i1', np.round(airy(G, P[body_]) * 127))]
-        A.im.save(f'{OUT}/people-{id}.webp', quality=86, method=6, exact=True); A.nm.resize((1024, 512), Image.LANCZOS).save(f'{OUT}/people-{id}n.webp', quality=88, method=6)
-    b = pack(items); open(f'{OUT}/people.bin.gz', 'wb').write(b); print(len(b) // 1024, 'KB', {f: os.path.getsize(f'{OUT}/{f}') // 1024 for f in sorted(os.listdir(OUT)) if f.startswith('people-')})
-
-
-if __name__ == '__main__': main()

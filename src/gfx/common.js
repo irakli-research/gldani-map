@@ -41,6 +41,8 @@ export const LIGHT = /* glsl */ `
 #define GI1 15.
 /** Share of the light from all sides in the last surface shaded: only that part is darkened in corners (post.js) */
 float soft_ = 1.;
+/** 1 for what is looked at from close by: the edges of its shadows are then even, without grain */
+float even_ = 0.; float grain(){ return even_ > .5 ? .6 : fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; }
 /** Large-scale sky visibility is part of shade(); parts that pass it on multiply by one */
 #define groundAO(p) 1.
 uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO, uHgt; uniform vec3 uCloudS, uLampC; uniform sampler2D uGiA, uGiB, uGiG, uLampT; uniform vec4 uGiS; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
@@ -59,7 +61,7 @@ vec4 noise(vec2 p){ return texture(uNoise, p); }
 /** The sun in window glass. r: the mirrored ray. Seen from the street it stands where a mirror would show it. To an eye above the houses upright glass hardly ever shows it, so there the ray is folded up at the horizon, its height counts less and the light is weaker: panes flash one after the other as the view turns */
 vec3 glint(vec3 r, float sun){ if (sun < .01 || uSunCol.g < 1e-4) return vec3(0.); float up = 1.-smoothstep(-.10,.02,r.z), dz = abs(r.z)-uSunDir.z; vec2 a = r.xy-uSunDir.xy*(length(r.xy)/max(length(uSunDir.xy),.05)); float t = dot(a,a)+dz*dz*mix(1.,.03,up); return uSunCol*sun*(exp(-t*380.)*7.+exp(-t*70.)*.55+exp(-t*12.)*.07)*mix(1.,.7,up); }
 float tap(sampler2DShadow m, vec3 s){ return texture(m, s); }
-float pcf(sampler2DShadow m, vec3 s, float r){ vec2 d = 1./vec2(textureSize(m,0)); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; vec2 u = vec2(cos(a), sin(a))*r*d, w = vec2(-u.y, u.x);
+float pcf(sampler2DShadow m, vec3 s, float r){ vec2 d = 1./vec2(textureSize(m,0)); float a = grain(); vec2 u = vec2(cos(a), sin(a))*r*d, w = vec2(-u.y, u.x);
 #if TIER > 1
   vec2 g = (u+w)*.42, h = (u-w)*.42; return (tap(m, s+vec3(u,0.))+tap(m, s-vec3(u,0.))+tap(m, s+vec3(w,0.))+tap(m, s-vec3(w,0.))+tap(m, s+vec3(g,0.))+tap(m, s-vec3(g,0.))+tap(m, s+vec3(h,0.))+tap(m, s-vec3(h,0.)))*.125;
 #endif
@@ -67,7 +69,7 @@ float pcf(sampler2DShadow m, vec3 s, float r){ vec2 d = 1./vec2(textureSize(m,0)
 /** The nearest map with edges that widen with the distance to what casts the shadow, as the sun is not a point */
 float soft(sampler2DShadow m, vec3 s){
 #if TIER > 1
-  mat4 M = uShM[0]; float k = .5*length(vec3(M[0][2],M[1][2],M[2][2])), t = .9/uShT.x; vec2 d = 1./vec2(textureSize(m,0)); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; vec2 u = vec2(cos(a), sin(a))*d, w = vec2(-u.y, u.x);
+  mat4 M = uShM[0]; float k = .5*length(vec3(M[0][2],M[1][2],M[2][2])), t = .9/uShT.x; vec2 d = 1./vec2(textureSize(m,0)); float a = grain(); vec2 u = vec2(cos(a), sin(a))*d, w = vec2(-u.y, u.x);
   float r1 = .22*t, r2 = .95*t, f1 = 2.*tap(m, s-vec3(u*r1,5.*k)), f2 = tap(m, s+vec3(w*r2,-20.*k))+tap(m, s-vec3(w*r2,20.*k)), r = max(mix(1.3, max(r1,1.3), clamp(2.-f1,0.,1.)), mix(1.3, max(r2,1.3), clamp(2.-f2,0.,1.)));
   if (r > 1.8) { float v = 0.; for (int i = 0; i < 16; i++) { float g = a+float(i)*2.399963, q = sqrt((float(i)+.5)/16.)*r*1.3; v += tap(m, s+vec3(cos(g)*d.x*q, sin(g)*d.y*q, 0.)); } return v/16.; }
 #endif

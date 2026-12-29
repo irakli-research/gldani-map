@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import { json } from './node-data.js'; import { loadPeople } from '../src/data.js'; import { Rig, BONES, at } from '../src/people/rig.js'; import { Life, plan, SPOT } from '../src/people/life.js'; import { way } from '../src/people/walk.js';
 const M = await loadPeople(), ground = (x, y) => -0.39 - (x - 1) * 0.047 + (y + 5) * 0.012;
-const pair = () => ['m', 'w'].map((k, i) => { const rig = new Rig(M[k].joint, M[k].tail); return { id: k.toUpperCase(), rig, k: rig.len.hip / 0.9, seed: i * 3 + 1 }; });
+const pair = () => ['m', 'w'].map((k, i) => { const rig = new Rig(M[k].joint, M[k].tail); return { id: k.toUpperCase(), rig, k: rig.len.hip / 0.9, seed: i * 3 + 1, acts: M[k].acts }; });
 /** Lives through `len` seconds from `from` on and looks at every picture */
 function live(from, len, indoors, see) { const L = pair(), life = new Life(L, ground), B = new Float32Array(BONES.length * 12); for (let t = 0, dt = 1 / 20; t < len; t += dt) { const P = life.step(dt, t, from + t, indoors, false); P.forEach((p, i) => { L[i].rig.pose(p).write(B); if (!B.every(Number.isFinite)) assert.fail(`${L[i].id} ${life.both[i].act} at ${t.toFixed(1)}`); see(L[i], p, life.both[i], t, life, P); }); } return life; }
 
@@ -18,7 +18,8 @@ test('every spot can be reached from every other', () => { const S = Object.valu
 for (const [name, from, len, indoors] of [['a round of work in the yard', 9 * 3600, 1260, false], ['dinner outside', 13.71 * 3600, 420, false], ['after dinner', 14.72 * 3600, 420, false], ['a wet day indoors', 10 * 3600, 640, true], ['to bed', 22.95 * 3600, 260, false], ['out of bed', 7.47 * 3600, 260, false]]) test(name, () => {
   const did = new Set(), last = {}; let apart = 9; live(from, len, indoors, (g, p, o, t, life, P) => {
     if (!o.q.length) did.add(o.act); const J = g.rig.P, far = (n, q) => Math.hypot(...J[at[n]].map((v, k) => v - q[k])), tag = `${g.id} ${o.act}${o.q.length ? ' to ' + o.next : ''} at ${t.toFixed(1)} s`;
-    for (const s of ['L', 'R']) { assert.ok(far('hand' + s, p[s].p) < 0.1, `hand ${s}, ${tag}: ${far('hand' + s, p[s].p).toFixed(2)}`); assert.ok(far('foot' + s, p[s.toLowerCase()].p) < 0.09, `foot ${s}, ${tag}`); }
+    // a hand that swings freely and a foot in the air need not be exact
+    for (const s of ['L', 'R']) { const f = p[s.toLowerCase()], h = far('hand' + s, p[s].p); assert.ok(h < (p[s].free ? 0.25 : 0.1), `hand ${s}, ${tag}: ${h.toFixed(2)}`); assert.ok(far('foot' + s, f.p) * (f.load ?? 1) < 0.09, `foot ${s}, ${tag}`); }
     const now = [...J[at.root]], was = last[g.id]; last[g.id] = now; if (was) assert.ok(Math.hypot(...now.map((v, k) => v - was[k])) < 0.16, `jump, ${tag}`);
     if (life.both.some((q) => q.q.length) && Math.abs(P[0].hip[2] - P[1].hip[2]) < 1.2) apart = Math.min(apart, Math.hypot(P[0].hip[0] - P[1].hip[0], P[0].hip[1] - P[1].hip[1]));
   }); assert.ok(apart > 0.33, `${apart.toFixed(2)} m apart`); if (name === 'to bed') assert.deepEqual([...did].sort(), ['sleep', 'tv']); if (/dinner/.test(name)) assert.ok(did.has('dine'));

@@ -1,7 +1,9 @@
-// Walking: a route becomes a row of footprints, and the body glides over them. Feet stay where they are planted, on the lawn, the steps and the stair alike.
-import { axis, by, euler, flat } from './math.js';
-import { clamp, smooth } from '../util.js';
-import { idle, place } from './moves.js';
+// Walking: a route becomes a row of footprints, and a recorded walk goes over them. Feet stay where they are planted, on the lawn, the steps and the stair alike.
+import { axis, by, euler, flat, turn } from './math.js';
+import { clamp, lerp, smooth } from '../util.js';
+import { between } from './rig.js';
+import { idle, place, APART, OUT } from './moves.js';
+import { pose as recorded } from './acts.js';
 import { TABLE, TREE, FIRE, BED } from '../yard/place.js';
 import { STAIR, FLOOR_AT, LOFT_AT } from '../world/own.js';
 
@@ -35,7 +37,7 @@ export function prints(path, a0, a1, step, ground, loft) {
   const lay = () => { let L = 0; for (let i = 1; i < leg.length; i++) L += dist(leg[i - 1], leg[i]); if (!near(leg[0])) put(...leg[0]); if (L < 0.05) return; const n = Math.max(1, Math.round(L / step)); for (let k = 1; k <= n; k++) { let r = (k / n) * L, i = 1; while (i < leg.length - 1 && r > dist(leg[i - 1], leg[i])) { r -= dist(leg[i - 1], leg[i]); i++; } const d = dist(leg[i - 1], leg[i]) || 1, f = Math.min(r / d, 1); put(leg[i - 1][0] + (leg[i][0] - leg[i - 1][0]) * f, leg[i - 1][1] + (leg[i][1] - leg[i - 1][1]) * f); } };
   for (let i = 1; i < path.length; i++) {
     const [p, k] = path[i]; if (!k) { leg.push(p); continue; } const down = k[0] === '-', T = down ? [...TREADS[k.slice(1)]].reverse() : TREADS[k], stair = k.endsWith('stair'); // the way up to the first tread, the treads, and on from the last
-    if (stair && !down) lay(); else { if (leg.length > 1) leg.pop(); leg.push(T[0]); lay(); } for (const [x, y, z] of stair && !down ? T : T.slice(1)) put(x, y, z ?? undefined, stair ? 0.74 : 0.86); if (stair) up = !down; leg = [stair && down ? p : T.at(-1)];
+    if (stair && !down) lay(); else { if (leg.length > 1) leg.pop(); leg.push(T[0]); lay(); } for (const [x, y, z] of stair && !down ? T : T.slice(1)) put(x, y, z ?? undefined, stair ? 0.70 : 0.66); if (stair) up = !down; leg = [stair && down ? p : T.at(-1)];
   }
   lay(); const n = C.length; for (let i = 0; i < n; i++) { const a = C[Math.max(i - 1, 0)], b = C[Math.min(i + 1, n - 1)]; C[i].a = n > 1 ? Math.atan2(-(b.x - a.x), b.y - a.y) : a0; }
   const pivot = (c, from, to) => { const d = flat(to - from), m = Math.max(Math.ceil(Math.abs(d) / 0.95) - 1, 0); return Array.from({ length: m }, (_, i) => ({ ...c, a: from + (d * (i + 1)) / (m + 1), slow: 0.95 })); }; const first = { ...C[0], a: a0 }, end = { ...C[n - 1], a: a1 }, R = [first, ...pivot(first, a0, C[0].a), ...(n > 1 ? C.slice(Math.abs(flat(C[0].a - a0)) > 0.3 ? 0 : 1, -1) : []), ...pivot(end, C[n - 1].a, a1), end, { ...end }];
@@ -49,20 +51,36 @@ export class Walk {
   step(dt) { const c = this.at(Math.round(this.f)); this.f = Math.min(this.f + dt * 1.82 * this.pace * (c.slow || 1) * (0.55 + 0.45 * smooth(0, 1.3, this.f)) * (0.55 + 0.45 * smooth(0, 1.4, this.N - this.f)), this.N); }
   /** The middle of the body over the prints: a smooth curve through the middles between them */
   mid(f, k) { const n = Math.floor(f), u = f - n, a = this.at(n - 1)[k], b = this.at(n)[k], c = this.at(n + 1)[k]; return a * (1 - u) * (1 - u) * 0.5 + b * (0.5 + u * (1 - u)) + c * u * u * 0.5; }
-  print(i) { const c = this.at(i), s = (((i % 2) + 2) % 2 === 1 ? 1 : -1) * this.side, w = 0.082 * this.g.k * s; return { p: [c.x + Math.cos(c.a) * w, c.y + Math.sin(c.a) * w, c.z], a: c.a - s * 0.1, s }; }
-  /** Ankle of the foot that uses the prints of this parity; fore: how far the foot leads */
+  print(i) { const c = this.at(i), s = (((i % 2) + 2) % 2 === 1 ? 1 : -1) * this.side, e = Math.max(smooth(1.5, 0, i), smooth(this.N - 2.5, this.N - 1, i)), w = lerp(0.066, APART, e) * this.g.k * s; return { p: [c.x + Math.cos(c.a) * w, c.y + Math.sin(c.a) * w, c.z], a: c.a - s * lerp(0.09, OUT, e), s }; }
+  /** Of the recorded step at k, 0 where its heel comes down and 1 where it does so again: how high the ankle is, how far the foot is tipped, how far it is on its way */
+  rec(k, c) { const a = this.g.acts.step, n = a.length / 3, x = clamp(k, 0, 1) * n, i = Math.min(Math.floor(x), n - 1), u = x - i, v = (j) => (j < n ? a[j * 3 + c] / 8192 : c === 2 ? 1 : a[c] / 8192); return v(i) + (v(i + 1) - v(i)) * u; }
+  /** Ankle of the foot that uses the prints of this parity */
   leg(p, f) {
-    const g = this.g, i = Math.floor((f - p) / 2) * 2 + p, u = f - i, A = this.print(i), sole = g.rig.sole, ball = 0.13 * g.k, go = (P, a, t, lift = 0) => { const c = Math.cos(t), s = Math.sin(t), h = sole * c + ball * s, fy = ball - (ball * c - sole * s); return { p: [P[0] - Math.sin(a) * fy, P[1] + Math.cos(a) * fy, P[2] + h + lift], a, tilt: t }; };
-    const S = Math.min(dist(this.print(i - 1).p, A.p), dist(A.p, this.print(i + 1).p)) / 0.64, roll = clamp(S, 0.15, 1.1), off = 1.18; if (u <= off) { const heel = smooth(0.62, off, u) * 0.82 * roll, strike = (1 - smooth(0, 0.16, u)) * -0.28 * roll * (Math.abs(this.at(i).z - this.at(i - 1).z) > 0.1 ? 0 : 1); const o = strike < 0 ? { p: [A.p[0], A.p[1], A.p[2] + sole - strike * 0.03], a: A.a, tilt: strike } : go(A.p, A.a, heel); return { ...o, toe: heel, s: A.s, load: 1 - smooth(1.06, off + 0.04, u) }; }
-    const B = this.print(i + 2), k = (u - off) / (2 - off), e = k * k * (3 - 2 * k) * 0.72 + k * 0.28, a0 = go(A.p, A.a, 0.82 * roll), rise = B.p[2] - A.p[2], strike = Math.abs(rise) > 0.1 ? 0 : -0.28 * roll, end = [B.p[0], B.p[1], B.p[2] + sole - strike * 0.03], a = A.a + flat(B.a - A.a) * e, up = Math.sin(Math.PI * Math.min(k * 1.05, 1)) * (0.045 + 0.05 * roll + (Math.abs(rise) > 0.1 ? 0.07 : 0)), zk = rise > 0.1 ? smooth(0, 0.62, k) : rise < -0.1 ? smooth(0.42, 1, k) : e, tilt = (0.82 * roll) * (1 - smooth(0, 0.55, k)) + strike * smooth(0.6, 1, k);
-    return { p: [a0.p[0] + (end[0] - a0.p[0]) * e, a0.p[1] + (end[1] - a0.p[1]) * e, a0.p[2] + (end[2] - a0.p[2]) * zk + up], a, tilt, toe: 0.82 * roll * (1 - smooth(0, 0.25, k)), s: A.s, load: Math.max(smooth(0.35, 1, k), 0.6 - k * 3) };
+    const g = this.g, i = Math.floor((f - p) / 2) * 2 + p, k = (f - i) / 2, A = this.print(i), sole = g.rig.sole, ball = 0.13 * g.k, heel = 0.045 * g.k, UP = 0.6;
+    // how the foot stands when it is tipped by t: on its ball, or on its heel
+    const on = (q, t) => { const c = Math.cos(t), s = Math.sin(t), l = t > 0 ? ball : -heel, y = l - (l * c - sole * s), h = sole * c + l * s; return [q.p[0] - Math.sin(q.a) * y, q.p[1] + Math.cos(q.a) * y, q.p[2] + h]; };
+    const step = (a, b) => Math.min(dist(a.p, b.p) / 0.62, 1.1), tip = (j, k) => { const a = this.print(j), t = this.rec(k, 1), z = Math.abs(this.at(j).z - this.at(j - 2).z) > 0.05, r = Math.max(t > 0 ? step(a, this.print(j + 1)) : step(this.print(j - 1), a), 0.12); return t * r * (t < 0 && z ? 0.2 : t < 0 ? 0.8 : 1); };
+    if (k <= UP) { const t = tip(i, k); return { p: on(A, t), a: A.a, tilt: t, toe: Math.max(t, 0) * 0.9, s: A.s, load: 1 - smooth(0.5, UP, k) }; }
+    const B = this.print(i + 2), u = (k - UP) / (1 - UP), w0 = this.rec(UP, 2), e = clamp((this.rec(k, 2) - w0) / (1 - w0)), t0 = tip(i, UP), t1 = tip(i + 2, 0), P0 = on(A, t0), P1 = on(B, t1), rise = B.p[2] - A.p[2], far = clamp(dist(A.p, B.p) / 1.1, 0.25, 1.1), h = this.rec(k, 0) - lerp(this.rec(UP, 0), this.rec(1, 0), e), z = rise > 0.05 ? smooth(0, 0.6, u) : rise < -0.05 ? smooth(0.45, 1, u) : e, t = this.rec(k, 1), q = lerp(t0, t1, e) + (t - lerp(this.rec(UP, 1), this.rec(1, 1), e)) * far * (Math.abs(rise) > 0.05 ? 0.5 : 1);
+    return { p: [lerp(P0[0], P1[0], e), lerp(P0[1], P1[1], e), lerp(P0[2], P1[2], z) + h * far + Math.sin(Math.PI * u) * (Math.abs(rise) > 0.05 ? 0.07 : 0.012)], a: A.a + flat(B.a - A.a) * smooth(0, 1, e), tilt: q, toe: Math.max(t0, 0) * 0.9 * (1 - smooth(0, 0.3, u)), s: A.s, load: smooth(0.75, 1, u) };
+  }
+  /** How high the hips can be at f, so that every foot that stands is within reach of its leg */
+  high(f, H) {
+    const g = this.g, L = g.rig.len, max = (L.leg + L.shin) * 0.99, x = this.mid(f, 'x'), y = this.mid(f, 'y'), a = this.mid(f, 'a'), z = this.mid(f, 'z'), rise = this.mid(f + 0.4, 'z') - this.mid(f - 0.4, 'z'); let h = z + (this.mid(f + 0.45, 'z') - z) * smooth(0.02, 0.2, -rise) + (this.mid(f - 0.42, 'z') - z) * smooth(0.02, 0.2, rise) + H;
+    for (let p = 0; p < 2; p++) { const l = this.leg(p, f), d = Math.hypot(l.p[0] - x - Math.cos(a) * l.s * L.hip * 0.13, l.p[1] - y - Math.sin(a) * l.s * L.hip * 0.13), n = h - l.p[2] - Math.sqrt(Math.max(max * max - d * d, 0.05)); if (l.load > 0) h -= (n + Math.sqrt(n * n + 0.0004)) * 0.5 * l.load; } return h;
   }
   pose(t) {
-    const g = this.g, f = this.f, L = g.rig.len, x = this.mid(f, 'x'), y = this.mid(f, 'y'), a = this.mid(f, 'a'), z = this.mid(f, 'z'), F = [this.leg(0, f), this.leg(1, f)], v = clamp(Math.hypot(this.mid(f + 0.5, 'x') - this.mid(f - 0.5, 'x'), this.mid(f + 0.5, 'y') - this.mid(f - 0.5, 'y')) / 0.62, 0, 1.15), rise = this.mid(f + 0.4, 'z') - this.mid(f - 0.4, 'z'), ph = f * Math.PI * this.side, sw = Math.cos(ph) * v, P = idle(g, t, 0), sh = g.k, zb = z + (this.mid(f + 0.45, 'z') - z) * smooth(0.02, 0.2, -rise) + (this.mid(f - 0.42, 'z') - z) * smooth(0.02, 0.2, rise); // sw: 1 when the left foot is in front
-    P.hip = [Math.sin(ph) * 0.022 * v, 0.01 + rise * 0.08, L.hip - 0.022]; P.hq = euler(0.03 * v + Math.max(rise, 0) * 0.35, Math.sin(ph) * 0.035 * v, -sw * 0.09); P.spine = [0.05 + 0.05 * v + Math.max(rise, 0) * 0.5, -Math.sin(ph) * 0.05 * v, sw * 0.19]; P.neck = [0.02 + Math.abs(rise) * 1.1 - Math.max(rise, 0) * 0.5, 0, -sw * 0.08];
-    for (const [s, k] of [['L', -1], ['R', 1]]) { const q = k * sw, H = P[s], b = Math.max(q, 0); H.p = [H.p[0] + k * (-0.015 - 0.03 * b), H.p[1] + q * 0.235 * sh, H.p[2] + (q > 0 ? 0.085 : 0.03) * q * q]; H.q = by(axis([1, 0, 0], q * 0.55 + 0.12), H.q); H.pole = [k * 0.5, -1, 0]; }
-    if (this.carry) this.carry(P, g, t); const Q = place(P, x, y, zb, a); for (const l of F) { const o = Q[l.s < 0 ? 'l' : 'r']; o.p = l.p; o.q = axis([0, 0, 1], l.a); o.yaw = l.a; o.tilt = l.tilt; o.toe = l.toe; const c = Math.cos(a), s = Math.sin(a), px = l.s * 0.13; o.pole = [px * c - s, px * s + c, 0.05]; }
-    // the hips come down as far as the standing legs need
-    const max = (L.leg + L.shin) * 0.992, hz = Q.hip[2]; let low = hz; for (const l of F) { const w = l.s * 0.1 * g.k, hx = Q.hip[0] + Math.cos(a) * w, hy = Q.hip[1] + Math.sin(a) * w, d = Math.hypot(l.p[0] - hx, l.p[1] - hy), m = l.p[2] + Math.sqrt(Math.max(max * max - d * d, 0.05)), n = hz - m; if (l.load > 0) low = Math.min(low, hz - (n + Math.sqrt(n * n + 0.0009)) * 0.5 * l.load); } Q.hip = [Q.hip[0], Q.hip[1], Math.max(low, hz - 0.34)]; Q.p = [x, y, z]; Q.L.p[2] += Q.hip[2] - hz; Q.R.p[2] += Q.hip[2] - hz; return Q;
+    const g = this.g, f = this.f, L = g.rig.len, x = this.mid(f, 'x'), y = this.mid(f, 'y'), a = this.mid(f, 'a'), z = this.mid(f, 'z'), F = [this.leg(0, f), this.leg(1, f)], v = clamp(Math.hypot(this.mid(f + 0.5, 'x') - this.mid(f - 0.5, 'x'), this.mid(f + 0.5, 'y') - this.mid(f - 0.5, 'y')) / 0.6, 0, 1.1), rise = this.mid(f + 0.4, 'z') - this.mid(f - 0.4, 'z');
+    // the walk as recorded, its left heel down where a print of the left foot begins
+    const T = g.acts.walk.length / 53 / 20, W = recorded(g.acts.walk, (((f - (this.side > 0 ? 0 : 1)) / 2) % 1 + 1) % 1 * T), I = idle(g, t); for (const s of 'LR') { W[s].free = 1; W[s].grip = I[s].grip; } const P = between(I, W, smooth(0, 0.85, v)), up = Math.max(rise, 0), turning = flat(this.mid(f + 1.7, 'a') - a);
+    P.hip = [P.hip[0], P.hip[1] + rise * 0.08, P.hip[2]]; P.hq = by(euler(up * 0.3), P.hq); P.spine = [P.spine[0] + up * 0.5, P.spine[1], P.spine[2] + turning * 0.12]; P.neck = [P.neck[0] * 0.6 + 0.02 + Math.abs(rise) * 1.0 - up * 0.4, P.neck[1] * 0.6, P.neck[2] * 0.6 + clamp(turning * 0.55, -0.7, 0.7)]; P.eye = [clamp(turning * 0.3, -0.3, 0.3), 0];
+    // on steps the thighs come up: the arms swing less and a little wider
+    { let r = 0; for (let i = -2; i <= 2; i++) r += Math.abs(this.mid(f + i * 0.7 + 0.4, 'z') - this.mid(f + i * 0.7 - 0.4, 'z')); const c = smooth(0.04, 0.36, r); if (c) for (const s of 'LR') { const p = P[s].p; P[s].p = [p[0] + (s === 'L' ? -0.085 : 0.085) * c, p[1] * (1 - 0.4 * c), p[2] + 0.02 * c]; } }
+    const Q = place(P, x, y, z, a); for (const l of F) { const o = Q[l.s < 0 ? 'l' : 'r'], c = Math.cos(a), s = Math.sin(a), px = l.s * 0.16; o.p = l.p; o.q = axis([0, 0, 1], l.a); o.yaw = l.a; o.tilt = l.tilt; o.toe = l.toe; o.load = l.load; o.pole = [px * c - s, px * s + c, 0.05]; }
+    // the hips come down as far as the standing legs need, and do so evenly
+    let h = 0; const H = L.hip - 0.02; for (let i = -3; i <= 3; i++) h += this.high(f + i * 0.13, H) * AROUND[Math.abs(i)]; const hz = Q.hip[2]; h += (P.hip[2] - H) * 0.7;
+    { const max = (L.leg + L.shin) * 0.998; for (const l of F) { const w = turn(Q.hq, [l.s * L.hip * 0.13, 0, 0]), n = h + w[2] - l.p[2] - Math.sqrt(Math.max(max * max - (l.p[0] - Q.hip[0] - w[0]) ** 2 - (l.p[1] - Q.hip[1] - w[1]) ** 2, 0.05)); if (l.load > 0 && n > 0) h -= n * l.load; } }
+    Q.hip = [Q.hip[0], Q.hip[1], h]; Q.p = [x, y, z]; Q.L.p[2] += h - hz; Q.R.p[2] += h - hz; return Q;
   }
 }
+const AROUND = [0.24, 0.20, 0.12, 0.06];
