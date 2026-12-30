@@ -64,6 +64,7 @@ import { school6 } from './schools.js';
 import { funeast } from './funeast.js';
 import { funmid } from './funmid.js';
 import { funwest } from './funwest.js';
+import { grove, kartway, shopback, stalls } from './fungrove.js';
 import { drumTop as pavilionTop, drumroof, parkwest } from './gparkwest.js';
 import { PLAY, TOP101, garden101, yard101 } from './garden101.js';
 import { SPOT35, garden35, top35, yard35 } from './garden35.js';
@@ -144,7 +145,7 @@ export const HUNG = {
   74156612: [[-925, 440, 96, 0, of(PARK, school6), 40]],
   // the amusement park between the avenues
   1293354822: [[150, 270, 79, 0, of(ANGEL, angelyard), 48]],
-  190556286: [[-35, -145, 66, 0, of(FUN, funwest), 56], [-5, -168, 66, 0, of(FUN, funmid), 44], [26, -135, 66, 0, of(FUN, funeast), 80]],
+  190556286: [[-35, -145, 66, 0, of(FUN, funwest), 60], [-5, -168, 66, 0, of(FUN, funmid), 44], [26, -135, 66, 0, of(FUN, funeast), 80], [-50, -212, 66, 0, of(FUN, grove), 64], [-3, -69, 66, 0, of(FUN, kartway), 22], [-21.6, -145.9, 66, 0, of(FUN, stalls), 14], [-44, -222, 66, 0, of(FUN, shopback), 34]],
   // Kurdadze street
   1342982935: [[-240.4, -143.6, 80, Math.PI, of(TEMKA, temkabread), 16]], 1342982933: [[-210.6, -145.2, 80, Math.PI, of(TEMKA, filmfence), 48]], 1342982930: [[-298.6, -143.2, 80, Math.PI, of(TEMKA, playyard), 56]],
   293014948: [[-378.4, -138.9, 80, Math.PI, of(TEMKA, slategarage), 14]], 293014466: [[-134.2, -147.2, 74, Math.PI, of(TEMKA, boardhut), 12], [-115.2, -184.4, 74.7, 1.582, of(SKY, endwall), 28], [-169.1, -185.1, 74.7, 0.013, of(SKY, longwall), 58], [-168.6, -205.2, 73, 0, of(SKY, whiteyard), 32]],

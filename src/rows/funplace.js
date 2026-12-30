@@ -1,17 +1,19 @@
 // The amusement park between Khizanishvili and Vekua streets, x -60 to 60, y -200 to -40: its paths, coloured ground, fences, lamps and trees.
 // Read off one aerial photograph on a travel guide's page on Gldani (looked at only; nothing of it is kept here), whose camera was worked out from what the map data
 // has there: places are good to about a metre, under the trees to two. Street photographs of June 2024 (KartaView, CC BY-SA 4.0) show its gate, its big ride,
-// its yellow roof and its fences from outside. South of y -200 the photograph ends: what lies there is left to the rules of the map.
+// its yellow roof and its fences from outside. South of y -200 the photograph ends: what lies there is in groveplace.js. Since that photograph the trees have grown and some
+// things have gone: a photograph taken from the roof of a tower in autumn 2025 and satellite pictures of 2022, 2024 and 2025 (looked at only) show what stands there now.
 import { curve, disc, lane } from './gparkplace.js';
+import { BARS as GROVE, LOST } from './groveplace.js';
 
 /** Vekua street lies some metres farther west on the map than on the photograph, so what stands close to its fence stands closer together here. Share of the distance from the pool that is left, [y, share] */
 const NEAR = [[-205, 0.55], [-190, 0.6], [-180, 0.74], [-172, 0.85], [-164, 0.89], [-150, 0.93], [-138, 1]], FROM = 14;
 /** A place of the photograph on the map */
 export const east = (x, y) => { if (x <= FROM || y > -138) return [x, y]; let i = 1; while (i < NEAR.length - 1 && y > NEAR[i][0]) i++; const [a, b] = [NEAR[i - 1], NEAR[i]], t = Math.min(Math.max((y - a[0]) / (b[0] - a[0]), 0), 1); return [FROM + (x - FROM) * (a[1] + (b[1] - a[1]) * t), y]; };
-/** Middles of what turns: the carousel, the ride with bees, the ride with planes, the flying chairs, the round house, the round sheet to jump on, the lamp like a dandelion, the tent */
-export const CAROUSEL = [-43.2, -162.6], BEES = [-35, -144.6], PLANES = [-45.3, -150.6], CHAIRS = [-15.9, -107.2], HOUSE = [-11.5, -152.8], JUMP = [-8.8, -141.3], DANDELION = [-27.3, -144.3], TENT = [-21.5, -191];
+/** Middles of what turns: the carousel, the ride with bees, the ride with planes, the flying chairs, the round house, the lamp like a dandelion */
+export const CAROUSEL = [-43.2, -162.6], BEES = [-35, -144.6], PLANES = [-45.3, -150.6], CHAIRS = [-15.9, -107.2], HOUSE = [-11.5, -152.8], DANDELION = [-27.3, -144.3];
 /** Their places with the room that they need */
-export const RIDES = [[CAROUSEL, 4.3], [BEES, 4.4], [PLANES, 4.4], [CHAIRS, 2], [JUMP, 1.6], [HOUSE, 7.8]];
+export const RIDES = [[CAROUSEL, 4.3], [BEES, 4.4], [PLANES, 4.4], [CHAIRS, 2], [HOUSE, 7.8]];
 /** The dry pool with its long arm towards the north */
 export const POOL = curve([[-13.7, -172], [-13, -174.5], [-11, -177.5], [-8, -180], [-5, -181.3], [-1, -181.7], [2.5, -181.2], [5.5, -179], [7, -176], [7.3, -172], [8, -167], [9, -163], [10, -160.5], [11.5, -157], [13.3, -153.5], [13.6, -151.5], [12.5, -149], [10.5, -147.3], [8.5, -147], [6, -147.6], [5, -149], [6.2, -152], [6.8, -155], [6, -159.5], [5.7, -163], [5, -165.8], [1.7, -165], [-2, -166.5], [-6, -167.6], [-10, -167.8], [-13, -169.5], [-13.7, -172]], 2);
 /** The course for small boats round two islands, both bent like a C that opens to the south */
@@ -38,16 +40,21 @@ export const BARS = [[[33.8, -157.4], [30.4, -164], [26.4, -172], [21.9, -181], 
   [[-15, -47.6], [-37, -89.4], [-57.4, -128.2]], [[-63.6, -141.6], [-75.4, -165.4], [-89.6, -194.6]]];
 
 /** So many of them are drawn with the gate, the others with the bend of Khizanishvili street (bend.js); drawn: whether a fence of the map is one of them all */
-export const GREEN = 4, drawn = (p) => BARS.some((L) => L.length === p.length && Math.hypot(L[0][0] - p[0][0], L[0][1] - p[0][1]) < 0.1);
+export const GREEN = 4, drawn = (p) => [...BARS, ...GROVE].some((L) => L.length === p.length && Math.hypot(L[0][0] - p[0][0], L[0][1] - p[0][1]) < 0.1) || LOST.some((q) => Math.hypot(q[0] - p[0][0], q[1] - p[0][1]) < 0.1);
 
 const way = (P, w) => lane(P, -w / 2, w / 2), bend = (P, w) => way(curve(P, 3), w), box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], put = (P) => P.map((p) => east(...p)), ring = ([x, y], r) => disc(x, y, r, r, 24);
 const COBBLE = 'cobble', PINK = '#9c8d90', EARTH = '#7d6a58';
+/** The course for small electric cars in the north: its outer and its inner kerb, and the pale half moon of concrete beside it */
+export const OUTER = curve([[-16.4, -84], [-13.8, -76], [-11.4, -69], [-9.6, -63], [-6.6, -58], [-3, -55.4], [0.8, -54.8], [4.8, -56.2], [7.8, -59], [9.8, -62.2], [10, -65.2], [5.8, -69], [0.8, -73.4], [-5.2, -77.8], [-11.2, -81.8], [-14.2, -84.2]], 2), INNER = curve([[-14.2, -81], [-12, -75], [-9.6, -68], [-7.6, -62.6], [-4.6, -58.7], [-1.2, -57.2], [2.8, -58.2], [5.6, -61.2], [6.4, -64.2], [3.8, -66.8], [-1.2, -71.2], [-7.2, -75.8], [-12.4, -79.8], [-14.2, -81]], 2);
+export const LENS = curve([[11.4, -65.4], [12.5, -68.2], [11.8, -71.4], [9.2, -74.8], [5.4, -77.7], [1.2, -79], [-1.2, -78.8], [-0.8, -76.2], [2.8, -72.4], [6.8, -69], [11.4, -65.4]], 2);
+/** Where the light blue paint has come off the floor of the pool, and flakes of it that are left there */
+const BARE_FLOOR = [[-9, -178.4], [-5, -180.4], [-1, -180.8], [2.4, -180.3], [5, -178.4], [6.2, -175.6], [6.6, -172], [5.2, -171.2], [3.4, -173.4], [0.4, -174], [-2, -175.6], [-4.6, -175.2], [-7, -176.6]], FLAKES = [[[-4.6, -179.2], [-2, -177.4], [0.6, -177.8], [2.6, -176.2], [1.6, -178.4], [-0.6, -178.6], [-2.6, -179.8]], [[2.8, -179], [4.4, -177.4], [5.4, -174.6], [4.4, -175.4], [3.4, -177]], [[-1.4, -176.4], [1.2, -175.2], [2.8, -175], [1, -176.2], [-0.4, -177]]], HOLES = [[[-11.6, -173.4], [-10, -172.4], [-8.4, -173.4], [-9.4, -174.6], [-11, -174.8]], [[7, -166.6], [8, -164.6], [8.4, -165.6], [7.8, -167.8]], [[9.6, -151.2], [11.4, -152.4], [11.8, -151.4], [10.4, -150.2]], [[8, -149.4], [9, -148.6], [9.8, -149.2], [8.8, -150]]];
 export const SURFACES = [
   // grass under the trees
   ['lawn', [[-39, -129], [-55, -161], [-57, -168], [-50, -180], [-38, -199], [14, -199], [26, -176], [14, -160], [21, -140], [44, -139], [54, -120], [50, -104], [40, -97], [34, -87], [12, -98], [-1, -99], [-14, -96], [-28, -98], [-31, -112]]], ['lawn', [[12, -98], [9, -86], [14, -76], [30, -72], [44, -84], [30, -100], [24, -101.6]]], ['lawn', [[-24, -92], [-28, -99], [0, -100], [9, -97], [6, -84], [-8, -84]]],
   // the lane along the west side, with its crosswise strips of concrete, and the round for small cars in the north
   ['asphalt', [[-40.6, -128], [-56.4, -160.6], [-61.6, -172.4], [-66, -170.8], [-62, -157.6], [-54.2, -144], [-47.4, -131], [-32, -101.6], [-23.4, -88.6], [-18.4, -91.6]]], ['#989494', [[-41.3, -129.4], [-47.8, -131.7], [-48.4, -133], [-42, -130.8]]], ['#989494', [[-46.4, -139.9], [-52, -140.8], [-52.6, -142], [-47, -141.2]]],
-  ['asphalt', [[-22.4, -91], [-15, -87], [-3.6, -81.8], [5, -78], [9, -74], [10.8, -69.4], [10.8, -63.2], [8.6, -59], [5, -56.2], [1, -55.4], [-4.2, -55.4], [-9.2, -58.4], [-15.4, -69]]], ['lawn', [[-3, -57.2], [2, -57], [6, -59.6], [8.6, -64], [7.4, -65.2], [2, -63.2]]],
+  ['asphalt', [[-22.4, -91], [-15, -87], [-3.6, -81.8], [5, -78], [9, -74], [10.8, -69.4], [10.8, -63.2], [8.6, -59], [5, -56.2], [1, -55.4], [-4.2, -55.4], [-9.2, -58.4], [-15.4, -69]]], ['#aaa496', LENS], ['lawn', [[9.4, -63], [11.6, -65.4], [12.7, -69], [11.6, -73.4], [8, -78], [4.4, -80.6], [1, -80.9], [5.4, -78.6], [9.4, -75.2], [12, -71.4]]],
   // paved court before the blue castle and the way from it to the square
   [COBBLE, [[11.4, -78], [17.4, -61.6], [22.6, -64.6], [27.6, -66], [22.6, -75.4], [19, -85.6], [13.4, -88.4], [6.4, -90.4], [8, -83]]], [COBBLE, bend([[47, -78], [42, -87], [36.6, -95.6], [30.4, -101.4], [27, -106.4]], 4.6)],
   // the big square with its pergola, the way past the lawn of the tower to the stone gate
@@ -61,8 +68,8 @@ export const SURFACES = [
   // round the round house and the pool
   [COBBLE, [[-12.6, -140.2], [-3, -140.2], [-0.5, -137.2], [5, -137], [8, -140.6], [13, -141.2], [22, -138.6], [24.4, -134.2], [30.4, -131.4], [34.4, -133.4], [24.4, -138], [21.4, -140], [15.4, -159.6], [13.4, -165.3], [12, -166.3], [10.5, -173.7], [9.6, -176], [6.4, -183.6], [-4.6, -183.3], [-9.5, -183.8], [-13.9, -181.8], [-16.6, -183.6], [-27, -183.3], [-24, -179.6], [-19.5, -176.5], [-14.6, -172.4], [-14.4, -169], [-19.4, -167], [-20.8, -164.4], [-19.4, -161.6], [-15.6, -160.8], [-2.6, -146.4], [-11, -144.2]]],
   ['lawn', [[2, -148], [5, -146.8], [5.8, -150], [6.6, -154], [6, -158], [3.5, -158.3], [1.5, -156.7], [1, -154], [2.6, -151]]], ['lawn', [[1.2, -159.8], [5.5, -159.8], [5.6, -164.5], [1.2, -164.7]]], ['lawn', put([[14.3, -160.3], [20, -161], [20.5, -165.5], [17, -167.5], [13, -165.3]])], ['lawn', put([[12, -166.3], [15.6, -168], [16.5, -171], [15.5, -174], [10.5, -173.7]])], ['lawn', put([[14.6, -141.4], [21.6, -139.8], [19.6, -146.4], [17, -146.4]])],
-  ['asphalt', put([[10.3, -175], [25, -180], [22, -188], [6.5, -184]])], ['#a09a90', put([[20, -161], [27, -165.4], [30, -166.4], [27.6, -173.4], [25, -180], [17, -177], [15.5, -174], [17, -167.5], [20.5, -165.5]])], ['#4a80bd', POOL], ['#77746c', STONES], ['#5d5048', FLOOR],
-  // the yard of the tent: pink paving, grey sand on the island, a dark strip under the green mesh
+  ['asphalt', put([[10.3, -175], [25, -180], [22, -188], [6.5, -184]])], ['#a09a90', put([[20, -161], [27, -165.4], [30, -166.4], [27.6, -173.4], [25, -180], [17, -177], [15.5, -174], [17, -167.5], [20.5, -165.5]])], ['#83bfdb', POOL], ['#8f8a80', BARE_FLOOR], ...FLAKES.map((P) => ['#8dc3dc', P]), ...HOLES.map((P) => ['#8a857a', P]), ['#77746c', STONES], ['#5d5048', FLOOR],
+  // the yard of the course for small boats: pink paving, grey sand on the island, a dark strip under the green mesh
   [PINK, [[-27.6, -183.4], [-11.4, -183.4], [-12.6, -186], [-10.6, -197], [-30, -197], [-32.4, -188]]], [EARTH, [[-12.6, -184.6], [-11, -184.6], [-9.6, -197.4], [-11.4, -197.4]]], ['#8d7480', COURSE], [COBBLE, [[7.6, -141], [21.9, -138.8], [26.6, -132.4], [22, -130], [14, -134], [8, -138]]], ['#8f8b86', ISLE], ['#989494', [[7.8, -89.6], [9.4, -88.6], [15.6, -75.6], [14, -74.8]]],
   // dry grass between the pavement and the green fence
   ['verge', lane([atGate(-1.95, -2.1), ...BARS[1], ...BARS[2]], -1.5, -0.05)],
@@ -77,9 +84,11 @@ const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i
 export const under = (x, y) => SURFACES.findLast(([, P]) => inside(P, x, y))?.[0];
 const aside = ([x, y, ...q]) => { const on = (a, b) => (under(a, b) ?? 'lawn') !== 'lawn'; if (on(x, y)) for (let r = 0.4; r < 3.4; r += 0.4) for (let i = 0; i < 12; i++) { const a = x + r * Math.cos(i * 0.5236), b = y + r * Math.sin(i * 0.5236); if (!on(a, b)) return [a, b, ...q]; } return [x, y, ...q]; };
 const all = (k, h, share, L) => L.map(([x, y, H = h, s = share]) => [x, y, k, H, s]);
+/** How much a tree has grown since the aerial photograph: the tops on the photograph of autumn 2025 stand a third to a half higher */
+const grown = ([x, y, k, h, s]) => { const to = k === 'D' || k === 'N' ? Math.min(h * (h < 7 ? 1.55 : h < 9 ? 1.4 : 1.18), 12.8) : k === 'C' ? h * 1.25 : k === 'F' && h > 4 ? h * 1.15 : h; return [x, y, k, Math.round(to * 10) / 10, s * (to > h ? 0.92 : 1)]; };
 export const TREES = [
-  // spruces and firs: round the round house, along the asphalt, about the flying chairs, round the tent, before the lane
-  ...all('D', 7.5, 0.34, [[-25, -144], [-21.5, -142.6, 8], [-16.1, -135.9, 6.5], [-14.6, -138.6, 5], [-25.6, -147.6, 6], [-21.4, -146.4, 6.5], [-24, -161.4, 5.5], [-17.4, -132.4, 6], [-24.6, -154.4, 6.5], [-7.4, -135.4], [-5.4, -132.4, 6.4], [-4, -135.4, 6.5], [-14.7, -132.6, 6], [-11.4, -135.6, 6.4], [11.2, -137.4, 9.4, 0.46],
+  // spruces and firs: round the round house, along the asphalt, about the flying chairs, round the course for boats, before the lane
+  ...all('D', 7.5, 0.34, [[-25, -144], [-16.1, -135.9, 6.5], [-14.6, -138.6, 5], [-28, -148.4, 6], [-24, -161.4, 5.5], [-17.4, -132.4, 6], [-7.4, -135.4], [-5.4, -132.4, 6.4], [-4, -135.4, 6.5], [-14.7, -132.6, 6], [-11.4, -135.6, 6.4], [11.2, -137.4, 9.4, 0.46],
     [-15.6, -166.8, 5.4], [-27.6, -169.2, 8.4], [-25.4, -172.4, 8.6], [-22.6, -169.4, 9], [-29, -174.4, 8], [-32, -177, 8], [-39, -181.4, 8], [-34.4, -181.4, 8.4], [-41.4, -184.4, 8], [-38.6, -188.2, 8], [-36.2, -191.4], [-34.4, -186.6, 8], [-33.4, -194.4], [-51.4, -169.2, 8], [-48.6, -172, 8], [-54.6, -174, 8],
     [-26.6, -116.4, 5.8], [-23.4, -118.4, 6], [-20.4, -119, 5.6],
     [-1, -187.6, 9], [-5, -190.4, 10], [-8.4, -194.4, 9], [3, -191, 10], [6.6, -190.4, 10], [9, -195.6, 10], [4, -196.4, 9.4], [-2.4, -196.4, 9.4], [-7, -198.6, 9], [-14, -199.4, 8], [-20.3, -199, 8], [-26.3, -198.8, 8], [-31, -198.6, 8], [12, -190.6, 9], [-63.4, -150, 11], [-64.8, -154.4, 10], [-61.4, -146, 10], [-59.4, -141.8, 9]]),
@@ -91,7 +100,9 @@ export const TREES = [
   // Judas trees with their purple flowers in spring, cypresses beside the castle and at the square
   ...all('L', 4.6, 0.46, [[19.8, -87.6], [21, -91.1], [30.3, -87.7, 4], [25, -86.4]]), ...all('C', 7.4, 0.15, [[28.4, -70.6, 4], [36.2, -75.4, 4], [36.7, -77.4, 6.4], [38.4, -76.8], [40.8, -79], [42.6, -76.4, 8], [45, -74.4], [50.4, -72.4, 7], [33.9, -83.6, 3.4], [2.6, -128.6, 10], [4.9, -129.6, 10.4], [0.2, -130.6, 9], [1.6, -132, 8.6]]),
   // under the plane trees of Vekua street
-  ...all('F', 8.4, 0.44, [[32.2, -164.6, 4.6, 0.36], [24.8, -177.4], [20.8, -185.2], [28.2, -170.6], [17, -193], [13, -201]])].map(aside).concat(
+  ...all('F', 8.4, 0.44, [[32.2, -164.6, 4.6, 0.36], [24.8, -177.4], [20.8, -185.2], [28.2, -170.6], [17, -193], [13, -201]])].map(grown).map(aside).concat(
+  // small maples with dark red leaves on the lawns by the pool
+  all('L', 3.4, 0.5, [[2.4, -153], [4.6, -150.8, 3.8], [4.4, -155.4], [2, -157.4, 2.8], [8.9, -169.4, 3], [4.8, -161.6, 2.8]]).map(aside),
   // big pines round the car park across the street, leafy trees behind it
   all('N', 9.5, 0.5, [[78.6, -168.2], [70.2, -177], [65.6, -181.2, 9], [94.9, -167.7, 9], [92, -174.2, 9], [85.4, -166.4, 10], [83, -173.4, 9], [76.6, -173.4, 9]]), all('B', 13, 0.46, [[94.6, -148.6], [99.4, -152.6, 14], [79.5, -126.6, 12.5]]), all('F', 9, 0.44, [[48.6, -177.6], [52.4, -183.4, 8.4], [78.4, -101.2, 7.5], [95.6, -130.3, 9.4], [113, -126.4, 9], [118, -130.8, 8], [99.6, -126.6, 3.8, 0.4]]),
   // two pines before the supermarket, high grass along its fence

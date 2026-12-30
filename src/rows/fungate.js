@@ -65,8 +65,8 @@ export function gate(k, P, g) {
 }
 
 /** Green fences beside Vekua street: square bars between two rails, a post at every panel */
-export function rails(k, P, g) {
-  const c = '#4f7d5c', H = 2.05; for (const L of BARS.slice(0, GREEN)) for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.6)), o = [...k.o], z = Array.from({ length: n + 1 }, (_, j) => g(a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n)); k.at0(o, ...P(...a), Math.atan2(b[1] - a[1], b[0] - a[0]));
+export function rails(k, P, g, lines = BARS.slice(0, GREEN), c = '#4f7d5c', H = 2.05) {
+  for (const L of lines) for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.6)), o = [...k.o], z = Array.from({ length: n + 1 }, (_, j) => g(a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n)); k.at0(o, ...P(...a), Math.atan2(b[1] - a[1], b[0] - a[0]));
     for (let j = 0; j < n; j++) { const x0 = (l * j) / n, x1 = (l * (j + 1)) / n, h = Math.max(z[j], z[j + 1]), lo = Math.min(z[j], z[j + 1]); k.box(x0 - 0.035, -0.035, z[j] - 0.3, x0 + 0.035, 0.035, h + H + 0.1, c, S.metal, 'd'); for (const e of [0.14, H - 0.05]) k.box(x0, -0.018, h + e, x1, 0.018, h + e + 0.04, c, S.metal, 'fb'); const m = Math.round((x1 - x0) / 0.15); for (let q = 1; q < m; q++) { const x = x0 + ((x1 - x0) * q) / m; two(k, [[x - 0.009, 0, lo + 0.08], [x + 0.009, 0, lo + 0.08], [x + 0.009, 0, h + H], [x - 0.009, 0, h + H]], c, S.metal); } }
     k.box(l - 0.035, -0.035, z[n] - 0.3, l + 0.035, 0.035, z[n] + H + 0.1, c, S.metal, 'd'); k.o = o; }
 }

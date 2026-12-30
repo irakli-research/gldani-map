@@ -27,6 +27,7 @@ export const LOOKS = {
   1901: { s: 'plaster', c: '#c4bdae', long: 'x0 w0 x0', end: 'x0', shops: false }, 1902: { s: 'plaster', c: '#b9b4a6', long: 'x0 w0 x0', end: 'x0', shops: false },
   1904: { s: 'plaster', c: '#c9c1ae', long: 'x0', end: 'w0', shops: false }, 1905: { s: 'plaster', c: '#b4b2aa', long: 'x0 w0', end: 'x0', shops: false }, 1906: { s: 'plaster', c: '#cfc7b4', long: 'x0 w0', end: 'x0 w0', shops: false },
   // built between June 2024 and October 2025 (pipeline/missing.txt): only their roofs are known, but the first, by the way into the park round the small lake, has walls of sand-coloured stone on a photograph
+  1914: { s: 'plaster', c: '#8b8a86', long: 'x0', end: 'x0', shops: false, roof: 'flat', top: 'plain' }, 1342982955: { s: 'plaster', c: '#b3b0a6', long: 'x0 w0 x0', end: 'x0', shops: false, roof: 'flat' }, 1968: { s: 'plaster', c: '#a9a59a', long: 'x0 w0', end: 'x0', shops: false, roof: 'flat' }, // 1914 has its walls in src/rows/whitehouse.js
   1910: { s: 'plaster', c: '#ab9270', long: 'x0 w0 x0', end: 'x0', shops: false, roof: 'flat' },
   1911: { s: 'plaster', c: '#b9b6ad', long: 'x0 w0 x0 x0', end: 'x0 w0 x0', shops: false }, 1915: { s: 'plaster', c: '#b7b3a8', long: 'x0 w0 x0', end: 'x0', shops: false },
   1918: { s: 'plaster', c: '#c2c4c0', long: 'x0 w0 x0', end: 'x0 w0', shops: false }, 1920: { s: 'plaster', c: '#a89a8a', long: 'x0', end: 'x0', shops: false },

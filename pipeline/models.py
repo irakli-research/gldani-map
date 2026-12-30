@@ -19,7 +19,7 @@ BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 649
           # three storeys by the estimate or one; found when every roof was measured by how far it leans off its footprint, see FLOORS
           293014458: 9, 291892350: 7, 64953025: 7, 79812743: 5, 63951669: 5, 1342982958: 8, 1222949317: 8, 1222949318: 8}
 # Not a housing block, though the map or the estimate said so: a kindergarten of two storeys with its playground, low houses, sheds and shops
-KIND = {1243550631: 8, 1243550632: 8, 1222941793: 8, 1342262669: 8, 1351670782: 8, 190556271: 8, 1346220991: 8, 1222941787: 8, 1222949320: 7, 1243550647: 7, 1290564874: 7, 1290564873: 7, 293014459: 10, 1342982828: 3, 1343570452: 3, 74168653: 0,
+KIND = {1342982955: 0, 1243550631: 8, 1243550632: 8, 1222941793: 8, 1342262669: 8, 1351670782: 8, 190556271: 8, 1346220991: 8, 1222941787: 8, 1222949320: 7, 1243550647: 7, 1290564874: 7, 1290564873: 7, 293014459: 10, 1342982828: 3, 1343570452: 3, 74168653: 0,
         1243555448: 2, 1343525657: 2, 1343481683: 2, 480147873: 2, 1343499052: 2, 1343481615: 2, 1341905078: 2, 1342983005: 2, 1343499085: 2, 1343525663: 2, 1343481670: 2, 1343499159: 2, 1343481721: 7,
         1343513975: 10, 1344880941: 8, 58417456: 8, 58417499: 8, 1344880940: 8, 1213571358: 8, 1213571510: 8, 1343570511: 8, 1343570491: 8, 1342496844: 8, 1341905014: 7, 22435660: 7, 1073350046: 7, 1073350047: 7, 1343862653: 7, 1343862654: 7, 1343862655: 11, 1343862648: 7, 1343862649: 7, 1343862650: 7, 127758199: 4, 1213880789: 0, 1212682382: 5, 1342982884: 5, 3301155: 5, 3887389: 5, 1243550643: 0, 1222941796: 0, 1222941797: 0, 1073373825: 0, 1343585564: 0, 127758124: 0, 1336513869: 0}
 KNOWN = {292695074, 292695076, 64941800}
@@ -266,7 +266,8 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
-RING = {  # a house in the west that has grown to twice its length: satellite picture of October 2025
+RING = {1342982955: [(-155, -238), (-146.4, -238), (-146.4, -234.5), (-143.6, -234.5), (-143.6, -224), (-148, -224), (-148, -233.6), (-155, -233.6)],  # the roofs over its yard are gone: satellite picture of October 2025
+        # a house in the west that has grown to twice its length: satellite picture of October 2025
         1343499022: [(-688.8, 261), (-670.9, 263.1), (-673.4, 283), (-675.6, 300.9), (-684, 299.8), (-691.4, 298.6)],
         # a new block on Mirakishvili street and the unfinished frame beside it: OpenStreetMap has both six metres too far west (satellite pictures of 2020 to 2025, a drone photograph with a known place)
         1343570509: [(710.3, 640.7), (753.2, 642.0), (752.8, 657.5), (709.8, 656.1)], 1343570510: [(755.0, 642.2), (790.1, 642.9), (790.4, 629.8), (808.2, 630.2), (807.9, 644.8), (805.1, 644.8), (804.8, 659.3), (754.7, 658.3)],
@@ -351,6 +352,7 @@ RING = {  # a house in the west that has grown to twice its length: satellite pi
 GONE = (1343882036, 1342982672, 1038892996, 74156614,
         1342983156, 1342983110, 1038893001,  # a car park, a lawn, and a shop torn down between February and October 2025: satellite pictures
         1342983023,  # a small house by the way into the west, now under the slab of a new building: satellite picture of October 2025
+        190556286,  # a house by the grove at the start of Khizanishvili street, now a lot of gravel: satellite picture of October 2025, photograph of that autumn
         1222941797, 1342982983)  # the second half of the shed 1222941796 and the end of the wing of 1342983005: each stands as one
 COURTS = {18429982: (15.5, -9.3, 8.7), 18429981: (15.5, -10.2, 10.2), 18429977: (15.5, -9.2, 9.6), 18429980: (15.5, -9.6, 9.2), 18429979: (15.5, -9.6, 10.4),
           3893264: (12.8, -10.4, 11), 18429974: (15.5, -10.2, 10), 3301155: (15.5, -9.2, 9.1), 17174925: (15.5, -10.8, 10.2), 3887389: (15.5, -9.8, 9.4),
