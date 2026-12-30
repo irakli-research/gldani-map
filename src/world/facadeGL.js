@@ -35,7 +35,7 @@ vec3 shellK(float st, float t, vec4 k){ return abs(k.w) > .01 ? srgb(k.rgb)*(.93
 vec3 sheet(float t){ return t < .4 ? vec3(.42,.43,.44) : t < .7 ? vec3(.17,.25,.22) : vec3(.35,.30,.24); }
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(.06711056,.00583715)))); }
 vec3 frame_(int k){ return k == 2 ? vec3(.74,.74,.72) : k == 3 ? vec3(.27,.165,.10) : vec3(.40,.41,.42); }`;
-export const WALL_FS = /* glsl */ `in float vNw; flat in vec2 vEn; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uLook, uCells, uPaint; uniform float uSel, uHov, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
+export const WALL_FS = /* glsl */ `in float vNw; flat in vec2 vEn; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uLook, uCells, uPaint; uniform float uSel, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
 ${GLASS}${BALCONY}
 vec4 inf(int id, int k){ int i = id*4+k; return texelFetch(uInfo, ivec2(i&255, i>>8), 0); }
 /** What was seen on a photograph: 0 first paint, 1 balconies, 2 second paint and paint of the upper edge, 3 third paint and window frames */
@@ -63,8 +63,8 @@ void main(){
     alb *= 1.-.38*(1.-smoothstep(0.,1.1,y+gr.r*.9-.3))*(kind == 1 ? 1. : .7);
     if (y < pl) alb = mix(alb*.62, vec3(.16,.155,.15), .35);
     else if (y >= top-.001) { // parapet
-      int cr = int(lk(id,2).w+.5); if (cr > 0) alb *= paint(id,cr)/max(base,.02);
-      if (style == 3) { float rb = abs(fract(u/.42)-.5)*2.; alb *= mix(.80,.62+.55*smoothstep(.25,.6,rb),1.-smoothstep(.1,.3,pw.x)); } else if (style == 1 || style == 2) { /* ribbed panels with a narrow slit in the middle, on others only the joints */ float g = seed < .62 ? 1.35 : 2.7, c = (fract(u/g)-.5)*g; vec2 q2 = vec2(c,y-top); alb *= 1.-.34*line(abs(c),g*.5,.025,pw.x); if (seed < .62) alb *= 1.-.62*rect(q2,vec4(-.05,.75,.05,1.4),pw); alb *= 1.-.35*line(y,top+.08,.04,pw.y); } else if (style == 18) alb *= mix(.34,1.,smoothstep(top+.55-pw.y,top+.35+pw.y,y)); else alb *= 1.-.35*line(y,top+.06,.05,pw.y); alb *= 1.-.25*streak; }
+      int cr = int(lk(id,2).w+.5); if (cr > 0 && cr < 9) alb *= paint(id,cr)/max(base,.02);
+      if (style == 3) { float rb = abs(fract(u/.42)-.5)*2.; alb *= mix(.80,.62+.55*smoothstep(.25,.6,rb),1.-smoothstep(.1,.3,pw.x)); } else if (style == 1 || style == 2) { /* ribbed panels with a narrow slit in the middle, on others only the joints */ float g = seed < .62 && cr < 9 ? 1.35 : 2.7, c = (fract(u/g)-.5)*g; vec2 q2 = vec2(c,y-top); alb *= 1.-.34*line(abs(c),g*.5,.025,pw.x); if (cr == 9) alb *= 1.-.42*line(abs(abs(c)-.58)+abs(y-top-1.05),.44,.05,pw.x+pw.y); /* pairs of raised diamonds */ else if (seed < .62) alb *= 1.-.62*rect(q2,vec4(-.05,.75,.05,1.4),pw); alb *= 1.-.35*line(y,top+.08,.04,pw.y); } else if (style == 18) alb *= mix(.34,1.,smoothstep(top+.55-pw.y,top+.35+pw.y,y)); else alb *= 1.-.35*line(y,top+.06,.05,pw.y); alb *= 1.-.25*streak; }
     else if (fl < F) {
       vec4 cell = texelFetch(uCells, ivec2(int(vC.x+bk), int(vC.y+fl)), 0); int t = int(cell.r*255.+.5), pc = t>>5; t &= 31; vec3 hid = cell.gba; float dn = max(-dot(v,n),.12); vec2 par = vec2(dot(v,T),v.z)/dn, sp = vec2(dot(uSunDir,T),uSunDir.z)/max(dot(uSunDir,n),.08);
       float lit = step(1.-uLit,hid.y)*uNight, shop = 0.; vec4 r = vec4(0.), r2 = vec4(0.); float dep = .16, open = 0., cas = 2., bot = 0.; vec3 fr = hid.z < .62 ? vec3(.74,.74,.72) : hid.z < .84 ? vec3(.30,.19,.12) : hid.z < .93 ? vec3(.62,.63,.60) : vec3(.11,.11,.12); float fw = .055; int fc = int(lk(id,3).w+.5); if (fc > 0 && hid.z < .9) fr = fc == 1 ? vec3(.74,.74,.72) : fc == 2 ? vec3(.27,.165,.10) : vec3(.10,.105,.11);
@@ -134,7 +134,7 @@ void main(){
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
   alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); c = mix(c, bal.rgb, bal.a*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
   if (vNw > 0.) { vec3 t = srgb(pt.rgb), nw = uDim <= 0. ? vec3(1.25,.62,.10) : pt.a > 0. ? t/max(dot(t,vec3(.33)),.02)*1.2 : vec3(1.1); /* among coloured buildings a new one glows in its own colour */ c = mix(c, nw*(dot(c,vec3(.33))*1.25+.03), vNw*.62); }
-  float hi = float(id) == uSel ? .34 : float(id) == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
+  float hi = float(id) == uSel ? .34 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
   if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*length(uCam-vP)*1.6,.16); c = mix(c, vec3(1.,.09,.04)*flat_()*1.25, 1.-smoothstep(w*.6,w*1.2,l)); }
   o = vec4(fog(c,vP),soft_); }`;
 

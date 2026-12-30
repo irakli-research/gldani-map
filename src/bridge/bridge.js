@@ -6,7 +6,7 @@ import { SHEET, paint } from './mural.js';
 
 const box = ({ at: [l, t, w, h], of: [x0, x1, z0, z1] }) => [w / (x1 - x0) / SHEET.w, h / (z1 - z0) / SHEET.h, (l - (x0 * w) / (x1 - x0)) / SHEET.w, (t + (z1 * h) / (z1 - z0)) / SHEET.h].map((v) => v.toFixed(7)).join(), W = box(SHEET.wall), O = box(SHEET.owl), o = SHEET.owl.of;
 export const DEPTH = /* glsl */ `precision mediump float; flat in vec4 vC; in vec2 vUv; in vec3 vL; out vec4 o; uniform float uSummer; void main(){ int m = int(vC.a+.5); if (m == ${S.neon}) discard; if (m == ${S.leaf}) { vec2 q = abs(vUv*2.-1.); if (q.x+q.y > 1. || uSummer < .3) discard; } o = vec4(1.); }`;
-export const FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uHov, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint; uniform sampler2D uArt;
+export const FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint; uniform sampler2D uArt;
 const vec4 WALL = vec4(${W}), NEAR = vec4(${O});
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), em = vec3(0.); if (dot(n,v) > 0.) n = -n; float d = length(vP-uCam), rough = .92, metal = 0., ao = 1., in1 = 0., on = smoothstep(.1,.4,uNight), lit = on*smoothstep(.03,.12,uLit); vec2 w = abs(n.y) > .5 ? vL.xz : abs(n.x) > .5 ? vL.yz : vL.xy;
   bool wall = m == ${S.plaster} || m == ${S.concrete} || m == ${S.brick} || m == ${S.felt} || m == ${S.dark}; if (wall) { ao = vUv.x; in1 = vUv.y; }
@@ -28,10 +28,10 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
     float id = floor(vUv.x/8.+.001), h = hash1(id*1.7+uMe), h2 = hash1(id*3.1+7.); vec2 c = vec2(vUv.x-id*8.,vUv.y), f = fract(c), e = min(f,1.-f), fw = fwidth(vUv); float bar = min(smoothstep(.055+fw.x,.055-fw.x*.2,e.x)+smoothstep(.05+fw.y,.05-fw.y*.2,e.y),1.); bar = mix(bar, .22, smoothstep(.25,.7,max(fw.x,fw.y))); vec2 cell = floor(c); float k = hash2(cell+id*5.3);
     vec3 r = reflect(v,n); float fr = .05+.95*pow(1.-min(max(-dot(v,n),0.),1.),5.); vec3 sky = mix(uGroundCol*.6, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.12,r.z)); bool round_ = vL.z > 13. && vL.z < 14.4 && vC.b > .84; vec3 cur = round_ ? srgb(vec3(.30,.42,.68)) : mix(srgb(vec3(.78,.75,.68)), srgb(vec3(.55,.60,.62)), step(.5,h2)); float drawn = round_ ? step(k,.72) : step(h,.45)*step(.25,abs(f.x-.5)+.3*k); drawn *= .75+.25*sin(vUv.x*46.); vec3 in_ = irradiance(n);
     vec3 g = mix(in_*.016, cur*in_*.30, drawn), hot = mix(vec3(1.,.72,.42), vec3(.86,.94,1.), step(.72,h2)); bool open_ = hash1(id*9.7+uMe*3.) < .12+.55*uLit; if (open_) g += hot*lit*mix(.55,.30,drawn)*(.65+.5*k)*(.7+.4*f.y); g += sky*fr+uSunCol*sun*pow(max(dot(n,normalize(uSunDir-v)),0.),500.)*3.;
-    vec3 a = shade(alb,n,vP,.55,0.,.9,sun); o = vec4(fog(mix(g,a,bar),vP),soft_); vec3 q = o.rgb; float hi = uMe == uSel ? .34 : uMe == uHov ? .13 : 0.; if (hi > 0.) o.rgb = mix(q, uSelCol*(dot(q,vec3(.33))*1.5+.04*flat_()), hi); return; }
+    vec3 a = shade(alb,n,vP,.55,0.,.9,sun); o = vec4(fog(mix(g,a,bar),vP),soft_); vec3 q = o.rgb; float hi = uMe == uSel ? .34 : 0.; if (hi > 0.) o.rgb = mix(q, uSelCol*(dot(q,vec3(.33))*1.5+.04*flat_()), hi); return; }
   alb *= 1.-.2*uWet*step(.5,ao); if (ao > .6) alb = snowy(alb,n.z,vP.xy,rough); if (uTint.a > 0.) alb = mix(alb, srgb(uTint.rgb)*(.75+dot(alb,vec3(.5))), uTint.a);
   vec3 c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (in1 > 0.) c += alb*vec3(1.,.74,.44)*on*in1*(.10+.30*pow(.5+.5*cos((vL.x-.6)*1.0579),2.)); if (m == ${S.leaf} || m == ${S.cloth}) c += alb*uSunCol*sun*max(-dot(n,uSunDir),0.)*.5;
-  if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-uTint.a)); float hi = uMe == uSel ? .34 : uMe == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.), am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
+  if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-uTint.a)); float hi = uMe == uSel ? .34 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.), am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
   o = vec4(fog(c,vP),soft_); }`;
 
 /** The sheet of drawings: plain at first, painted when someone comes near */

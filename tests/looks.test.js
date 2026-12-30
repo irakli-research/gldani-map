@@ -7,7 +7,7 @@ test('every front that was seen belongs to a building of the map and is written 
   for (const [w, l] of Object.entries(LOOKS)) {
     assert.ok(ways.has(+w), `no building ${w}`); assert.ok(!('s' in l) || l.s in STYLE, `${w} ${l.s}`); for (const k of Object.keys(l)) assert.ok(KEYS.has(k) || ONE.test(k), `${w} ${k}`);
     for (const k of ['c', 'r', 'a', 'b', 'd']) assert.ok(!l[k] || /^#[0-9a-f]{6}$/.test(l[k]), `${w} ${k} ${l[k]}`); if (l.bal) assert.ok(/^#[0-9a-f]{6}$/.test(l.bal[0]) && Math.abs(l.bal[1]) <= 1, w);
-    for (const p of [l['+x'], l['-x'], l['+y'], l['-y'], l.long, l.end, ...Object.keys(l).filter((k) => ONE.test(k)).map((k) => l[k]), ...(l.rows || []).map((q) => q[2])]) if (typeof p === 'string') assert.match(p.replace('=', ''), /^([xwsblgithcWpruvTkqfnP][0-7]?)( [xwsblgithcWpruvTkqfnP][0-7]?)*$/, w);
+    for (const p of [l['+x'], l['-x'], l['+y'], l['-y'], l.long, l.end, ...Object.keys(l).filter((k) => ONE.test(k)).map((k) => l[k]), ...(l.rows || []).map((q) => q[2])]) if (typeof p === 'string') assert.match(p.replace('=', ''), /^([xwsblgithcWpruvTkqfnPe][0-7]?)( [xwsblgithcWpruvTkqfnPe][0-7]?)*$/, w);
     for (const n of [1, 2, 3]) if (JSON.stringify(l).match(new RegExp(`"[^"#]*[a-zA-Z]${n}[ "]`))) assert.ok(l[' abd'[n]] || n === 1, `${w} has no paint ${n}`);
   }
 });
