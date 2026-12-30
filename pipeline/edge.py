@@ -34,7 +34,7 @@ for i in new:
     if e['id'] in EDGE: k, L, src = [{'kind': k, 'floors': L, 'src': src, **EDGE[e['id']]}[q] for q in ('kind', 'floors', 'src')]
     r = np.array(p.exterior.coords)[:-1]; q = quad(p) if k == 2 else None; r = r if q is None else q; s = np.hypot(*np.diff(np.r_[r, r[:1]], axis=0).T); roof = 0 if q is None else 2 if max(s[0] + s[2], s[1] + s[3]) / min(s[0] + s[2], s[1] + s[3]) < 1.45 else 1
     if np.dot(r[:, 0], np.roll(r[:, 1], -1)) < np.dot(np.roll(r[:, 0], -1), r[:, 1]): r = r[::-1]
-    g = ground(r); h = EDGE.get(e['id'], {}).get('h') or height(k, L); st = t.get('addr:place') or t.get('addr:street') or ''; en = t.get('addr:place:en') or t.get('addr:street:en') or ''
+    g = ground(r); h = EDGE.get(e['id'], {}).get('h') or height(k, L, first=True); st = t.get('addr:place') or t.get('addr:street') or ''; en = t.get('addr:place:en') or t.get('addr:street:en') or ''
     for c, v in dict(b_rings=1, b_base=round(g.min() * 10), b_top=round((g.mean() + h) * 10), b_floors=int(L), b_kind=k, b_md=0, b_src=src, b_roof=roof, b_osm=e['id'], b_num=key(S['num'], t.get('addr:housenumber', '')[:12]), b_st=key(S['st'], st + '|' + en), b_rel=0, b_rn=len(r)).items(): add[c].append(v)
     add['b_xy'].extend(np.round(r * 10).ravel()); name = [t.get('name:ka') or t['name'], t.get('name:en', '')] if 'name' in t else EDGE.get(e['id'], {}).get('name')
     if name: S['bname'][str(first + len(add['b_osm']) - 1)] = name

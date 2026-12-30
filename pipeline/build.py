@@ -50,10 +50,10 @@ for i, (e, t, p, d, k) in enumerate(B):
     if e['id'] in BLOCKS: L, src = BLOCKS[e['id']], 6 if e['id'] in KNOWN else 2
     told_h = None
     if e['id'] in FLOORS: L, told_h = storeys(e['id']); src, tag = 7, None
-    h = tag or told_h or height(k, L); own = OWN.get(e['id'])
+    h = tag or told_h or height(k, L, first=True); own = OWN.get(e['id'])
     if tag: src = 1
     if own: h, L, src = own['h'], own['floors'], own.get('src', 4)
-    if e['id'] in EDGE: m = EDGE[e['id']]; k, L, src = m.get('kind', k), m.get('floors', L), m.get('src', src); h = m.get('h') or height(k, L)
+    if e['id'] in EDGE: m = EDGE[e['id']]; k, L, src = m.get('kind', k), m.get('floors', L), m.get('src', src); h = m.get('h') or height(k, L, first=True)
     if e['id'] in BUILT: k, L, src = 1, BUILT[e['id']], 5; h = L * 3 + 1.5
     r = [np.array(q.coords)[:-1] for q in [p.exterior, *p.interiors]]; z = elev(r[0]); q = None if own else quad(p) if k == 2 or (k == 0 and p.area < 260 and d == 0) else None; roof = 0
     if q is not None:

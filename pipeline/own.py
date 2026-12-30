@@ -39,11 +39,18 @@ for way, (F, H) in SITES.items(): i = int(np.flatnonzero(G['b_osm'] == way)[0]);
 for way in GONE:
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); r = ring[i]; assert G['b_rings'][i] == 1; x, y = r.mean(0); j = first[i]; q = [(x - .1, y - .1), (x + .1, y - .1), (x + .1, y + .1), (x - .1, y + .1)]; G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(q[:3] + [(x + .1 - .2 * t / (len(r) - 3), y + .1) for t in range(1, len(r) - 2)]) * 10).astype(int).ravel()
     g = round(ground(r).min() * 10); G['b_kind'][i], G['b_floors'][i], G['b_roof'][i], G['b_base'][i], G['b_top'][i] = 0, 1, 0, g - 21, g - 20
+new = lambda i: (TOLD.get(int(G['b_osm'][i]), {}).get('era') or B['b'].get(str(i), {}).get('era')) == 'post-Soviet'
+if M.get('storey') != 3:  # once, see height() in models.py
+    told_h = {w for w in FLOORS if storeys(w)[1]} | {q['id'] for q in ADDED}; n = 0
+    for i in np.flatnonzero((G['b_kind'] == 1) & (G['b_roof'] != 4) & (G['b_floors'] > 4)):
+        if int(G['b_osm'][i]) in told_h: continue
+        F = int(G['b_floors'][i]); G['b_top'][i] += round((height(1, F, new(i)) - height(1, F, first=True)) * 10); n += 1
+    M['storey'] = 3; print('blocks raised to storeys of three metres', n)
 for way, F in BLOCKS.items():
-    i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_top'][i] = round(int(G['b_top'][i]) + (height(1, F) - height(int(G['b_kind'][i]), int(G['b_floors'][i]))) * 10)
+    i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_top'][i] = round(int(G['b_top'][i]) + (0 if (G['b_kind'][i], G['b_floors'][i]) == (1, F) else height(1, F, new(i)) - height(int(G['b_kind'][i]), int(G['b_floors'][i]), new(i))) * 10)
     G['b_kind'][i], G['b_floors'][i], G['b_src'][i] = 1, F, 6 if way in KNOWN else 2; B['b'][str(i)] = {**B['b'].get(str(i), {}), **block(way, ring[i], roads)}
 for way in FLOORS:
-    (F, H), i = storeys(way), int(np.flatnonzero(G['b_osm'] == way)[0]); was = int(G['b_floors'][i]); G['b_top'][i] = int(G['b_base'][i]) + round(H * 10) if H else round(int(G['b_top'][i]) + (height(1, F) - height(1, was)) * 10); G['b_floors'][i], G['b_src'][i] = F, 7
+    (F, H), i = storeys(way), int(np.flatnonzero(G['b_osm'] == way)[0]); was = int(G['b_floors'][i]); G['b_top'][i] = int(G['b_base'][i]) + round(H * 10) if H else round(int(G['b_top'][i]) + (height(1, F, new(i)) - height(1, was, new(i))) * 10); G['b_floors'][i], G['b_src'][i] = F, 7
     q = B['b'].get(str(i), {}); n = q.get('flats_c') == 'estimated'
     if n: q['flats'] = round(q['flats'] * F / was)
     if q.get('people') and (n or not q.get('flats')): q['people'] = round(q['people'] * F / was / 10) * 10

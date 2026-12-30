@@ -22,4 +22,4 @@ test('the packed sculpture is the shape that the code describes', () => {
 test('nobody walks through the circle', () => {
   assert.ok(stops(AT.x + RING, AT.y) && !stops(AT.x + RING + 1, AT.y)); const W = new Walks(load('walks'), d.meta).fenced([BLOCK]); for (const w of W.around(AT.x, AT.y, 12)) if (W.nodes[w.a].ways.includes(w)) for (let s = 0; s <= w.len; s += 0.25) for (const dir of [1, -1]) { const q = W.spot(w, s, dir); assert.ok(!stops(q.x, q.y, 0), `${q.x.toFixed(1)} ${q.y.toFixed(1)}`); }
 });
-test('block 7ვ has the sixteen storeys that a resident counts', () => { const b = houses.find((q) => q.osm === 64941800); assert.equal(b.floors, 16); assert.ok(b.tall > 44 && b.tall < 50); });
+test('block 7ვ has the sixteen storeys that a resident counts', () => { const b = houses.find((q) => q.osm === 64941800); assert.equal(b.floors, 16); assert.ok(b.tall > 47 && b.tall < 53); });

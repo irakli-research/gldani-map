@@ -56,6 +56,7 @@ import { skatepark } from './gparkskate.js';
 import { hallsTop, photoTop, photorow, redband } from './vekuashops.js';
 import { bumpTop, bumpercars, castle, castleTop, roundTop as roundHouseTop, yellowround } from './funcastle.js';
 import { roundTower, roundTowerTop } from './estates.js';
+import { redportals, redportalsTop } from './newfronts.js';
 import { tiledbow, tiledBowTop } from './tiledbow.js';
 import { garageRoof, solumgarage, solumhouse, solumTop } from './solum.js';
 import { flaremarket, flareTop } from './flaremarket.js';
@@ -122,6 +123,8 @@ export const ROWS = {
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
 /** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */
 export const HUNG = {
+  // a new house in the third microdistrict
+  1342982880: [[-418.3, 150.7, 95, 1.6627, of(CREST, redportals, redportalsTop), 36]],
   // the street along the lake side
   1344880851: [[340, 1100, 100, 0, of(LAKE, lakewall), 36]], 1344880849: [[250, 1090, 100, 0, of(LAKE, blockfence), 32]],
   // Vekua street between the 4th and the 7th microdistrict

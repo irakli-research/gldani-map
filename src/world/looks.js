@@ -14,6 +14,7 @@
 //   bal  [colour of the balconies, share of open ones]; below 0 the open ones have bars instead of a parapet
 //   fr  window frames, crown  paint of the upper edge (8: with a drawing), top  'teeth', 'crown' or 'plain', shops  whether the ground floor is made of shops
 //   roof  'gable', 'hip' or 'flat', rise  its height, bay  width of a bay in metres
+//   nb  how many bays a single wall has, by '#0' '#1' ..., where that does not follow from their width
 //   the letter n is an open recess with bars along its edge: the paint is that of its back, its frame has the colour of the wall; open: 1  no loggia is glazed
 
 /** Stair houses on the roofs of two blocks whose roofs bear words (src/rows/roofwords.js), where the satellite picture of October 2025 has them: middle on the board. All others stand over the entrances by rule */
@@ -259,7 +260,7 @@ export const LOOKS = {
   1293354819: { s: 'modern', c: '#dedcd7', a: '#80675b', b: '#5b87a0', d: '#74797e', bay: 2.1, '#0': '=b1 w3 x0 b2 b2 x1 b3 b3 b1 b1', '#1': '=x1 s1 b3 b3 x1 b2 b2 x0 w3 b1', '#2': '=x0 x0 x0 x0 x2 x2 x0 x0 x0 x0', '#3': '=b1 x0 w3', '#4': 'x2', '#5': '=x2 b0 w3 w0 w3', '#6': '=w1 w3 w0 w3 w0 b0 x2', '#7': 'x2', '#8': '=w3 x0 b1', '#9': '=x0 x0 x0 x0 x2 x2 x0 x0 x0 x0', bal: ['#54585b', -0.99], fr: 'dark', shops: false, top: 'plain' },
   1293354820: { s: 'modern', c: '#dedcd7', a: '#80675b', b: '#5b87a0', d: '#74797e', bay: 2.07, '#0': 'x0', '#1': 'x2', '#2': '=x2 x2 x0 x0', '#3': '=x0 b3 b3 b3 b3 b2 w3 w0 w3 c3 c3 w3 w0 w3 b2 b3 b3 b3 b3 x0', '#4': '=x0 x0 x2 x2', '#5': 'x2', '#6': 'x0', '#7': '=x0 b3 b3 b3 x2 x2 b0 w3 w3 w3 x3 x3 w3 w3 w3 b0 x2 x2 b3 b3 b3 x0',
     rows: [[-4, -1, '=x0 b3 b3 b3 x2 x2 b0 b1 b1 b1 b1 b1 b1 b1 b1 b0 x2 x2 b3 b3 b3 x0', '-y'], [-5, -1, '=x0 b3 b3 b3 b3 b2 b1 b1 w1 w1 w1 w1 b1 b1 b2 b3 b3 b3 b3 x0', '+y'], [0, 1, '=x0 b3 b3 b3 b3 b2 w3 w0 w3 w3 w3 w3 w0 w3 b2 b3 b3 b3 b3 x0', '+y']], bal: ['#54585b', -0.99], fr: 'dark', shops: false, top: 'plain' },
-  1342982880: { s: 'modern', c: '#cfc6b8', a: '#83665a', b: '#5a6163', d: '#a9a8a4', bay: 1.45, '#4': '=x1 b2 b2 b2 b2 x1 x0 v2 x0 b2 b2 b2 b2 x1 b2 b2 b2 x1 b2 b2 b2 x3 b2 b2 b2 x1', '#2': 'w2', '#3': 'x1', '#5': '=x1 b2 b2 b2 b2 x1', '#6': '=x1 b2 b2 b2 b2 x1', '#0': '=x1 b2 b2 b2 b2 x1 x0 v2 x0 b2 b2 b2 b2 x1 b2 b2 b2 x1 b2 b2 b2 x3 b2 b2 b2 x1', long: 'w2 x2', end: 'w2 x2', bal: ['#4b5052', -0.99], fr: 'white', shops: false, top: 'plain' }, // Khergiani 21
+  1342982880: { s: 'modern', c: '#dcdedd', a: '#83665a', b: '#5a6163', d: '#a9a8a4', bay: 1.45, '#4': '=x1 b2 b2 b2 b2 x1 x0 v2 x0 b2 b2 b2 b2 x1 b2 b2 b2 x1 b2 b2 b2 x3 b2 b2 b2 x1', '#2': 'w2', '#3': 'x1', '#5': '=x1 b2 b2 b2 b2 x1', '#6': '=x1 b2 b2 b2 b2 x1', '#0': '=n2', '#7': '=x1 x2 x0 x0 x0 x0 v2 x0 x0 x0 x0 x0 x0', nb: { '#0': 6 }, rows: [[-1, -1, '=x2 x2 x2 x2 w2 x2', '#0']], long: 'w2 x2', end: 'w2 x2', bal: ['#4b5052', -0.99], fr: 'white', crown: 2, shops: false, top: 'plain' }, // Khergiani 21; the wall to the south-east with its frames (src/rows/newfronts.js) after a photograph of autumn 2025
   1342982874: { s: 'modern', c: '#dcdfe0', a: '#ad6048', b: '#6f757a', '-y': '=x0 x0 x0', '+x': '=l0 l1 l1 l0', '-x': '=l0 l1 l1 l0', '+y': 'x0', bal: ['#5d6469', 0.9], crown: 2, attic: 1, r: '#55585b', shops: false, top: 'plain' }, // finished walls on photographs of autumn 2025; the side to the hill is assumed
   1342982875: { s: 'modern', c: '#dcdfe0', a: '#ad6048', b: '#6f757a', '+x': '=l1 l0', '-x': '=l1 l0', '+y': '=x0 s0 x2 x0', '-y': 'x0', bal: ['#5d6469', 0.9], crown: 2, attic: 1, r: '#55585b', shops: false, top: 'plain' },
   64953814: { s: 'unfinished', c: '#c3bbb5', a: '#a6a49f', bay: 2.5, '-x': '=n1 n1 n1 n1', '-y': '=v0 x0 b0 v0 x0 x0 b0 b0', '+y': '=b1 x0 v0 b1 x0 v0 x1 x1', '+x': '=x0 v0 b0 x0 v0 b0 x0 x0', bal: ['#a69c8c', -0.99], fr: 'dark', shops: false, top: 'plain' },
@@ -299,7 +300,12 @@ export const LOOKS = {
   476042086: { s: 'tower', long: 'w0 w0 l0 w0 w0 s0', end: 'x0 w0 x0' }, // no. 32
   1061630092: { s: 'modern' }, // no. 70
   184342111: { s: 'white' }, // no. 17
-  1213880792: { s: 'modern' }, 1213880794: { s: 'modern' }, 1344782681: { s: 'modern' }, 1059813834: { s: 'modern' }, 1247791913: { s: 'modern' }, // not there yet in 2013
+  // New houses above the third microdistrict, after photographs taken from the roof of a tower in autumn 2025: the walls to the west and north; the others are assumed to be alike
+  1213880790: { s: 'modern', c: '#c8b48c', a: '#694c41', b: '#777e81', d: '#4a525a', bay: 0.9, '#13': '=x0 x0 T0 b0 b0 b0 b0 x2 x2 x2 b0 b0 b0 b0 T0 x1 T1 x1 T1 x1', '#1': '=b1 b1 b1 x1 x1', '-x': 'b0 b0 x0', '+y': 'x0 x0 T0 b0 b0 b0 b0 x2 x2 x2 b0 b0 b0 b0 T0 x0', '-y': 'x1 x1 T1 b1 b1 b1 b1 T1 x1 x2 x2', '+x': '=x1 T1 x1 b1 b1 b1 b1 x2 x2 x2 b0 b0 b0 b0 T0 x0 T0 x0 x0', bal: ['#3b3e41', -0.95], fr: 'dark', crown: 3, attic: 0.5, shops: false, top: 'plain' },
+  1213880792: { s: 'modern', c: '#cfcdc4', a: '#7d3a3c', b: '#8f8d88', bay: 1.1, '-x': '=b1 b1 x0 w0 x0 x0 w0 x0 x1 w1 x1 x1 x1 b1 b1 x0 w0 x0 w0 x0', '+x': '=x0 w0 x0 w0 x0 b1 b1 x1 x1 x1 w1 x1 x0 w0 x0 x0 w0 x0 b1 b1', end: '=x0 w0 x0 w0 x0 x1 x1 b1 b1 x1 w1 x1 x1', bal: ['#2f5474', 0.9], fr: 'white', crown: 1, shops: false, top: 'plain' },
+  1241987474: { s: 'modern', c: '#cbc4b8', a: '#3b2e30', b: '#8f8f8c', d: '#aeb2b1', bay: 1.5, '#0': '=x0 b0 b0 x0 w0 x0 b0 x0', '#2': '=x0 w0 x1 l1 l1 x0', '#4': '=w0 n1 n1 w0 x0 x0', '#6': '=w0 b0 b0 x0', '#7': '=x3 x3 x3 x3 x3 x3 x3 x3 x3 T3 l3 l3 T3 x3 x3 x3 x3', long: 'w0 b0 b0 w0 x0', end: 'w0 b0 b0 x0', bal: ['#8a8d8d', -0.9], open: 1, fr: 'dark', shops: false, top: 'plain' },
+  ...Object.fromEntries([1047831034, 1047831035, 1343856405].map((w) => [w, { s: 'modern', c: '#dedbd3', a: '#b9b6ae', b: '#9aa5a8', bay: 1.1, '+y': '=x0 x0 x0 v0 x0 s0 x0 x0 s0 x0 v0 x0 x0 x0', '-y': '=x0 x0 x0 v0 x0 s0 x0 x0 s0 x0 v0 x0 x0 x0', long: '=x0 w0 x0 b0 b0 b0 b0 w0 x0 x0 w0 n1 w0 w0 n1 w0 x0 x0 w0 b0 b0 b0 b0 x0 w0 x0', bal: ['#bcc0c0', 0.9], fr: 'dark', crown: 2, attic: 0.4, shops: false, top: 'plain' }])), // the last one is lower and hidden on the photographs
+  1213880794: { s: 'modern' }, 1344782681: { s: 'modern' }, 1059813834: { s: 'modern' }, 1247791913: { s: 'modern' }, // not there yet in 2013
   1061630095: { c: '#dfd6c6' },
   1062295687: { r: '#93281f' }, 1062295688: { r: '#93281f' }, 1062295689: { r: '#93281f' }, // the long market halls east of the station: red and dark red sheet roofs
   933972519: { c: '#d3d1c6', r: '#cbcac0' }, // light, blue-grey and red roofs in the north and the west
@@ -311,7 +317,7 @@ export const LOOKS = {
   64953025: { s: 'plaster', c: '#cfc5b3', a: '#b7ab97', r: '#716e68', long: 'w0 b0 w0', end: 'x0 s0 x0', bal: ['#c2b7a4', 0.55], shops: false },
   1343570512: { s: 'plaster', c: '#c6b496', a: '#ae9a7d', r: '#75695a', bay: 2.8, long: 'w0', end: 'w0 x0 w0', shops: false },
   190556229: { s: 'plaster', c: '#9c8c77', a: '#857663', r: '#7d7266', long: 'w0', end: 'w0 x0', shops: false, top: 'plain' },
-  1213880789: { s: 'modern', c: '#d2cbbc', a: '#5f5e59', r: '#8f897d', bay: 3, long: 'w0 w0 g1', end: 'w0', fr: 'dark', shops: false, top: 'plain' },
+  1213880789: { s: 'modern', c: '#d3d2ca', a: '#5f5e59', r: '#8f897d', bay: 3, long: 'w0 w0 g0', end: 'w0', rows: [[-1, -1, 'g0 g0 x0']], roof: 'flat', fr: 'dark', shops: false, top: 'plain' },
   933972520: { c: '#d8d2c4', r: '#75695a', roof: 'flat' }, 1344782700: { c: '#d9d5cb', r: '#7d7870', roof: 'flat' }, 1343585614: { c: '#d3c4ab', r: '#73464a', roof: 'gable' },
   // Low houses between the blocks: roofs after the same pictures
   // long house of brick by the church behind the bridge building, red-brown sheet (photograph from above, 2025)
