@@ -7,6 +7,7 @@ from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 from common import *
 from groves import BARE, GROVES, KEPT
+import shore
 
 OUT = f'{HERE}/../public/data'
 def read(f): b = gzip.open(f'{OUT}/{f}').read(); n = int.from_bytes(b[:4], 'little'); return {k: np.frombuffer(b, '<' + t, ln, 4 + n + off) for k, t, off, ln in json.loads(b[4:4 + n])}
@@ -59,5 +60,8 @@ def gardens(there):
     return np.array(out)
 
 if __name__ == '__main__':
-    t, n = fill(); g = gardens(t); print('gardens', len(g)); t = np.r_[t, g]; t = t[np.lexsort((t[:, 0], t[:, 1] // 60))]
+    t, n = fill(); g = gardens(t); print('gardens', len(g)); t = np.r_[t, g]; off = shore.bare(t); print('taken off the shores of the Big Lake', int(off.sum())); c = shore.conifers(*KIND['C'][1:], KIND['C'][0]); c = np.delete(c, np.unique(H.query(shapely.points(c[:, :2]), 'dwithin', .8)[0]), 0); t = np.r_[t[~off], c]
+    old = shore.bare(S['v_xy'].reshape(-1, 2) / 16 + (X0, Y0)) & (S['v_h'] > 0)  # those of the canopy map get no height: the numbers of all others stay
+    if old.any(): print('and of the canopy map', int(old.sum())); pack(f'{OUT}/streets.bin.gz', {**S, 'v_h': np.where(old, 0, S['v_h']).astype('u1')})
+    t = t[np.lexsort((t[:, 0], t[:, 1] // 60))]
     print('spots', n, 'trees', len(t), collections.Counter(t[:, 2].astype(int).tolist()), 'bytes', pack(f'{OUT}/yards.bin.gz', dict(v_xy=np.round((t[:, :2] - (X0, Y0)) * 16).astype('u2'), v_k=t[:, 2].astype('u1'), v_h=np.round(t[:, 3] * 10).astype('u1'), v_r=np.round(t[:, 4] * 10).astype('u1'))))

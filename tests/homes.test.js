@@ -1,5 +1,5 @@
 // The quarters of private houses, the cemeteries and the words on the slope
-import test from 'node:test'; import assert from 'node:assert/strict'; import { board } from './node-data.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { board, json, streets } from './node-data.js';
 import { FORM, boxes, tents } from '../src/world/roofs.js'; import { outside, quarter } from '../src/world/homes.js'; import { GRAVES, YARDS, beds, cemetery, plots, tile } from '../src/world/graves.js'; import { WORDS, strokes } from '../src/world/written.js';
 const d = await board(), b = d.bin, area = (r) => Math.abs(r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
 const ring = []; for (let i = 0, r = 0, v = 0; i < b.b_kind.length; i++) { ring.push(Array.from({ length: b.b_rn[r] }, (_, j) => [b.b_xy[(v + j) * 2] / 10, b.b_xy[(v + j) * 2 + 1] / 10])); for (let j = 0; j < b.b_rings[i]; j++) v += b.b_rn[r++]; }
@@ -29,4 +29,10 @@ test('plots lie inside the cemeteries, apart from each other, without a single n
 test('the white words on the slope read from the water', () => {
   assert.deepEqual(WORDS.map((w) => w.text), ['WHITE', 'LAKE']); const S = strokes(); for (const { pts } of S) for (const [x, y] of pts) assert.ok(x > 641 && x < 672 && y > 1447 && y < 1456, `${x}, ${y}`);
   const [w] = WORDS; assert.ok(w.at[0] > w.to[0], 'the first letter lies in the east'); assert.ok(Math.max(...S[0].pts.map((p) => p[1])) - w.at[1] < 0.2, 'its foot is towards the water');
+});
+
+test('no tree stands on the shores of the Big Lake but the conifers of the private place in the east', async () => {
+  const { bin: B, v_xy: v } = await streets(d), R = json('gldani').lakes.find((l) => l.ka === 'დიდი ტბა').ring, far = (x, y) => Math.min(...R.map((p, i) => { const q = R[(i + 1) % R.length], a = q[0] - p[0], c = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * a + (y - p[1]) * c) / (a * a + c * c))); return Math.hypot(x - p[0] - a * t, y - p[1] - c * t); })), other = []; let n = 0;
+  for (let i = 0; i < B.v_k.length; i++) { const x = v[i * 2], y = v[i * 2 + 1]; if (!B.v_h[i] || x < -470 || x > 680 || y < 1250 || y > 2040) continue; const m = far(x, y), east = x > 565 && y > 1435 && y < 1640; if (east && B.v_k[i] === 3) n++; else if (east && x < 634 && y > 1505) other.push(`${x.toFixed()} ${y.toFixed()}`); else if (m < 28 || (y > 1660 && x > -380 && x < 560 && m < 60)) other.push(`${x.toFixed()} ${y.toFixed()}`); }
+  assert.deepEqual(other, []); assert.ok(n > 60 && n < 110, `${n}`);
 });
