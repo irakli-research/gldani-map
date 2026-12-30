@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), { chromium } = require(process.env.PLAYWRIGHT || 'playwright'), [url = 'http://localhost:5199', size = '960x600', q = '2'] = process.argv.slice(2), [W, H] = size.split('x').map(Number);
 /** Draw calls of one picture with everything in it (shadow maps, water mirror, the picture, what follows it): the most that a moving view may need */
 const CALLS = +(process.env.CALLS || 1300); // measured on 2026-12-27: 460 at the start, 1031 over the blocks, 802 on the avenue (before the batches: 1634, 2850, 1841)
-const PLACES = [{ name: 'start', x: 60, y: 120, dist: 2600, az: 20, el: 38 }, { name: 'blocks', x: 180, y: -420, dist: 420, az: 35, el: 32 }, { name: 'avenue', x: 250, y: 300, dist: 120, az: 300, el: 18 }], WX = process.env.WX; if (WX) PLACES.push({ name: 'street', x: 187, y: 600, dist: 40, az: 0, el: 10 });
+const PLACES = [{ name: 'start', x: 60, y: 120, dist: 2600, az: 20, el: 38 }, { name: 'blocks', x: 180, y: -420, dist: 420, az: 35, el: 32 }, { name: 'avenue', x: 250, y: 300, dist: 120, az: 300, el: 18 }, { name: 'park', x: -420, y: 940, dist: 150, az: 200, el: 24 }], WX = process.env.WX; if (WX) PLACES.push({ name: 'street', x: 187, y: 600, dist: 40, az: 0, el: 10 });
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: 'reduce', timezoneId: 'Asia/Tbilisi' }), p = await c.newPage();
 p.on('pageerror', (e) => console.log('pageerror', e.message)); await c.route(/open-meteo\.com/, (r) => r.abort());
 // the app's own loop is held back, so that every picture is one that the script asks for

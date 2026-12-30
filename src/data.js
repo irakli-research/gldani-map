@@ -64,6 +64,8 @@ const edge = (R, x, y) => { let m = 1e9; for (let i = 0, j = R.length - 1; i < R
 export const soften = (R, most) => R.flatMap((p, i) => { const q = R[(i + 1) % R.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = Math.min(0.25, most / L); return [[p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], [q[0] - (q[0] - p[0]) * t, q[1] - (q[1] - p[1]) * t]]; });
 function shore(z, R, w, { nx, ny, x0, y0, D }) {
   const X = R.map((p) => p[0]), Y = R.map((p) => p[1]), lim = (v, o, n) => Math.min(Math.max(Math.round((v - o) / D), 1), n - 2), i0 = lim(Math.min(...X) - 25, x0, nx), i1 = lim(Math.max(...X) + 25, x0, nx), j0 = lim(Math.min(...Y) - 25, y0, ny), j1 = lim(Math.max(...Y) + 25, y0, ny), S = new Map(), bed = [];
+  // single spots of the bank that the height map has at the level of the water, though the land on both sides is higher: they looked like ravines
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * nx + i; if (Math.abs(z[k] - w) < 0.03 && !pip(R, x0 + i * D, y0 + j * D)) for (const o of [1, nx]) if (z[k - o] > w + 1.2 && z[k + o] > w + 1.2) { z[k] = (z[k - o] + z[k + o]) / 2; break; } }
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + i * D, y = y0 + j * D, k = j * nx + i, q = edge(R, x, y); if (pip(R, x, y)) bed.push([k, q]); else if (q < 15) { z[k] = w + Math.min(z[k] - w, 0.1 + q * 0.9); S.set(k, Math.max(z[k] - w, 0) / Math.max(q, 1)); } }
   for (const [k, q] of bed) { let m = 0; if (q < 15) for (const o of [-nx - 1, -nx, -nx + 1, -1, 1, nx - 1, nx, nx + 1]) m = Math.max(m, S.get(k + o) || 0); z[k] = Math.min(z[k], w - 0.35 - q * m); }
 }

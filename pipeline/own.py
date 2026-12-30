@@ -60,7 +60,7 @@ for l in S['lakes']:
 for way in TOLD: i = str(int(np.flatnonzero(G['b_osm'] == way)[0])); B['b'][i] = told(way, B['b'].get(i, {}))
 # roofs of the small buildings: colour in fifteen bits plus one (0: by rule), form (roofs.txt)
 G['b_tile'] = np.zeros(len(G['b_osm']), 'u2'); at = {int(w): i for i, w in enumerate(G['b_osm'])}
-for l in [*(Path(__file__).parent / 'roofs.txt').read_text().splitlines(), *(f"{q['id']} {q['roof']} {'f' if Polygon(q['ring']).area < 70 else 'g'}" for q in ADDED if 'roof' in q)]:
+for l in [*(Path(__file__).parent / 'roofs.txt').read_text().splitlines(), *(f"{q['id']} {q['roof']} {q.get('form') or ('f' if Polygon(q['ring']).area < 70 else 'g')}" for q in ADDED if 'roof' in q)]:
     if l[0] == '#': continue
     way, colour, form = l.split(); i = at.get(int(way))
     if i is None or G['b_roof'][i] in (3, 4) or G['b_kind'][i] in (1, 4, 5, 12): continue

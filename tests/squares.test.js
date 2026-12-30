@@ -2,6 +2,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { board, json, streets } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { LOOSE } from '../src/rows/index.js'; import { avenue, kerbs } from '../src/rows/place.js'; import { FURNITURE } from '../src/world/models.js';
 import * as BITS from '../src/rows/squarebits.js'; import { PLACES } from '../src/rows/squares.js'; import { BARE, CLEAR, LAMPS, OWNPLAY, SQUARES, SURFACES, TREES, YOUNG } from '../src/rows/squareplace.js';
+import { LAMPS as LAKE } from '../src/rows/lakeparkplace.js';
 const d = await board(), list = buildBuildings(d, json('blocks')).list, st = avenue(kerbs(await streets(d))), hit = ([x0, y0, x1, y1], x, y) => x > x0 && x < x1 && y > y0 && y < y1, name = (i) => SQUARES[i][0];
 test('everything in the squares stands on the ground and within the reach it is drawn with', () => {
   assert.equal(PLACES.length, SQUARES.length); let all = 0;
@@ -21,10 +22,10 @@ test('no crown of the map stands on their grounds, no car either; young trees ha
 });
 test('the grounds are closed shapes in the district; the lamps are of the low kind and point somewhere', () => {
   for (const [c, P] of SURFACES) { assert.match(c, /^(#[0-9a-f]{6}|slabs|lawn|concrete)$/); assert.ok(P.length > 2 && P.every((q) => q.length === 2 && q.every(Number.isFinite) && Math.abs(q[0]) < 1000 && q[1] > -1760 && q[1] < 2130), c); }
-  const lamp = st.furn.indexOf('lamp'), F = []; for (let i = 0; i < st.bin.f_k.length; i++) if (st.bin.f_k[i] === lamp && st.bin.f_h[i] === 42) F.push(i); assert.equal(F.length, LAMPS.length); assert.ok(LAMPS.every((l) => Math.abs(l[2]) <= Math.PI && l[3] === 42)); assert.ok(FURNITURE.lamp42().p.length > 100);
+  const lamp = st.furn.indexOf('lamp'), F = []; for (let i = 0; i < st.bin.f_k.length; i++) if (st.bin.f_k[i] === lamp && st.bin.f_h[i] === 42) F.push(i); assert.equal(F.length, LAMPS.length + LAKE.length); assert.ok(LAMPS.every((l) => Math.abs(l[2]) <= Math.PI && l[3] === 42)); assert.ok(FURNITURE.lamp42().p.length > 100);
 });
 test('the plain slide and swing of the map give way, and what was torn down is under the ground', () => {
   for (const p of d.poi) if (p[0] === 'playground' && !hit([-322, 118, -304, 140], p[1], p[2])) assert.ok(OWNPLAY.some((b) => hit(b, p[1], p[2])), `${p[1]} ${p[2]}`);
-  assert.equal(list.filter((b) => b.area < 1).length, 9); // four here, three free lots, the second halves of a shed and of a wing (midhouses.test.js); nothing else has gone
+  assert.equal(list.filter((b) => b.area < 1).length, 10); // four here, a house in the west that is gone since 2024, three free lots, the second halves of a shed and of a wing (midhouses.test.js); nothing else has gone
   for (const osm of [1343882036, 1342982672, 1038892996]) { const b = list.find((q) => q.osm === osm), xs = b.rings[0].map((p) => p[0]); assert.ok(Math.max(...xs) - Math.min(...xs) < 0.4); assert.ok(b.top < d.ground(b.cx, b.cy) - 1, `${osm} ${b.top}`); }
 });

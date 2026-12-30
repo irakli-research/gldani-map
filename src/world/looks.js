@@ -21,6 +21,13 @@ export const LOOKS = {
   1907: { s: 'plaster', c: '#bfbbb0', long: 'w0 x0 w0', end: 'x0 w0', shops: false },
   1901: { s: 'plaster', c: '#c4bdae', long: 'x0 w0 x0', end: 'x0', shops: false }, 1902: { s: 'plaster', c: '#b9b4a6', long: 'x0 w0 x0', end: 'x0', shops: false },
   1904: { s: 'plaster', c: '#c9c1ae', long: 'x0', end: 'w0', shops: false }, 1905: { s: 'plaster', c: '#b4b2aa', long: 'x0 w0', end: 'x0', shops: false }, 1906: { s: 'plaster', c: '#cfc7b4', long: 'x0 w0', end: 'x0 w0', shops: false },
+  // built between June 2024 and October 2025 (pipeline/missing.txt): only their roofs are known, but the first, by the way into the park round the small lake, has walls of sand-coloured stone on a photograph
+  1910: { s: 'plaster', c: '#ab9270', long: 'x0 w0 x0', end: 'x0', shops: false, roof: 'flat' },
+  1911: { s: 'plaster', c: '#b9b6ad', long: 'x0 w0 x0 x0', end: 'x0 w0 x0', shops: false }, 1915: { s: 'plaster', c: '#b7b3a8', long: 'x0 w0 x0', end: 'x0', shops: false },
+  1918: { s: 'plaster', c: '#c2c4c0', long: 'x0 w0 x0', end: 'x0 w0', shops: false }, 1920: { s: 'plaster', c: '#a89a8a', long: 'x0', end: 'x0', shops: false },
+  1943: { s: 'plaster', c: '#b9b9b2', long: 'x0', end: 'x0', shops: false }, 1944: { s: 'plaster', c: '#b5b5ae', long: 'x0', end: 'x0', shops: false },
+  1952: { s: 'plaster', c: '#bdb8ac', long: 'w0 x0 w0', end: 'x0 w0', shops: false }, 1962: { s: 'plaster', c: '#a9acab', long: 'w0 w0 x0', end: 'x0 w0 x0', shops: false, roof: 'flat' },
+  1963: { s: 'plaster', c: '#b0b0aa', long: 'x0', end: 'x0', shops: false }, 1964: { s: 'plaster', c: '#b0b0aa', long: 'x0', end: 'x0', shops: false }, 1966: { s: 'plaster', c: '#c6c5bf', long: 'x0', end: 'x0', shops: false },
   // from residents' photographs
   127758204: { s: 'castle', c: '#a49b8c' },
   127758101: { s: 'lattice', c: '#aaa092' },

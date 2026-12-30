@@ -41,7 +41,7 @@ ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307
 # small houses and sheds between the others (missing.txt)
 def missing():
     for l in (Path(__file__).parent / 'missing.txt').read_text().splitlines():
-        if l[0] != '#': n, k, m, c, *r = l.split(); yield dict(id=int(n), ring=[tuple(map(float, p.split(','))) for p in r], kind=int(k), md=int(m), floors=1, h=3.1 if k == '2' else 3.4, roof=c)
+        if l[0] != '#': n, k, m, c, *r = l.split(); c, form, F, h = c.split(':') if ':' in c else (c, None, 1, 3.1 if k == '2' else 3.4); yield dict(id=int(n), ring=[tuple(map(float, p.split(','))) for p in r], kind=int(k), md=int(m), floors=int(F), h=float(h), **({} if c == '-' else dict(roof=c)), **(dict(form=form) if form else {}))
 ADDED += missing()
 # Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
 FLOORS = {1344881034: (2, 6.4), 1343516979: (2, 7.0), 1059584664: (2, 6.6), 587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 33.7), 188462635: (16, 50), 293014466: (5, 23.7), 1343862647: (1, 3.2), 1343862648: (1, 3.0), 1343862649: (1, 3.1), 1343862650: (1, 3.4), 1343862652: (1, 2.5), 1343862651: (1, 2.2), 1343856423: (1, 3.2), 1213609611: (4, 13.6), 1073350049: (5, 17.2), 1342983202: (17, 54.4), 1073373812: (3, 13.2), 1073373813: (1, 5.7), 1073317720: (2, 9.3), 1342982816: (9, 28.5), 1342982812: (7, 25.2), 1342982814: (9, 28.2), 1342982815: (9, 28.2), 1342982881: (8, 25.6), 1343481659: (11, 40), 127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 190556207: 5, 1342982880: (13, 41.0), 74168491: (9, 30.0), 1342982831: (11, 36.0), 1343570513: (10, 32.0), 1342262600: (12, 36.5), 1222606914: (16, 50.0), 1073350048: (5, 18.8), 1073350050: (5, 20.0),
@@ -266,7 +266,9 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
-RING = {  # a new block on Mirakishvili street and the unfinished frame beside it: OpenStreetMap has both six metres too far west (satellite pictures of 2020 to 2025, a drone photograph with a known place)
+RING = {  # a house in the west that has grown to twice its length: satellite picture of October 2025
+        1343499022: [(-688.8, 261), (-670.9, 263.1), (-673.4, 283), (-675.6, 300.9), (-684, 299.8), (-691.4, 298.6)],
+        # a new block on Mirakishvili street and the unfinished frame beside it: OpenStreetMap has both six metres too far west (satellite pictures of 2020 to 2025, a drone photograph with a known place)
         1343570509: [(710.3, 640.7), (753.2, 642.0), (752.8, 657.5), (709.8, 656.1)], 1343570510: [(755.0, 642.2), (790.1, 642.9), (790.4, 629.8), (808.2, 630.2), (807.9, 644.8), (805.1, 644.8), (804.8, 659.3), (754.7, 658.3)],
         # unfinished frame in microdistrict IV: a slab across the lot, not the whole lot (pictures of 2022 and 2024)
         1342982957: [(-413.8, -380.5), (-420.5, -389), (-413.8, -401), (-407, -413), (-400.5, -403.5)],
@@ -348,6 +350,7 @@ RING = {  # a new block on Mirakishvili street and the unfinished frame beside i
 # Every building keeps its number in the data, so these stay as specks 20 cm wide, two metres under the ground
 GONE = (1343882036, 1342982672, 1038892996, 74156614,
         1342983156, 1342983110, 1038893001,  # a car park, a lawn, and a shop torn down between February and October 2025: satellite pictures
+        1342983023,  # a small house by the way into the west, now under the slab of a new building: satellite picture of October 2025
         1222941797, 1342982983)  # the second half of the shed 1222941796 and the end of the wing of 1342983005: each stands as one
 COURTS = {18429982: (15.5, -9.3, 8.7), 18429981: (15.5, -10.2, 10.2), 18429977: (15.5, -9.2, 9.6), 18429980: (15.5, -9.6, 9.2), 18429979: (15.5, -9.6, 10.4),
           3893264: (12.8, -10.4, 11), 18429974: (15.5, -10.2, 10), 3301155: (15.5, -9.2, 9.1), 17174925: (15.5, -10.8, 10.2), 3887389: (15.5, -9.8, 9.4),
