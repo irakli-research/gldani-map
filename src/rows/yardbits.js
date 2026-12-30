@@ -1,5 +1,5 @@
 // What stands round the works of workyards.js and is not on the map as a building: huts and lean-tos in the lane off Khizanishvili street, vans before the depot, glazed strips along the low hall in
-// the south, a red hut before the new hall in the west; and two pieces that are no houses: the deserted concrete floor by the unfinished frame and the white roof over the lane between the market halls.
+// the south, a red hut before the new hall in the west, five tables of solar panels in a garden in the west; and two pieces that are no houses: the deserted concrete floor by the unfinished frame and the white roof over the lane between the market halls.
 // Places and colours after satellite pictures of 2024 and 2025, looked at only. Doors and walls, how the white roof is carried and what the floor was meant for are not known.
 import { ShapeUtils, Vector2 } from 'three';
 import { deck } from './hexgarden.js';
@@ -22,8 +22,19 @@ export const LOTS = {
   depotyard: { o: [806, 565], far: 58, vans: [[808.6, 598.4, 0], [808.9, 594.6, 0.03], [808.4, 580.2, 3.12], [808.8, 576.8, 3.16], [809.4, 560.6, 0], [808.6, 554.4, 3.1], [809.6, 537, 0.02], [809.4, 533.6, 0, '#5b6066'], [801, 599, 1.6, '#8a4b42']] },
   southstrips: { o: [-615, -1597], far: 34, houses: [{ at: [-617.6, -1602.6, -615.4, -1581.6], u: [0, 10], w: 2.6, h: 2.5, rise: -0.4, col: '#a9b9ac', wall: '#9fa39a', mat: S.rib }, { at: [-617.6, -1602.6, -615.4, -1581.6], u: [10.6, 21], w: 3.6, h: 2.7, rise: -0.4, col: '#b3c1b6', wall: '#a3a79d', mat: S.rib }, { at: [-617.8, -1616.6, -606.6, -1617.8], w: 7.6, h: 2.9, rise: 0.6, col: '#657f7c', wall: '#a8a294', open: { 0: [['g', 1, 3.2, 2.5], ['d', 7]] } }] },
   westhut: { o: [-808, 297], far: 30, houses: [{ at: [-806, 292.6, -807.3, 300.4], w: 7.4, h: 2.8, roof: 'gable', rise: 1.2, col: '#6d4039', wall: '#b9ae9b', open: { 0: [['d', 1.4], ['w', 3.2, 7.4, 2]] } }] },
+  // built between June 2024 and October 2025: [x, y] the middles of the first and the last table, how many, their length
+  sungarden: { o: [-897, -425], far: 22, sun: [[-898.4, -413.2], [-895.5, -436.5], 5, 9.3] },
 };
-export const lot = (name) => (ground) => { const { o, houses = [], vans = [] } = LOTS[name], k = opener(TEMKA, 0)(ground); for (const q of houses) house(k, 0, o, q); vans.forEach(([x, y, a, col], i) => van(k, x - o[0], y - o[1], a, col, i % 3 ? 5.2 : 5.8, i)); return { k }; };
+/** A table of solar panels on posts, open to the south: x, y its middle, L its length from west to east, three metres from its foot to its upper edge */
+const EAST = [0.84, 0.54], NORTH = [-0.54, 0.84];
+function table(k, x, y, L) {
+  const at = (u, v, h) => [x + EAST[0] * u + NORTH[0] * v, y + EAST[1] * u + NORTH[1] * v, h], z = Math.max(...[-1, 1].map((s) => k.ground(...at((s * L) / 2, 0)))), P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => at((s * L) / 2, t * 1.36, z + 1.25 + t * 0.62)), n = Math.round(L / 1.13);
+  k.quad(...P, '#a3a9ac', S.metal); const on = (i, j) => { const a = P[0], b = P[1], d = P[3], u = i / n, v = j / 3; return a.map((q, e) => q + (b[e] - q) * u + (d[e] - q) * v + (e === 2 ? 0.012 : 0)); }, m = 0.03;
+  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) k.quad(on(i + m, j + m), on(i + 1 - m, j + m), on(i + 1 - m, j + 1 - m), on(i + m, j + 1 - m), '#151e33', S.gloss); const Q = P.map((p) => [p[0], p[1], p[2] - 0.05]); k.quad(Q[3], Q[2], Q[1], Q[0], '#9aa0a3', S.metal);
+  for (let i = 0; i < 4; i++) for (const t of [-0.8, 0.8]) { const p = at((i / 3 - 0.5) * (L - 1.2), t * 1.3, 0); k.pole(p[0], p[1], k.ground(p[0], p[1]) - 0.2, z + 1.2 + t * 0.6, 0.045, 0.045, 5, '#8e9395', S.metal); }
+  for (const t of [-0.8, 0.8]) k.beam(at(-L / 2, t * 1.3, z + 1.16 + t * 0.6), at(L / 2, t * 1.3, z + 1.16 + t * 0.6), 0.07, 0.07, '#8e9395', S.metal);
+}
+export const lot = (name) => (ground) => { const { o, houses = [], vans = [], sun } = LOTS[name], k = opener(TEMKA, 0)(ground); if (sun) { const [a, b, n, L] = sun; k.at(); for (let i = 0; i < n; i++) table(k, a[0] + ((b[0] - a[0]) * i) / (n - 1) - o[0], a[1] + ((b[1] - a[1]) * i) / (n - 1) - o[1], L); } for (const q of houses) house(k, 0, o, q); vans.forEach(([x, y, a, col], i) => van(k, x - o[0], y - o[1], a, col, i % 3 ? 5.2 : 5.8, i)); return { k }; };
 
 /** Flat floor of concrete on low walls that nothing was ever built on: a stump of the pit in its roof, rubble, bushes. Axes: x along its front to the south-east */
 const L = 44.7, W = 22.3, TOP = 4.3, Z = 37;

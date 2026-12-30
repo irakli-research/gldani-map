@@ -38,6 +38,7 @@ BARE = {1066991205}  # neither fence nor seats of ours: aerial photographs show 
 NEW = [
     ('lime', -448.5, -1191.5, -3, 56, 38.5, 'fsm'), ('dark', 752, -25, -1.5, 53, 35, 'fm'), ('hard', 716, -24, 88.5, 36.5, 14.6, ''), ('court', 362, -433, 90, 23.8, 14.5, ''),
     ('dark', -193, 890.5, 80, 30, 13.5, 'lm'), ('half', -198, 870.5, 170, 13.5, 7.5, ''), ('sand', -196.5, 951, 90, 23.8, 15.8, ''),
+    ('green', -225.9, 1372.2, 16.4, 24.5, 14.4, ''),  # on the grass between the northern houses, October 2025
     ('hard', -920.95, 432.6, -79.1, 27, 12, 'b'),  # before school no. 6, after a photograph of it
 ]
 

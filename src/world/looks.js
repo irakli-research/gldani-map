@@ -16,6 +16,11 @@
 //   roof  'gable', 'hip' or 'flat', rise  its height, bay  width of a bay in metres
 //   the letter n is an open recess with bars along its edge: the paint is that of its back, its frame has the colour of the wall; open: 1  no loggia is glazed
 
+/** Stair houses on the roofs of two blocks whose roofs bear words (src/rows/roofwords.js), where the satellite picture of October 2025 has them: middle on the board. All others stand over the entrances by rule */
+export const HUTS = {
+  293014952: [[-368.9, -310], [-368.9, -293.4], [-368.9, -271], [-368.9, -254.4]],
+  1213876319: [[270.6, -442], [270.6, -458.8], [275.8, -481.7], [275.8, -504.5], [280.4, -527.6], [280.4, -550.2], [285, -573.3], [285, -589.6]] };
+
 export const LOOKS = {
   // by the gate of the cemetery in the north-west, and a new hall in the west (pipeline/missing.txt): only their roofs are known, walls and windows are assumed
   1907: { s: 'plaster', c: '#bfbbb0', long: 'w0 x0 w0', end: 'x0 w0', shops: false },
