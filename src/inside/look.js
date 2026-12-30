@@ -55,6 +55,6 @@ void main(){ vec3 n = normalize(vN), v = normalize(vP-uCam); int shop = int(vS.x
   vec2 s = vS.yz, q = vUv, c_ = vec2(floor(q.x/s.x),0.); float id = hash2(c_+vS.w*3.7), id2 = hash2(c_+vS.w*5.1+9.), on = smoothstep(.1,.4,uNight); vec3 T = vec3(-n.y,n.x,0.); vec2 w = vec2(sin(q.x*1.9+id*9.+q.y*.7)+.6*sin(q.y*2.3+id2*7.),sin(q.y*1.7+id*5.)+.7*sin(q.x*2.6+q.y+id2*8.))*.0016; vec3 m = normalize(n+T*((id-.5)*.012+w.x)+vec3(0.,0.,(id2-.5)*.010+w.y));
   vec3 r = reflect(v,m); float cs = max(-dot(v,m),0.), F = .045+.955*pow(1.-cs,5.); F = 2.*F/(1.+F); // both faces of the pane
   float sun = sunShadow(vP,n); vec3 e = street(r,vP,n,vP.z-q.y-vS.w,on), c = e*F+glint(reflect(v,normalize(n+T*((id-.5)*.03+(fract(q.x/s.x)-.5)*.03)+vec3(0.,0.,(id2-.5)*.02))),sun)*.6; if (uWet > .01) { float b = noise(q*vec2(2.1,1.3)+vec2(0.,uTime*.004)).a; c += e*uWet*.05*smoothstep(.10,.02,b); }
-  float a = clamp(F+.09,0.,1.); if (clear < .999) { vec3 dv = vec3(dot(v,T), max(-dot(v,n),.05), v.z), g = room(vec2((fract(q.x/s.x)-.5)*s.x,q.y-s.y*.5),s,dv,vec3(id,id2,.4),uLamp*2.2*uShopLit[shop],1.,length(vP-uCam)); c += g*(1.-F)*.8*(1.-clear); a = mix(1.,a,clear); }
+  float a = clamp(F+.09,0.,1.); if (clear < .999) { vec3 dv = vec3(dot(v,T), max(-dot(v,n),.05), v.z), g = room(vec2((fract(q.x/s.x)-.5)*s.x,q.y-s.y*.5),s,dv,vec3(id,id2,.4),uLamp*2.2*uShopLit[shop],1.,length(vP-uCam)); c += g*vec3(1.,.93,.80)*(1.-F)*1.65*(1.-clear); a = mix(1.,a,clear); }
   o = vec4(fog(c,vP),a); }`;
 export const DEPTH = 'precision mediump float; out vec4 o; void main(){ o = vec4(1.); }';
