@@ -44,6 +44,20 @@ def fill():
                     cell[int(x // 8), int(y // 8)].append((x, y)); kd, share, up = KIND[k]; out.append((x, y, kd, h / up, h * share * (.88 + .24 * u[4]) / (1 if k in 'SE' else 1.22)))
     return np.array(out), n0
 
+PARKING = [(246.5, 1012), (307.3, 1012), (309.9, 1014), (325.4, 1064), (323.6, 1066), (262, 1066), (259, 1071.6), (246.5, 1071.6)]  # buses by the public service hall (LOT in src/hall/place.js)
+NAME = (781.4, 674.75, 6.5, 1.2)  # the name written on the grass (SIGN in src/dogs/place.js): middle, half length, half width
+def gardens(there):
+    """Trees in the gardens of the private houses and on the land outside the microdistricts: middle and half width of each crown, read from the picture of June 2024 (gardens.npz); kind and height are assumed from the width"""
+    q = np.load(f'{HERE}/gardens.npz'); P = q['xy'] / 8 + (X0, Y0); r = q['r'] / 20; N = cKDTree(there[:, :2]); u = np.random.default_rng(11).random((len(P), 3)); out = []
+    free = (T.query(P)[0] > r * .95) & (N.query(P)[0] > r * .95) & (D.query(P)[0] > 3.2); pts = shapely.points(P)
+    def near(tree, d): bad = np.zeros(len(P), bool); bad[tree.query(pts, 'dwithin', d)[0]] = True; return bad
+    free &= ~near(H, .5) & ~near(R_, .4) & ~near(Q, .9) & ~(near(H, 1.1) & (r > 2.2)); free &= ~np.any([(P[:, 0] > a) & (P[:, 1] > b) & (P[:, 0] < c) & (P[:, 1] < d) for a, b, c, d in BARE], 0)
+    free &= ~shapely.contains_xy(shapely.union_all([Polygon(l['ring']).buffer(3) for l in json.load(open(f'{OUT}/gldani.json'))['lakes']]), P[:, 0], P[:, 1])  # dark water looks like a crown
+    free &= ~shapely.contains_xy(Polygon(PARKING).buffer(1), P[:, 0], P[:, 1]) & ~((abs(P[:, 0] - NAME[0]) < NAME[2] + 1.2 * r) & (abs(P[:, 1] - NAME[1]) < NAME[3] + 1.2 * r))
+    for (x, y), w, (a, b, c) in zip(P[free], r[free], u[free]):
+        k = 'S' if w < 1.35 else 'F' if w < 2.4 + a or a < .45 else 'N' if a > .97 else 'C' if a > .955 and w < 3 else 'B'; kd, share, up = KIND[k]; h = min(max(w / share * (.85 + .4 * b), 1 if k == 'S' else 2.8), dict(S=2.4, F=7, B=11, N=12, C=10)[k]); out.append((x, y, kd, h / up, w * (1.02 + .16 * c)))
+    return np.array(out)
+
 if __name__ == '__main__':
-    t, n = fill(); t = t[np.lexsort((t[:, 0], t[:, 1] // 60))]
+    t, n = fill(); g = gardens(t); print('gardens', len(g)); t = np.r_[t, g]; t = t[np.lexsort((t[:, 0], t[:, 1] // 60))]
     print('spots', n, 'trees', len(t), collections.Counter(t[:, 2].astype(int).tolist()), 'bytes', pack(f'{OUT}/yards.bin.gz', dict(v_xy=np.round((t[:, :2] - (X0, Y0)) * 16).astype('u2'), v_k=t[:, 2].astype('u1'), v_h=np.round(t[:, 3] * 10).astype('u1'), v_r=np.round(t[:, 4] * 10).astype('u1'))))

@@ -26,3 +26,5 @@ export function roofs(b, R, zt) {
 }
 /** A colour in one number that a corner of the mesh can carry (15 bits, one more than the number, so that 0 is none) */
 export const packed = (h) => { const v = parseInt(h.slice(1), 16), f = (o) => Math.round((((v >> o) & 255) / 255) * 31); return 1 + f(16) * 1024 + f(8) * 32 + f(0); };
+/** The colour again, three parts from 0 to 1 */
+export const open = (v) => [((v - 1) >> 10) / 31, (((v - 1) >> 5) & 31) / 31, ((v - 1) & 31) / 31];

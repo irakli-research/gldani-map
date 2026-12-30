@@ -58,6 +58,15 @@ S['meta']['height_src'] = {str(k): int(v) for k, v in zip(*np.unique(G['b_src'],
 for l in S['lakes']:
     r = l['ring'] = shore(l['ka'], l['ring']); l['ha'] = round(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, [*r[1:], r[0]]))) / 2e4, 1)
 for way in TOLD: i = str(int(np.flatnonzero(G['b_osm'] == way)[0])); B['b'][i] = told(way, B['b'].get(i, {}))
+# roofs of the small buildings: colour in fifteen bits plus one (0: by rule), form (roofs.txt)
+G['b_tile'] = np.zeros(len(G['b_osm']), 'u2'); at = {int(w): i for i, w in enumerate(G['b_osm'])}
+for l in [*(Path(__file__).parent / 'roofs.txt').read_text().splitlines(), *(f"{q['id']} {q['roof']} {'f' if Polygon(q['ring']).area < 70 else 'g'}" for q in ADDED if 'roof' in q)]:
+    if l[0] == '#': continue
+    way, colour, form = l.split(); i = at.get(int(way))
+    if i is None or G['b_roof'][i] in (3, 4) or G['b_kind'][i] in (1, 4, 5, 12): continue
+    r, g, b = (round(int(colour[k:k + 2], 16) / 255 * 31) for k in (0, 2, 4)); G['b_tile'][i] = 1 + r * 1024 + g * 32 + b
+    if form in 'gshf': G['b_roof'][i] = {'g': 1, 'h': 2, 's': 5, 'f': 6}[form]
+print('roofs read from the picture', int((G['b_tile'] > 0).sum()))
 S['models'] = {i: m for i, m in S['models'].items() if G['b_roof'][int(i)] == 4}  # a building that is drawn by rule again loses its model
 (OUT / 'blocks.json').write_text(json.dumps(B, ensure_ascii=False, separators=(',', ':')))
 pack(OUT / 'gldani.bin.gz', G); (OUT / 'gldani.json').write_text(json.dumps(S, ensure_ascii=False, separators=(',', ':')))

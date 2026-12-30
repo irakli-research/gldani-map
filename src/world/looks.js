@@ -17,6 +17,10 @@
 //   the letter n is an open recess with bars along its edge: the paint is that of its back, its frame has the colour of the wall; open: 1  no loggia is glazed
 
 export const LOOKS = {
+  // by the gate of the cemetery in the north-west, and a new hall in the west (pipeline/missing.txt): only their roofs are known, walls and windows are assumed
+  1907: { s: 'plaster', c: '#bfbbb0', long: 'w0 x0 w0', end: 'x0 w0', shops: false },
+  1901: { s: 'plaster', c: '#c4bdae', long: 'x0 w0 x0', end: 'x0', shops: false }, 1902: { s: 'plaster', c: '#b9b4a6', long: 'x0 w0 x0', end: 'x0', shops: false },
+  1904: { s: 'plaster', c: '#c9c1ae', long: 'x0', end: 'w0', shops: false }, 1905: { s: 'plaster', c: '#b4b2aa', long: 'x0 w0', end: 'x0', shops: false }, 1906: { s: 'plaster', c: '#cfc7b4', long: 'x0 w0', end: 'x0 w0', shops: false },
   // from residents' photographs
   127758204: { s: 'castle', c: '#a49b8c' },
   127758101: { s: 'lattice', c: '#aaa092' },

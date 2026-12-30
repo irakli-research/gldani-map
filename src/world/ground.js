@@ -1,5 +1,7 @@
 // The ground: real street surfaces painted into a stack of nested maps that follow the camera (5 cm per pixel close by),
 // draped over the terrain, with the grain of asphalt, slabs, soil and grass added in the shader.
+import { beds } from './graves.js';
+import { strokes } from './written.js';
 import { SQUARE } from '../circle/place.js';
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
@@ -33,7 +35,7 @@ import { Mirror } from '../gfx/mirror.js';
 const SURF = { dirt: ['#8f8371', 0.62], trail: ['#94886f', 0.64], walk: ['#a9a6a0', 0.33], parking: ['#6b6b6d', OPEN / 255], service: ['#6d6c6b', OPEN / 255], sidewalk: ['#8b8a88', 0.22], road: ['#58595c', 0], buslane: ['#625f5c', 0.01], cycle: ['#6b6762', OPEN / 255] /* dust gathers where no cars drive */ };
 /** Yellow of the double line beside the bus lane, and of the marks inside that lane */
 const AMBER = '#cf9330', LEMON = '#ccb541';
-const AREA = { yard: null, garden: ['#686f48', 0.95], grassland: null, industrial: ['#8b8780', 0.5], commercial: ['#98948d', 0.36], bare: ['#9a8c76', 0.66], campus: ['#7f8560', 0.86], scrub: ['#667046', 0.97], wood: ['#5b6440', 0.93], park: ['#58693d', 1], cemetery: ['#6d7a50', 0.95], wetland: ['#7a7a4d', 0.95], parking: null, playground: ['#5a4d46', 0.3], pitch: ['#3f7a4a', 0.28], water: null };
+const AREA = { yard: null, garden: ['#686f48', 0.95], grassland: null, industrial: ['#8b8780', 0.5], commercial: ['#98948d', 0.36], bare: ['#9a8c76', 0.66], campus: ['#7f8560', 0.86], scrub: ['#667046', 0.97], wood: ['#5b6440', 0.93], park: ['#58693d', 1], cemetery: ['#7a7658', 0.95], wetland: ['#7a7a4d', 0.95], parking: null, playground: ['#5a4d46', 0.3], pitch: ['#3f7a4a', 0.28], water: null };
 
 const F32 = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n);
 /** Polyline -> strip with mitred bends and round joins and caps. aDir is an offset direction, so one mesh serves any width. */
@@ -106,10 +108,13 @@ export class Ground {
     // surfaces
     const by = Object.fromEntries(st.surf.map((n) => [n, []])); { const B = st.bin; let q = 0, v = 0; for (let i = 0; i < B.s_c.length; i++) { const name = st.surf[B.s_c[i]], rings = []; for (let j = 0; j < B.s_r[i]; j++, q++) { const o = []; for (let n = 0; n < B.s_rn[q]; n++, v++) o.push([st.s_xy[v * 2], st.s_xy[v * 2 + 1]]); rings.push(o); } by[name].push({ rings, col: lin(SURF[name][0]), a: SURF[name][1] }); } }
     const hard = M(`in vec2 position; in vec4 aCol; out vec4 vC; out vec2 vP; void main(){ vC = aCol; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, `in vec4 vC; in vec2 vP; layout(location=0) out vec4 o; void main(){ float n = texture(uNoise,vP*.017).r, m = texture(uNoise,vP*.083+.3).g; vec3 c = vC.rgb*(.86+.28*n)*(.94+.12*m); if (vC.a < .1) { float q = texture(uNoise,vP*.006+.7).a; c *= .93+.12*smoothstep(.2,.5,q); } o = vec4(c, vC.a); }`, {}, { blending: THREE.NoBlending });
+    strip(ribbon(strokes(), false), 0.5, '#dcd8cc', 0.12); // white words on the slope over the lake
+    if (st.graves?.length) add(fill(beds(st.graves).map(({ ring, col }) => ({ rings: [ring], col: lin(col), a: 0.5 }))), hard); // plots of the cemeteries
     // a kind that is a colour stands for smooth rubber or paint; neighbours in the list that look alike are one mesh
     // the ground of the shopping centre, the college and the swimming pool lies under the pavements of the two avenues; bare earth and grass that reach the kerb lie over them
     const own = (late) => { const look = { asphalt: [...SURF.parking, hard], slabs: ['#a39e95', SURF.sidewalk[1], hard], cobble: ['#7a777a', SURF.sidewalk[1], hard], concrete: ['#aaa69c', 0.465, hard], grass: ['#66733f', 0.95, area], lawn: ['#55663a', 0.95, area], earth: [...SURF.dirt, hard], verge: ['#5e6841', 0.95, area] }; let run = [], last; const flush = () => { if (run.length) add(fill(run), last); run = []; }; for (const [k, ring] of [...BLOCK, ...SOLO, ...ROWS]) if ((k === 'earth' || k === 'verge') === late) { const [col, al, mat] = look[k] ?? [k, 0.53, hard]; if (mat !== last) flush(); last = mat; run.push({ rings: [ring], col: lin(col), a: al }); } flush(); };
     for (const n of ['dirt', 'trail', 'walk', 'parking', 'service', 'sidewalk', 'road', 'buslane', 'cycle']) { if (n === 'sidewalk') own(false); if (n === 'road') own(true); if (by[n].length) add(fill(by[n]), hard); }
+    if (st.lanes?.length) strip(ribbon(st.lanes), 6, '#716e68', SURF.service[1]); // worn and dusty asphalt between the private houses (homes.js)
     add(fill([{ rings: [SQUARE], col: lin(SURF.service[0]), a: SURF.service[1] }]), hard); // the square round the traffic circle
     { const h = Object.values(d.models || {}).find((m) => m.form === 'aframe'); if (h) for (const [ring, col, a] of EARTH) add(fill([{ rings: [ring.map(([x, y]) => [h.x + x * Math.cos(h.a) - y * Math.sin(h.a), h.y + x * Math.sin(h.a) + y * Math.cos(h.a)])], col: lin(col), a }]), hard); }
     { const f = field(); add(geometry({ position: [new Float32Array(f.P), 2], aT: [new Float32Array(f.T), 1] }, new Uint32Array(f.I)), M(`in vec2 position; in float aT; out float vT; out vec2 vP; void main(){ vT = aT; vP = position; gl_Position = uVP*vec4(position,0.,1.); }`, FIELD_FS, {}, { blending: THREE.NoBlending })); }

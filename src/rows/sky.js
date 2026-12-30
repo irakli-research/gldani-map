@@ -13,10 +13,20 @@ const strokes = (n, col, a = 0.12, w = 0.76) => (p) => { for (let i = 0; i < n; 
 /** Straight flight of steps along a front, from height z at y down to the pavement */
 const flight = (k, a, b, z, y, col = '#9f998c') => { const low = Math.min(k.ground(a, y - 1.5), k.ground(b, y - 1.5)), n = Math.min(9, Math.max(1, Math.round((z - low) / 0.16))); for (let i = 0; i < n; i++) k.box(a, y - 0.31 * (i + 1), low - 0.4, b, y - 0.31 * i, z - i * 0.16, col, S.concrete, 'd'); return y - 0.31 * n; };
 
+/** Rows of solar panels all over the flat roof, turned to the south across the house, as on the satellite picture of June 2024 (their number and tilt by eye) */
+function suns(k, z) {
+  const E = [-0.557, 0.83], N = [-0.83, -0.557], box = (a, i, lo, hi) => { if (Math.abs(E[i]) < 1e-6) return [-1e9, 1e9]; const p = (lo - a[i]) / E[i], q = (hi - a[i]) / E[i]; return [Math.min(p, q), Math.max(p, q)]; };
+  k.box(3, 14.6, z - 0.1, 19, 21.4, z + 1.7, '#c2b8a4', S.plaster, 'd'); // beige hut at the north end
+  for (let r = 0; r < 34; r++) { const a = [51 - r * 2.25 * -N[0], 21 - r * 2.25 * -N[1]], along = (v) => a[0] + (E[0] * (v - a[1])) / E[1], U = box(a, 0, 10.2, 51.5), V = box(a, 1, along(1.2) > 38 ? 6.6 : 1.2, along(13.6) < 21 ? 13.6 : 21), s = Math.max(U[0], V[0]) + 0.4, e = Math.min(U[1], V[1]) - 0.4; if (e - s < 3) continue;
+    const at = (t, n, h) => [a[0] + E[0] * t + N[0] * n, a[1] + E[1] * t + N[1] * n, z + h], o = 16 * ++k.no, n = Math.round((e - s) / 1.1), l = [s, e];
+    k.quad(at(l[0], 0, 0.25), at(l[1], 0, 0.25), at(l[1], 1.55, 0.75), at(l[0], 1.55, 0.75), '#3f4856', S.glassDark, [[o, 0], [o + n, 0], [o + n, 2], [o, 2]]); k.quad(at(l[1], 1.56, 0), at(l[0], 1.56, 0), at(l[0], 1.56, 0.75), at(l[1], 1.56, 0.75), '#8a9094', S.metal);
+    for (let t = l[0] + 1.1; t < l[1] - 0.5; t += 1.1) k.quad(at(t - 0.03, 0, 0.275), at(t + 0.03, 0, 0.275), at(t + 0.03, 1.55, 0.775), at(t - 0.03, 1.55, 0.775), '#8f989f', S.metal); }
+}
 /** Shopping house: glazed corner with films, a steel tower of posters, stone front with tall openings, dark glass joint, red-brown front */
 export function skyplaza(ground) {
   const k = start(ground), L = 53.5, D = 23, g = 34.5, T = 50, LOW = 49.1, BEIGE = '#c5b7a0', RED = '#8a5e52', f = Math.max(39.35, floorAt(k, 0, 6)), POSTER = '#d9dcda';
   hall(k, L, D, g, LOW, { col: '#b9ab96', sill: 45, south: false, edge: 0.35 });
+  suns(k, LOW - 0.35);
   // Glazed corner: films over the upper glass, a grey slab, the green shop under it; along the side street the same glass, then stone
   const film = (n, wide) => ({ g: POSTER, px: 40, name: `film${n}`, t: wide ? [['BODYLINE', 0.1, 0.44, 0.8, 0.13, '#5d6569']] : [], draw: (p) => { if (!wide) p.path('M8 100 C24 62 20 34 46 12 C60 0 84 6 92 26 L78 44 C64 40 58 56 62 74 L70 100 Z', 0.5, 0.52, 0.9, n % 2 ? '#bcd0cb' : '#c6d3cf'); } });
   const corner = (w, X, side) => {

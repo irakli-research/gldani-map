@@ -6,7 +6,7 @@ rubber and by what stands on it. The card and the mark say both. Squares for whi
 import json, os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'data')
 SRC = {
-    'esri': {'title': 'Satellite pictures (Esri World Imagery and Wayback, 2024 to 2026): new playgrounds between the blocks, looked at only', 'url': 'https://livingatlas.arcgis.com/wayback/', 'licence': 'facts cited'},
+    'esri': {'title': 'Satellite pictures (Esri World Imagery and Wayback, 2022 to 2026): colour and form of small roofs, trees in gardens, graveyards, new playgrounds; the pictures are not on the map', 'url': 'https://livingatlas.arcgis.com/wayback/', 'licence': 'vector data may be made from it, facts cited', 'attribution': 'Esri, Maxar, Earthstar Geographics'},
     'primetime_md1': {'title': 'სკვერი I მიკრორაიონში, კორპუსები 17, 18 და 20 (Primetime, 11.06.2024)', 'url': 'https://primetime.ge/news/dedakalaki/gldanis-i-mikroraionis-n17-18-20-korpusebtan-skveri-moetsyo', 'licence': 'facts cited'},
     'news2020_md2': {'title': 'სკვერი II მიკრორაიონში, კორპუსები 36 და 37 (2020news, 02.04.2026)', 'url': 'https://2020news.ge/news/sazogadoeba/tbilisis-meri-gldanis-meore-mikroraionshi-skveris-motsyobis-samushaoebs-gaetsno', 'licence': 'facts cited'},
     'commersant_md3c': {'title': 'სკვერი III მიკრორაიონში, კორპუსები 69 და 70 (Commersant, 27.04.2023)', 'url': 'https://commersant.ge/news/society/gldanis-gamgeobas-skveris-motsyoba-350-000-lari-daujdeba', 'licence': 'facts cited'},

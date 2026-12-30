@@ -1,5 +1,6 @@
 """Buildings with a model of their own (src/world/own.js): where they stand and the footprint the rest of the map sees.
 A form without a SHAPE here keeps its footprint from OpenStreetMap. z: height of the model's zero, for models that span uneven ground."""
+from pathlib import Path
 import math
 
 # osm way -> form, middle of the front (board metres), turn of the front, height, floors, year
@@ -37,6 +38,11 @@ ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307
          dict(id=109, ring=[(-858.6, 298), (-829.1, 303.5), (-831.8, 318), (-861.3, 312.5)], kind=10, floors=2, h=8.1),  # flat house of the training centre in the west
          dict(id=110, ring=[(183.2, -1387.7), (183.6, -1410.5), (195.3, -1399.1), (210.5, -1414.7), (213.6, -1412.6), (224.5, -1404), (228.3, -1398.4), (216, -1374.7), (206.9, -1379.8), (208.4, -1392.8)], kind=7, floors=2, h=12.8),  # white roof and glazed corner between the malls by the metro
          dict(id=111, ring=[(711.2, 635.2), (753.4, 636.5), (753.3, 641.9), (711.0, 640.6)], kind=3, floors=1, h=3.5, md=10)]  # garages along the yard side of the block 1343570509, on its developer's photograph
+# small houses and sheds between the others (missing.txt)
+def missing():
+    for l in (Path(__file__).parent / 'missing.txt').read_text().splitlines():
+        if l[0] != '#': n, k, m, c, *r = l.split(); yield dict(id=int(n), ring=[tuple(map(float, p.split(','))) for p in r], kind=int(k), md=int(m), floors=1, h=3.1 if k == '2' else 3.4, roof=c)
+ADDED += missing()
 # Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
 FLOORS = {1344881034: (2, 6.4), 1343516979: (2, 7.0), 1059584664: (2, 6.6), 587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (9, 33.7), 188462635: (16, 50), 293014466: (5, 23.7), 1343862647: (1, 3.2), 1343862648: (1, 3.0), 1343862649: (1, 3.1), 1343862650: (1, 3.4), 1343862652: (1, 2.5), 1343862651: (1, 2.2), 1343856423: (1, 3.2), 1213609611: (4, 13.6), 1073350049: (5, 17.2), 1342983202: (17, 54.4), 1073373812: (3, 13.2), 1073373813: (1, 5.7), 1073317720: (2, 9.3), 1342982816: (9, 28.5), 1342982812: (7, 25.2), 1342982814: (9, 28.2), 1342982815: (9, 28.2), 1342982881: (8, 25.6), 1343481659: (11, 40), 127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 190556207: 5, 1342982880: (13, 41.0), 74168491: (9, 30.0), 1342982831: (11, 36.0), 1343570513: (10, 32.0), 1342262600: (12, 36.5), 1222606914: (16, 50.0), 1073350048: (5, 18.8), 1073350050: (5, 20.0),
           # Jabidze street: nine storeys of 3 m and more, a kiosk that the map takes for a house of five
@@ -262,6 +268,8 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
 RING = {  # a new block on Mirakishvili street and the unfinished frame beside it: OpenStreetMap has both six metres too far west (satellite pictures of 2020 to 2025, a drone photograph with a known place)
         1343570509: [(710.3, 640.7), (753.2, 642.0), (752.8, 657.5), (709.8, 656.1)], 1343570510: [(755.0, 642.2), (790.1, 642.9), (790.4, 629.8), (808.2, 630.2), (807.9, 644.8), (805.1, 644.8), (804.8, 659.3), (754.7, 658.3)],
+        # unfinished frame in microdistrict IV: a slab across the lot, not the whole lot (pictures of 2022 and 2024)
+        1342982957: [(-413.8, -380.5), (-420.5, -389), (-413.8, -401), (-407, -413), (-400.5, -403.5)],
         # the covered market by the metro without the passage south of it, the canopy beside it, the long row of stalls with the gap where a tree stands: satellite pictures of 2025
         # works and workshops: outlines after satellite pictures of 2025 (src/rows/workyards.js)
         1243550632: [(-850.1, -1727.1), (-852.1, -1771), (-839.1, -1771.6), (-837.1, -1727.7)], 1351670782: [(823.1, -839), (803.6, -837.3), (801, -866), (820.5, -867.7)],
