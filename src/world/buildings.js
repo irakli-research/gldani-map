@@ -11,11 +11,12 @@ import { ROOFTOPS } from './rooftops.js';
 import { TONES, SEEN, aged } from './tones.js';
 import { over, under } from './own.js';
 import { bays, narrow, porch, reachOf } from '../porches/place.js';
-import { open, packed, roofs } from './garages.js';
+import { doorSide, drives, open, packed, roofs } from './garages.js';
+import { garage, PIECE, TRADING } from './iron.js';
 import { FORM, tents } from './roofs.js';
 
 export const KIND = { other: 0, block: 1, house: 2, garage: 3, school: 4, kindergarten: 5, church: 6, shop: 7, works: 8, health: 9, public: 10, canopy: 11, site: 12, plant: 13 };
-export const FACE = { wall: 0, roof: 1, pitch: 2, coping: 3, box: 4, boxTop: 5, cone: 6, sign: 7 };
+export const FACE = { wall: 0, roof: 1, pitch: 2, coping: 3, box: 4, boxTop: 5, cone: 6, sign: 7, iron: 8 };
 const ADD = [0.5, 1.5, 0.3, 0.2, 0.8, 0.6, 0, 0.6, 0.5, 0.8, 0.6, 0.3, 0.5, 0.2], pick = (a, h) => a[Math.min(a.length - 1, Math.floor(h * a.length))];
 const BAND = 3, SLAB = new Set([S.white, S.castle, S.lattice]), AGED = new Set([...SLAB, S.mono, S.frame16]); // the old slabs end in a tall band of ribbed panels above the last windows: photographs of 2025 from the roof of a tower
 const STAIR = [1.2, 1.4, 1.7, 1.3, 2.1, 1.5]; // stair and lift houses on the roofs are low, on the same photographs
@@ -51,7 +52,12 @@ export function buildBuildings({ bin: b, ground, num, st, bname, models }, block
     for (const v of ShapeUtils.triangulateShape(Q.map((p) => new Vector2(p[0], p[1])), [])) IX.push(i0 + v[0], i0 + v[1], i0 + v[2]); Q.forEach((p, i) => { const j = (i + 1) % Q.length, q = Q[j], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; quad([p[0], p[1], zt - 0.05], [q[0], q[1], zt - 0.05], [q[0], q[1], z(j)], [p[0], p[1], z(i)], [(q[1] - p[1]) / L, (p[0] - q[0]) / L, 0], FACE.coping); }); return zt + 0.08 + Math.abs(k) * (hi - lo);
   };
   const church = (rings, zt, area, cx, cy, ax) => { const w = clamp(Math.sqrt(area) * 0.52, 5, 15), base = zt + w * 0.23, zc = zt + w * 1.14, za = zc + w * 0.62, d = gon(cx, cy, w * 0.36, 16), c = gon(cx, cy, w * 0.41, 16); cap(rings, zt, FACE.roof); box(cx, cy, zt, ax, w * 1.5, w * 1.5, w * 0.23); ringWalls(d, base, zc, base, FACE.box); c.forEach((p, i) => { const q = next(c, i); tri([p[0], p[1], zc], [q[0], q[1], zc], [cx, cy, za], FACE.cone); }); box(cx, cy, za - 0.2, ax, 0.12, 0.12, 2); box(cx, cy, za + 1.1, ax, 0.9, 0.12, 0.12); return za + 1.8; };
-  const tins = (B, R, zt, own) => { let top = zt; for (const { ring, n, colour, tin, sides } of roofs(B, R, zt)) { const L = own || packed(colour), i0 = vn; for (const [x, y, z] of ring) { vert(x, y, z, n, x, y, L, 0, 0, 0, tin ? FACE.pitch : FACE.roof); top = Math.max(top, z); } for (const t of ShapeUtils.triangulateShape(ring.map((p) => new Vector2(p[0], p[1])), [])) IX.push(i0 + t[0], i0 + t[1], i0 + t[2]); for (const i of sides) { const p = ring[i], q = next(ring, i), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; quad([p[0], p[1], zt - 0.05], [q[0], q[1], zt - 0.05], q, p, [(q[1] - p[1]) / l, (p[0] - q[0]) / l, 0], FACE.coping); } } return top; };
+  const tins = (B, R, zt, own) => { let top = zt; for (const { ring, n, colour, tin, sides, walls } of roofs(B, R, zt)) { const L = own || packed(colour), i0 = vn; for (const [x, y, z] of ring) { vert(x, y, z, n, x, y, L, 0, 0, 0, tin ? FACE.pitch : FACE.roof); top = Math.max(top, z); } for (const t of ShapeUtils.triangulateShape(ring.map((p) => new Vector2(p[0], p[1])), [])) IX.push(i0 + t[0], i0 + t[1], i0 + t[2]); for (const i of [...walls, ...sides.map((m) => m[0])]) { const p = ring[i], q = next(ring, i), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; quad([p[0], p[1], zt - 0.05], [q[0], q[1], zt - 0.05], q, p, [(q[1] - p[1]) / l, (p[0] - q[0]) / l, 0], FACE.coping); } } return top; };
+  const ways = drives(b), sheds = (B, R, zt, zb, own) => { // a row of metal garages: walls, gates and roofs of every one (iron.js)
+    let top = zt; const piece = (a, c, d, e, n, kind, colour, uv, w, h, seed) => { const flat = kind === PIECE.roof, P4 = [a, c, d, e], i = vn; for (let k = 0; k < 4; k++) { const q = P4[k]; if (flat) vert(q[0], q[1], q[2], n, q[0], q[1], colour, 0, 0, 0, tinned ? FACE.pitch : FACE.roof); else vert(q[0], q[1], q[2], n, uv[k][0], uv[k][1], w, h, kind + 8 * Math.floor(seed * 4095), colour, FACE.iron); } IX.push(i, i + 1, i + 2, i, i + 2, i + 3); }; let tinned = true;
+    for (const r of roofs(B, R, zt, ground, doorSide(B, R, ways))) { if (own) { r.paint = own; r.tin = true; } const L = (r.paint ??= packed(r.colour)), i0 = vn; tinned = r.tin; for (const [x, y, z] of r.ring) { vert(x, y, z, r.n, x, y, L, 0, 0, 0, tinned ? FACE.pitch : FACE.roof); top = Math.max(top, z); } for (const t of ShapeUtils.triangulateShape(r.ring.map((p) => new Vector2(p[0], p[1])), [])) IX.push(i0 + t[0], i0 + t[1], i0 + t[2]); garage(r, B.id, zb, piece); }
+    return top;
+  };
   const teeth = (p, q, z, L, step = 1.55, w = 0.92, h = 0.62) => { const n = Math.max(1, Math.round(L / step)), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, a = Math.atan2(uy, ux); for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * L; box(p[0] + ux * t - uy * 0.16, p[1] + uy * t + ux * 0.16, z - 0.02, a, w, 0.32, h, FACE.coping, FACE.coping); } };
   const flat = (B, rings, zt, area) => {
     const { kind, floors: F, cx, cy, ax, style } = B, R = rings[0], pw = 0.32, edge = LOOKS[B.osm]?.top || (LOOKS[B.osm]?.s === 'castle' ? 'teeth' : style === S.tower ? 'crown' : ''), dn = style === S.castle ? 0.7 : style === S.lattice ? 1.35 : 0.8, inn = rings.map((q) => inset(q, pw)), zr = zt - dn, used = []; let top = zt; B.zr = zr; B.huts = used;
@@ -86,6 +92,7 @@ export function buildBuildings({ bin: b, ground, num, st, bname, models }, block
     const gates = {}; if (kind === KIND.block) for (const [x, y, n, back] of nf?.gates || []) { const [i, t] = on(x, y); if (i >= 0) (gates[i] ??= []).push({ t, n, back: !!back }); } // the entrances: they take their place in the wall as it is
     if (kind === KIND.canopy && roof !== 4) { ringWalls(R, zt - 0.5, zt, zg, FACE.coping); cap(rings, zt, FACE.roof); cap([R.slice().reverse()], zt - 0.5, FACE.coping); for (let i = 0, n = Math.min(R.length, 8); i < n; i++) { const p = R[Math.floor((i * R.length) / n)], x = p[0] + (cx - p[0]) * 0.14, y = p[1] + (cy - p[1]) * 0.14; box(x, y, zb, ax, 0.3, 0.3, zt - 0.5 - zb); } B.top = zt; list.push(B); continue; }
     if (roof === 4) { B.model = { ...models[id], z: models[id].z ?? Math.max(zg, Math.max(...R.map((p) => ground(p[0], p[1]))) - 0.35) }; B.over = over(B.model, B.model.z); B.under = under(B.model, B.model.z); list.push(B); continue; } // drawn by own.js
+    if (isIron(B, V)) { B.top = sheds(B, R, zt, zb, area < 60 && tile ? tile : 0); list.push(B); continue; }
     const first = R.findIndex((_, i) => B.doorT[i]) >= 0 ? R.findIndex((_, i) => B.doorT[i]) : len.indexOf(best);
     rings.forEach((q, j) => q.forEach((p, i) => {
       const e = next(q, i), dx = e[0] - p[0], dy = e[1] - p[1], L = Math.hypot(dx, dy); if (L < 0.05) return; const mx = (p[0] + e[0]) / 2, my = (p[1] + e[1]) / 2, nx = dy / L, ny = -dx / L, w = { L, i: i + j * 50, n: [nx, ny], long: L / best, deep: B.deep, doors: j ? [] : B.doorT[i] || [], first: !j && i === first, street: streetDist ? streetDist(mx + nx * 8, my + ny * 8) < 13 : false }, pl = planWall(B, style, w, F), tall = Math.max(F, 1), [ox, oy] = alloc(pl.nb, tall + (kind === KIND.block ? 1 : 0)), nb = pl.nb, bw = L / nb, ux = dx / L, uy = dy / L, a = Math.atan2(uy, ux);
@@ -106,6 +113,9 @@ export function buildBuildings({ bin: b, ground, num, st, bname, models }, block
   const grid = makeGrid(list); for (const p of inst.porch) if ([-1, 0, 1].some((s) => { const v = reachOf(p) + 0.4, u = s * p.half; return grid.at(p.x + Math.sin(p.a) * v + Math.cos(p.a) * u, p.y - Math.cos(p.a) * v + Math.sin(p.a) * u); })) narrow(p);
   return { P: P.out, NR: NR.out, UV: UV.out, CC: CC.out, IX: IX.out, info, look, TW, TH, cells: ct, AW, AH: H, inst, list, grid, count: N };
 }
+
+/** Garages of metal: those of one storey that no photograph shows otherwise (looks.js) and that hold no shop */
+export const isIron = (b, seen = LOOKS[b.osm]) => b.kind === KIND.garage && !seen && !b.model && !TRADING.has(b.osm) && b.floors <= 1 && b.zt - b.zg < 3.8 && b.rings.length === 1;
 
 /** Uniform grid over footprints, for picking, collisions and sections */
 export function makeGrid(list, D = 40) {

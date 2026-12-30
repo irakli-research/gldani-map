@@ -2,6 +2,8 @@
 // A shape is 12 numbers (three texels): a triangle, a box turned about z, or a crown that lets a part of the light through.
 import { buildBuildings, FACE } from '../world/buildings.js';
 import { FORM } from '../world/own.js';
+import { open as rgb } from '../world/garages.js';
+import { PIECE } from '../world/iron.js';
 import { SPECIES, crownOf } from './crowns.js';
 import { form, railing } from '../under/form.js';
 import { covered } from '../vekua/ground.js';
@@ -10,6 +12,8 @@ import { build } from './bvh.js';
 import { boxes } from '../porches/form.js';
 import { hash, hex } from '../util.js';
 
+/** Of the metal garages only walls and roofs count: gates lie on the wall, posts, rails and pieces less than a metre wide keep hardly any light away */
+const SLIGHT = new Set([PIECE.flat, PIECE.bars, PIECE.cage, PIECE.steel, PIECE.under]);
 /** Kinds of shapes. one: seen from the front only; two: from both sides */
 export const K = { one: 0, two: 1, wall: 2, ground: 3, box: 4, crown: 5 };
 /** Width of the textures that hold shapes, nodes and walls */
@@ -33,9 +37,9 @@ export function makeScene(d, st, blocks) {
   const M = buildBuildings(d, blocks, d.streetDist || (() => 99)), S = new Shapes(8e5), { P, UV, CC, IX, info } = M, walls = [], seen = new Map(), at = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
   // ---- walls and roofs
   for (let i = 0; i < IX.length; i += 3) {
-    const [p, q, r] = [IX[i], IX[i + 1], IX[i + 2]], face = CC[p * 4 + 2], id = CC[p * 4 + 3], k = id * 16, wc = [info[k + 4], info[k + 5], info[k + 6]], own = (face === FACE.roof || face === FACE.pitch) && UV[p * 4 + 2] > 0.5 ? UV[p * 4 + 2] - 1 : -1, rc = own < 0 ? [info[k + 8], info[k + 9], info[k + 10]] : [(own >> 10) / 31, ((own >> 5) & 31) / 31, (own & 31) / 31]; let kind = K.one, col, ref = 0;
+    const [p, q, r] = [IX[i], IX[i + 1], IX[i + 2]], face = CC[p * 4 + 2], id = CC[p * 4 + 3]; if (face === FACE.iron && (SLIGHT.has(CC[p * 4] % 8) || UV[p * 4 + 2] < 1)) continue; const k = id * 16, wc = [info[k + 4], info[k + 5], info[k + 6]], own = (face === FACE.roof || face === FACE.pitch) && UV[p * 4 + 2] > 0.5 ? UV[p * 4 + 2] - 1 : -1, rc = own < 0 ? [info[k + 8], info[k + 9], info[k + 10]] : [(own >> 10) / 31, ((own >> 5) & 31) / 31, (own & 31) / 31]; let kind = K.one, col, ref = 0;
     if (face === FACE.wall) { kind = K.wall; col = pack(...wc.map((v) => v * 0.95)); const key = Math.min(p, q, r); ref = seen.get(key); if (ref == null) { const e = key + 1, L = UV[key * 4 + 2]; ref = walls.length / 12; seen.set(key, ref); walls.push(P[key * 3], P[key * 3 + 1], (P[e * 3] - P[key * 3]) / L, (P[e * 3 + 1] - P[key * 3 + 1]) / L, L, Math.max(UV[key * 4 + 3], 1), CC[key * 4], CC[key * 4 + 1], info[k] + info[k + 2], info[k + 1], info[k + 3], info[k + 7]); } }
-    else col = face === FACE.roof ? pack(...rc.map((v) => v * 0.98)) : face === FACE.pitch ? pack(...rc.map((v) => v * 0.95)) : face === FACE.coping ? pack(...mix(wc, 0.72, 0.35)) : face === FACE.boxTop ? pack(0.48, 0.48, 0.485) : face === FACE.box ? pack(...wc.map((v) => v * 0.93)) : pack(0.58, 0.55, 0.48);
+    else col = face === FACE.roof ? pack(...rc.map((v) => v * 0.98)) : face === FACE.pitch ? pack(...rc.map((v) => v * 0.95)) : face === FACE.coping ? pack(...mix(wc, 0.72, 0.35)) : face === FACE.iron ? pack(...rgb(CC[p * 4 + 1]).map((v) => v * 0.8)) : face === FACE.boxTop ? pack(0.48, 0.48, 0.485) : face === FACE.box ? pack(...wc.map((v) => v * 0.93)) : pack(0.58, 0.55, 0.48);
     S.tri(at(p), at(q), at(r), kind, col, ref);
   }
   // ---- balconies, as deep and as high as they are drawn; what hangs on the walls
