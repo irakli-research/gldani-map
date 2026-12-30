@@ -37,7 +37,7 @@ ring, roads = shapes(G); inside = shapely.union_all([Polygon(r).buffer(.6) for r
 G['t_xy'], G['t_h'], G['t_r'] = G['t_xy'].reshape(-1, 2)[keep].ravel(), G['t_h'][keep], G['t_r'][keep]; print('trees taken away', int((~keep).sum()))
 for way, (F, H) in SITES.items(): i = int(np.flatnonzero(G['b_osm'] == way)[0]); g = ground(ring[i]).min(); G['b_kind'][i], G['b_floors'][i], G['b_src'][i], G['b_roof'][i], G['b_base'][i], G['b_top'][i] = 12, F, 7, 0, round(g * 10), round((g + H) * 10)
 for way in GONE:
-    i = int(np.flatnonzero(G['b_osm'] == way)[0]); r = ring[i]; assert len(r) == 4 and G['b_rings'][i] == 1; x, y = r.mean(0); j = first[i]; G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array([(x - .1, y - .1), (x + .1, y - .1), (x + .1, y + .1), (x - .1, y + .1)]) * 10).astype(int).ravel()
+    i = int(np.flatnonzero(G['b_osm'] == way)[0]); r = ring[i]; assert G['b_rings'][i] == 1; x, y = r.mean(0); j = first[i]; q = [(x - .1, y - .1), (x + .1, y - .1), (x + .1, y + .1), (x - .1, y + .1)]; G['b_xy'][start[j] * 2:start[j + 1] * 2] = np.rint(np.array(q[:3] + [(x + .1 - .2 * t / (len(r) - 3), y + .1) for t in range(1, len(r) - 2)]) * 10).astype(int).ravel()
     g = round(ground(r).min() * 10); G['b_kind'][i], G['b_floors'][i], G['b_roof'][i], G['b_base'][i], G['b_top'][i] = 0, 1, 0, g - 21, g - 20
 for way, F in BLOCKS.items():
     i = int(np.flatnonzero(G['b_osm'] == way)[0]); G['b_top'][i] = round(int(G['b_top'][i]) + (height(1, F) - height(int(G['b_kind'][i]), int(G['b_floors'][i]))) * 10)

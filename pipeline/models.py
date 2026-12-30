@@ -353,6 +353,8 @@ GONE = (1343882036, 1342982672, 1038892996, 74156614,
         1342983156, 1342983110, 1038893001,  # a car park, a lawn, and a shop torn down between February and October 2025: satellite pictures
         1342983023,  # a small house by the way into the west, now under the slab of a new building: satellite picture of October 2025
         190556286,  # a house by the grove at the start of Khizanishvili street, now a lot of gravel: satellite picture of October 2025, photograph of that autumn
+        1059584605, 1343499138, 1351663689, 1343864755, 1343864754, 1059584658, 1343585593, 1343570438, 1342982678, 1342982693, 1342982949, 1343570416,  # gardens, trees and parked cars: no roof on satellite pictures of 2022, June 2024 and October 2025
+        1587127143, 1587127144, 1587127146, 1059502084, 1343585542, 1344778957, 1038881774, 1073491459,  # torn down between June 2024 and October 2025: the same pictures
         1222941797, 1342982983)  # the second half of the shed 1222941796 and the end of the wing of 1342983005: each stands as one
 COURTS = {18429982: (15.5, -9.3, 8.7), 18429981: (15.5, -10.2, 10.2), 18429977: (15.5, -9.2, 9.6), 18429980: (15.5, -9.6, 9.2), 18429979: (15.5, -9.6, 10.4),
           3893264: (12.8, -10.4, 11), 18429974: (15.5, -10.2, 10), 3301155: (15.5, -9.2, 9.1), 17174925: (15.5, -10.8, 10.2), 3887389: (15.5, -9.8, 9.4),
