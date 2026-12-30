@@ -10,7 +10,7 @@ export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mo
 const C = CELL, S = STYLE;
 
 /** Letters of the patterns in looks.js, and how a pattern falls on the bays of a wall: over and over, or with "=" in front once, stretched over the whole wall */
-const SIGN = { x: C.blank, w: C.win, s: C.small, b: C.balc, l: C.loggia, g: C.glazed, i: C.infill, t: C.lattice, h: C.shop, c: C.curtain, W: C.wide, p: C.siding, r: C.ribbon, u: C.louvre, v: C.slit, T: C.tall, k: C.slats, q: C.square, f: C.frame, n: C.niche, P: C.patch };
+const SIGN = { x: C.blank, w: C.win, s: C.small, b: C.balc, l: C.loggia, g: C.glazed, i: C.infill, t: C.lattice, h: C.shop, c: C.curtain, W: C.wide, p: C.siding, r: C.ribbon, u: C.louvre, v: C.slit, T: C.tall, k: C.slats, q: C.square, f: C.frame, n: C.niche, P: C.patch, e: C.stair };
 const parsed = new Map(), read = (t) => parsed.get(t) || parsed.set(t, t.replace('=', '').trim().split(/\s+/).map((q) => [SIGN[q[0]], +(q[1] || 0)])).get(t), bay = (t, k, nb) => { const p = read(t); return p[t[0] === '=' ? Math.floor(((k + 0.5) / nb) * p.length) : k % p.length]; };
 /** Pattern of one wall of a building that was seen: by the way it faces, else by its length */
 const facing = (n) => (Math.abs(n[0]) > Math.abs(n[1]) ? (n[0] > 0 ? '+x' : '-x') : n[1] > 0 ? '+y' : '-y');

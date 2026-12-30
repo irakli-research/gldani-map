@@ -12,9 +12,10 @@
 //   attic  metres of wall that stand above the usual parapet; crown paints them too
 //   rows  [first floor, last floor, bays or number of a paint, side]: floors that differ, counted from below or, if negative, from above; the side may be '#n' too
 //   bal  [colour of the balconies, share of open ones]; below 0 the open ones have bars instead of a parapet
-//   fr  window frames, crown  paint of the upper edge (8: with a drawing), top  'teeth', 'crown' or 'plain', shops  whether the ground floor is made of shops
+//   fr  window frames, crown  paint of the upper edge (8: with a drawing, 9: pairs of raised diamonds on the panels of an old block), top  'teeth', 'crown' or 'plain', shops  whether the ground floor is made of shops
 //   roof  'gable', 'hip' or 'flat', rise  its height, bay  width of a bay in metres
 //   nb  how many bays a single wall has, by '#0' '#1' ..., where that does not follow from their width
+//   the letter e is the low window of a stair
 //   the letter n is an open recess with bars along its edge: the paint is that of its back, its frame has the colour of the wall; open: 1  no loggia is glazed
 
 /** Stair houses on the roofs of two blocks whose roofs bear words (src/rows/roofwords.js), where the satellite picture of October 2025 has them: middle on the board. All others stand over the entrances by rule */
@@ -78,8 +79,8 @@ export const LOOKS = {
   293014454: { s: 'white', c: '#c6ced1', a: '#9cb2c3', end: 'w4 w4', long: 'w0 s0 w0 w0 b0 s0', bal: ['#dbe0e2', 0.6] }, // no. 107
   293014465: { s: 'white', c: '#e2d8c6', a: '#a87f47', b: '#c3a064', '#0': '=x0 w0 w0 b0', '#1': '=w0 b0 b0 w0 w0 t2 w0 w0 b0 b0', '#2': '=x0 w0 w0 b0', long: 'w0 w0 t2 w0 b0 w0', bal: ['#c2a26c', 0.75], crown: 1, r: '#454648' }, // no. 106
   293014466: { s: 'plaster', c: '#dfdfd3', r: '#474849', '#3': 'x0', long: 'x0 T0 T0 T0 T0 T0 T0 T0 x0', '#0': 'x0', end: '=x0 s0 x0 x0 s0', fr: 'white', shops: false }, // its long side to the south hangs on it: src/rows/whitehouse.js
-  188511479: { s: 'white', c: '#cdd8d1', bal: ['#e3e7e3', 0.7] }, // no. 6
-  188462634: { s: 'castle', c: '#efe4d4', a: '#cba65a', d: '#dfe5e8', '#0': '=x0 w0 w0 x0 t1 w0 x0 b0 b0 w0 x0 t1', '#2': '=w0 w0 b0 b0 x0', '#3': '=b0 b0 w0 b0 b0 w0 w0 b0 b0 t1 w0', '#5': '=w0 w0 b0 b0', long: 'w0 b0 w0 t1 w0 b0 w0 w0', bal: ['#e9e5da', 0.8], crown: 3, attic: 0.6, top: 'plain' }, // no. 1
+  188511479: { s: 'white', c: '#bfd6da', a: '#e0ddd2', bay: 3.4, nb: { '#10': 2 }, '#10': '=b0 b0', '#11': '=x0 w0 w0 b0 w0 b0 x0 w0 b0', '#13': '=w0 x0 b0 b0 w0 b0 w0 x0 b0 x0 b0 w0', '#15': '=b0 w0 b0 w0 w0', '#18': '=w0 w0 b0 x0', long: 'w0 b0 w0 x0 b0 w0', end: 'x0 w0 x0', bal: ['#8fa2b6', 0.75], crown: 1 }, // no. 6, after a photograph of autumn 2025
+  188462634: { s: 'castle', c: '#ebe7df', a: '#cba65a', d: '#cddce6', bay: 3.3, '#0': '=x0 w0 w0 t1 w0 x0 b0 w0 t1', '#2': '=x0 w0 w0 b0', '#3': '=b0 b0 w0 b0 b0 w0 w0 b0 b0 t1 w0', '#5': '=w0 w0 b0 b0', long: 'w0 b0 w0 t1 w0 b0 w0 w0', bal: ['#c4d0d8', 0.7], crown: 3, attic: 0.6, top: 'plain' }, // no. 1
   64959553: { s: 'white', c: '#dfc0bc', a: '#a56d66', b: '#c3d0da', '#1': '=w0 w0 x0 w0 s1 w0 g0 w0 g0 w0 w0 s1 w0 x0 x0 x0', '#3': '=x0 w0 w0 b0 w0 s0 w0 b0 w0', '#2': '=g2 g2 w0', '#0': '=w0 x0 w0', bal: ['#c9d3da', 0.3], top: 'plain' }, // no. 2
   184877842: { s: 'lattice', c: '#bdb1a0', r: '#4b4e55', '+y': 'b0 w0 t0 w0 b0 w0 w0', bal: ['#a9a29a', 0.7] }, // no. 7
   188462635: { s: 'tower', c: '#c8938d', b: '#e4dac2', d: '#ebe8e0', long: 'w0 b2 w0', end: 'b2 w0', bal: ['#e7ddc6', 1], crown: 3 }, // no. 3
@@ -116,10 +117,10 @@ export const LOOKS = {
   291892366: { s: 'white', c: '#c0b092', bal: ['#bab3a4', 0.6] }, // no. 23
   190556207: { s: 'plaster', c: '#b9a78c', a: '#cab896', long: 's0 w0 s0', end: 's0 x0 s0', rows: [[0, 1, 1]] },
   292573635: { s: 'white', c: '#d29f8c', a: '#b0b088', long: 'w0 b0 w0 s0 w1 b1', end: 'w0 s1', rows: [[0, 2, 1]], bal: ['#dfccac', 0.75] }, // no. 68ა
-  292573634: { s: 'lattice', c: '#cbc7be', bal: ['#7d6553', 0.45] }, // no. 68ბ
+  292573634: { s: 'lattice', c: '#cbc7be', '#7': '=x0 w0 b0 w0 x0', bal: ['#7d6553', 0.45] }, // no. 68ბ
   292573632: { s: 'frame16', c: '#b3aa9b' }, // no. 77
   292623959: { s: 'tower', c: '#b1a493', d: '#8c7a6d', r: '#4c4b4b', '+x': 'P0', '+y': '=x0 w0 P0 P0 w0 x0', '-x': '=P0 P0 w0 s0 l0 P0 P0', '-y': '=x0 w0 P0 P0 w0 x0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3 }, // no. 87, after photographs of 2025
-  292573644: { s: 'tower', c: '#a79c8e', d: '#8c7a6d', r: '#4c4b4b', '+x': '=x0 w0 P0 P0 w0 x0', '+y': '=P0 P0 w0 s0 l0 P0 P0', '-x': '=x0 w0 P0 P0 w0 x0', '-y': 'P0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3 }, // no. 88, after photographs of 2025
+  292573644: { s: 'tower', c: '#a79c8e', d: '#8c7a6d', r: '#4c4b4b', '+x': '=x0 w0 P0 P0 w0 x0', '+y': '=P0 P0 w0 s0 l0 P0 P0', '-x': '=x0 w0 P0 P0 w0 x0', '-y': 'P0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3, open: 1 }, // no. 88, after photographs of 2025
   292623972: { s: 'tower', c: '#ada08f', d: '#8c7a6d', r: '#4c4b4b', '+x': 'P0', '+y': '=x0 w0 P0 P0 w0 x0', '-x': '=P0 P0 w0 s0 l0 P0 P0', '-y': '=x0 w0 P0 P0 w0 x0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3 }, // no. 86, after photographs of 2025
   292623969: { s: 'white', c: '#a6bdce', a: '#d2a48f', long: 'w0 s0 w0 b0 w0 w0 s0', end: 'w4 w4', bal: ['#d6a692', 0.8] }, // no. 81
   64963784: { s: 'plaster', c: '#dccfb2', r: '#8f98a6', roof: 'gable', rise: 2.3, fr: 'white', shops: false },
@@ -129,7 +130,7 @@ export const LOOKS = {
   292623956: { s: 'castle', c: '#b9ad98', top: 'plain' }, // no. 84
   292623974: { s: 'castle', c: '#d2cdc4', end: 'x0 w0 x0', bal: ['#c9c2b6', 0.4], top: 'plain' }, // no. 83
   292677724: { s: 'white', c: '#c2b9a9', bal: ['#85807a', 0.55], end: 'x0 s0 x0' }, // no. 13
-  1213878416: { s: 'castle', c: '#cbbd9f', a: '#b5765a', end: 'x0 w0 x0', bal: ['#b9ad97', 0.35], top: 'plain' },
+  1213878416: { s: 'castle', c: '#b9ae9c', a: '#b5765a', bay: 2.75, '#8': '=b0 s0 e0 s0 b0 w0 w0 b0 s0 e0 s0 b0 w0 w0 b0 s0 e0 s0 b0 w0 w0 b0 s0 e0 s0 b0 w0', '#10': '=w0 b0 s0 b0 b0 P0 P0 x0 x0', '#6': 'w0 w0 b0 s0 e0 s0 b0', '+x': 'w0 b0 w0 w0 b0 w0 w0', end: 'x0 w0 x0', bal: ['#8d9a94', 0.75], crown: 9, top: 'plain' }, // the wall to the west after a photograph from the roof of a tower, autumn 2025
   184910617: { s: 'castle', c: '#cbbc9e', bal: ['#b9ab90', 0.35], end: 'x0 s0 b0', top: 'plain' },
   // Jabidze street by the way into the fifth microdistrict: new blocks of ten to thirteen storeys, a cream house of five, a glass shop. How they are painted
   // was noted by eye from street pictures that may only be looked at; the walls behind and the bays are typical, not counted
@@ -295,11 +296,21 @@ export const LOOKS = {
   187417652: { s: 'tower', c: '#c98f84', a: '#e6decd', long: 's0 w0 s0', end: 's0 w0', '#0': '=r1', '#1': '=r1', '#2': '=r1', '#7': '=r1', '#8': '=r1', '#9': '=r1', '#11': '=r1', '#12': '=r1', '#13': '=r1', '#15': '=r1', '#16': '=r1', '#17': '=r1', '#19': '=r1', '#20': '=r1', '#21': '=r1', '#22': '=r1', '#26': '=r1', '#27': '=r1', '#28': '=r1', '#30': '=r1', '#31': '=r1', '#32': '=r1', '#34': '=r1', '#35': '=r1', '#36': '=r1', fr: 'white', top: 'plain' }, // no. 7, with round loggias on its corners
   // Seen only from the air (James Emery, 4 May 2013, CC BY 2.0, see tones.js): tall blocks of the Soviet years, and the colour of the schools
   64963302: { s: 'tower' }, // no. 6
-  292695072: { s: 'frame16', c: '#aea495', '+y': 'P0', '-x': '=P0 P0 w0 x0' }, // no. 5
+  292695072: { s: 'frame16', c: '#aea495', a: '#a98f7c', '+y': 'P0', '-x': '=x1 w1 P0 P0', top: 'crown', crown: 1, attic: 0.7 }, // no. 5
   476042083: { s: 'tower', long: 'w0 w0 l0 w0 w0 s0', end: 'x0 w0 x0' }, // no. 39
   476042086: { s: 'tower', long: 'w0 w0 l0 w0 w0 s0', end: 'x0 w0 x0' }, // no. 32
   1061630092: { s: 'modern' }, // no. 70
   184342111: { s: 'white' }, // no. 17
+  // Old blocks on the same photographs: only the walls that they show; a block without a style here keeps the one of its series
+  1213876319: { bay: 3.5, '-x': '=x0 w0 w0 t0 w0 b0 w0 t0 w0 b0 w0 w0 b0 w0', bal: ['#a39c91', 0.7] },
+  292573627: { bay: 2.68, '#2': '=b0 b0 b0 b0 b0 t0 w0 x0 b0 b0', rows: [[0, 3, '=b0 b0 x0 w0 w0 t0 w0 x0 b0 b0', '#2']], bal: ['#8d9aa3', 0.8] },
+  292573646: { bay: 3.3, '#0': '=x0 x0 w0 b0 w0' },
+  188511481: { s: 'castle', bay: 3.35, nb: { '#6': 2 }, '#6': '=b0 b0', '#7': '=x0 w0 w0 t0 w0 x0 b0 w0 t0', '#9': '=w0 b0 w0 w0 b0 w0 t0', '#2': '=x0 x0 x0 w0 b0', long: 'w0 b0 w0 w0 b0 w0 t0', end: 'x0 w0 x0', bal: ['#a5a59c', 0.6], top: 'plain' },
+  292695079: { bay: 3.47, '#2': '=w0 b0 w0 w0 w0 b0 w0 w0 w0 b0 w0 w0 w0 w0 w0 b0 w0 w0 w0 b0 w0 b0 w0 b0 w0 x0 x0', bal: ['#8f9391', 0.6] },
+  292695073: { s: 'castle', bay: 3.24, '#1': '=t0 w0 b0 x0 b0 x0 w0 b0 x0', long: 'w0 b0 w0 t0 w0 b0', end: 'x0 w0 x0', bal: ['#9a9d9b', 0.6], top: 'plain' },
+  292695071: { bay: 3.5, '#1': 'b0 w0 b0 w0 w0', bal: ['#9a958c', 0.5] },
+  291902151: { bay: 3.35, '#2': 'w0 t0 w0 b0 w0 w0 b0', bal: ['#a8a296', 0.7] },
+  184914284: { s: 'castle', bay: 3.1, '#1': '=b0 s0 e0 s0 b0 w0 w0 b0 s0 e0 s0 b0', '#3': '=x0 b0 b0 s0 e0 w0 P0 x0', long: 'w0 w0 b0 s0 e0 s0 b0', end: 'x0 w0 x0', bal: ['#9aa09f', 0.7], crown: 9, top: 'plain' },
   // New houses above the third microdistrict, after photographs taken from the roof of a tower in autumn 2025: the walls to the west and north; the others are assumed to be alike
   1213880790: { s: 'modern', c: '#c8b48c', a: '#694c41', b: '#777e81', d: '#4a525a', bay: 0.9, '#13': '=x0 x0 T0 b0 b0 b0 b0 x2 x2 x2 b0 b0 b0 b0 T0 x1 T1 x1 T1 x1', '#1': '=b1 b1 b1 x1 x1', '-x': 'b0 b0 x0', '+y': 'x0 x0 T0 b0 b0 b0 b0 x2 x2 x2 b0 b0 b0 b0 T0 x0', '-y': 'x1 x1 T1 b1 b1 b1 b1 T1 x1 x2 x2', '+x': '=x1 T1 x1 b1 b1 b1 b1 x2 x2 x2 b0 b0 b0 b0 T0 x0 T0 x0 x0', bal: ['#3b3e41', -0.95], fr: 'dark', crown: 3, attic: 0.5, shops: false, top: 'plain' },
   1213880792: { s: 'modern', c: '#cfcdc4', a: '#7d3a3c', b: '#8f8d88', bay: 1.1, '-x': '=b1 b1 x0 w0 x0 x0 w0 x0 x1 w1 x1 x1 x1 b1 b1 x0 w0 x0 w0 x0', '+x': '=x0 w0 x0 w0 x0 b1 b1 x1 x1 x1 w1 x1 x0 w0 x0 x0 w0 x0 b1 b1', end: '=x0 w0 x0 w0 x0 x1 x1 b1 b1 x1 w1 x1 x1', bal: ['#2f5474', 0.9], fr: 'white', crown: 1, shops: false, top: 'plain' },
