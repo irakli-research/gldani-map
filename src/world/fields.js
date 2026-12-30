@@ -8,11 +8,12 @@ import { LAMPS as BRIDGE_LAMPS, GAPS } from '../bridge/form.js';
 import { MALL_LAMPS } from '../mall/index.js';
 import { HALL_LAMPS } from '../hall/index.js';
 import { MARKET_LAMPS, MARKET_LIGHT } from '../rows/hallplan.js';
+import { SHOP_LAMPS, SHOP_LIGHT } from '../inside/place.js';
 import { VEKUA_LAMPS } from '../vekua/index.js';
 
-const LAMPS = { ...BRIDGE_LAMPS, ...MALL_LAMPS, ...HALL_LAMPS, ...VEKUA_LAMPS, ...MARKET_LAMPS };
+const LAMPS = { ...BRIDGE_LAMPS, ...MALL_LAMPS, ...HALL_LAMPS, ...VEKUA_LAMPS, ...MARKET_LAMPS, ...SHOP_LAMPS };
 /** Places under a roof that stand open to the sides, and how many of sixteen parts of the sky they are lit by at least */
-const COVERED = [...GAPS.map((g) => [...g, 2.4]), ...MARKET_LIGHT];
+const COVERED = [...GAPS.map((g) => [...g, 2.4]), ...MARKET_LIGHT, ...SHOP_LIGHT];
 export class Fields {
   constructor(e, d, list, st, porches = [], shops = [], more = []) {
     this.e = e; this.d = d; const { x0, y0, x1, y1 } = d.meta, S = (this.S = tier.fine ? 2 : 3), W = (this.W = Math.ceil((x1 - x0) / S)), H = (this.H = Math.ceil((y1 - y0) / S)), g = (this.g = new Float32Array(W * H)), t = (this.t = new Float32Array(W * H)), px = new Uint16Array(W * H * 2), hf = THREE.DataUtils.toHalfFloat;

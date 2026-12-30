@@ -25,7 +25,9 @@ const ARMS = { hold: [[0.24, 0.16, -0.95], [-0.34, 0.92, 0.22], [-0.42, 0.90, 0.
   racket: { L: [[0.40, 0.34, -0.85], [-0.34, 0.90, 0.10], [-0.42, 0.88, 0.10]], R: [[0.50, 0.26, -0.82], [-0.10, 0.96, 0.05], [-0.20, 0.94, -0.10]] }, free: { L: [[0.62, 0.42, -0.66], [0.10, 0.86, 0.36], [0.05, 0.90, 0.30]] },
   // what the men in black and those they stop do (src/patrol); where a side is left out, that arm does what was recorded
   back: [[0.24, -0.34, -0.91], [-0.52, -0.42, -0.74], [-0.88, -0.22, -0.42]], hips: [[0.68, -0.30, -0.67], [-0.62, 0.52, -0.58], [-0.55, 0.55, -0.62]], write: { L: [[0.14, 0.42, -0.90], [-0.34, 0.90, 0.26], [-0.30, 0.92, 0.24]], R: [[0.26, 0.40, -0.88], [-0.52, 0.80, 0.30], [-0.62, 0.76, 0.05]] },
-  snap: { R: [[0.10, 0.76, -0.64], [-0.30, 0.62, 0.72], [-0.12, 0.55, 0.82]] }, offer: { R: [[0.06, 0.62, -0.78], [-0.08, 0.98, 0.16], [-0.06, 0.99, 0.08]] }, out: [[0.98, 0.12, 0.02], [0.98, 0.14, 0.10], [0.98, 0.14, 0.06]], pat: [[0.20, 0.80, -0.56], [-0.10, 0.98, 0.14], [-0.05, 0.99, 0.02]], low: [[0.18, 0.66, -0.73], [-0.08, 0.80, -0.59], [-0.05, 0.74, -0.67]] };
+  snap: { R: [[0.10, 0.76, -0.64], [-0.30, 0.62, 0.72], [-0.12, 0.55, 0.82]] }, offer: { R: [[0.06, 0.62, -0.78], [-0.08, 0.98, 0.16], [-0.06, 0.99, 0.08]] }, out: [[0.98, 0.12, 0.02], [0.98, 0.14, 0.10], [0.98, 0.14, 0.06]], pat: [[0.20, 0.80, -0.56], [-0.10, 0.98, 0.14], [-0.05, 0.99, 0.02]], low: [[0.18, 0.66, -0.73], [-0.08, 0.80, -0.59], [-0.05, 0.74, -0.67]],
+  // at a table or a counter (src/inside): hands on the dough near and far, a hand at the till, a hand that reaches for something and brings it
+  dough: [[0.22, 0.10, -0.97], [-0.30, 0.90, -0.10], [-0.25, 0.92, -0.30]], doughfar: [[0.16, 0.55, -0.82], [-0.22, 0.95, -0.16], [-0.15, 0.93, -0.35]], till: [[0.20, 0.22, -0.95], [-0.16, 0.95, 0.18], [-0.12, 0.96, -0.22]], tillup: [[0.20, 0.30, -0.93], [-0.26, 0.94, 0.24], [-0.20, 0.97, -0.10]], near: [[0.20, 0.12, -0.97], [-0.36, 0.90, 0.10], [-0.40, 0.90, 0.0]], reach: [[0.10, 0.80, -0.58], [-0.04, 0.98, -0.05], [0, 0.98, -0.12]] };
 
 /** A body at rest, as the recordings see it: arms held out, legs straight */
 export class Frame {
@@ -34,8 +36,8 @@ export class Frame {
     for (const [s, k] of [['L', -1], ['R', 1]]) { const o = B[s], out = [k * 0.99, 0, -0.14], yaw = (d) => axis(Z, Math.atan2(d[0], d[1])); this.A[o + 1] = to(sub(J[o + 2], J[o + 1]), out); this.A[o + 2] = to(sub(J[o + 3], J[o + 2]), out); this.A[o + 3] = to(sub(E[o + 3], J[o + 3]), out); this.A[o + 4] = to(sub(J[o + 5], J[o + 4]), [0, 0, -1]); this.A[o + 5] = to(sub(J[o + 6], J[o + 5]), [0, 0, -1]); this.A[o + 6] = this.A[o + 7] = yaw(sub(E[o + 7], J[o + 6])); }
     this.sole = []; for (const s of ['L', 'R']) { const o = B[s], f = J[o + 6], t = E[o + 7]; this.sole.push([o + 6, [f[0], f[1] - 0.045 * this.leg / 0.85, 0]], [o + 7, [t[0], t[1], 0]], [o + 7, [J[o + 7][0], J[o + 7][1], 0]]); }
   }
-  /** opt: wide: arms held off a thick coat, stoop: bent back, text/push/up/arms: what the arms do instead, side: both arms reach out to the left (-1) or right, lean: the body tips over to the right */
-  pose({ Q, p }, { wide = 0, stoop = 0, text = 0, hang = '', push = 0, up = 0, nod = 0, arms = '', side = 0, lean = 0 } = {}) {
+  /** opt: wide: arms held off a thick coat, stoop: bent back, text/push/up/arms: what the arms do instead, side: both arms reach out to the left (-1) or right, swing: [from, to, times, how far the left arm lags, only this arm] both arms go to and fro between two of ARMS while beat runs from 0 to 1, lean: the body tips over to the right */
+  pose({ Q, p }, { wide = 0, stoop = 0, text = 0, hang = '', push = 0, up = 0, nod = 0, arms = '', side = 0, lean = 0, swing = null, beat = 0 } = {}) {
     const { J } = this, G = Q.map((q, i) => by(q, this.A[i])), h = Q[0], yaw = axis(Z, Math.atan2(-turn(h, Y)[0], turn(h, Y)[1])); if (stoop) { const r = turn(yaw, X); [0.3, 0.65, 1].forEach((k, i) => (G[1 + i] = by(axis(r, -stoop * k), G[1 + i]))); G[4] = by(axis(r, -stoop * 0.9), G[4]); }
     const aim = (i, a, d, k) => { G[i] = slerp(G[i], by(yaw, to(a, d)), k); };
     for (const [s, k] of [['L', -1], ['R', 1]]) {
@@ -46,6 +48,7 @@ export class Frame {
       if (push) { aim(o + 1, arm, [k * 0.12, 0.42, -0.90], 0.92); aim(o + 2, fore, [-k * 0.05, 0.97, 0.05], 0.94); aim(o + 3, hand, [-k * 0.1, 0.98, -0.12], 0.94); }
       if (up && s === 'R') { aim(o + 1, arm, [k * 0.16, 0.34, -0.90], 0.95); aim(o + 2, fore, [-k * 0.18, 0.42, 0.90], 0.96); aim(o + 3, hand, [-k * 0.6, 0.6, 0.5], 0.96); }
       if (arms && (ARMS[arms][s] || Array.isArray(ARMS[arms]))) { const A = ARMS[arms][s] || ARMS[arms], h = (d) => [d[0] * k, d[1], d[2]]; aim(o + 1, arm, h(A[0]), 0.9); aim(o + 2, fore, h(A[1]), 0.93); aim(o + 3, hand, h(A[2]), 0.93); }
+      if (swing) { const [a, b, n, off = 0, only = ''] = swing, u = 0.5 - 0.5 * Math.cos(6.28319 * (n * beat + (s === 'L' ? off : 0))), q = only && only !== s ? 0 : u, h = (i) => ARMS[a][i].map((v, e) => (v + (ARMS[b][i][e] - v) * q) * (e ? 1 : k)); aim(o + 1, arm, h(0), 0.92); aim(o + 2, fore, h(1), 0.94); aim(o + 3, hand, h(2), 0.94); }
       if (side) { const d = [side * 0.72, 0.16, 0.66]; aim(o + 1, arm, d, 0.92); aim(o + 2, fore, d, 0.93); aim(o + 3, hand, d, 0.93); }
     }
     if (lean) { const r = axis(turn(yaw, Y), lean); for (let i = 0; i < N; i++) G[i] = by(r, G[i]); }
@@ -63,7 +66,7 @@ export class Frame {
 export function bake(motion, frame, list) {
   const T = {}, n = Object.values(list).reduce((a, [c]) => a + motion.clips[c].frames, 0), F = new Float32Array(Math.ceil(n / 12) * WIDE * 4); let at = 0;
   for (const name in list) {
-    const [c, opt] = list[name], C = motion.clips[c], all_ = Array.from({ length: C.frames }, (_, f) => frame.pose(motion.frame(C, f), { ...opt, text: 0 })), nod = -0.05 - all_.reduce((a, p) => a + Math.asin(turn(p.G[5], Y)[2]), 0) / C.frames, L = Array.from({ length: C.frames }, (_, f) => frame.pose(motion.frame(C, f), { ...opt, nod })), low = L.map((p) => frame.low(p)), air = C.air || c === 'run' || c === 'jog', all = Math.min(...low); // walkers always have a foot on the ground, runners do not
+    const [c, opt] = list[name], C = motion.clips[c], all_ = Array.from({ length: C.frames }, (_, f) => frame.pose(motion.frame(C, f), { ...opt, text: 0, beat: f / C.frames })), nod = -0.05 - all_.reduce((a, p) => a + Math.asin(turn(p.G[5], Y)[2]), 0) / C.frames, L = Array.from({ length: C.frames }, (_, f) => frame.pose(motion.frame(C, f), { ...opt, nod, beat: f / C.frames })), low = L.map((p) => frame.low(p)), air = C.air || c === 'run' || c === 'jog', all = Math.min(...low); // walkers always have a foot on the ground, runners do not
     L.forEach((p, f) => { let z = 0, w = 0; for (let i = -2; i < 3; i++) { const k = 3 - Math.abs(i); z += low[(f + i + C.frames) % C.frames] * k; w += k; } frame.write(F, (at + f) * N * 12, p, -(air ? all : clamp(z / w, low[f] - 0.012, low[f] + 0.012))); });
     T[name] = { at, n: C.frames, time: C.time, speed: C.speed * frame.leg, ...(C.go && { go: C.go.map((v) => v * frame.leg), top: C.top }), ...(C.once && { hit: C.hit, path: Float32Array.from(C.path, (v) => v * frame.leg), yaw: Float32Array.from(C.yaw) }) }; at += C.frames;
   }
