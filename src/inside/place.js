@@ -2,53 +2,74 @@
 // A shop: form (the model it belongs to), zero (height above the sea at which that model stands), panes, rooms, crew, hours. All places in the axes of the model:
 // x along the front, y into the house, heights above the sea of the map.
 
-/** Madart: floors, the underside of the upper storey, the end of the ground floor (it stands back under the upper storey at the north end and at the back) */
-export const MADART = { L: 28.6, D: 14.7, F: 55.68, LOW: 58.6, UP: 59.2, TOP: 63.7, N: 1.3, B: 12.5, DOOR: [3.36, 5.06], BACK: [11.4, 16.4], SIDE: 6.2, Y: 0.16 };
+/**
+ * Madart, measured on photographs of the house itself (a night picture of its front fitted to the windows, two of the shop, one of the back): L, D: the upper storey;
+ * F floor, LOW and UP the underside and the floor of the upper storey; N, S, B: ends of the ground floor to the north, to the south and at the back.
+ * DOOR: the sliding door in the front, BACK: the glass at the back, WALL: the glass wall before the open kitchen, INNER: how deep shop and kitchen are, CEIL: tiles over the shop
+ */
+export const MADART = { L: 28.6, D: 14.7, F: 55.68, LOW: 58.6, UP: 59.2, TOP: 63.7, N: 1.3, S: 26.6, B: 12.5, DOOR: [9.93, 11.85], BACK: [8.55, 14.95], SIDE: 6.2, Y: 0.16, WALL: 17.3, INNER: 5.7, CEIL: 58.56 };
 const M = MADART, lamps = (n) => Array.from({ length: n }, (_, i) => i);
 /** The upper windows: from, to, number of panes */
-export const UPPER = [[0.95, 7.95, 4], [9.5, 18.3, 5]], SILL = 59.95, HEAD = 62.8;
-/** Dark piers between the panes of the front */
-export const PIERS = [M.N + 0.24, 5.3, 7.4, 12.2, 17, 21.8, 27.9];
+export const UPPER = [[0.95, 9.75, 5], [11.76, 20.56, 5]], SILL = 59.95, HEAD = 62.8;
+/** Dark piers of the front: from, to. The bays between them: from, to, number of panes, does the band with the pastries run along their foot */
+export const PIERS = [[1.3, 1.95], [7.5, 8.25], [13.5, 14.25], [17.5, 18.25], [19.5, 20.2], [25.9, 26.6]], BAYS = [[1.35, 7.5, 3, 1], [8.25, 9.93, 1, 0], [9.93, 11.85, 2, 0], [11.85, 13.5, 1, 0], [14.25, 17.5, 2, 1], [18.25, 19.5, 1, 1], [20.2, 25.9, 3, 1]], BAND = 0.56;
+
+/** What lies higher round it than the ground of the map: the bank of grass goes from TOP down to FOOT and SIDE farther at its south end, the yard from FLAT to END. g: height of the ground there */
+export const ROUND = { TOP: -1.2, FOOT: -3, SIDE: 2.2, FLAT: 15.6, END: 24.5, STEPS: [9.35, 11.9] };
+const soft = (t) => t * t * (3 - 2 * t), share = (t) => Math.min(Math.max(t, 0), 1);
+export const bankTop = (u, v, g) => { const s = share(Math.max((ROUND.TOP - v) / (ROUND.TOP - ROUND.FOOT), (u - M.L) / ROUND.SIDE)); return M.F - 0.1 + (g + 0.15 - M.F) * (0.35 * s + 0.65 * soft(s)); };
+export const yardTop = (u, v, g) => { const t = share((v - ROUND.FLAT) / (ROUND.END - ROUND.FLAT)); return M.F + (g + 0.03 - M.F) * (0.6 * t + 0.4 * soft(t)); };
+/** Where a walker stands at x, y of the map: on the strip before the windows, the steps, the bank or in the yard, else on the ground g */
+export function stand(x, y, g) {
+  const u = -506.4 - y, v = x + 106.5, { TOP, FOOT, SIDE, END, STEPS } = ROUND; if (u < 0 || u > M.L + SIDE || v < FOOT || v > END) return g;
+  if (v > 3) return u > M.L ? g : yardTop(u, v, g); if (v > TOP && u <= M.L) return M.F; if (u > STEPS[0] - 0.35 && u < STEPS[1] + 0.35) return M.F + (g - M.F) * share((TOP - v) / (TOP - FOOT)); return Math.max(g, bankTop(u, v, g));
+}
 
 /**
  * pane: [x0, y0, x1, y1, z0, z1, number of panes, room behind it]. Seen from outside x0, y0 is on the left.
  * room: x0, y0, x1, y1, z0 (floor), z1 (ceiling), make (name of its maker in rooms.js), lit: which hours its lamps burn, crew: who is there
  */
-const IN = Math.PI / 2, OUT = -IN;
-/** Tables by the windows of the bakery: middle, chairs, turn */
-export const TABLES = [[19.4, 2.3, 2, 0.2], [21.9, 2.9, 3, 1.1], [24.6, 2.1, 2, -0.2], [26.7, 3.1, 2, 0.5]], SEAT = 0.68;
+const IN = Math.PI / 2, OUT = -IN, N_ = Math.PI, S_ = 0;
+/** Tables in the shop: middle, chairs, turn */
+export const TABLES = [[3.3, 8.5, 2, 0.2], [6.1, 9.4, 3, 1.1], [13.75, 11.68, 2, 0]], SEAT = 0.68;
 const seat = (i, j) => { const [x, y, n, a] = TABLES[i], t = a + (j * Math.PI * 2) / n; return [x + Math.cos(t) * SEAT, y + Math.sin(t) * SEAT, t + Math.PI, j % 2 ? 'sit1' : 'sit', 60]; };
 /**
  * Who is in a room: [what they are, body, [[x, y, way they look, movement, seconds]...]], one after another round and round. Ways between two places are straight; 0 seconds: only passed by.
  * till, serve, knead: at the till, reaching for something, hands on a table. Those who sell are there while the shop is open, bakers while their room is lit, guests by the hour (the first ones first)
  */
-const BAKERY = [
-  ['staff', 'w8', [[16.95, 8.98, OUT, 'till', 16], [16.95, 8.98, OUT, 'talk', 9], [18.3, 9.5, IN, 'serve', 7], [17.6, 8.98, OUT, 'serve', 6]]],
-  ['staff', 'w6', [[20.1, 8.98, OUT, 'serve', 9], [21.6, 9.5, IN, 'serve', 7], [20.9, 8.98, OUT, 'talk1', 11], [22.4, 8.98, OUT, 'wait', 8]]],
-  ['staff', 'w1', [[24, 9.12, IN, 'serve', 9], [26.9, 8.98, OUT, 'serve', 7], [25.4, 9.12, IN, 'serve', 8], [25.2, 8.98, OUT, 'wait1', 9]]],
-  ['staff', 'w8', [[5.4, 9.2, IN, 'serve', 9], [7.6, 9.2, IN, 'serve', 8], [11.2, 6.05, OUT, 'knead', 12], [9.5, 9.2, IN, 'serve', 6]]],
-  ['guest', 'A', [[16.95, 7.08, IN, 'talk1', 20], [17.6, 6.9, IN, 'wait', 12]]],
-  ['guest', 'B', [seat(1, 0)]], ['guest', 'A', [seat(1, 1)]],
-  ['guest', 'A', [[9.7, 4.2, IN, 'wait', 11], [14.2, 4.2, 0, 'wait', 0], [20.3, 7.08, IN, 'talk1', 15], [23.4, 7.1, IN, 'wait1', 9], [14.2, 6, 0, 'wait', 0], [13.6, 4.2, 0, 'wait', 0], [12.2, 4.2, IN, 'wait1', 8]]],
-  ['guest', 'B', [[3.7, 9.15, IN, 'wait1', 14], [8.7, 9.15, IN, 'wait', 9]]],
-  ['guest', 'B', [seat(3, 0)]], ['guest', 'B', [[22.6, 7.05, IN, 'talk', 18], [25.2, 7.1, IN, 'wait', 10]]], ['guest', 'A', [seat(0, 1)]],
+const SHOP = [
+  ['staff', 'w8', [[12.72, 3.9, N_, 'till', 18], [12.72, 3.9, N_, 'talk', 9]]],
+  ['staff', 'w6', [[14.2, 4.05, OUT, 'serve', 8], [15.6, 4.05, OUT, 'talk1', 11], [15.6, 4.62, IN, 'serve', 9]]],
+  ['staff', 'w1', [[12.95, 6.5, N_, 'serve', 9], [12.95, 8.2, N_, 'wait1', 8], [13.75, 8.2, S_, 'serve', 7], [12.95, 9.5, N_, 'serve', 8]]],
+  ['guest', 'A', [[11.02, 3.6, S_, 'talk1', 22], [11.02, 4.2, S_, 'wait', 12]]],
+  ['guest', 'A', [[10.95, 7.4, S_, 'wait', 14], [10.95, 8.7, S_, 'wait1', 10], [10.95, 6.4, S_, 'talk1', 9]]],
+  ['guest', 'B', [[14.6, 2.12, IN, 'wait1', 13], [15.8, 2.12, IN, 'wait', 10]]],
+  ['guest', 'B', [[5.0, 1.75, OUT, 'wait1', 13], [6.6, 1.75, OUT, 'wait', 9], [9.4, 3.4, S_, 'wait', 0], [10.6, 5.4, S_, 'talk', 9], [9.4, 3.4, N_, 'wait', 0]]],
+  ['guest', 'B', [seat(1, 0)]], ['guest', 'A', [seat(1, 1)]], ['guest', 'A', [seat(2, 1)]], ['guest', 'B', [seat(0, 0)]],
+  ['guest', 'A', [[9.2, 10.6, OUT, 'wait', 0], [9.2, 6.2, S_, 'wait', 6], [10.95, 9.7, S_, 'wait1', 9]]],
 ], KITCHEN = [
-  ['baker', 'w6', [[2.3, 3.1, OUT, 'knead', 30], [3.0, 3.1, OUT, 'serve', 9]]],
-  ['baker', 'w1', [[5.3, 3.1, OUT, 'serve', 14], [5.8, 4.78, IN, 'knead', 16]]],
-  ['baker', 'w8', [[10.6, 3.1, OUT, 'knead', 24], [11.2, 4.78, IN, 'serve', 9], [13.2, 3.1, OUT, 'knead', 18]]],
-  ['baker', 'w6', [[16.1, 3.1, OUT, 'serve', 16], [16.7, 4.78, IN, 'knead', 14]]],
-  ['baker', 'w1', [[5.7, 6.45, OUT, 'knead', 20], [4.1, 8.35, IN, 'serve', 8], [11.6, 8.55, IN, 'serve', 7], [8.4, 6.45, OUT, 'knead', 15]]],
+  ['baker', 'w1', [[21.4, 1.92, OUT, 'knead', 26], [22.6, 1.92, OUT, 'serve', 9]]],
+  ['baker', 'w8', [[24.4, 1.92, OUT, 'knead', 22], [24.4, 2.5, IN, 'serve', 9]]],
+  ['baker', 'w8', [[21.9, 4.35, IN, 'serve', 9], [23.1, 4.35, IN, 'wait', 6], [22.6, 4.25, OUT, 'knead', 18]]],
+], WORKSHOP = [
+  ['blue', 'w8', [[2.5, 2.3, OUT, 'knead', 24], [3.2, 2.3, OUT, 'serve', 9]]],
+  ['blue', 'w1', [[8.1, 3.3, IN, 'knead', 18], [7.0, 3.3, OUT, 'serve', 12]]],
+  ['blue', 'w8', [[17.6, 1.5, 0, 'serve', 12], [16.4, 3.3, IN, 'knead', 16]]],
+  ['blue', 'w1', [[19.2, 2.35, OUT, 'knead', 22], [18.1, 2.35, OUT, 'talk1', 9]]],
+  ['blue', 'w6', [[5.7, 6.45, OUT, 'knead', 20], [4.1, 8.35, IN, 'serve', 8], [11.6, 8.55, IN, 'serve', 7], [8.4, 6.45, OUT, 'knead', 15]]],
 ];
 export const SHOPS = [{
   form: 'yellowframe', zero: 60, hours: [8.5, 22.5], make: 'madart',
   panes: [
-    [M.N, M.Y, M.DOOR[0], M.Y, M.F, M.LOW - 0.28, 1, 0], [M.DOOR[0], M.Y, M.DOOR[1], M.Y, M.F, M.LOW - 0.28, 2, 0], [M.DOOR[1], M.Y, M.L, M.Y, M.F, M.LOW - 0.28, 14, 0],
-    [M.N, M.SIDE, M.N, M.Y, M.F, M.LOW - 0.1, 4, 0], [M.L, M.Y, M.L, M.SIDE, M.F, M.LOW - 0.1, 4, 0], [M.BACK[1], M.B, M.BACK[0], M.B, M.F, M.LOW - 0.1, 4, 0],
-    ...UPPER.map(([a, b, n]) => [a, -0.32, b, -0.32, SILL, HEAD, n, 1]),
+    ...BAYS.map(([a, b, n]) => [a, M.Y, b, M.Y, M.F, M.LOW - 0.28, n, a > M.WALL ? 1 : 0]), [M.N, M.SIDE, M.N, M.Y, M.F, M.LOW - 0.1, 4, 0], [M.BACK[1], M.B, M.BACK[0], M.B, M.F, M.LOW - 0.1, 3, 0],
+    ...UPPER.map(([a, b, n]) => [a, -0.32, b, -0.32, SILL, HEAD, n, 2]),
   ],
-  rooms: [{ x0: M.N + 0.06, y0: 0.2, x1: M.L - 0.06, y1: M.B - 0.06, z0: M.F, z1: M.LOW - 0.06, make: 'bakery', lit: [8, 23], crew: BAKERY }, { x0: 0.35, y0: -0.28, x1: M.L - 0.35, y1: M.D - 0.3, z0: M.UP + 0.02, z1: 63.3, make: 'kitchen', lit: [6, 21], crew: KITCHEN }],
+  rooms: [
+    { x0: M.N + 0.06, y0: 0.2, x1: M.WALL, y1: M.B - 0.06, z0: M.F, z1: 58.86, make: 'bakery', lit: [8, 23], crew: SHOP },
+    { x0: M.WALL + 0.06, y0: 0.2, x1: M.S - 0.06, y1: 6.9, z0: M.F, z1: M.CEIL, make: 'kitchen', lit: [7, 21.5], crew: KITCHEN },
+    { x0: 0.35, y0: -0.28, x1: M.L - 0.35, y1: M.D - 0.3, z0: M.UP + 0.02, z1: 63.3, make: 'workshop', lit: [6, 23], crew: WORKSHOP }],
 }];
 /** Lamplight that falls through the panes onto the pavement at night: places from the middle of the model on the board, height, reach, strength, warmth (above 2: under a roof) */
-export const SHOP_LAMPS = { yellowframe: [...lamps(5).map((i) => [-1.7, -3.6 - i * 5.4, 2.1, 8.5, 0.42, 2.35]), ...lamps(3).map((i) => [13.4, -9 - i * 5.4, 2.4, 7, 0.3, 2.5]), [3.6, 0.1, 2.4, 7, 0.3, 2.5]] };
+export const SHOP_LAMPS = { yellowframe: [...lamps(5).map((i) => [-1.7, -3.6 - i * 5.4, 2.1, 8.5, i > 3 ? 0.25 : 0.42, 2.35]), ...lamps(3).map((i) => [13.4, -6.6 - i * 5.4, 2.4, 7, 0.3, 2.5]), [3.6, 0.1, 2.4, 7, 0.3, 2.5]] };
 /** Daylight under the upper storey where it stands over: rectangles of the board and parts of sixteen of the sky */
-export const SHOP_LIGHT = [[-94.6, -536, -90.8, -505.4, 7], [-107, -508.6, -90.8, -505.4, 7]];
+export const SHOP_LIGHT = [[-94.6, -536, -90.8, -505.4, 7], [-107, -508.6, -90.8, -505.4, 7], [-107, -536, -90.8, -532.4, 7]];

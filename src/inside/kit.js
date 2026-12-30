@@ -3,7 +3,7 @@
 import { Kit } from '../world/kit.js';
 
 /** Surfaces, see look.js */
-export const S = { plain: 0, floor: 1, tile: 2, wood: 3, slats: 4, steel: 5, lamp: 6, shade: 7, cream: 8, crust: 9, picture: 10, brick: 11, leaf: 12, ceiling: 13, screen: 14, gloss: 15 };
+export const S = { plain: 0, floor: 1, tile: 2, wood: 3, slats: 4, steel: 5, lamp: 6, shade: 7, cream: 8, crust: 9, picture: 10, brick: 11, leaf: 12, ceiling: 13, screen: 14, gloss: 15, damask: 16 };
 const TAU = Math.PI * 2;
 /** Even directions over a half sphere, more of them near its middle: [along, across, up] */
 const DOME = Array.from({ length: 40 }, (_, i) => { const r = Math.sqrt((i + 0.5) / 40), a = i * 2.399963; return [Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(1 - r * r)]; });

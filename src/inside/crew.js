@@ -10,8 +10,8 @@ import { clamp, hash } from '../util.js';
 import { INDOOR } from './look.js';
 
 const STAFF = ['w8', 'w6', 'w1'], GUESTS = { cold: { A: 'c4', B: 'c5' }, warm: { A: 'w2', B: 'w5' } };
-/** Those who sell wear yellow and a brown apron, those who bake white and a pale one */
-const DRESS = { staff: { top: ['#d9a22b', '#cf9a2a'], low: ['#17191d', '#22252b'], bag: '#3b2620' }, baker: { top: ['#e6e5e0', '#dcdbd5'], low: ['#3a3d40', '#dcdbd5', '#22252b'], bag: '#cfcbc0' } };
+/** Those who sell wear yellow and a brown apron, those who bake white with a white cap and a pale apron, those in the workshop upstairs dark blue */
+const DRESS = { staff: { top: ['#d9a22b', '#cf9a2a'], low: ['#17191d', '#22252b'], bag: '#1d1a19' }, baker: { hair: ['#e9e8e3'], top: ['#e6e5e0', '#dcdbd5'], low: ['#3a3d40', '#dcdbd5', '#22252b'], bag: '#cfcbc0' }, blue: { top: ['#24375f', '#1f2f52'], low: ['#1f2b47', '#22252b'], bag: '#24375f' } };
 const at = (h, [a, b]) => h >= a && h < b;
 export const work = (w) => ({ ...moves(w), till: ['stand', { stoop: 0.05, swing: ['till', 'tillup', 9, 0.4] }], serve: ['stand', { stoop: 0.10, swing: ['near', 'reach', 2, 0, 'R'] }], knead: ['stand', { stoop: 0.14, swing: ['dough', 'doughfar', 5, 0.12] }] });
 

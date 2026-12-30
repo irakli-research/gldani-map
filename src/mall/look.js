@@ -33,7 +33,7 @@ void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); ve
   else if (m == ${S.metal}) { rough = .42; metal = .35; alb *= .9+.2*noise(q*.6).b; }
   else if (m == ${S.picture}) { vec4 t = texture(uSheet,q); if (t.a < .5) discard; alb = srgb(t.rgb); rough = mix(.92,.45,vC.r); }
   else if (m == ${S.pave}) { vec2 s = vec2(.9,.45), p = q; p.x += .45*mod(floor(q.y/.45),2.); float j = grid(p,s,.006), h = hash2(floor(p/s)); alb *= (.84+.28*h)*(.86+.28*noise(q*2.9).b)*(1.-.5*j); rough = .75; }
-  else if (m == ${S.hedge}) { float a = noise(vP.xz*.9+vP.y*.7).g, b = noise(vP.xy*2.3+vP.z*1.7).b; alb *= (.35+.9*a)*(.6+.8*b); n = normalize(n+(noise(vP.xy*3.1+vP.z).rgb-.5)*1.2); }
+  else if (m == ${S.hedge}) { bool top = n.z > .8; float a = noise(top ? vP.xy*.8 : vP.xz*.9+vP.y*.7).g, b = noise(vP.xy*2.3+(top ? 0. : vP.z*1.7)).b; alb *= (.35+.9*a)*(.6+.8*b); n = normalize(n+(noise(vP.xy*3.1+vP.z).rgb-.5)*1.2); }
   else if (m == ${S.slat}) { float p = abs(fract(q.y/.16)-.5)*2.; alb *= mix(mix(.35,1.,smoothstep(.0,.25,p)),.85,smoothstep(.3,.9,fwidth(q.y/.16))); rough = .6; }
   else if (m == ${S.stripe}) { alb = mix(alb,vec3(.62,.61,.55),smoothstep(.45,.55,abs(fract(q.x/.34)-.5)*2.)); }
   else if (m == ${S.concrete}) { alb *= (.72+.45*noise(q*.11).g)*(.88+.24*noise(q*.9).b)*(1.-.35*grid(q,vec2(2.4,1.2),.012)); }

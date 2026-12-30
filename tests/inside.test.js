@@ -1,6 +1,6 @@
 // Rooms behind real glass (src/inside): panes match the rooms and the house, solids are sound, those who work there do not stand in the furniture.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { finish } from '../src/porches/ahead.js'; import { build, glaze } from '../src/inside/inside.js'; import { Room } from '../src/inside/kit.js'; import { MAKE } from '../src/inside/rooms.js'; import { MADART, SHOPS } from '../src/inside/place.js'; import { SHEET } from '../src/inside/goods.js';
+import { finish } from '../src/porches/ahead.js'; import { build, glaze } from '../src/inside/inside.js'; import { Room } from '../src/inside/kit.js'; import { MAKE } from '../src/inside/rooms.js'; import { MADART, ROUND, SHOPS, stand } from '../src/inside/place.js'; import { SHEET } from '../src/inside/goods.js';
 import { MOST, PANE_FS } from '../src/inside/look.js'; import { WARM } from '../src/crowd/who.js'; import { work } from '../src/inside/crew.js'; import { ROWS } from '../src/rows/index.js';
 
 const made = SHOPS.map((s) => finish(build(s)));
@@ -20,4 +20,8 @@ test('everybody gets to each of their places and none is left standing on the wa
   Object.assign(c, { season: 'warm', rnd: () => 0.5, cast: Object.fromEntries(ids.map((i) => [i, { moves: M }])), bodies: Object.fromEntries(ids.map((i) => [i, { w: WARM[i] }])) }); const s = SHOPS[0]; c.fill(s.rooms.map((room, i) => ({ key: i, room, place: { x: 0, y: 0, z: s.zero, a: -Math.PI / 2 }, zero: s.zero, hours: s.hours })), 18);
   assert.ok(c.list.length > 12); const been = new Map(c.list.map((p) => [p, new Set()])); for (let t = 0; t < 2400; t++) { c.step(0.1); for (const p of c.list) { assert.ok(!(p.late > 25), 'stuck'); if (p.there) been.get(p).add(p.at); } } for (const [p, S] of been) assert.equal(S.size, p.S.filter((q) => q.sec || p.S.length === 1).length);
   c.fill(s.rooms.map((room, i) => ({ key: i, room, place: { x: 0, y: 0, z: s.zero, a: 0 }, zero: s.zero, hours: s.hours })), 2); assert.equal(c.list.length, 0, 'nobody at two at night');
+});
+test('walkers stand on the strip, the steps and the yard round the shop, without a jump on their way from the pavement', () => {
+  const g = (u, v) => 55.55 - 0.045 * u - 0.03 * v, at = (u, v) => stand(-106.5 + v, -506.4 - u, g(u, v)), [a, b] = ROUND.STEPS, m = (a + b) / 2; assert.equal(at(m, -0.5), MADART.F); assert.ok(Math.abs(at(m, 13) - MADART.F) < 1e-6); assert.equal(at(m, -4), g(m, -4)); assert.equal(at(m, 30), g(m, 30));
+  for (const [u, from, to] of [[m, -4, -0.2], [20, -4, -0.2], [m, 13, 27]]) for (let v = from; v < to; v += 0.05) assert.ok(Math.abs(at(u, v + 0.05) - at(u, v)) < 0.12, `${u} ${v}`);
 });
