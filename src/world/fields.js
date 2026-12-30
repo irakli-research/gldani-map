@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { U, geometry, pass, plain, QUAD, once, tier } from '../gfx/common.js';
 import { sunAt, sunTimes } from '../sky.js';
 import { isPlum } from './trees.js';
+import { crownOf } from '../path/crowns.js';
 import { hash } from '../util.js';
 import { LAMPS as BRIDGE_LAMPS, GAPS } from '../bridge/form.js';
 import { MALL_LAMPS } from '../mall/index.js';
@@ -13,6 +14,8 @@ import { VEKUA_LAMPS } from '../vekua/index.js';
 
 const LAMPS = { ...BRIDGE_LAMPS, ...MALL_LAMPS, ...HALL_LAMPS, ...VEKUA_LAMPS, ...MARKET_LAMPS, ...SHOP_LAMPS };
 /** Places under a roof that stand open to the sides, and how many of sixteen parts of the sky they are lit by at least */
+/** Height that the map of crowns can hold, m */
+const TOP = 32;
 const COVERED = [...GAPS.map((g) => [...g, 2.4]), ...MARKET_LIGHT, ...SHOP_LIGHT];
 export class Fields {
   constructor(e, d, list, st, porches = [], shops = [], more = []) {
@@ -22,8 +25,19 @@ export class Fields {
     for (let k = 0; k < W * H; k++) { px[k * 2] = hf(g[k]); px[k * 2 + 1] = hf(t[k]); }
     const T = (this.height = new THREE.DataTexture(px, W, H, THREE.RGFormat, THREE.HalfFloatType)); T.minFilter = T.magFilter = THREE.LinearFilter; T.needsUpdate = true; U.uHgt.value = once(T);
     this.rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.lamps(st, porches, shops, list, more);
-    const tree = this.crowns(st); const mat = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uH, uT; uniform float uS; uniform vec4 uB, uG[${COVERED.length}]; uniform float uV[${COVERED.length}]; void main(){ vec2 px = 1./vec2(textureSize(uH,0)); vec2 c = texture(uH,vUv).rg; float vis = 0.; for (int i = 0; i < 16; i++) { float a = float(i)*.392699+.13; vec2 d = vec2(cos(a),sin(a)); float m = 0.; for (int k = 0; k < 9; k++) { float r = 1.6*pow(1.55,float(k)); m = max(m, (textureLod(uH, vUv+d*r*px/uS*1.5, 0.).g-c.r)/(r*1.5)); } vis += 1./(1.+m*m); } vec2 w = uB.xy+vUv*uB.zw; for (int i = 0; i < ${COVERED.length}; i++) if (all(greaterThan(w,uG[i].xy)) && all(lessThan(w,uG[i].zw))) vis = max(vis,uV[i]); o = vec4(clamp(vis/16.*.92+.08,0.,1.), texture(uT,vUv).r, c.r, texture(uT,vUv).g); } // sky, crowns of trees that drop their leaves, ground height, crowns that flower`, { uH: { value: T }, uT: { value: tree }, uS: { value: S }, uB: U.uBoard, uG: { value: COVERED.map((g) => new THREE.Vector4(...g)) }, uV: { value: COVERED.map((g) => g[4]) } }, { depthTest: false, depthWrite: false }); pass(e.r, mat, this.rt); e.r.setRenderTarget(null); U.uAO.value = this.rt.texture; mat.dispose(); tree.dispose();
+    const tree = this.crowns(st); this.crown = this.tops(st);
+    // sky seen from the ground: roofs hide it wholly, crowns of trees by as much as their leaves are dense. The crowns' share depends on the season, so the map is made again when leaves come or go
+    this.mSky = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uH, uT, uC; uniform float uS, uLeaf; uniform vec4 uB, uG[${COVERED.length}]; uniform float uV[${COVERED.length}]; void main(){ vec2 px = 1./vec2(textureSize(uH,0)); vec2 c = texture(uH,vUv).rg; float vis = 0.; for (int i = 0; i < 16; i++) { float a = float(i)*.392699+.13; vec2 d = vec2(cos(a),sin(a)); float m = 0., mt = 0., op = 0.;
+      for (int k = 0; k < 9; k++) { float r = 1.6*pow(1.55,float(k)); vec2 q = vUv+d*r*px/uS*1.5, h = textureLod(uH,q,0.).rg; m = max(m, (h.g-c.r)/(r*1.5)); if (k < 7) { vec4 t = textureLod(uC,q,0.); float s = (h.r+t.r*${TOP}.-c.r)/(r*1.5); if (t.g > .04 && s > mt) { mt = s; op = t.g*mix(mix(.25,.88,uLeaf),.9,t.b); } } }
+      float v = 1./(1.+m*m); vis += v-(v-1./(1.+max(m,mt)*max(m,mt)))*op; } vec2 w = uB.xy+vUv*uB.zw; for (int i = 0; i < ${COVERED.length}; i++) if (all(greaterThan(w,uG[i].xy)) && all(lessThan(w,uG[i].zw))) vis = max(vis,uV[i]); o = vec4(clamp(vis/16.*.92+.08,0.,1.), texture(uT,vUv).r, c.r, texture(uT,vUv).g); } // sky, crowns of trees that drop their leaves, ground height, crowns that flower`,
+      { uH: { value: T }, uT: { value: tree }, uC: { value: this.crown }, uLeaf: { value: 1 }, uS: { value: S }, uB: U.uBoard, uG: { value: COVERED.map((g) => new THREE.Vector4(...g)) }, uV: { value: COVERED.map((g) => g[4]) } }, { depthTest: false, depthWrite: false }); U.uAO.value = this.rt.texture; this.leafy(1);
   }
+  /** Leaves of the season, 0 bare to 1 full: the sky map follows in six steps. Returns true when it changed */
+  leafy(leaf) { const k = Math.round(leaf * 6); if (k === this.leaf) return false; this.leaf = k; this.mSky.uniforms.uLeaf.value = k / 6; pass(this.e.r, this.mSky, this.rt); this.e.r.setRenderTarget(null); return true; }
+  /** Crowns of all trees as seen from above: r height of the top over the tree's own ground (of TOP), g how much of the place a crown covers, b crowns that stay green */
+  tops(st) { const { W, H, S } = this, { x0, y0 } = this.d.meta, u = new Uint8Array(W * H * 4), n = st.bin.v_k.length; for (let i = 0; i < n; i++) { const c = crownOf(st, i); if (!c || c.z + c.h < 1.6) continue; const r = c.r / S, x = (c.x - x0) / S, y = (c.y - y0) / S, green = c.k === 2 || c.k === 3 || c.k === 6 || c.k === 8 ? 255 : 0;
+      for (let q = Math.max(0, Math.floor(y - r)); q <= Math.min(H - 1, y + r); q++) for (let p = Math.max(0, Math.floor(x - r)); p <= Math.min(W - 1, x + r); p++) { const d = Math.hypot(p + 0.5 - x, q + 0.5 - y) / (r + 0.5); if (d >= 1) continue; const o = (q * W + p) * 4, top = Math.min(255, ((c.z + c.h * Math.sqrt(1 - d * d * 0.8)) / TOP) * 255), v = 255 * Math.min(1, 1.5 * (1 - d) + 0.3); if (top > u[o]) { u[o] = top; u[o + 2] = green; } u[o + 1] = Math.max(u[o + 1], v); } }
+    const t = new THREE.DataTexture(u, W, H, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }
   /** Ground under crowns: r trees that drop their leaves, g trees that flower */
   crowns(st) { const { W, H, S } = this, { x0, y0 } = this.d.meta, u = new Uint8Array(W * H * 2), B = st.bin; for (let i = 0; i < B.v_k.length; i++) { const k = B.v_k[i], h = B.v_h[i] / 10; if (!h || k === 2 || k === 3 || k > 5) continue; const r = (B.v_r[i] / 10) * 1.15 / S, x = (st.v_xy[i * 2] - x0) / S, y = (st.v_xy[i * 2 + 1] - y0) / S, f = k === 4 || isPlum(i, k, h * 1.5); for (let q = Math.max(0, Math.floor(y - r)); q <= Math.min(H - 1, y + r); q++) for (let p = Math.max(0, Math.floor(x - r)); p <= Math.min(W - 1, x + r); p++) { const d = Math.hypot(p + 0.5 - x, q + 0.5 - y) / (r + 0.5); if (d < 1) { const o = (q * W + p) * 2, v = 255 * Math.min(1, 1.5 * (1 - d) + 0.3); u[o] = Math.max(u[o], v); if (f) u[o + 1] = Math.max(u[o + 1], v); } } }
     const t = new THREE.DataTexture(u, W, H, THREE.RGFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }

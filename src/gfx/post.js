@@ -7,7 +7,7 @@ const DEPTH = `uniform highp sampler2D uDepth; uniform vec4 uP; uniform vec2 uNF
   return vec3((u*2.-1.-uP.zw)*uP.xy*z, z); }`;
 
 /** Shade in corners, as the finished picture has it. a: corner shade, depth, sun left by small things close by; k: share of the light that comes from all sides. The corner dims that light and leaves the sun's own; the small shadow takes the sun's and leaves the rest */
-const SHADE = 'vec3 shade(vec3 a, float k){ float q = clamp(k,0.,1.), far = 1.-smoothstep(1200.,2400.,a.g); return pow(vec3(mix(1., a.r, uAOk*(.12+.88*q)*(1.+clamp(k,-1.,0.))*far)), vec3(.94,1.,1.05))*(1.-(1.-q)*(1.-a.b)*uAOk*step(0.,k)); }';
+const SHADE = 'vec3 shade(vec3 a, float k){ float q = clamp(k,0.,1.), far = 1.-smoothstep(1200.,2400.,a.g); return pow(vec3(mix(1., a.r, uAOk*(k < 0. ? (k > -1. ? -k : 0.) : .12+.88*q)*far)), vec3(.94,1.,1.05))*(1.-(1.-q)*(1.-a.b)*uAOk*step(0.,k)); }';
 /** Where on the ground a pixel lies: uRt, uUp, uFw are the camera's directions */
 const PLACE = 'uniform vec3 uAt, uRt, uUp, uFw; vec2 place(vec2 u){ vec3 p = pos(u); return (uAt+uRt*p.x+uUp*p.y+uFw*p.z).xy; }';
 
