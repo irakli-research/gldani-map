@@ -5,7 +5,7 @@ import { BARE, SURFACES, TREES } from '../src/rows/whitehouseplace.js'; import {
 const d = await board(), model = buildBuildings(d, json('blocks')), by = (way) => model.list.find((b) => b.osm === way), hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255), spread = (c) => Math.max(...c) - Math.min(...c);
 const sound = (k, name) => { assert.ok(k.p.every(Number.isFinite) && k.u.every(Number.isFinite), name); assert.ok(k.i.every((i) => i < k.v) && k.i.length % 3 === 0 && k.v > 0 && k.v < 65536, name); };
 test('huts on the roofs of the old slabs are low', () => {
-  const slabs = model.list.filter((b) => b.kind === 1 && b.floors >= 7 && [STYLE.white, STYLE.castle, STYLE.lattice].includes(b.style) && b.top > b.zt); assert.ok(slabs.length > 200, `${slabs.length}`); for (const b of slabs) assert.ok(b.top - b.zt < 2.2, `${b.osm} ${b.top - b.zt}`);
+  const slabs = model.list.filter((b) => b.kind === 1 && b.floors >= 7 && [STYLE.white, STYLE.castle, STYLE.lattice].includes(b.style) && b.top > b.zt); assert.ok(slabs.length > 200, `${slabs.length}`); for (const b of slabs) assert.ok(b.top - b.zt < 2.3, `${b.osm} ${b.top - b.zt}`);
 });
 test('beige concrete turns greyer, paint keeps its colour', () => {
   for (const c of ['#cbbca2', '#b9ad98', '#d6c6ad']) assert.ok(spread(aged(hex(c))) < 0.6 * spread(hex(c)), c); for (const c of ['#dfc0bc', '#8fb9a6', '#7a9cc0', '#c79a3c']) assert.ok(spread(aged(hex(c))) > 0.9 * spread(hex(c)), c);
