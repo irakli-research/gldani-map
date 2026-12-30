@@ -23,7 +23,7 @@ vec3 ptMirror(vec3 r, vec3 old){ ptRay = vec4(r,1.); if (uPtMode == 0) return ol
   s = s.replace('vec3 v = normalize(uCam-p); float nl = dot(n,uSunDir), w =', 'ptN = n; vec3 v = normalize(uCam-p); float nl = dot(n,uSunDir), w =').replace('1.25*irradiance(normalize(n+vec3(0,0,.35)))*ao+uGroundCol*.35*ao', '1.35*(uPtMode == 0 ? vec3(0.) : texelFetch(uPtE, ivec2(gl_FragCoord.xy), 0).rgb)'); // leaves
   s = rebody(s, 'vec3 wetRay(vec3 r, float s, vec3 old)', 'float a = 6.2832*hash2(gl_FragCoord.xy), q = .7*s*sqrt(-log(max(fract(hash2(gl_FragCoord.xy)*977.),1e-4))); vec3 N = normalize(vec3(cos(a)*q,sin(a)*q,1.)), k = reflect(vec3(r.xy,-r.z),N); return ptMirror(normalize(vec3(k.xy,abs(k.z)+.004)),old);'); // wet streets: every pass sees another stone of the asphalt
   // shade that the app paints on by rule is found by the rays themselves
-  s = s.replace('uSunCol*nl*sun*mix(1.,open*ao,.45)', 'uSunCol*nl*sun').replace(/aoK = nk\.x[^;]*;/, 'aoK = 1.;').replace('*ao*(.25+.75*open); }', '*(ptRay.w > .5 ? 1. : ao*(.25+.75*open)); }');
+  s = s.replace(/aoK = nk\.x[^;]*;/, 'aoK = 1.;').replace('*ao*(.25+.75*open); }', '*(ptRay.w > .5 ? 1. : ao*(.25+.75*open)); }');
   // what the map thins out by a fixed pattern of dots (far railings, fences, leaves that end) gets another pattern each pass, so that the mean is even
   s = s.replace(/\b(hash2|ign)\(gl_FragCoord\.xy\)/g, '$1(gl_FragCoord.xy+uPtJ)').replace('dot(gl_FragCoord.xy, vec2(.06711056', 'dot(gl_FragCoord.xy+uPtJ, vec2(.06711056');
   const i = s.lastIndexOf('void main(){'); return `${s.slice(0, i)}void main_(){${s.slice(i + 12)}\nvoid main(){ main_(); if (uPtMode == 0) o = vec4(octE(normalize(ptN+1e-6)), ptRay.w > .5 ? octE(ptRay.xyz) : vec2(4.)); }`;

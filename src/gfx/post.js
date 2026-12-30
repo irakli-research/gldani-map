@@ -6,8 +6,8 @@ const N = { depthTest: false, depthWrite: false }, half = { type: THREE.HalfFloa
 const DEPTH = `uniform highp sampler2D uDepth; uniform vec4 uP; uniform vec2 uNF; float lin(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); } vec3 pos(vec2 u){ vec2 s = vec2(textureSize(uDepth,0)); u = (floor(u*s+.25)+.5)/s; float z = lin(textureLod(uDepth,u,0.).r); // the middle of a pixel: between two, the choice would flicker
   return vec3((u*2.-1.-uP.zw)*uP.xy*z, z); }`;
 
-/** Shade in corners, as the finished picture has it */
-const SHADE = 'vec3 shade(vec2 a, float k){ return pow(vec3(mix(1., a.r*a.r, uAOk*(.68+.32*clamp(k,0.,1.))*(1.+clamp(k,-1.,0.))*(1.-smoothstep(1200.,2400.,a.g)))), vec3(.94,1.,1.05)); }';
+/** Shade in corners, as the finished picture has it. k: share of the light that comes from all sides; the sun's own light reaches into a corner undimmed */
+const SHADE = 'vec3 shade(vec2 a, float k){ return pow(vec3(mix(1., a.r, uAOk*(.12+.88*clamp(k,0.,1.))*(1.+clamp(k,-1.,0.))*(1.-smoothstep(1200.,2400.,a.g)))), vec3(.94,1.,1.05)); }';
 /** Where on the ground a pixel lies: uRt, uUp, uFw are the camera's directions */
 const PLACE = 'uniform vec3 uAt, uRt, uUp, uFw; vec2 place(vec2 u){ vec3 p = pos(u); return (uAt+uRt*p.x+uUp*p.y+uFw*p.z).xy; }';
 
@@ -15,7 +15,7 @@ export class Post {
   constructor(renderer) {
     this.r = renderer; const u = (this.u = { uDepth: { value: null }, uP: { value: new THREE.Vector4() }, uNF: { value: new THREE.Vector2() }, uSize: { value: new THREE.Vector2() }, uAOk: { value: 1 } });
     this.mAO = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; ${DEPTH} uniform vec2 uSize; void main(){ vec3 p = pos(vUv); if (p.z > 2400.) { o = vec4(1.); return; } vec3 dx = dFdx(p), dy = dFdy(p); vec2 t = 1./uSize; vec3 r1 = pos(vUv+vec2(t.x,0.))-p, l1 = p-pos(vUv-vec2(t.x,0.)), u1 = pos(vUv+vec2(0.,t.y))-p, d1 = p-pos(vUv-vec2(0.,t.y)); vec3 ex = abs(r1.z) < abs(l1.z) ? r1 : l1, ey = abs(u1.z) < abs(d1.z) ? u1 : d1; vec3 n = normalize(cross(ey,ex));
-      float R = clamp(p.z*.085, .8, 48.), pr = clamp(R/(p.z*uP.y)*.5*uSize.y, 4., 120.); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832, occ = 0.;
+      float R = clamp(p.z*.085, .8, 9.), pr = clamp(R/(p.z*uP.y)*.5*uSize.y, 4., 120.); float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832, occ = 0.;
       for (int i = 0; i < 14; i++) { float f = (float(i)+.5)/14., g = a+float(i)*2.399963; vec3 q = pos(vUv+vec2(cos(g),sin(g))*pr*pow(f,.8)*t)-p; float l = dot(q,q), c = max(0., dot(q,n)-.0006*p.z-.01)/sqrt(l+1e-4*R*R+1e-5); occ += c*smoothstep(R*R*1.8, 0., l); } o = vec4(clamp(1.-occ*3.3/14., 0., 1.)); o.g = p.z; }`, u, N);
     this.b = { uTex: { value: null }, uDir: { value: new THREE.Vector2() } }; this.mBlur = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform vec2 uDir; void main(){ vec2 c = texture(uTex,vUv).rg; float s = c.r, w = 1.; for (int i = -3; i <= 3; i++) { if (i == 0) continue; vec2 q = texture(uTex, vUv+uDir*float(i)).rg; float k = exp(-abs(q.g-c.g)*14./max(c.g*.06,.2))*(1.-abs(float(i))*.18); s += q.r*k; w += k; } o = vec4(s/w, c.g, 0., 1.); }`, this.b, N);
     this.d = { uTex: { value: null }, uT: { value: 0 }, uE: { value: 1 } }; this.mDown = plain(QUAD, `precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform float uT, uE; vec3 t(vec2 u){ vec3 c = min(texture(uTex,u).rgb*uE, 24.); if (uT > 0.) { float l = max(c.r,max(c.g,c.b)); c *= smoothstep(uT, uT*2.2, l); } return c; } void main(){ vec2 p = .75/vec2(textureSize(uTex,0)); o = vec4((t(vUv+p)+t(vUv-p)+t(vUv+vec2(p.x,-p.y))+t(vUv+vec2(-p.x,p.y)))*.25, 1.); }`, this.d, N);

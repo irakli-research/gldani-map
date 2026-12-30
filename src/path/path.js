@@ -3,7 +3,6 @@
 // Nothing here is loaded, and nothing is held on the graphics card, until a render is asked for; phones cannot ask.
 import * as THREE from 'three';
 import { U, pass, plain, tier } from '../gfx/common.js';
-import { VEIL } from '../gfx/sky.js';
 import { WIDE } from './scene.js';
 import { relight, TRACE, FULL, MEAN2, MEAN, CALM } from './shaders.js';
 import { season } from '../world/season.js';
@@ -45,7 +44,7 @@ export class Path {
   /** Puts the twins in place; returns what brings the old materials back. only: hides everything that has no twin */
   swap(only) { const L = []; for (const o of this.e.scene.children) { if (!o.isMesh) continue; const m = o.material, t = this.twin(m); if (t) { L.push([o, m, o.visible]); o.material = t; } else if (only) { L.push([o, m, o.visible]); o.visible = false; } } return () => { for (const [o, m, v] of L) { o.material = m; o.visible = v; } }; }
   /** Begins a tile of w by h pixels, seen through the projection P. The view, the clock and everything that moves must stay as they are until it is done */
-  begin(w, h, P) { this.fit(w, h); this.P = P.clone(); this.n = 0; if (this.fence) this.e.r.getContext().deleteSync(this.fence); this.fence = null; this.sun = U.uSunDir.value.clone(); { const c = U.uSunCol.value, k = (VEIL / (1 - VEIL)) * (this.sun.z * 0.9 + 0.13), l = 0.3 * c.x + 0.59 * c.y + 0.11 * c.z; this.u.uVeil.value.set(c.x * 0.55 + l * 0.45, c.y * 0.55 + l * 0.45, c.z * 0.55 + l * 0.5).multiplyScalar(k); } const y = season(this.w.date), leaf = Math.max(y.leaf, 0); this.u.uLeaf.value.set(0.07, 0.85, leaf, 0); this.u.uLeafC.value.set(0.082, 0.112, 0.052).lerp(new THREE.Vector3(0.3, 0.17, 0.045), y.turn * 0.8).lerp(new THREE.Vector3(0.11, 0.16, 0.05), y.young); this.strip = -1; this.slow = false; this.easy = true; }
+  begin(w, h, P) { this.fit(w, h); this.P = P.clone(); this.n = 0; if (this.fence) this.e.r.getContext().deleteSync(this.fence); this.fence = null; this.sun = U.uSunDir.value.clone(); { const c = U.uSunCol.value, V = this.e.sky.haze, k = (V / (1 - V)) * (this.sun.z * 0.9 + 0.13), l = 0.3 * c.x + 0.59 * c.y + 0.11 * c.z; this.u.uVeil.value.set(c.x * 0.55 + l * 0.45, c.y * 0.55 + l * 0.45, c.z * 0.55 + l * 0.5).multiplyScalar(k); } const y = season(this.w.date), leaf = Math.max(y.leaf, 0); this.u.uLeaf.value.set(0.07, 0.85, leaf, 0); this.u.uLeafC.value.set(0.082, 0.112, 0.052).lerp(new THREE.Vector3(0.3, 0.17, 0.045), y.turn * 0.8).lerp(new THREE.Vector3(0.11, 0.16, 0.05), y.young); this.strip = -1; this.slow = false; this.easy = true; }
   /** One share of the work. Returns false when the tile is done. A pass is cut into shares (what lies in the pixels, the tracing strip by strip, the
    *  gathering), and the next one is sent only when the graphics card has done the last, so that the page stays quick to the touch on slower cards too */
   step(t) {

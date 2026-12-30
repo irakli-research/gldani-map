@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { daylight, gaps, Sky } from '../src/gfx/sky.js'; import { U } from '../src/gfx/common.js'; import { nooks, WINGS } from '../src/world/nooks.js';
+import { daylight, gaps, hazy, Sky } from '../src/gfx/sky.js'; import { U } from '../src/gfx/common.js'; import { nooks, WINGS } from '../src/world/nooks.js';
 const L = (alt) => ({ sun: { alt, az: 180 }, moon: { alt: -30, az: 0, lit: 0.5 } });
 
 test('the sun in the gaps between clouds is brighter than the average, but never brighter than a clear sky', () => {
@@ -13,10 +13,13 @@ test('a low sun is weaker and redder than a high one', () => {
 
 test('haze moves light from the sun to the sky: level ground gets about as much as before, and each side of a house its own share', () => {
   for (const alt of [8, 25, 60]) {
-    const e = (alt * Math.PI) / 180, key = [Math.cos(e), 0, Math.sin(e)], col = [4, 3.6, 3], up = new THREE.Vector3(); for (const q of U.uSH.value) q.set(0, 0, 0); const left = Sky.prototype.veil.call({ up }, col, key), c = U.uSH.value, sky = (x, y, z) => c[0].y * 0.282095 + 0.488603 * (c[1].y * y + c[2].y * z + c[3].y * x);
-    const before = col[1] * key[2], after = left[1] * key[2] + sky(0, 0, 1); assert.ok(left[1] < col[1] * 0.8 && after > before * 0.95 && after < before * 1.45, `${alt}: ${before} ${after}`); assert.ok(Math.abs(sky(0, 0, 1) - up.y) < 1e-6);
+    const e = (alt * Math.PI) / 180, key = [Math.cos(e), 0, Math.sin(e)], col = [4, 3.6, 3], up = new THREE.Vector3(); for (const q of U.uSH.value) q.set(0, 0, 0); const left = Sky.prototype.veil.call({ up, haze: hazy(1.32, 0.1) }, col, key), c = U.uSH.value, sky = (x, y, z) => c[0].y * 0.282095 + 0.488603 * (c[1].y * y + c[2].y * z + c[3].y * x);
+    const before = col[1] * key[2], after = left[1] * key[2] + sky(0, 0, 1); assert.ok(left[1] < col[1] * 0.95 && left[1] > col[1] * 0.85 && after > before * 0.95 && after < before * 1.2, `${alt}: ${before} ${after}`); assert.ok(Math.abs(sky(0, 0, 1) - up.y) < 1e-6);
     assert.ok(sky(0, 0, 1) > sky(1, 0, 0) && sky(1, 0, 0) > sky(0, 1, 0) && sky(0, 1, 0) > sky(-1, 0, 0) && sky(-1, 0, 0) > 0);
   }
+});
+test('on a clear day the sun keeps nine tenths of its beam, so that shadows are as deep as real ones; smog and clouds spread more of it over the sky', () => {
+  const clear = hazy(1.1, 0), usual = hazy(1.32, 0.1), smog = hazy(3.1, 0.1), broken = hazy(1.32, 0.5); assert.ok(clear > 0.04 && clear < usual && usual < 0.11 && smog > usual + 0.04 && broken > usual + 0.04 && hazy(5, 1) <= 0.45, `${clear} ${usual} ${smog} ${broken}`);
 });
 test('the inner corner of an L-shaped block is found from both of its walls, outer corners are not', () => {
   const r = [[0, 0], [40, 0], [40, 12], [12, 12], [12, 40], [0, 40]], at = (i) => { const p = r[i], q = r[(i + 1) % 6], L = Math.hypot(q[0] - p[0], q[1] - p[1]), d = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], k = nooks(r, i, d, [d[1], -d[0]]); return [WINGS[Math.floor(k / 11)], WINGS[k % 11]]; };

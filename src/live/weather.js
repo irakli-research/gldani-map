@@ -4,6 +4,9 @@ const LAT = 41.802, LON = 44.827, KEY = 'gldani-weather-1';
 const H = 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,showers,snowfall,snow_depth,weather_code,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,direct_radiation,diffuse_radiation,surface_pressure', AQ = 'european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone';
 const W = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=${H}&past_days=1&forecast_days=4&timeformat=unixtime&timezone=Asia%2FTbilisi&wind_speed_unit=ms`, A = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&hourly=${AQ}&past_days=1&forecast_days=4&timeformat=unixtime&timezone=Asia%2FTbilisi`;
 
+/** How far one sees, in metres, as the map draws it. The forecast's own figure drops to a few kilometres in any rain, far below what rain of that strength does to the air, and the town would vanish in a white veil. So it is taken as it stands only in fog (codes 45 and 48); otherwise the view is never shorter than the rain (mm an hour) or the snowfall (cm an hour) of that hour explains */
+export const sight = (o) => { const v = o.vis ?? 24000; if (o.code === 45 || o.code === 48) return v; return Math.max(v, Math.min(9000, 11600 / Math.max(o.rain || 0, 0.3) ** 0.63, 2600 / Math.max(o.snow || 0, 0.15) ** 0.8)); };
+
 export class Weather {
   constructor() { this.h = null; this.a = null; this.t = 0; this.error = false; }
   async load(force) {
