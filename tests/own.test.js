@@ -6,7 +6,7 @@ test('every fragment shader of a building with a model of its own can share its 
   const { solid, glass } = shaders(); assert.ok(solid.length >= 3 && glass.length >= 1);
   for (const fs of solid) {
     const t = perInstance(fs), name = fs.slice(0, 90).replace(/\s+/g, ' ');
-    assert.ok(t, `A fragment shader declares uMe or uTint in a way that own.js cannot turn into per-instance values: "${name}...". Declare them exactly as the others do: "uniform float uSel, uHov, uMe, uDim;" and "uniform vec4 uTint;" (uMe alone in "uniform float uMe;" works too). Until then each building with this shader gets a material of its own, which is slow.`);
+    assert.ok(t, `A fragment shader declares uMe or uTint in a way that own.js cannot turn into per-instance values: "${name}...". Declare them exactly as the others do: "uniform float uSel, uMe, uDim;" and "uniform vec4 uTint;" (uMe alone in "uniform float uMe;" works too). Until then each building with this shader gets a material of its own, which is slow.`);
     assert.ok(!/\buniform\b[^;]*\b(uMe|uTint)\b/.test(t), 'no uniform of that name is left'); assert.ok(t.includes('#define uMe vMe') && t.includes('#define uTint vTint') && t.includes('flat in float vMe; flat in vec4 vTint;'));
     assert.equal((t.match(/\buniform\b/g) || []).length, (fs.match(/\buniform\b/g) || []).length - (/\buniform\s+vec4\s+uTint\s*;/.test(fs) ? 1 : 0), 'the other uniforms stay');
     assert.ok(/\buSel\b/.test(t) && /\buDim\b/.test(t), 'selection and dimming stay uniforms');

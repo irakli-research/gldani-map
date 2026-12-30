@@ -104,7 +104,7 @@ vec3 roomLight(vec3 l, vec3 n, float sh, float on){
   vec3 q = vec3(-2.65,.62,.95)-l; float D = dot(q,q), tv = uHome.z*(.55+.45*uHome.w)/(1.+D*.9)*max(dot(n,normalize(q))*.6+.4,0.)*smoothstep(-.3,.6,-q.y+.35)*step(l.z,3.5);
   return day*4.2+sun+lamp*on*.52+vec3(.55,.74,1.)*tv*mix(.12,1.,on)*.55; }
 `;
-const FS = ROOM + TIN + /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uHov, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint;
+const FS = ROOM + TIN + /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint;
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), em = vec3(0.); if (dot(n,v) > 0.) n = -n; float d = length(uCam-vP), rough = .85, metal = 0., on = smoothstep(.1,.4,uNight)*smoothstep(.05,.1,uLit), near = 1.-smoothstep(25.,120.,d);
   if (m == ${S.pane}) { vec3 r = reflect(v,n); float f = .06+.94*pow(1.-max(-dot(v,n),0.),5.); vec3 e = mix(uGroundCol*.6, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.12,r.z)), c = irradiance(n)*.012+vec3(1.,.70,.40)*.32*on*(.7+.3*vUv.y)+e*f; o = vec4(fog(c,vP),soft_); return; }
   if (m == ${S.boards} || m == ${S.deck} || m == ${S.roomWood}) { bool wl = m == ${S.boards}; vec2 q = wl ? vUv : m == ${S.deck} ? vL.xy : vUv; float row = q.y/(wl ? .165 : .14), r = floor(row), b = floor((q.x+hash1(r*1.7+3.)*3.)/2.7), t = hash2(vec2(b,r+7.)), fr = fract(row), w = fwidth(row); vec4 a = noise(vec2(q.x*.11+t*5.,q.y*1.9+r*.31)); float fine = noise(vec2(q.x*.5+t*3.,q.y*7.)).b;
@@ -122,14 +122,14 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   float up = smoothstep(0.,6.,vL.z), ao = mix(groundAO(vP.xy+n.xy*2.6), 1., max(up*.8, n.z*.6))*mix(.62,1.,smoothstep(-.1,.7,vL.z+n.z)), sun = sunShadow(vP,n); alb *= 1.-.2*uWet; alb = snowy(alb,n.z,vP.xy,rough);
   if (uTint.a > 0.) alb = mix(alb, srgb(uTint.rgb)*(.75+dot(alb,vec3(.5))), uTint.a); vec3 c = shade(alb,n,vP,rough,metal,ao,sun)+em; if (m == ${S.leaf}) c += alb*uSunCol*sun*max(-dot(n,uSunDir),0.)*.5;
   c += alb*vec3(1.,.74,.45)*on*uHome.x*.5*smoothstep(-3.4,-.4,vL.y)*step(vL.y,.1)*smoothstep(1.2,.4,vL.z)*max(n.z,.15)*smoothstep(6.4,4.,abs(vL.x)); // what the glass front spills on the deck
-  if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-uTint.a)); float hi = uMe == uSel ? .34 : uMe == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
+  if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-uTint.a)); float hi = uMe == uSel ? .34 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
   o = vec4(fog(c,vP),soft_); }`;
 const GLASS_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; void main(){ vec3 n = normalize(vN), v = normalize(vP-uCam); if (dot(n,v) > 0.) n = -n; float on = smoothstep(.1,.4,uNight), f = .05+.95*pow(1.-max(-dot(v,n),0.),5.); vec3 r = reflect(v,n), e = mix(uGroundCol*.55+irradiance(vec3(r.xy,0.))*.05, skyAt(vec3(r.xy,abs(r.z)+.02),1.), smoothstep(-.06,.14,r.z)); vec3 c = e*f+glint(r,sunShadow(vP,n)); float a = clamp(f+.10*(1.-on),0.,1.); o = vec4(c,a); }`;
 
 const HOUSE = 'precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vec4(1.); }';
 // Buildings with the same shader and the same sheet share one material. What differs from one building to the next, its number and its paint, comes as
 // attributes of its one instance (iM, iT) and not as uniforms: going on to the next building then sends nothing to the graphics card, where a material of
-// its own sent some fifty uniforms again for each of them. The shaders are written as before, with `uniform float uSel, uHov, uMe, uDim;` and `uniform vec4 uTint;`.
+// its own sent some fifty uniforms again for each of them. The shaders are written as before, with `uniform float uSel, uMe, uDim;` and `uniform vec4 uTint;`.
 const OWN_VS = KIT_VS.replace('void main(){', 'in vec4 iT; in float iM; flat out vec4 vTint; flat out float vMe; void main(){ vTint = iT; vMe = iM;');
 // Better still, all the buildings of a look are one piece of drawing: their vertices lie in one buffer and each carries the row of its building in a small
 // table (place and turn, paint, number), which stands in the fourth number of the normal that this shader never read. Null if kit.js words its inputs otherwise.

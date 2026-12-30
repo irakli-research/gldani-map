@@ -35,7 +35,7 @@ vec3 shellK(float st, float t, vec4 k){ return abs(k.w) > .01 ? srgb(k.rgb)*(.93
 vec3 sheet(float t){ return t < .4 ? vec3(.42,.43,.44) : t < .7 ? vec3(.17,.25,.22) : vec3(.35,.30,.24); }
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(.06711056,.00583715)))); }
 vec3 frame_(int k){ return k == 2 ? vec3(.74,.74,.72) : k == 3 ? vec3(.27,.165,.10) : vec3(.40,.41,.42); }`;
-export const WALL_FS = /* glsl */ `in float vNw; flat in vec2 vEn; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uLook, uCells, uPaint; uniform float uSel, uHov, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
+export const WALL_FS = /* glsl */ `in float vNw; flat in vec2 vEn; in vec3 vP, vN; in vec4 vU; flat in vec4 vC; out vec4 o; uniform sampler2D uInfo, uLook, uCells, uPaint; uniform float uSel, uBalcR, uDim; uniform vec3 uSelCol; uniform vec4 uCut;
 ${GLASS}${BALCONY}
 vec4 inf(int id, int k){ int i = id*4+k; return texelFetch(uInfo, ivec2(i&255, i>>8), 0); }
 /** What was seen on a photograph: 0 first paint, 1 balconies, 2 second paint and paint of the upper edge, 3 third paint and window frames */
@@ -134,7 +134,7 @@ void main(){
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
   alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); c = mix(c, bal.rgb, bal.a*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
   if (vNw > 0.) { vec3 t = srgb(pt.rgb), nw = uDim <= 0. ? vec3(1.25,.62,.10) : pt.a > 0. ? t/max(dot(t,vec3(.33)),.02)*1.2 : vec3(1.1); /* among coloured buildings a new one glows in its own colour */ c = mix(c, nw*(dot(c,vec3(.33))*1.25+.03), vNw*.62); }
-  float hi = float(id) == uSel ? .34 : float(id) == uHov ? .13 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
+  float hi = float(id) == uSel ? .34 : 0.; if (hi > 0.) { float e = pow(1.-abs(dot(v,n)),2.); float am = flat_()*1.3; c = mix(c, uSelCol*(dot(c,vec3(.33))*1.5+.04*am), hi)+uSelCol*e*hi*.25*am; }
   if (uCut.w > .5) { float l = abs(dot(vP.xy,uCut.xy)-uCut.z), w = max(uPx*length(uCam-vP)*1.6,.16); c = mix(c, vec3(1.,.09,.04)*flat_()*1.25, 1.-smoothstep(w*.6,w*1.2,l)); }
   o = vec4(fog(c,vP),soft_); }`;
 
