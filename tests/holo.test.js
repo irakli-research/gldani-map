@@ -1,7 +1,7 @@
 // The box of light over a mark: its place on the screen, the camera that makes room for it, and the price list of the supermarket in it.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { stand, fits, lower, tallest, LABEL, GAP } from '../src/holo/aim.js';
-import { item, shelves, sizeText, dayOf } from '../src/holo/prices.js';
+import { item, sorted, sizeText, dayOf } from '../src/holo/prices.js';
 import { G } from '../src/ui/icons.js';
 const room = [376, 72, 1368, 808], W = 1440, H = 900, data = JSON.parse(readFileSync(new URL('../public/data/fresco.json', import.meta.url)));
 
@@ -20,6 +20,11 @@ test('an offer ends after its last day, in Tbilisi', () => {
 });
 test('the price list is whole', () => {
   const ids = new Set(); for (const c of data.cats) { assert.ok(c.ka && c.en && !ids.has(c.id)); ids.add(c.id); for (const [ka, en, size, price, was, last, chain] of c.items) { assert.ok(/[ა-ჰ]/.test(ka) && !/[ა-ჰ]/.test(en), ka); assert.match(size, /^[\d.]+ (kg|g|l|ml|pc|cm)$/); assert.ok(price > 0 && (!was || was > price), en); assert.ok(!last || (was && /^\d{4}-\d\d-\d\d$/.test(last)), en); assert.ok(!chain || (data.chains[chain] && !was), en); } }
-  assert.ok(shelves(data, data.day).offers.items.length > 20); assert.equal(shelves(data, '2027-02-01').offers, null); assert.equal(shelves(data, '2027-02-01').cats.length, data.cats.length);
+  assert.ok(sorted(data, data.day).offers.items.length > 20); assert.equal(sorted(data, '2027-02-01').offers, null); assert.equal(sorted(data, '2027-02-01').cats.length, data.cats.length);
   const src = readFileSync(new URL('../src/holo/fresco.js', import.meta.url), 'utf8'), signs = Object.fromEntries([.../SIGNS = \{([^}]*)\}/.exec(src)[1].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]])); for (const c of data.cats) assert.ok(G[signs[c.id]], c.id); assert.ok(G.offer);
+});
+test('every service of the stylist has a name in both languages, a time and a price, and the box says that all is invented', async () => {
+  const { existsSync } = await import('node:fs'), src = readFileSync(new URL('../src/holo/stylist.js', import.meta.url), 'utf8'), { LIST, lasts, STYLIST } = await import('../src/holo/stylist.js'), places = readFileSync(new URL('../public/data/places.json', import.meta.url), 'utf8');
+  for (const [id, sign, ka, en, items] of LIST) { assert.ok(G[sign] && /[ა-ჰ]/.test(ka) && en, id); for (const [k, e, min, price] of items) assert.ok(/[ა-ჰ]/.test(k) && /^[^ა-ჰ]+$/.test(e) && min > 0 && price > 0, e); }
+  assert.equal(lasts(90, { h: 'h', m: 'min' }), '1 h 30 min'); assert.equal(lasts(120, { h: 'h', m: 'min' }), '2 h'); assert.ok(places.includes(`"${STYLIST}"`)); assert.match(src, /გამოგონილია/); assert.match(src, /are invented/); for (const f of ['stylist', 'stylist-wash']) assert.ok(existsSync(new URL(`../public/photos/${f}.webp`, import.meta.url)));
 });

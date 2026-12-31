@@ -3,18 +3,18 @@ import './holo.css';
 import { el } from '../util.js';
 import { icon, btn } from '../ui/bits.js';
 import { FOV } from '../ui/camera.js';
-import { HOLO } from './kinds.js';
+import { HOLO, PLATES } from './kinds.js';
 import { stand, fits, lower, tallest, WIDTH, LABEL, GAP } from './aim.js';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, roomy = () => innerWidth > 900 && innerHeight > 520;
 
 export class Holo {
-  constructor(app) { this.app = app; this.on = null; this.box = null; this.h = 0; this.see = new ResizeObserver(() => { const h = this.pane?.offsetHeight || 0; if (h && h !== this.h) { this.h = h; this.was = null; app.need = true; } }); }
+  constructor(app) { this.app = app; for (const p of app.places) if (PLATES[p.id]) p.plate = PLATES[p.id]; this.on = null; this.box = null; this.h = 0; this.see = new ResizeObserver(() => { const h = this.pane?.offsetHeight || 0; if (h && h !== this.h) { this.h = h; this.was = null; app.need = true; } }); }
   /** Opens the box of what is chosen, or closes the one that is open. Gives what is on show */
   set(sel) {
     const { app } = this, k = app.rig.walk, make = sel && roomy() && !(k?.bike || k?.drone || k?.bus) && !app.guide?.on && HOLO[sel.kind], o = make ? make(app, sel) : null; if (!o) return this.shut(), null;
     const key = `${sel.kind}:${o.id}`, again = this.on?.key === key; if (again && this.on.lang === app.s.lang && this.root.isConnected) return this.on; const top = again ? this.body.scrollTop : 0; this.drop(); this.on = { ...o, key, lang: app.s.lang, fresh: !again };
     this.body = el('div', { class: 'holo-body', tabindex: '-1' }, o.body); this.pane = el('section', { class: 'holo-pane', role: 'dialog', 'aria-label': o.title }, el('i', { class: 'holo-lines' }), el('i', { class: 'holo-sweep' }), [1, 2, 3, 4].map((i) => el('i', { class: `holo-corner holo-c${i}` })),
-      el('header', { class: 'holo-head' }, el('span', { class: 'holo-sign' }, icon(o.icon, 24)), el('div', { class: 'holo-name' }, el('h2', {}, o.title), o.sub ? el('p', {}, o.sub) : null), btn(app.t.close, () => app.back(), { icon: 'close', class: 'holo-x', size: 17 })), this.body, o.foot ? el('footer', { class: 'holo-foot' }, o.foot) : null);
+      el('header', { class: `holo-head${o.bare ? ' holo-bare' : ''}` }, o.bare ? null : [el('span', { class: 'holo-sign' }, icon(o.icon, 24)), el('div', { class: 'holo-name' }, el('h2', {}, o.title), o.sub ? el('p', {}, o.sub) : null)], btn(app.t.close, () => app.back(), { icon: 'close', class: 'holo-x', size: 17 })), o.top || null, this.body, o.foot ? el('footer', { class: 'holo-foot' }, o.foot) : null);
     this.beam = el('i', { class: 'holo-beam' }); this.ring = el('i', { class: 'holo-ring' }); this.root = el('div', { class: `holo${again || calm() ? ' holo-set' : ''}` }, this.beam, this.ring, this.pane); if (o.color) this.root.style.setProperty('--holo', o.color); this.wide = o.wide || WIDTH; this.root.style.setProperty('--holo-w', `${this.wide}px`); this.size();
     app.ui.root.append(this.root); this.body.scrollTop = top; this.h = this.pane.offsetHeight; this.see.observe(this.pane); this.was = null; this.away = false; app.need = true; return this.on;
   }

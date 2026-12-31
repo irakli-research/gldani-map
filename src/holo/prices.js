@@ -7,7 +7,7 @@ export const sizeText = (s, ka) => (!s ? '' : ka ? s.replace(/[a-z]+$/, (u) => U
 /** An offer holds up to its last day; from then on the regular price stands again */
 export function item([ka, en, size, price, regular, last, chain], day) { const on = !!regular && (!last || day <= last); return { ka, en, size, price: on || !regular ? price : regular, was: on ? regular : 0, off: on ? Math.round((1 - price / regular) * 100) : 0, last: on ? last || '' : '', chain: chain || '' }; }
 /** The categories as they are on that day, each with its lowest price; before them all offers together, in the same order */
-export function shelves(data, day) {
+export function sorted(data, day) {
   const cats = data.cats.map((c) => ({ id: c.id, ka: c.ka, en: c.en, items: c.items.map((r) => item(r, day)) })), offers = cats.flatMap((c) => c.items.filter((q) => q.was)), all = (c) => ({ ...c, from: Math.min(...c.items.map((q) => q.price)) });
   return { offers: offers.length ? all({ id: 'offers', items: offers }) : null, cats: cats.filter((c) => c.items.length).map(all) };
 }
