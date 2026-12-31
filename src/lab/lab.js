@@ -1,4 +1,4 @@
-// The section "Ideas": five tools to try. Each is a small part of its own with a panel, marks, colours and things in the scene; only one is open at a time.
+// The section "Ideas": six tools to try. Each is a small part of its own with a panel, marks, colours and things in the scene; only one is open at a time.
 // Fetched the first time the section is opened. What a tool did to the time, the weather and the scene is undone when it is left.
 import './lab.css';
 import { el } from '../util.js';
@@ -11,13 +11,14 @@ import { Roofs } from './roofs.js';
 import { Winter } from './winter.js';
 import { Door } from './door.js';
 import { Lights } from './lights.js';
+import { BinLayer, Bins } from './bins.js';
 
 /** Pictogram and colour of every idea, in the order of the list */
-export const IDEAS = { block: ['cube', '#c2582a', NewBlock], solar: ['bolt', '#2a5d9e', Roofs], ice: ['snow', '#2f8fb8', Winter], door: ['pin', '#2c7a56', Door], light: ['moon', '#80519c', Lights] };
+export const IDEAS = { block: ['cube', '#c2582a', NewBlock], solar: ['bolt', '#2a5d9e', Roofs], ice: ['snow', '#2f8fb8', Winter], door: ['pin', '#2c7a56', Door], light: ['moon', '#80519c', Lights], bin: ['bin', '#8a6a2f', Bins] };
 const VIEW = { x: 90, y: -40, dist: 3300, el: 56 };
 
 export class Lab {
-  constructor(app) { this.app = app; this.paper = new Paper(app.w.e); this.on = null; this.one = null; this.was = null; this.known = {}; this.n = 0; app.lab = this; }
+  constructor(app) { this.app = app; this.paper = new Paper(app.w.e); this.on = null; this.one = null; this.was = null; this.known = {}; this.n = 0; this.bins = new BinLayer(this); this.next = null; app.lab = this; }
   get w() { return WORDS[this.app.s.lang]; }
   tool(id) { return (this.known[id] ??= new IDEAS[id][2](this)); }
   /** The height of whatever stands at a spot */
@@ -47,6 +48,6 @@ export class Lab {
   hit(id) { if (this.one) this.one.hit?.(id); else this.open(id); }
   /** The map was pressed: h is what lies under it. true: the open idea took it */
   tap(h) { return !!this.one?.tap?.(h); }
-  tick(dt, calm) { this.live = !!this.one?.tick?.(dt, calm); }
+  tick(dt, calm) { this.bins.tick(); this.live = !!this.one?.tick?.(dt, calm); }
   link(q) { if (this.on) q.set('idea', this.on); this.one?.link?.(q); }
 }

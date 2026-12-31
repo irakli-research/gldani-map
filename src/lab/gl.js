@@ -34,15 +34,20 @@ const FLAT = `in vec3 vP, vN; in vec4 vC, vU; out vec4 o; uniform float uK, uMod
   else { float d = abs(vU.x), aa = fwidth(vU.x)*1.3, on = step(vU.w,uNow), f = exp(-max(uNow-vU.w,0.)*1.6); a *= 1.-smoothstep(1.-aa,1.,d); c = mix(c, vec3(.03,.20,.62), on*.96); o = vec4(fog(c*flat_()*(1.15+on*(.35+f)),vP), a*mix(.86,.95,on)); } }`;
 const ROAD_VS = `in vec3 position, aN; in vec4 aC, aU; out vec3 vP, vN; out vec4 vC, vU; void main(){ float d = length(uCam-position), w = max(aU.y, uPx*d*aU.z); vP = position+vec3(aN.xy*aU.x*w, .3+d*.0011); vN = vec3(0.,0.,1.); vC = aC; vU = aU; gl_Position = uVP*vec4(vP,1.); }`;
 
+/** Gauges of the bins: aU.xyz where one stands, aU.w how many pixels large it is from afar; 0: the coat of a real container, seen from near only */
+const BIN_VS = `in vec3 position, aN; in vec4 aC, aU; out vec3 vP, vN; out vec4 vC; void main(){ float d = length(uCam-aU.xyz), g = uPx*d*16./1.3, k = aU.w > 0. ? uPx*d*aU.w/1.3*smoothstep(1.7,2.6,g) : 1.-smoothstep(1.7,2.6,g); vP = aU.xyz+position*k; vN = aN; vC = aC; gl_Position = uVP*vec4(vP,1.); }`;
+const BIN_FS = `in vec3 vP, vN; in vec4 vC; out vec4 o; void main(){ float l = .66+.34*max(dot(normalize(vN),vec3(.36,-.48,.8)),0.); o = vec4(fog(vC.rgb*flat_()*1.35*l,vP),vC.a); }`;
+
 export class Paper {
   constructor(e) { this.e = e; this.m = new Map(); this.mats = {}; }
   /** Puts a pile on show under a name, in place of what had that name. kind: solid, wall, glow, halo, road; live: it moves (at: its place) */
   put(name, pile, kind, { at, shadow = true, order } = {}) {
     this.drop(name); if (!pile?.v) return null; const { e } = this, own = !!at || kind !== 'solid' || name === 'panels', k = own ? name : kind, M = (this.mats[k] ??= this.make(kind, own && !!at)); if (at) M.u.uAt.value.set(...at);
-    const m = e.add(pile.geometry(), M.mat, { depth: kind === 'solid' && shadow ? M.dep : undefined, order: order ?? { solid: 2, wall: 22, glow: 23, halo: 24, road: 19 }[kind], cull: false, live: !!at, maps: at ? [true, true, false] : [true, true, true] }); this.m.set(name, { m, u: M.u }); if (kind === 'solid' && !at) e.sh.invalidate(); e.dirty = true; return M.u;
+    const m = e.add(pile.geometry(), M.mat, { depth: kind === 'solid' && shadow ? M.dep : undefined, order: order ?? { solid: 2, wall: 22, glow: 23, halo: 24, road: 19, bin: 21 }[kind], cull: false, live: !!at, maps: at ? [true, true, false] : [true, true, true] }); this.m.set(name, { m, u: M.u }); if (kind === 'solid' && !at) e.sh.invalidate(); e.dirty = true; return M.u;
   }
   make(kind) {
     const u = { uAt: { value: new THREE.Vector4(0, 0, 0, 0) }, uK: { value: kind === 'solid' ? 1e9 : 1 }, uMode: { value: { wall: 0, glow: 1, halo: 2, road: 3 }[kind] || 0 }, uNow: { value: -1 }, uBig: { value: 1 } }, two = { side: THREE.DoubleSide }; if (kind === 'solid') return { u, mat: material(VS, SOLID, u, two), dep: plain(HEAD + VS, 'precision highp float; in vec4 vC, vU; uniform float uK; out vec4 o; void main(){ if (vC.a > 2.5 && vC.a < 3.5 && vU.w > uK) discard; o = vec4(1.); }', { ...this.e.depthUniforms(), ...u }, two) };
+    if (kind === 'bin') return { u, mat: material(BIN_VS, BIN_FS, u, { transparent: true, depthWrite: true }) };
     return { u, mat: material(kind === 'road' ? ROAD_VS : VS, FLAT, u, { ...two, transparent: true, depthWrite: false, ...(kind === 'halo' ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor } : null) }) };
   }
   get(name) { return this.m.get(name); }
