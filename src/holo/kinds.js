@@ -4,5 +4,6 @@
 import { fresco, FRESCO } from './fresco.js';
 const SHOPS = { [FRESCO]: fresco };
 export const HOLO = {
+  flat: (app, sel) => app.flats.parts(sel.id),
   place: (app, sel) => { const make = SHOPS[sel.id], p = make && app.places.find((q) => q.id === sel.id); return p ? { id: p.id, at: [p.x, p.y, p.z], mark: `q${p.id}`, ...make(app, p) } : null; },
 };

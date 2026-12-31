@@ -2,6 +2,7 @@
 // What a card says of sun, view and ways is worked out here from the map, once for each flat. The card itself (card.js, flat.css) is fetched when the first flat is opened.
 import { el } from '../util.js';
 import { btn, icon, num } from '../ui/bits.js';
+import { FOV } from '../ui/camera.js';
 import { Ghosts } from '../world/overlay.js';
 import { planWall } from '../world/facade.js';
 import { FLATS, compass, gateOf, side } from './list.js';
@@ -37,10 +38,11 @@ export class Flats {
   /** Opens a flat and brings the view before its window */
   async open(id) {
     const { app } = this, f = this.list.find((q) => q.id === id); if (!f) return; try { this.body ??= (await Promise.all([import('./card.js'), import('./flat.css')]))[0].body; } catch (x) { console.warn('flat', x); return app.ui.toast(app.t.loadFail); }
-    this.shut(); if (app.rig.walk) app.rig.leave(); const { front } = this.get(f), [x, y, z] = front.at; app.select({ kind: 'flat', id }); app.rig.to({ x, y, z: z - 2, dist: 74, el: 13, az: 90 - front.n / D + 24 }, 1300);
+    this.shut(); if (app.rig.walk) app.rig.leave(); const { front } = this.get(f), [x, y, z] = front.at; app.select({ kind: 'flat', id });
+    const [, b, , d] = app.ui.clear(), h = app.holo.on ? app.holo.max : 0, foot = h ? Math.min(b + h + 140, d + 24) - innerHeight / 2 : 0, dist = 84; /* with a box over it the flat stands low in the picture */ app.rig.to({ x, y, z: z - 1.5 + (foot * dist * Math.tan((FOV.map * Math.PI) / 360) * 2) / innerHeight, dist, el: 13, az: 90 - front.n / D + 24 }, 1300);
   }
-  /** What stands in its card */
-  parts(id) { const { app, w } = this, f = this.list.find((q) => q.id === id); if (!f || !this.body) return null; const q = this.get(f), { front } = q; return { f, at: [front.at[0], front.at[1], front.at[2]], color: COLOR, icon: 'house', title: w.title(f.rooms, f.m2), sub: [w.sub(app.no(q.b.num), f.floor, q.b.floors), q.gate && w.gate(q.gate)].filter(Boolean).join(', '), body: this.body(app, f, w, q, { look: (s) => this.look(f, s), day: (i) => this.day(q, i) }) }; }
+  /** What stands in the box over its mark (src/holo/kinds.js), or on the panel where a box has no room (src/ui/cards.js) */
+  parts(id) { const { app, w } = this, f = this.list.find((q) => q.id === id); if (!f || !this.body) return null; const q = this.get(f), { front } = q; return { id, at: front.at, mark: `L${id}`, color: '#e0662a', wide: 436, foot: w.sample, icon: 'house', title: w.title(f.rooms, f.m2), sub: [w.sub(app.no(q.b.num), f.floor, q.b.floors), q.gate && w.gate(q.gate)].filter(Boolean).join(', '), body: this.body(app, f, w, q, { look: (s) => this.look(f, s), day: (i) => this.day(q, i) }) }; }
 
   /** Takes the map to one of the three days, to the middle of the sun this flat gets */
   day(q, i) { const { app } = this, S = q.front.sun[i].spans.concat(q.back.sun[i].spans).sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0]; app.s.playing = false; app.setTime(S ? (S[0] + S[1]) / 2 : +q.days[i], false); app.ui.timeDone(); }
