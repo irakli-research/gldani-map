@@ -1,0 +1,25 @@
+// The box of light over a mark: its place on the screen, the camera that makes room for it, and the price list of the supermarket in it.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { stand, fits, lower, tallest, LABEL, GAP } from '../src/holo/aim.js';
+import { item, shelves, sizeText, dayOf } from '../src/holo/prices.js';
+import { G } from '../src/ui/icons.js';
+const room = [376, 72, 1368, 808], W = 1440, H = 900, data = JSON.parse(readFileSync(new URL('../public/data/fresco.json', import.meta.url)));
+
+test('the box stands over its label and never leaves the free part of the picture', () => {
+  const s = stand([900, 790], [900, 728, 990, 760], 500, room, W, H); assert.deepEqual([s.x, s.y, s.px, s.py], [945, 728, 945, 728 - GAP]);
+  for (const at of [[380, 100], [1430, 890], [10, 500], [900, 400]]) { const q = stand(at, null, 500, room, W, H); assert.ok(q.px - 204 >= room[0] && q.px + 204 <= room[2] && q.py - 500 >= room[1], String(at)); }
+  assert.equal(stand(null, null, 500, room, W, H), null); assert.equal(stand([-200, 300], null, 500, room, W, H), null);
+});
+test('the camera moves away until the spot stands low enough', () => {
+  const v = { dist: 130, el: 40, az: 30 }, p = { x: 226, y: 390 }, q = lower(v, p, 260, 38, H), a = (30 * Math.PI) / 180, e = (40 * Math.PI) / 180;
+  const eye = [q.x + Math.sin(a) * Math.cos(e) * 130, q.y + Math.cos(a) * Math.cos(e) * 130, Math.sin(e) * 130], f = [q.x - eye[0], q.y - eye[1], -eye[2]].map((n) => n / 130), up = [f[0], f[1], 0].map((n) => (n / Math.hypot(f[0], f[1])) * Math.sin(e)); up[2] = Math.cos(e); const d = [p.x - eye[0], p.y - eye[1], -eye[2]], dot = (m, n) => m[0] * n[0] + m[1] * n[1] + m[2] * n[2];
+  assert.ok(Math.abs((-dot(d, up) / dot(d, f) / Math.tan((19 * Math.PI) / 180)) * 450 - 260) < 0.5); const t = tallest(room); assert.ok(fits([870, room[1] + t + LABEL + GAP + 6], t, room)); assert.ok(!fits([870, 400], t, room)); assert.ok(tallest(room, true) < t);
+});
+test('an offer ends after its last day, in Tbilisi', () => {
+  const r = ['ა', 'a', '1 kg', 3, 5, '2027-01-04']; assert.deepEqual([item(r, '2027-01-04').price, item(r, '2027-01-04').off, item(r, '2027-01-05').price, item(r, '2027-01-05').was], [3, 40, 5, 0]); assert.equal(dayOf(Date.parse('2026-12-31T20:30:00Z')), '2027-01-01'); assert.equal(sizeText('750 ml', true), '750 მლ');
+});
+test('the price list is whole', () => {
+  const ids = new Set(); for (const c of data.cats) { assert.ok(c.ka && c.en && !ids.has(c.id)); ids.add(c.id); for (const [ka, en, size, price, was, last, chain] of c.items) { assert.ok(/[ა-ჰ]/.test(ka) && !/[ა-ჰ]/.test(en), ka); assert.match(size, /^[\d.]+ (kg|g|l|ml|pc|cm)$/); assert.ok(price > 0 && (!was || was > price), en); assert.ok(!last || (was && /^\d{4}-\d\d-\d\d$/.test(last)), en); assert.ok(!chain || (data.chains[chain] && !was), en); } }
+  assert.ok(shelves(data, data.day).offers.items.length > 20); assert.equal(shelves(data, '2027-02-01').offers, null); assert.equal(shelves(data, '2027-02-01').cats.length, data.cats.length);
+  const src = readFileSync(new URL('../src/holo/fresco.js', import.meta.url), 'utf8'), signs = Object.fromEntries([.../SIGNS = \{([^}]*)\}/.exec(src)[1].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]])); for (const c of data.cats) assert.ok(G[signs[c.id]], c.id); assert.ok(G.offer);
+});
