@@ -10,5 +10,13 @@ export function shelves(L, mind) {
   const pick = (id) => { mind.open = mind.open === id ? '' : id; for (const q of all) q.set(q.id === mind.open); const i = all.findIndex((q) => q.id === mind.open); if (i >= 0) all[i].box.closest('.holo-body')?.scrollTo({ top: Math.max(0, i * all[i].head.offsetHeight + all[0].box.offsetTop - 8), behavior: 'smooth' }); };
   return all.map((q) => q.box);
 }
-/** One thing with its price */
-export const row = (name, sub, price, o = {}) => el('li', { class: 'holo-item' }, el('span', { class: 'holo-what' }, el('b', {}, name), sub ? el('small', {}, sub) : null), o.off ? el('em', { class: 'holo-off' }, `−${o.off}%`) : null, el('span', { class: 'holo-price' }, o.was ? el('s', {}, o.was) : null, el('b', {}, o.lead || '', price, el('small', {}, `₾${o.tail || ''}`))));
+/** A small photo of the goods; its place stays empty when the photo does not come */
+export const photo = (src) => el('img', { class: 'holo-pic', src, width: '46', height: '46', alt: '', loading: 'lazy', decoding: 'async', draggable: 'false', onerror: (e) => e.target.classList.add('holo-none') });
+/** One thing with its price. o.pic: the address of its small photo */
+export const row = (name, sub, price, o = {}) => el('li', { class: 'holo-item' }, o.pic ? photo(o.pic) : null, el('span', { class: 'holo-what' }, el('b', {}, name), sub ? el('small', {}, sub) : null), o.off ? el('em', { class: 'holo-off' }, `−${o.off}%`) : null, el('span', { class: 'holo-price' }, o.was ? el('s', {}, o.was) : null, el('b', {}, o.lead || '', price, el('small', {}, `₾${o.tail || ''}`))));
+/** The field in the head that looks through the goods. set(text) is called at each change; Escape empties the field, then leaves it */
+export function finder(label, wipe, set) {
+  const input = el('input', { type: 'text', placeholder: label, 'aria-label': label, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: '60', oninput: () => tell(), onkeydown: (e) => { if (e.key !== 'Escape') return; e.stopPropagation(); if (input.value) clean(); else input.blur(); } });
+  const x = el('button', { type: 'button', class: 'holo-wipe', 'aria-label': wipe, title: wipe, onclick: () => { clean(); input.focus(); } }, icon('close', 13)), tell = () => { x.hidden = !input.value; set(input.value); }, clean = () => { input.value = ''; tell(); }; x.hidden = true;
+  return el('label', { class: 'holo-find' }, icon('search', 16), input, x);
+}
