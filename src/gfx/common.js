@@ -109,6 +109,8 @@ float ggx(float nh, float a){ float a2 = a*a, d = nh*nh*(a2-1.)+1.; return a2/(P
 vec4 skyline(vec3 r, vec3 p){ vec2 d = r.xy/max(length(r.xy),1e-3), q = (p.xy+d*uGiS.x*.55-uBoard.xy)/uBoard.zw, e = abs(q-.5); vec3 far = irradiance(vec3(d,.1))*.13; if (max(e.x,e.y) > .5 || uPast > .5) return vec4(far,.07);
   float h = max(p.z-texture(uAO,q).b,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5+(h > .5*(GI0+GI1) ? .5 : 0.), high = smoothstep(GI1,48.,h); vec4 A = texture(uGiA,vec2(q.x,y)), B = texture(uGiB,vec2(q.x,y));
   float s = mix(clamp(A.a*(1.+1.57*dot(B.zw,d)),0.,1.), 1., high); vec3 w = A.rgb/(1.571*max(1.-A.a,.12))*clamp(1.+.8*dot(B.xy,d),.3,1.8); w = max(mix(w, vec3(dot(w,vec3(.3,.59,.11))), .4)*.8, irradiance(vec3(d,.35))*mix(vec3(.10,.095,.085),vec3(.075,.105,.045),uSummer)); /* a wall opposite is a quarter dark windows; where no wall stands, it is trees that hide the sky */ return vec4(mix(w,far,high), max(1.-pow(s,.75),.05)); }
+/** The sky as a mirror at p sees it; below the roofs and trees around it, their light */
+vec3 skyOver(vec3 r, vec3 p, float lod){ vec4 k = skyline(r,p); return mix(k.rgb, skyAt(vec3(r.xy,abs(r.z)+.02),lod), smoothstep(k.a-.03,k.a+.03,r.z)); }
 vec3 envBRDF(vec3 f0, float r, float nv){ vec4 c = r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a = min(c.x*c.x, exp2(-9.28*nv))*c.x+c.y; vec2 k = vec2(-1.04,1.04)*a+c.zw; return f0*k.x+k.y; }
 /** Outgoing light of a surface. ao: sky visibility, sun: sun visibility (0-1) */
 vec3 shade(vec3 alb, vec3 n, vec3 p, float rough, float metal, float ao, float sun){
