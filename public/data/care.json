@@ -1,0 +1,233 @@
+{
+ "works": [
+  {
+   "id": "lift38",
+   "kind": "lift",
+   "ka": "ლიფტი II მიკრორაიონში, კორპუსი 38, X სადარბაზო",
+   "en": "Lift in II microdistrict, block 38, entrance X",
+   "date": "2026-04",
+   "state": "done",
+   "cost": 47000,
+   "upto": 1,
+   "x": -364.5,
+   "y": -852.4,
+   "b": [
+    185
+   ],
+   "src": [
+    "primetime_lifts"
+   ],
+   "did_ka": "გაცვეთილი ლიფტი განახლდა.",
+   "did_en": "The worn-out lift was renewed.",
+   "gate": 10
+  },
+  {
+   "id": "roof21",
+   "kind": "roof",
+   "ka": "სახურავი I მიკრორაიონში, კორპუსი 21",
+   "en": "Roof in I microdistrict, block 21",
+   "date": "2023-06-02",
+   "state": "going",
+   "x": 195,
+   "y": -759,
+   "b": [
+    287
+   ],
+   "src": [
+    "commersant_roofs"
+   ],
+   "did_ka": "სახურავის შეკეთება. ამ კორპუსის ცალკე ღირებულება არ გამოქვეყნებულა; 24 მისამართზე საშუალოდ 22 400 ლარი დაიხარჯა.",
+   "did_en": "The roof was being repaired. The cost of this block alone was not published; 24 addresses took 22,400 GEL each on average."
+  },
+  {
+   "id": "small_lake",
+   "kind": "park",
+   "p": "small_lake",
+   "did_ka": "ბილიკი ტბის გარშემო, ბალახი და მცენარეები.",
+   "did_en": "A path round the lake, grass and plants.",
+   "shots": {
+    "a": "lake-2023.webp",
+    "b": "lake-2026.webp",
+    "da": "2023-07-13",
+    "db": "2026-08-23",
+    "src": "sentinel_pair"
+   }
+  },
+  {
+   "id": "md2_36_46",
+   "kind": "yard",
+   "p": "md2_36_46",
+   "did_ka": "სავარჯიშო და დასასვენებელი ადგილები, საქანელა-სკამები, განათება, სარწყავი სისტემა. უკანონო ავტოფარეხები აიღეს.",
+   "did_en": "Exercise and rest areas, swing benches, lighting and watering. Illegal garages were removed."
+  },
+  {
+   "id": "md5_10",
+   "kind": "yard",
+   "p": "md5_10",
+   "did_ka": "ფანჩატური, საბავშვო და სავარჯიშო ადგილები, განათება, სარწყავი სისტემა, ხეები.",
+   "did_en": "A pavilion, play and exercise areas, lighting, watering, trees."
+  },
+  {
+   "id": "md4_110_112",
+   "kind": "yard",
+   "p": "md4_110_112",
+   "did_ka": "საბავშვო ატრაქციონები, ფანჩატურები, სავარჯიშოები, ბილიკები. უკანონო ღობეები და ავტოფარეხები აიღეს.",
+   "did_en": "Play equipment, pavilions, exercise areas and paths. Illegal fences and garages were removed."
+  },
+  {
+   "id": "md8_28_33",
+   "kind": "yard",
+   "p": "md8_28_33",
+   "did_ka": "პირველი ეტაპი, 8 500 კვ. მ, დასრულდა. მეორე, 3 000 კვ. მ, 2025 წლის აპრილში მიმდინარეობდა.",
+   "did_en": "The first part, 8,500 m², was finished. The second, 3,000 m², was under way in April 2025."
+  },
+  {
+   "id": "md8_13",
+   "kind": "yard",
+   "p": "md8_13"
+  },
+  {
+   "id": "md3_9",
+   "kind": "yard",
+   "p": "md3_9"
+  },
+  {
+   "id": "md7_10",
+   "kind": "yard",
+   "p": "md7_10",
+   "did_ka": "ფანჩატური, საბავშვო და სავარჯიშო ადგილები, განათება, სარწყავი სისტემა.",
+   "did_en": "A pavilion, play and exercise areas, lighting, watering."
+  },
+  {
+   "id": "md3_72",
+   "kind": "sport",
+   "p": "md3_72"
+  },
+  {
+   "id": "vekua",
+   "kind": "road",
+   "p": "vekua",
+   "x": -6,
+   "y": -600
+  }
+ ],
+ "queue": [
+  {
+   "id": "lift218",
+   "kind": "lift",
+   "b": 218,
+   "num": "17",
+   "md": "VI",
+   "gate": 1,
+   "state": 1
+  },
+  {
+   "id": "lift477",
+   "kind": "lift",
+   "b": 477,
+   "num": "45",
+   "md": "II",
+   "gate": 4,
+   "state": 3
+  },
+  {
+   "id": "lift360",
+   "kind": "lift",
+   "b": 360,
+   "num": "3",
+   "md": "III",
+   "gate": 2,
+   "state": 2
+  },
+  {
+   "id": "lift221",
+   "kind": "lift",
+   "b": 221,
+   "num": "113",
+   "md": "IV",
+   "gate": 1,
+   "state": 1
+  },
+  {
+   "id": "lift171",
+   "kind": "lift",
+   "b": 171,
+   "num": "5",
+   "md": "V",
+   "gate": 6,
+   "state": 2
+  },
+  {
+   "id": "lift289",
+   "kind": "lift",
+   "b": 289,
+   "num": "8",
+   "md": "I",
+   "gate": 9,
+   "state": 3
+  },
+  {
+   "id": "lift29",
+   "kind": "lift",
+   "b": 29,
+   "num": "22",
+   "md": "VII",
+   "gate": 3,
+   "state": 1
+  },
+  {
+   "id": "roof238",
+   "kind": "roof",
+   "b": 238,
+   "num": "13",
+   "md": "VIII",
+   "state": 2
+  },
+  {
+   "id": "roof489",
+   "kind": "roof",
+   "b": 489,
+   "num": "59",
+   "md": "ა",
+   "state": 3
+  },
+  {
+   "id": "roof215",
+   "kind": "roof",
+   "b": 215,
+   "num": "26",
+   "md": "VI",
+   "state": 1
+  },
+  {
+   "id": "roof311",
+   "kind": "roof",
+   "b": 311,
+   "num": "20",
+   "md": "I",
+   "state": 2
+  },
+  {
+   "id": "roof99",
+   "kind": "roof",
+   "b": 99,
+   "num": "19",
+   "md": "V",
+   "state": 3
+  }
+ ],
+ "price": {
+  "lift": {
+   "sum": 1443300,
+   "n": 31,
+   "date": "2026-04",
+   "src": "primetime_lifts"
+  },
+  "roof": {
+   "sum": 537978,
+   "n": 24,
+   "date": "2023-06",
+   "src": "commersant_roofs"
+  }
+ }
+}
