@@ -1,4 +1,5 @@
 // Surfaces of the buildings drawn one by one, on top of those of the buildings by the mall.
+import { GRAIN } from '../gfx/grainGL.js';
 import { surfaces } from '../mall/look.js';
 import { S } from './tools.js';
 
@@ -10,6 +11,6 @@ const MORE = /* glsl */ `else if (m == ${S.course}) { // long slabs of travertin
     float w_ = m == ${S.sheet} ? .165 : .36, p_ = q.x/w_, f_ = smoothstep(.3,.75,fwidth(p_)), c_ = floor(q.x/1.05), h_ = hash1(c_*1.7+floor(q.y/2.6+hash1(c_))*3.1), e_ = m == ${S.sheet} ? .5+.5*cos(p_*6.2832) : smoothstep(.06,.16,.5-abs(fract(p_)-.5)); alb *= mix(mix(m == ${S.sheet} ? .66 : .72,1.05,e_),m == ${S.sheet} ? .87 : .99,f_);
     alb = mix(alb,alb*vec3(1.02,.90,.78),smoothstep(.55,1.,h_)*(m == ${S.sheet} ? .8 : .2))*(.93+.12*h_)*(1.-.22*smoothstep(.55,.85,noise(vec2(q.x*.9,q.y*.10)).g))*(.9+.18*noise(q*.13).b); rough = .7; }
   else if (m == ${S.panel}) { float j_ = grid(q,vec2(1.52,1.52),.007); alb *= (1.-.38*j_)*(.95+.09*noise(q*.13).g); rough = .5; }
-  else if (m == ${S.plaster}) { alb *= (.80+.30*noise(q*.09).g)*(.93+.14*noise(q*.7).b)*(1.-.10*smoothstep(.52,.85,noise(vec2(q.x*.42,q.y*.035)).g)); rough = .92; }`;
+  else if (m == ${S.plaster}) { alb *= (.80+.30*noise(q*.09).g)*(.93+.14*noise(q*.7).b)*(1.-.10*smoothstep(.52,.85,noise(vec2(q.x*.42,q.y*.035)).g))*coarse(n, vP, ${GRAIN.plaster}., 2., .85, .5); rough = .92; }`;
 export const FS = surfaces({ more: MORE, lit: '1.0', shown: '.4' });
 export { VEIL_FS } from '../vekua/look.js';

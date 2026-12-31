@@ -6,6 +6,7 @@ import { SQUARE } from '../circle/place.js';
 import * as THREE from 'three';
 import { ShapeUtils, Vector2 } from 'three';
 import { U, material, plain, HEAD, LIGHT, geometry, copy, tier } from '../gfx/common.js';
+import { GRAIN } from '../gfx/grainGL.js';
 import { WIDE, mirrored } from '../gfx/mirror.js';
 import { batch, joins } from '../gfx/batch.js';
 import { hex, clamp, smooth } from '../util.js';
@@ -206,10 +207,19 @@ void main(){ if (!inside(vP.xy) || pit(vP.xy)) discard; vec4 m = layer(vP.xy); v
   float grass = smoothstep(.72,.95,k), slab = smoothstep(.15,.27,k)*(1.-smoothstep(.36,.45,k)), asph = 1.-smoothstep(.06,.2,k), pour = 1.-smoothstep(.008,.022,abs(k-.465)), court = 1.-smoothstep(.008,.022,abs(k-.53)), turf = 1.-smoothstep(.008,.022,abs(k-.58)), soil = clamp(1.-grass-slab-asph-pour-court-turf,0.,1.);
   if (nearK > .001) { vec4 a = noise(vP.xy*.9), b = noise(vP.xy*.21), f = noise(vP.xy*3.7); vec2 g = vec2(f.g-noise(vP.xy*3.7+vec2(.012,0.)).g, f.g-noise(vP.xy*3.7+vec2(0.,.012)).g);
     vec3 t = vec3(1.); t *= mix(1., .80+.42*f.b, asph*.9); float crack = 1.-smoothstep(.0035,.0085, abs(noise(vP.xy*.0137+.2).r+(b.r-.5)*.09+(a.g-.5)*.012-.47)); t *= 1.-.32*crack*asph; float patch_ = step(.74, noise(vP.xy*.011+.4).r); t *= 1.-.10*patch_*asph;
-    if (slab > .01) { vec2 q = fract(vP.xy/vec2(.5)), w = fwidth(vP.xy/vec2(.5))+.02; vec2 j = smoothstep(vec2(0.),w,q)*smoothstep(vec2(0.),w,1.-q); float id = hash2(floor(vP.xy/.5)); t *= mix(1., (.90+.18*id)*(.74+.26*min(j.x,j.y)), slab*.75); }
+    vec2 sl = vec2(0.), X = dFdx(vP.xy), Y = dFdy(vP.xy); /* slope of the photographed grain (gfx/grain.js) */
+    if (slab > .01) { vec2 u = vP.xy/.5, c = floor(u), q = u-c, w = max(fwidth(u),.008), e = min(q,1.-q), h = hash22(c); float far = smoothstep(.10,.45,max(w.x,w.y)), id = hash2(c), r = .016+.012*noise(vP.xy*.9).b; vec2 j = smoothstep(r*.5-w*.5,r*.5+w*.7,e); float gap = j.x*j.y; /* every slab is a cast of its own, some paler, a few sunk or tilted */
+      vec4 k = grainTap(vP.xy/2.1+h*7.,X/2.1,Y/2.1,${GRAIN.concrete}.), d = grainAt(vP.xy,X,Y,${GRAIN.plaster}.,2.9); t *= mix(1., (.88+.24*id)*(4.*k.x*k.x)*mix(1.,d.x,.32)*mix(1.,mix(.42,1.,gap),1.-.72*far), slab); t *= mix(vec3(1.), vec3(1.03,1.,.95)+(h.x-.5)*vec3(.05,0.,-.05), slab);
+      vec2 bev = (smoothstep(r*2.6,r*.4,e)*sign(.5-q))*-.35*(1.-far); sl += ((k.yz*2.-1.)*.8+d.yz*.6+bev+(h-.5)*.035)*slab; }
     if (pour > .01) { float br = noise(vec2(vP.x*.7,vP.y*9.)).b, gr = noise(vP.xy*2.3).g; t *= mix(1., (.90+.20*br)*(.91+.18*gr)*(1.-.18*smoothstep(.72,.80,f.g)), pour); }
     if (turf > .01) { float q = noise(mat2(.8,.6,-.6,.8)*vP.xy*.57).b, r = noise(mat2(.6,-.8,.8,.6)*vP.xy*.83+.3).b, h = noise(mat2(.92,.39,-.39,.92)*vP.xy*.19).g; t *= mix(1., (.62+.76*q)*(.74+.52*r)*(.88+.24*h), turf*(1.-smoothstep(14.,55.,dist))); } /* short pile, trodden here and there */ t *= mix(1., .95+.10*f.b, court);
-    t *= mix(1., .60+.67*a.g+.38*(f.b-.5), grass); t *= mix(1., .74+.52*a.g, soil); alb *= mix(vec3(1.-.08*grass), t, nearK); /* from afar the mean of what the grain does */ n = normalize(n+vec3(g*(1.1*grass+.55*asph+.7*soil+.3*slab+.5*turf)*nearK, 0.)); }
+    t *= mix(1., .80+.40*a.g, grass); t *= mix(1., .84+.32*a.g, soil);
+    if (asph > .01) { vec4 q = grainAt(vP.xy,X,Y,${GRAIN.asphalt}.,3.); t *= mix(1., q.x, asph*.85); sl += q.yz*asph*.75; }
+    if (pour > .01) { vec4 q = grainAt(vP.xy,X,Y,${GRAIN.concrete}.,1.9), d = grainAt(vP.xy+7.3,X,Y,${GRAIN.plaster}.,2.6); t *= mix(1., q.x*mix(1.,d.x,.5), pour); sl += (q.yz*.7+d.yz)*pour; }
+    if (court > .01) { vec4 q = grainAt(vP.xy,X,Y,${GRAIN.asphalt}.,1.7); t *= mix(1., mix(1.,q.x,.4), court); sl += q.yz*court*.4; }
+    if (soil > .01) { vec4 q = grainAt(vP.xy,X,Y,${GRAIN.soil}.,1.5); float gr = smoothstep(.50,.62,b.g+(a.b-.5)*.2); if (gr > .01) q = mix(q, grainAt(vP.xy,X,Y,${GRAIN.gravel}.,3.), gr); t *= mix(1., q.x, soil*.95); sl += q.yz*soil*1.1; }
+    if (grass > .01) { vec4 q = grainAt(vP.xy,X,Y,${GRAIN.grass}.,2.); t *= mix(vec3(1.), q.x*(1.+q.w*vec3(-.55,.42,-.45)), grass); sl += q.yz*grass*1.1; }
+    alb *= mix(vec3(1.-.08*grass), t, nearK); /* from afar the mean of what the grain does */ n = normalize(n+vec3((g*(.3*grass+.15*asph+.2*soil+.1*slab+.5*turf)+sl)*nearK, 0.)); }
   { vec4 b = noise(vP.xy*.0061+.13); float w = (b.r-.5)*.34+(b.g-.5)*.46+(b.b-.5)*.36; alb *= 1.+w*(.95*soil+.85*grass+.42*asph+.40*slab); alb = mix(alb, alb*vec3(1.10,.98,.80), clamp((b.g-.45)*1.6,0.,1.)*grass*.8); alb = mix(alb, alb*vec3(.80,.82,.78), smoothstep(.52,.80,b.g)*soil*.8); } // worn, dry and damp patches
   if (grass > .01 && uSeason.y > 0.) alb = mix(alb, alb*vec3(.80,1.16,.50), grass*uSeason.y*.62);
   { vec4 T = texture(uAO,(vP.xy-uBoard.xy)/uBoard.zw); float dn = uSeason.w, open_ = 1.-asph*.55; if (dn > 0. && T.g > .02) { float far = smoothstep(14.,60.,dist), m = clamp(T.g*1.3,0.,1.)*dn*open_*(.45+.75*noise(vP.xy*.13).g); vec3 L = vec3(0.); float a = 0.; if (far < 1.) L = strewn(vP.xy, m*.92, 1., a); vec3 mean = mix(vec3(.36,.20,.055),vec3(.24,.14,.06),step(uSeason.z,.5)); alb = mix(alb, mix(L,mean*(.8+.4*noise(vP.xy*.6).g),far), mix(a,m*.62,far)); rough = mix(rough,.9,m); }

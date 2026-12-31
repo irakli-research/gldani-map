@@ -1,5 +1,6 @@
 // Facade shader: windows set into the wall with real depth, rooms behind the glass, loggias, concrete screens, shopfronts,
 // panel joints, stains and light at night. Reads the plan made in facade.js from a texture, one texel per bay and floor.
+import { GRAIN } from '../gfx/grainGL.js';
 import { WINGS } from './nooks.js';
 import { DOOR } from '../porches/place.js';
 import { IRON } from './ironGL.js';
@@ -133,6 +134,7 @@ ${IRON}void main(){
   else if (face == 8) { vec3 c = vec3(floor((vC.y-1.)/1024.),mod(floor((vC.y-1.)/32.),32.),mod(vC.y-1.,32.))/31.; iron(vU, vC.x, srgb(c), v, vec3(-n.y,n.x,0.), sun, ao, n, alb, rough, metal, aoK, gl, gk); }
   else if (face == 5) { alb = vec3(.085,.085,.09)*(.8+.4*tn.r); }
   else { alb = vec3(.30,.26,.20)*(.8+.4*tn.r); rough = .35; metal = .5; }
+  if (face == 0 || face == 1 || face == 4) { bool panel_ = style >= 1 && style <= 4 || style == 18; alb *= coarse(n, vP, panel_ ? ${GRAIN.concrete}. : ${GRAIN.plaster}., panel_ ? 2.3 : 2., face == 1 ? .8 : .9, .55); }
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
   alb *= 1.-.22*uWet*(face == 0 ? .6 : 1.); alb = snowy(alb, n.z, vP.xy, rough); vec3 c = shade(alb,n,vP,rough,metal,ao*aoK,sun)+emit; c = mix(c, gl, gk*(1.-.75*pt.a)); c = mix(c, bal.rgb, bal.a*(1.-.75*pt.a)); if (uDim > 0.) c = mix(c, vec3(dot(c,vec3(.3,.6,.1)))*.6, uDim*(1.-pt.a));
   if (vNw > 0.) { vec3 t = srgb(pt.rgb), nw = uDim <= 0. ? vec3(1.25,.62,.10) : pt.a > 0. ? t/max(dot(t,vec3(.33)),.02)*1.2 : vec3(1.1); /* among coloured buildings a new one glows in its own colour */ c = mix(c, nw*(dot(c,vec3(.33))*1.25+.03), vNw*.62); }

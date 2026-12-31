@@ -1,5 +1,6 @@
 // Frame graph of the 3D view: shadows, scene, post. Holds the camera and everything drawable.
 import * as THREE from 'three';
+import { Grain } from './grain.js';
 import { U, flatten, makeNoise, once, tier } from './common.js';
 import { Shadows } from './shadows.js';
 import { Sky } from './sky.js';
@@ -29,7 +30,7 @@ const WAIT = 45000;
 export class Engine {
   constructor(canvas, { quality } = {}) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false })); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.sortObjects = true;
-    this.level = tier.level = quality ?? guessQuality(r.getContext()); this.q = { ...QUALITY[this.level] }; if (tier.lean) { for (const k in LEAN) this.q[k] = Math.min(this.q[k], LEAN[k]); if (this.level) this.q.dpr = 1.6; } this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(38, 1, 1, 30000); this.cam.up.set(0, 0, 1); this.sh = new Shadows(this.q.shadow, tier.lean); this.sky = new Sky(r); this.sky.changed = () => { flatten(); this.dirty = true; }; this.post = new Post(r); this.zone = new Zone(); this.glass = new Glass(this); U.uNoise.value = makeNoise(); this.scene.add(this.sky.dome); this.sky.dome.layers.enable(1); this.sh.scene.matrixWorldAutoUpdate = false;
+    this.level = tier.level = quality ?? guessQuality(r.getContext()); this.q = { ...QUALITY[this.level] }; if (tier.lean) { for (const k in LEAN) this.q[k] = Math.min(this.q[k], LEAN[k]); if (this.level) this.q.dpr = 1.6; } this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(38, 1, 1, 30000); this.cam.up.set(0, 0, 1); this.sh = new Shadows(this.q.shadow, tier.lean); this.sky = new Sky(r); this.sky.changed = () => { flatten(); this.dirty = true; }; this.post = new Post(r); this.zone = new Zone(); this.glass = new Glass(this); U.uNoise.value = makeNoise(); this.grain = new Grain(r, U.uNoise.value); this.grain.changed = () => (this.dirty = true); this.scene.add(this.sky.dome); this.sky.dome.layers.enable(1); this.sh.scene.matrixWorldAutoUpdate = false;
     this.inv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.scale = 1; this.pace = new Pace(tier.lean ? 600 : 3000); this.dirty = true; this.before = []; this.focus = [0, 0, 0]; this.fr = 100; this.whole = { x: 145, y: 185, z: 40, r: 2700 }; this.moving = false; this.late = false; this.cold = []; this.asked = new WeakSet(); this.pics = []; this.idle = 0; this.quiet = true; /* the view rests, so there is time to fetch and build things */ this.wx = null; this.pad = [0, 0]; // pad: shift of the picture's centre in half screens, for panels that cover a side
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.fell?.(); });
   }

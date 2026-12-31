@@ -1,4 +1,5 @@
 // Surfaces and light of the buildings by the mall: metal panels with their joints, coated glass, rubble stone, tiles, wood, lit letters.
+import { GRAIN } from '../gfx/grainGL.js';
 import * as THREE from 'three';
 import { once, tier } from '../gfx/common.js';
 import { GLASS } from '../world/facadeGL.js';
@@ -29,19 +30,19 @@ void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); ve
     float h = hash2(w+4.1), t = hash2(w+8.7), g = noise(q*1.3+h*5.).b, e = b-a, fw = fwidth(p.x)+fwidth(p.y); vec3 st = h < .15 ? vec3(.36,.30,.18) : h < .24 ? vec3(.31,.22,.15) : mix(vec3(.20,.20,.195),vec3(.36,.355,.34),t); alb = st*(.75+.5*g)*mix(1.,.34,(1.-smoothstep(.03,.09+fw,e))*(1.-smoothstep(.3,.9,fw))); vec3 tl = vec3(h-.5,t-.5,fract(h*7.7)-.5); n = normalize(n+tl*.32*near); rough = .9; }
   else if (m == ${S.tile}) { vec2 p = q/vec2(.24,.36); float r = floor(p.y), fx = fract(p.x), w = fwidth(p.x)+fwidth(p.y), far = smoothstep(.35,1.1,w); vec3 a = normalize(cross(vec3(0,0,1),n)+vec3(1e-4,0.,0.)); float t = hash2(vec2(floor(p.x),r)); alb *= (.72+.5*t)*(.8+.4*noise(q*.12).g)*mix(mix(.55,1.,smoothstep(.0,.35,fract(p.y)))*(.62+.5*sin(fx*3.14159)),.86,far); n = normalize(n+a*cos(fx*3.14159)*.5*(1.-far)); rough = .82; }
   else if (m == ${S.brick}) { vec2 p = q/vec2(.26,.078); float r = floor(p.y); p.x += .5*mod(r,2.); vec2 f = abs(fract(p)-.5), e = fwidth(p); float g = min(smoothstep(0.,.04+e.x,.5-f.x),smoothstep(0.,.10+e.y,.5-f.y)); alb *= mix(.66,1.,mix(g,.85,smoothstep(.3,.9,max(e.x,e.y))))*(.8+.4*hash2(vec2(floor(p.x),r))); }
-  else if (m == ${S.roof}) { alb *= (.80+.32*noise(q*.021).g)*(.92+.16*noise(q*.23).b); alb *= 1.-.16*grid(q*mat2(.55,-.835,.835,.55),vec2(2.1,24.),.03); rough = .8; }
+  else if (m == ${S.roof}) { alb *= (.80+.32*noise(q*.021).g)*(.92+.16*noise(q*.23).b); alb *= 1.-.16*grid(q*mat2(.55,-.835,.835,.55),vec2(2.1,24.),.03); alb *= coarse(n, vP, ${GRAIN.asphalt}., 3., .7, .4); rough = .8; }
   else if (m == ${S.metal}) { rough = .42; metal = .35; alb *= .9+.2*noise(q*.6).b; }
   else if (m == ${S.picture}) { vec4 t = texture(uSheet,q); if (t.a < .5) discard; alb = srgb(t.rgb); rough = mix(.92,.45,vC.r); }
-  else if (m == ${S.pave}) { vec2 s = vec2(.9,.45), p = q; p.x += .45*mod(floor(q.y/.45),2.); float j = grid(p,s,.006), h = hash2(floor(p/s)); alb *= (.84+.28*h)*(.86+.28*noise(q*2.9).b)*(1.-.5*j); rough = .75; }
+  else if (m == ${S.pave}) { vec2 s = vec2(.9,.45), p = q; p.x += .45*mod(floor(q.y/.45),2.); float j = grid(p,s,.006), h = hash2(floor(p/s)); alb *= (.84+.28*h)*(.86+.28*noise(q*2.9).b)*(1.-.5*j)*coarse(n, vP, ${GRAIN.concrete}., 2.1, .9, .6); rough = .75; }
   else if (m == ${S.hedge}) { bool top = n.z > .8; float a = noise(top ? vP.xy*.8 : vP.xz*.9+vP.y*.7).g, b = noise(vP.xy*2.3+(top ? 0. : vP.z*1.7)).b; alb *= (.35+.9*a)*(.6+.8*b); n = normalize(n+(noise(vP.xy*3.1+vP.z).rgb-.5)*1.2); }
   else if (m == ${S.slat}) { float p = abs(fract(q.y/.16)-.5)*2.; alb *= mix(mix(.35,1.,smoothstep(.0,.25,p)),.85,smoothstep(.3,.9,fwidth(q.y/.16))); rough = .6; }
   else if (m == ${S.stripe}) { alb = mix(alb,vec3(.62,.61,.55),smoothstep(.45,.55,abs(fract(q.x/.34)-.5)*2.)); }
-  else if (m == ${S.concrete}) { alb *= (.72+.45*noise(q*.11).g)*(.88+.24*noise(q*.9).b)*(1.-.35*grid(q,vec2(2.4,1.2),.012)); }
+  else if (m == ${S.concrete}) { alb *= (.72+.45*noise(q*.11).g)*(.88+.24*noise(q*.9).b)*(1.-.35*grid(q,vec2(2.4,1.2),.012)); alb *= coarse(n, vP, ${GRAIN.concrete}., 2.3, .9, .55); }
   else if (m == ${S.sand}) { // slabs of sandstone in courses, each with its own veins
     vec2 s = vec2(1.18,.59), p = q; float r = floor(q.y/s.y); p.x += s.x*(.5*mod(r,2.)+.31*hash1(r*3.1)); vec2 c = floor(p/s); float h = hash2(c+2.7), t = hash2(c+9.4), j = grid(p,s,.004), a = (h-.5)*2.4, far = smoothstep(25.,120.,d); vec2 w = mat2(cos(a),sin(a),-sin(a),cos(a))*(q+t*7.); float v = noise(vec2(w.x*.3,w.y*1.25)+(noise(w*.4).rg-.5)*.9).g, f = noise(vec2(w.x*.9,w.y*6.)).b;
     vec3 st = mix(vec3(1.05,.97,.90), vec3(.97,1.0,1.02), h)*mix(.86,1.10,t); st *= mix(1., .80+.34*v+.14*(f-.5), 1.-far*.6); st = mix(st, st*vec3(1.10,.93,.78), smoothstep(.62,.85,noise(w*.31+3.).g)*.7); alb *= st*(1.-.27*j)*(.90+.18*noise(q*.07).g); alb *= 1.-.10*smoothstep(.55,.9,noise(vec2(q.x*.6,q.y*.06)).g); n = normalize(n+(vec3(h,t,fract(h*7.))-.5)*.02*near); rough = .88; }
   ${more}
-  else alb *= .93+.14*noise(q*.37).g;
+  else alb *= (.93+.14*noise(q*.37).g)*coarse(n, vP, ${GRAIN.plaster}., 2., .6, .35);
   alb *= 1.-.18*uWet; if (ao > .5) alb = snowy(alb,n.z,vP.xy,rough); if (uTint.a > 0.) alb = mix(alb, srgb(uTint.rgb)*(.75+dot(alb,vec3(.5))), uTint.a);
   vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.picture}) c += alb*on*${shown}*vC.r; ${glow} o = vec4(fog(mark(c,v,n),vP),soft_); }`;
 export const FS = surfaces();

@@ -33,7 +33,7 @@ const LOOSE = { transparent: true, depthWrite: false, blending: THREE.CustomBlen
 /** Flames: a body of hot gas, looked through in short steps */
 const FLAME_VS = /* glsl */ `uniform vec4 uFire; in vec3 position; out vec3 vP; void main(){ vP = uFire.xyz+position; gl_Position = uVP*vec4(vP,1.); }`;
 const FLAME_FS = /* glsl */ `in vec3 vP; out vec4 o; uniform vec4 uFire; uniform vec3 uGlow; uniform vec3 uAir;
-vec4 nz(vec2 p){ return textureLod(uNoise,p,1.7); } // no grain, only lumps
+vec4 nz(vec2 p){ return textureGrad(uGrain,vec3(p,0.),vec2(.0127,0.),vec2(0.,.0127)); } // no grain, only lumps
 float body(vec3 p){ float H = .86*(.5+.5*uFire.w), h = p.z/H; if (h <= 0. || h >= 1.) return 0.; float t = uTime, sh = sqrt(h);
   vec2 w = (nz(vec2(p.z*.16-t*.23,.17)).gr-.5)*vec2(.26,.20)*h+(nz(vec2(p.x*.40+.3*p.y,p.z*.22-t*.33)).rg-.5)*.22*sh+(nz(vec2(p.y*.8+p.x*.3+.5,p.z*.45-t*.75)).gb-.5)*.075*sh-uAir.xy*uAir.z*.05*h*h; vec2 q = p.xy+w; float r = length(q);
   float a = nz(vec2(q.x*.50+q.y*.21+.3,p.z*.12-t*.25)).g, b = nz(vec2(q.y*.56-q.x*.17+.7,p.z*.15-t*.31)).g, c = nz(vec2((q.x+q.y)*1.1,p.z*.34-t*.60)).g; // tongues, licked upwards

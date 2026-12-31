@@ -1,0 +1,12 @@
+// Grass, stones and leaves round the eye, and the photographed grain of the ground.
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import * as THREE from 'three'; import { Field } from '../src/world/turf.js'; import { GRAIN } from '../src/gfx/grainGL.js';
+const engine = { add: (g) => ({ g, visible: false }), show: (m, on) => (m.visible = on) }, form = { a: { position: [new Float32Array(9), 3] }, i: new Uint16Array([0, 1, 2]) };
+const make = (n, cell) => new Field(engine, form, new THREE.Material(), n, cell, (x, y) => (x < 0 ? -1e4 : 7)), standing = (f) => { const A = f.a.array, L = []; for (let i = 0; i < A.length; i += 4) if (A[i + 3] >= 0) L.push([A[i], A[i + 1], A[i + 2], A[i + 3]]); return L; };
+test('a field fills the whole square round the eye, every cell once', () => {
+  const f = make(20, 0.5); f.update(50, 30, 1e9); const L = standing(f), S = new Set(L.map(([x, y]) => `${Math.floor(x / 0.5)},${Math.floor(y / 0.5)}`)); assert.equal(L.length, 400); assert.ok(S.size > 390); for (const [x, y, z] of L) { assert.ok(Math.abs(x - 50) < 6 && Math.abs(y - 30) < 6); assert.equal(z, 7); }
+});
+test('what stands somewhere stands there again after a walk away and back', () => { const f = make(20, 0.5), g = make(20, 0.5), t = (q) => standing(q).map((v) => v.map((x) => x.toFixed(3)).join()).sort().join('|'); f.update(50, 30, 1e9); g.update(80, 90, 1e9); g.update(52, 31, 1e9); g.update(50, 30, 1e9); assert.equal(t(f), t(g)); });
+test('no picture works out more than its share of new cells, and the rest follows', () => { const f = make(30, 0.5); let more = f.update(50, 30, 300), n = 1; assert.ok(more); assert.ok(standing(f).length <= 301); while (more && n < 9) { more = f.update(50, 30, 300); n++; } assert.ok(!more && n <= 4); assert.equal(standing(f).length, 900); });
+test('one step further asks for one row only', () => { const f = make(30, 0.5); f.update(50, 30, 1e9); assert.equal(f.update(50.5, 30, 31), false); });
+test('every kind of grain has its picture and is named with its source in the README', () => { const top = Math.max(...Object.values(GRAIN)); for (let i = 1; i <= top; i++) assert.ok(fs.statSync(new URL(`../public/data/grain/${i}.webp`, import.meta.url)).size > 50000); const t = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8'); for (const n of ['asphalt_02', 'leafy_grass', 'grass_path_3', 'granular_concrete', 'concrete_floor_02', 'tree_bark_03', 'pine_bark', 'forest_ground_04']) assert.ok(t.includes(n), n); });

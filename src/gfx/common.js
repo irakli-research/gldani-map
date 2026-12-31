@@ -1,6 +1,7 @@
 // Shared uniforms, GLSL library and small helpers for every material in the 3D view.
 // Units: metres, z up, board coordinates. Light is linear; exposure and tone mapping happen in post.js.
 import * as THREE from 'three';
+import { GRAIN_GLSL } from './grainGL.js';
 
 const v = (x) => ({ value: x }), v2 = () => v(new THREE.Vector2()), v3 = (a = 0, b = 0, c = 0) => v(new THREE.Vector3(a, b, c)), v4 = () => v(new THREE.Vector4()), m4 = () => v(new THREE.Matrix4());
 
@@ -10,7 +11,7 @@ export const U = {
   uSunDir: v3(0, 0, 1), uSunCol: v3(1, 1, 1), uSkyTex: v(null), uSH: v(Array.from({ length: 9 }, () => new THREE.Vector3())), uGroundCol: v3(0.2, 0.2, 0.18), uFog: v4(),
   uNight: v(0), uLit: v(0.4), uSnow: v(0), uWet: v(0), uSummer: v(0), uWind: v2(),
   uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v(Float32Array.from({ length: 48 }, (_, i) => +!((i % 16) % 5))), /* three matrices as plain numbers, see FLAT */ uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
-  uNoise: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0), uExpo: v(1),
+  uNoise: v(null), uGrain: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0), uExpo: v(1),
   uGiA: v(null), uGiB: v(null), uGiG: v(null), uGiS: v4(), uLampT: v(null), uCloudS: v3(), uSeason: v4(), uGrey: v(0), uGleam: v(1),
   uNear: v([new THREE.Vector4(), new THREE.Vector4()]), uNearC: v([new THREE.Vector3(), new THREE.Vector3()]), uTab: v4(), uTabH: v3(), // lights in a garden: place and reach, colour; the table that throws a shadow under the first: middle and turn, half its sides and height
 };
@@ -45,7 +46,7 @@ float soft_ = 1.;
 float even_ = 0.; float grain(){ return even_ > .5 ? .6 : fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; }
 /** Large-scale sky visibility is part of shade(); parts that pass it on multiply by one */
 #define groundAO(p) 1.
-uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uNoise, uAO, uHgt; uniform vec3 uCloudS, uLampC; uniform sampler2D uGiA, uGiB, uGiG, uLampT; uniform vec4 uGiS; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
+uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uAO, uHgt; uniform highp sampler2DArray uGrain; uniform vec3 uCloudS, uLampC; uniform sampler2D uGiA, uGiB, uGiG, uLampT; uniform vec4 uGiS; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
 vec2 skyUV(vec3 d){ float t = asin(clamp(d.z,-1.,1.))/(PI*.5); return vec2(atan(d.y,d.x)/(2.*PI)+.5, .5+.5*sign(t)*sqrt(abs(t))); }
 vec3 skyAt(vec3 d, float lod){ return textureLod(uSkyTex, skyUV(d), lod).rgb; }
 /** Share of standing water in the last surface: it mirrors the clouds as they are drawn, which is much darker than the plain sky under them (uGrey: how closed they are) */
@@ -57,8 +58,9 @@ vec3 puddle(vec3 d, float lod){ vec3 s = skyAt(d,lod); return wet_ > 0. ? mix(s,
 /** Light under which a drawn-on colour (lines, layers, marks) looks equally strong by day and by night */
 float flat_(){ return .66/uExpo; }
 vec3 irradiance(vec3 n){ return max(uSH[0]*.282095+uSH[1]*.488603*n.y+uSH[2]*.488603*n.z+uSH[3]*.488603*n.x+uSH[4]*1.092548*n.x*n.y+uSH[5]*1.092548*n.y*n.z+uSH[6]*.315392*(3.*n.z*n.z-1.)+uSH[7]*1.092548*n.x*n.z+uSH[8]*.546274*(n.x*n.x-n.y*n.y), 0.); }
-vec4 noise(vec2 p){ return texture(uNoise, p); }
-/** The sun in window glass. r: the mirrored ray. Seen from the street it stands where a mirror would show it. To an eye above the houses upright glass hardly ever shows it, so there the ray is folded up at the horizon, its height counts less and the light is weaker: panes flash one after the other as the view turns */
+/** Layer 0 of the grain (gfx/grain.js): tileable noise */
+vec4 noise(vec2 p){ return texture(uGrain, vec3(p,0.)); }
+${GRAIN_GLSL}/** The sun in window glass. r: the mirrored ray. Seen from the street it stands where a mirror would show it. To an eye above the houses upright glass hardly ever shows it, so there the ray is folded up at the horizon, its height counts less and the light is weaker: panes flash one after the other as the view turns */
 vec3 glint(vec3 r, float sun){ if (sun < .01 || uSunCol.g < 1e-4) return vec3(0.); float up = 1.-smoothstep(-.10,.02,r.z), dz = abs(r.z)-uSunDir.z; vec2 a = r.xy-uSunDir.xy*(length(r.xy)/max(length(uSunDir.xy),.05)); float t = dot(a,a)+dz*dz*mix(1.,.03,up); return uSunCol*sun*(exp(-t*380.)*7.+exp(-t*70.)*.55+exp(-t*12.)*.07)*mix(1.,.7,up); }
 float tap(sampler2DShadow m, vec3 s){ return texture(m, s); }
 float pcf(sampler2DShadow m, vec3 s, float r){ vec2 d = 1./vec2(textureSize(m,0)); float a = grain(); vec2 u = vec2(cos(a), sin(a))*r*d, w = vec2(-u.y, u.x);

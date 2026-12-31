@@ -1,5 +1,6 @@
 // Light and surfaces of the Public Service Hall: stone and plaster, a hall behind glass, yellow panes, orange floodlight on the east wing by night,
 // expanded metal one can see through.
+import { GRAIN } from '../gfx/grainGL.js';
 import { surfaces } from '../mall/look.js';
 import { FLOODS, G, S } from './form.js';
 
@@ -15,8 +16,8 @@ vec3 hallLight(vec3 l, vec3 n, float on){ float deep = max(-l.y-1.6,0.), use = m
 const FIRST = /* glsl */ `if (m == ${S.spot}) { o = vec4(fog(alb*(irradiance(n)*.35+.22)+alb*(on*3.4+.12)*ao,vP),1.); return; }
   if (m == ${S.flood}) { o = vec4(fog(alb*irradiance(n)*.4+vec3(1.,.36,.10)*on*6.,vP),1.); return; }
   if (m == ${S.inner}) { if (n.z > .9) { alb *= .93+.10*hash2(floor(vL.xy/.6)); vec2 e_ = abs(fract(vL.xy/.6)-.5); alb *= 1.-.22*smoothstep(.485,.497,max(e_.x,e_.y))*near; } o = vec4(fog(mark(alb*hallLight(vL,n,on),v,n),vP),1.); return; }`;
-const MORE = /* glsl */ `else if (m == ${S.plaster}) { float j = grid(q,vec2(2.4,1.45),.007), g_ = noise(vec2(q.x*.7,q.y*3.2)).b; alb *= (.80+.30*noise(q*.13).g)*(.90+.20*g_)*(1.-.30*j); alb *= 1.-.10*smoothstep(.52,.9,noise(vec2(q.x*.5,q.y*.05)).g); rough = .9; }
-  else if (m == ${S.slab}) { alb *= (.80+.32*noise(q*.35).g)*(.9+.2*noise(q*2.1).b); rough = .92; }
+const MORE = /* glsl */ `else if (m == ${S.plaster}) { float j = grid(q,vec2(2.4,1.45),.007), g_ = noise(vec2(q.x*.7,q.y*3.2)).b; alb *= (.80+.30*noise(q*.13).g)*(.90+.20*g_)*(1.-.30*j); alb *= 1.-.10*smoothstep(.52,.9,noise(vec2(q.x*.5,q.y*.05)).g); alb *= coarse(n, vP, ${GRAIN.plaster}., 2., .85, .5); rough = .9; }
+  else if (m == ${S.slab}) { alb *= (.80+.32*noise(q*.35).g)*(.9+.2*noise(q*2.1).b)*coarse(n, vP, ${GRAIN.concrete}., 2.1, .9, .6); rough = .92; }
   else if (m == ${S.gold}) { rough = .12; alb *= .9+.2*noise(q*.4).g; }`;
 /** Warm pools under the small lamps of the west wing, and the light of the hall on the screen before it */
 const GLOW = /* glsl */ `c += alb*flood(vL,n,on)*(m == ${S.metal} ? .55 : 1.); if (m == ${S.gold}) { vec3 r = reflect(v,n); c = c*.45+skyAt(vec3(r.xy,abs(r.z)+.02),1.)*.16+alb*alb*(hallLight(vL,vec3(0.,1.,0.),on)*.5+vec3(.9,.8,.6)*on*.35); }
