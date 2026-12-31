@@ -6,6 +6,7 @@ import { S } from './kit.js';
 import { bench, boxes, bread, cake, chair, chiller, oven, picture, shelves, table, trolley, vitrine } from './goods.js';
 import { HEAD, MADART, SEAT, TABLES, UPPER } from './place.js';
 import { hash } from '../util.js';
+import { studio } from './studio.js';
 
 const BEIGE = '#d2c39b', BROWN = '#43342f', UMBER = '#5a4640', YELLOW = '#e3aa1e', BLACK = '#17191b', WHITE = '#e6e6e2', ALU = '#aeb2b4';
 /** Panels of light in the ceiling: rows along x, 0.6 m each, every 1.2 m; rows 2.4 m apart, the first 1.93 m from the front. The shader mirrors them so. every second one counts as a lamp */
@@ -29,6 +30,7 @@ const till = (p) => { const G = '#c9a55a'; p.rect(0, 0, 1, 1, '#33231d').disc(0.
 const paper = (red) => (p) => { p.rect(0, 0, 1, 1, '#f1f1ef'); if (red) p.pill(0.28, 0.1, 0.44, 0.3, '#c8323c', 0.3).text('112', 0.34, 0.15, 0.32, 0.18, '#ffffff'); p.print(0.14, 0.5, 0.7, 0.36, 6, '#9a9a98'); };
 
 export const MAKE = {
+  studio,
   *bakery(k) {
     const r = k.r, z0 = r.z0, T = MADART.CEIL, X1 = r.x1, P = MADART.INNER, R = [6.9, 4.2, 15.8, 9.5], tiles = (a, b, c, d) => k.face([a, d, T], [c - a, 0, 0], [0, b - d, 0], '#d3d2cd', S.ceiling, 1.2), h = z0 - k.zero;
     k.face([r.x0, r.y0, z0], [X1 - r.x0, 0, 0], [0, r.y1 - r.y0, 0], '#c9c5b8', S.floor); yield;

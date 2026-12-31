@@ -3,10 +3,13 @@
 import { Kit } from '../world/kit.js';
 
 /** Surfaces, see look.js */
-export const S = { plain: 0, floor: 1, tile: 2, wood: 3, slats: 4, steel: 5, lamp: 6, shade: 7, cream: 8, crust: 9, picture: 10, brick: 11, leaf: 12, ceiling: 13, screen: 14, gloss: 15, damask: 16 };
+export const S = { plain: 0, floor: 1, tile: 2, wood: 3, slats: 4, steel: 5, lamp: 6, shade: 7, cream: 8, crust: 9, picture: 10, brick: 11, leaf: 12, ceiling: 13, screen: 14, gloss: 15, damask: 16, parquet: 17, foam: 18, studio: 19, led: 20, top: 21, cone: 22, keys: 23 };
 const TAU = Math.PI * 2;
 /** Even directions over a half sphere, more of them near its middle: [along, across, up] */
 const DOME = Array.from({ length: 40 }, (_, i) => { const r = Math.sqrt((i + 0.5) / 40), a = i * 2.399963; return [Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(1 - r * r)]; });
+
+/** What a lamp with a shade of cloth gives in a direction; up: how far it points up or down, -1 to 1 */
+export const shaded = (up) => 0.42 + 0.58 * Math.min(Math.max((Math.abs(up) - 0.45) / 0.3, 0), 1);
 
 export class Room extends Kit {
   /** o: a room of place.js, its panes, zero: height of the zero of the model */
@@ -20,8 +23,8 @@ export class Room extends Kit {
   under(light, make) { const was = this.given; this.given = light; make(this); this.given = was; return this; }
   /** A block that keeps light away and throws shadows, in the axes in use */
   shut(x0, y0, z0, x1, y1, z1) { const [X, Y, Z, a] = this.o, c = Math.cos(a), s = Math.sin(a), P = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => [X + x * c - y * s, Y + x * s + y * c]), U = P.map((p) => p[0]), V = P.map((p) => p[1]); this.solid.push([Math.min(...U), Math.min(...V), Z + z0, Math.max(...U), Math.max(...V), Z + z1]); return this; }
-  /** A lamp that shines down: spot, strength, reach */
-  lamp(x, y, z, k = 1, r = 6) { const [X, Y, Z, a] = this.o, c = Math.cos(a), s = Math.sin(a); this.lamps.push([X + x * c - y * s, Y + x * s + y * c, Z + z, k, r]); return this; }
+  /** A lamp that shines down: spot, strength, reach; all: a shaded lamp that shines up and down and a little to all sides */
+  lamp(x, y, z, k = 1, r = 6, all = 0) { const [X, Y, Z, a] = this.o, c = Math.cos(a), s = Math.sin(a); this.lamps.push([X + x * c - y * s, Y + x * s + y * c, Z + z, k, r, all]); return this; }
   /** A large face cut into pieces, so that the light on it can change from place to place. a: corner, u and v: its two sides, n pieces of about `step` */
   face(a, u, v, col, m, step = 0.75) {
     const l = Math.hypot(...u), h = Math.hypot(...v), n = Math.max(1, Math.round(l / step)), k = Math.max(1, Math.round(h / step)), N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]].map((q) => q / (l * h)), id = (i, j) => i0 + j * (n + 1) + i, i0 = this.v;
@@ -53,7 +56,7 @@ export class Room extends Kit {
   light(x, y, z, nx, ny, nz) {
     const up = Math.abs(nz) > 0.9 ? [1, 0, 0] : [0, 0, 1]; let ax = up[1] * nz - up[2] * ny, ay = up[2] * nx - up[0] * nz, az = up[0] * ny - up[1] * nx; const l = Math.hypot(ax, ay, az); ax /= l; ay /= l; az /= l; const bx = ny * az - nz * ay, by = nz * ax - nx * az, bz = nx * ay - ny * ax; x += nx * 0.03; y += ny * 0.03; z += nz * 0.03; let sky = 0, street = 0, open = 0, lamps = 0;
     for (const [u, v, w] of DOME) { const [k, t] = this.meet(x, y, z, ax * u + bx * v + nx * w, ay * u + by * v + ny * w, az * u + bz * v + nz * w); if (k === 1) sky++; else if (k === 2) street++; open += k ? 1 : Math.min(t / 1.4, 1); }
-    for (const [X, Y, Z, k, r] of this.lamps) { const dx = X - x, dy = Y - y, dz = Z - z, q = dx * dx + dy * dy + dz * dz; if (q > r * r || dz < 0) continue; const d = Math.sqrt(q), f = Math.max((dx * nx + dy * ny + dz * nz) / d, 0); if (f <= 0) continue; const e = k * f * (0.25 + 0.75 * (dz / d)) * (1 - q / (r * r)) / (q * 0.45 + 0.35); if (e > 0.01 && this.free(x, y, z, X, Y, Z)) lamps += e; }
+    for (const [X, Y, Z, k, r, all] of this.lamps) { const dx = X - x, dy = Y - y, dz = Z - z, q = dx * dx + dy * dy + dz * dz; if (q > r * r || (dz < 0 && !all)) continue; const d = Math.sqrt(q), f = Math.max((dx * nx + dy * ny + dz * nz) / d, 0); if (f <= 0) continue; const e = k * f * (all ? shaded(dz / d) : 0.25 + 0.75 * (dz / d)) * (1 - q / (r * r)) / (q * 0.45 + 0.35); if (e > 0.01 && this.free(x, y, z, X, Y, Z)) lamps += e; }
     const n = DOME.length; return [sky / n, street / n, open / n, lamps];
   }
   /** Works the light out, a few corners at a time; corners that lie close together and look the same way share theirs */

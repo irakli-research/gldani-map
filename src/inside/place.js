@@ -58,6 +58,10 @@ const SHOP = [
   ['blue', 'w1', [[19.2, 2.35, OUT, 'knead', 22], [18.1, 2.35, OUT, 'talk1', 9]]],
   ['blue', 'w6', [[5.7, 6.45, OUT, 'knead', 20], [4.1, 8.35, IN, 'serve', 8], [11.6, 8.55, IN, 'serve', 7], [8.4, 6.45, OUT, 'knead', 15]]],
 ];
+/** Opening of a glazed balcony in a bay 3.35 wide: from, foot, to, head, from the corner of the bay and the floor of the storey (as the wall shader draws them, src/world/facadeGL.js) */
+export const HOLE = [0.28, 1.02, 3.07, 2.68];
+/** The room of the man with the guitar: where his chair turns, the lamp (x, y, height over the floor), the microphone, the notebook and the key he presses, the screen; from the corner of the room's model, heights over the floor */
+export const STUDIO = { chair: [1.5, 1.72], seat: 0.47, lamp: [2.82, 0.98, 1.5], desk: [0.2, 0.32, 0.96, 2.95, 0.765], notes: [0.80, 1.66], keys: [0.77, 1.22], screen: [0.5, 1.86, 1.12], bulb: 4.6, mic: [1.67, 1.42, 1.16] };
 export const SHOPS = [{
   form: 'yellowframe', zero: 60, hours: [8.5, 22.5], make: 'madart',
   panes: [
@@ -68,6 +72,10 @@ export const SHOPS = [{
     { x0: M.N + 0.06, y0: 0.2, x1: M.WALL, y1: M.B - 0.06, z0: M.F, z1: 58.86, make: 'bakery', lit: [8, 23], crew: SHOP },
     { x0: M.WALL + 0.06, y0: 0.2, x1: M.S - 0.06, y1: 6.9, z0: M.F, z1: M.CEIL, make: 'kitchen', lit: [7, 21.5], crew: KITCHEN },
     { x0: 0.35, y0: -0.28, x1: M.L - 0.35, y1: M.D - 0.3, z0: M.UP + 0.02, z1: 63.3, make: 'workshop', lit: [6, 23], crew: WORKSHOP }],
+}, {
+  // a lit room in a tower, made up: osm: the house, wall, bay, floor: which window; its glazing is left out of the wall (src/world/buildings.js), zero is the floor of its storey. home: lamps burn when it is dark
+  osm: 64941945, wall: 2, bay: 0, floor: 4, zero: 0, home: true, hours: [0, 24], make: 'studio', hole: HOLE, panes: [[HOLE[0], 0.085, HOLE[2], 0.085, HOLE[1], HOLE[3], 4, 0]],
+  rooms: [{ x0: 0.2, y0: 0.25, x1: 3.95, y1: 4.7, z0: 0.17, z1: 2.8, make: 'studio', lit: [0, 24], crew: [] }],
 }];
 /** Lamplight that falls through the panes onto the pavement at night: places from the middle of the model on the board, height, reach, strength, warmth (above 2: under a roof) */
 export const SHOP_LAMPS = { yellowframe: [...lamps(5).map((i) => [-1.7, -3.6 - i * 5.4, 2.1, 8.5, i > 3 ? 0.25 : 0.42, 2.35]), ...lamps(3).map((i) => [13.4, -6.6 - i * 5.4, 2.4, 7, 0.3, 2.5]), [3.6, 0.1, 2.4, 7, 0.3, 2.5]] };
