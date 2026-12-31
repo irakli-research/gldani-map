@@ -127,6 +127,7 @@ export class Ground {
     add(fill([{ rings: [LIP], col: lin('#a39d92'), a: 0.465 }]), hard); // poured concrete along the top of the stairs to the underground passage
     // pitches and courts, each with its lines
     if (d.sport) { const s = sheets(d.sport.list), f = (a, n) => [new Float32Array(a), n]; add(geometry({ position: f(s.P, 2), aU: f(s.U, 2), aH: f(s.H, 2), aK: f(s.K, 4), aA: f(s.A, 3), aB: f(s.B, 3) }, new Uint16Array(s.I)), M(PITCH_VS, PITCH_FS, {}, { blending: THREE.NoBlending })); }
+    if (st.bays?.length) add(fill(st.bays.map((r) => ({ rings: [r], col: lin('#636362'), a: SURF.service[1] }))), hard); // floors of the recesses for waste containers
     // paint and kerbs
     const L = st.lines.map(() => []); { const B = st.bin; let v = 0; for (let i = 0; i < B.l_k.length; i++) { const o = []; for (let n = 0; n < B.l_n[i]; n++, v++) o.push([st.l_xy[v * 2], st.l_xy[v * 2 + 1]]); L[B.l_k[i]].push(o); } } this.kerbs = L[0]; const W = (l, w) => l.map((pts) => ({ pts, w }));
     strip(ribbon(W(L[0], 0.62), false), 0.62, '#79776f', 0.2); strip(ribbon(W(L[0], 0.2), false), 0.2, '#b4b2ac', 0.3); strip(ribbon(W(L[1], 0.14), false), 0.14, '#d9d9d4', 0.02, 'paint'); strip(ribbon(W(L[2], 0.14), false), 0.14, '#d9d9d4', 0.02, 'dash'); strip(ribbon(W(L[3], 0.15), false), 0.15, AMBER, 0.02, 'paint'); strip(ribbon(W(L[4], 0.4), false), 0.4, '#d9d9d4', 0.02, 'paint');

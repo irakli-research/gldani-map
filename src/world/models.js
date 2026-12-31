@@ -1,6 +1,6 @@
 // Street furniture, modelled to published dimensions (metres). Forward is +x, the kerb side is -y.
 import { Kit, M } from './kit.js';
-import { bench, bin, containers, gate, gym, liftgate, slide, swing, tap } from './gear.js';
+import { bench, bin, gate, gym, liftgate, slide, swing, tap } from './gear.js';
 
 /** The folds between the two halves of an articulated bus */
 export function bellows(L = 1.35, W = 2.4, H = 2.95) { const k = new Kit(), xs = [], rs = [], n = 11; for (let i = 0; i < n; i++) { const w = W / 2 - (i % 2) * 0.07, z = H - (i % 2) * 0.07; xs.push(-L / 2 + (i / (n - 1)) * L); rs.push([[0, 0.42], [w * 0.95, 0.42], [w, 0.55], [w, z - 0.3], [w - 0.2, z], [0, z]]); } return k.loft(xs, rs, () => ['#232426', M.matte], false); }
@@ -22,8 +22,6 @@ export const FURNITURE = {
   // ball of cast iron on a flat foot, as they stand on the kerbs of Khizanishvili street
   ball: () => new Kit().tube([[0, 0, 0], [0, 0, 0.05], [0, 0, 0.06], [0, 0, 0.1], [0, 0, 0.15], [0, 0, 0.235], [0, 0, 0.32], [0, 0, 0.37], [0, 0, 0.395], [0, 0, 0.4]], (t) => [0.15, 0.13, 0.07, 0.09, 0.138, 0.165, 0.138, 0.09, 0.045, 0.004][Math.round(t * 9)], 12, '#2a2c2f', M.pole),
   bin: () => bin(),
-  dumpster: () => containers(0),
-  dumpster2: () => containers(1),
   gate: () => gate(),
   liftgate: () => liftgate(),
   gym: () => gym(),
