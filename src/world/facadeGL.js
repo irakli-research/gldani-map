@@ -5,7 +5,7 @@ import { WINGS } from './nooks.js';
 import { DOOR } from '../porches/place.js';
 import { IRON } from './ironGL.js';
 /** How far a building is still under the ground in the year on show; it rises during its year of building */
-export const GROW = /* glsl */ `uniform highp sampler2D uYr; uniform float uYear; float sink(int id){ if (uYear > 9000.) return 0.; vec2 y = texelFetch(uYr, ivec2(id&255, id>>8), 0).rg; float k = clamp((uYear-y.x)/.9,0.,1.); return k <= 0. ? 1e6 : (1.-k*k*(3.-2.*k))*(y.y+3.); }
+export const GROW = /* glsl */ `uniform highp sampler2D uYr; uniform float uYear, uXray; float sink(int id){ if (float(id) == uXray) return 1e6; if (uYear > 9000.) return 0.; vec2 y = texelFetch(uYr, ivec2(id&255, id>>8), 0).rg; float k = clamp((uYear-y.x)/.9,0.,1.); return k <= 0. ? 1e6 : (1.-k*k*(3.-2.*k))*(y.y+3.); }
 `;
 export const WALL_VS = GROW + /* glsl */ `uniform float uFresh; out float vNw; flat out vec2 vEn; const float WING[11] = float[11](${WINGS.map((v) => v.toFixed(1)).join()}); in vec3 position; in vec4 aN, aU, aC; out vec3 vP, vN; out vec4 vU; flat out vec4 vC;
 void main(){ int id = int(aC.w+.5), en = int(aN.w*127.+.5); vEn = vec2(WING[en/11],WING[en%11]); vP = position; vN = aN.xyz; vU = aU; vC = aC; float s = sink(id); vNw = uYear > 9000. ? 0. : uFresh*(1.-smoothstep(.6,2.6,uYear-texelFetch(uYr, ivec2(id&255, id>>8), 0).r)); vP.z -= s; gl_Position = s > 1e5 ? vec4(2.,2.,2.,1.) : uVP*vec4(vP,1.); }`;
