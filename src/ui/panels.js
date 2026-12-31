@@ -1,5 +1,6 @@
 // The seven working panels: district, places, transport, weather, rainwater, sun, analysis.
 import { growthPanel, yearPart, today } from './growth.js';
+import { outlookPanel } from './outlook.js';
 import { el, clamp } from '../util.js';
 import { icon, num, btn, seg, check, range, rows, figures, h, led, item, badge, tag, note, link } from './bits.js';
 import { GROUPS } from './icons.js';
@@ -31,6 +32,7 @@ const climate = (app) => { const C = app.facts.climate, m = new Date(app.s.time)
 
 export const PANEL = {
   build: (app) => growthPanel(app),
+  next: (app) => outlookPanel(app),
   district(app) {
     const { t, d } = app, M = app.w.model.list; if (app.s.page) return PAGES[app.s.page](app);
     return [el('div', { class: 'intro' }, el('p', {}, t.d.about)), el('button', { type: 'button', class: 'gotour', onclick: () => app.tour() }, icon('play', 18), el('span', {}, el('b', {}, t.tour.name), el('small', {}, t.tour.sub))), figures([[num(M.length), t.d.buildings], [num(M.filter((b) => b.kind === 1).length), t.d.blocks], [num(app.w.st.v_xy.length / 2), t.d.trees], [num(app.places.length), t.d.placesN]]), h(t.d.mds), el('div', { class: 'mds' }, d.md.map((m, i) => ({ m, i })).sort((a, b) => ord(a.m.ka) - ord(b.m.ka)).map(({ m, i }) => el('button', { type: 'button', onclick: () => app.select({ kind: 'md', id: i + 1 }, true), 'aria-label': t.md(m.ka) }, el('b', {}, app.nm(m)), el('small', {}, `${num(m.blocks)} ${app.ka ? 'კორპ.' : 'blocks'}`)))),

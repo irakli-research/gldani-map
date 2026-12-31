@@ -124,7 +124,8 @@ def pull(C, X, Y):
         keep.append(best); i = best
     return np.array(keep)
 
-def main(src):
+def main(src, only=False):
+    """only: stop when the ground and the entrances are known and hand them over (forecast.py)"""
     from common import FRAME, ORIGIN, road_width, to_board
     from models import OPENINGS
     E = json.load(open(src))['elements']; S = load('gldani'); G = read(f'{OUT}/gldani.bin.gz'); BL = load('blocks')['b']; frame = Polygon(FRAME)
@@ -224,6 +225,8 @@ def main(src):
         if gates: start.append([before(r.project(Point(q[0], q[1])), (2, 1, 3, 4)) for q in gates]); continue
         if r.length < 4: start.append([]); continue
         out = [before(s, (1.2, 2, 3)) for s in np.arange(0, r.length, 1.5)]; start.append([min(out, key=lambda q: D0[q[2]] if cost.flat[q[2]] < 0 else math.hypot(q[2] % W + X0 + .5 - q[0], q[2] // W + Y0 + .5 - q[1]) - 1.5)])
+
+    if only: return dict(cost=cost, start=start, leg=leg, cell=cell, snap=snap, back=back, W=W, HH=HH, X0=X0, Y0=Y0, T=T, B=B, kind=kind, osm=osm, floors=G['b_floors'], built=built, water=water, taught=taught, fence=fence, path=path, road=road | pave, steep=np.hypot(gx, gy), near=burn, md=md, tags=tags, shape=shape, area=area, P=P, S=S, open=open_, shut=shut, houses=houses, sites=sites, frame=frame)
 
     # ---- where to
     TR = json.load(open(f'{DATA}/transport.json'))['stops']; lists, new, res = {}, {}, {}; home = lambda i: (kind[i] in (1, 2) or int(osm[i]) in LIVED) and int(osm[i]) not in HOTEL
