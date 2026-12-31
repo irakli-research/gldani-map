@@ -49,3 +49,13 @@ test('the map names its rights holder in one language at a time', () => {
   assert.equal(T.ka.rights, '2026 ფოში გეტოში'); assert.equal(T.en.rights, '2026 Poshi Getoshi');
   for (const l of ['ka', 'en']) assert.ok(T[l].about[0].includes(`© ${T[l].rights}`), l);
 });
+test('the directions of the compass stand where they truly are, outside of everything that is Gldani', async () => {
+  const { SIDES, NEAR, rim, outward } = await import('../src/world/compass.js'), { readFileSync } = await import('node:fs'), start = +readFileSync(new URL('../src/app.js', import.meta.url), 'utf8').match(/const START = \{[^}]*dist: (\d+)/)[1], d = await board(), m = d.meta, turn = (a) => ((a % 360) + 540) % 360 - 180;
+  const inner = (x, y) => { const cx = (m.x0 + m.x1) / 2, cy = (m.y0 + m.y1) / 2, az = (Math.atan2(x - cx, y - cy) * 180) / Math.PI + m.bearing, r = rim(m, az); return Math.hypot(x - cx, y - cy) < Math.hypot(r[0] - cx, r[1] - cy); };
+  assert.deepEqual(SIDES.map((q) => q[0]), [0, 45, 90, 135, 180, 225, 270, 315]); for (const [az, ka, kaW, en, enW] of SIDES) {
+    assert.ok(/^[Ა-Ჿ]+$/.test(ka) && /^[Ა-Ჿ]*$/.test(kaW) && /^[NESW]+$/.test(en) && /^[A-Z]*$/.test(enW), en); assert.equal(!!enW, az % 90 === 0); assert.equal(!!kaW, az % 90 === 0); assert.ok(kaW.startsWith(kaW && ka) && enW.startsWith(enW && en));
+    const [x, y] = rim(m, az), [ox, oy] = outward(m, az), true_ = (Math.atan2(x - (m.x0 + m.x1) / 2, y - (m.y0 + m.y1) / 2) * 180) / Math.PI + m.bearing; assert.ok(Math.abs(turn(true_ - az)) < 0.01, en); assert.ok(Math.abs(Math.hypot(ox, oy) - 1) < 1e-6 && !inner(x + ox * 5, y + oy * 5) && inner(x - ox * 5, y - oy * 5), `${en} points outwards`);
+  }
+  for (const q of d.md) for (const [x, y] of q.ring) assert.ok(inner(x, y), `microdistrict ${q.ka} lies inside the ring`);
+  const N = rim(m, 0), S = rim(m, 180), E = rim(m, 90), W = rim(m, 270); assert.ok(N[1] > S[1] && E[0] > W[0], 'north and east are not taken for each other'); assert.ok(start > NEAR[0] && NEAR[0] > NEAR[1], 'it is there when the map opens');
+});

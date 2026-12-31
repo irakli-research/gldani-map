@@ -4,10 +4,11 @@
 // are named. The letters are cut from distances to their edge, which keeps them sharp; what stands in front of them hides them, except for a faint trace.
 import * as THREE from 'three';
 import { material, geometry, U, tier } from '../gfx/common.js';
+import { finish } from '../porches/ahead.js';
 import { clamp, smooth } from '../util.js';
 
 /** Metres between the points of a line; names on show at once; letters they may have together; how far a letter reaches up and down from its foot; how far its shade reaches; air between the letters, all in letter sizes */
-const STEP = 3, SLOTS = 44, LETTERS = 2600, UP = 1.02, DOWN = 0.36, SHADE = 0.24, AIR = 0.13, FONT = (px) => `550 ${px}px "Google Sans", "Noto Sans Georgian", sans-serif`;
+const STEP = 3, SLOTS = 44, LETTERS = 2600, UP = 1.02, DOWN = 0.36, SHADE = 0.24, AIR = 0.13, FONT = (px, w = 550) => `${w} ${px}px "Google Sans", "Noto Sans Georgian", sans-serif`;
 /** By rank of the street, main street first, then the lakes: letter size on the screen, least and most on the ground in metres, metres per pixel up to which it is named */
 export const RANKS = [[14.5, 0.8, 64, 3.6], [13.5, 0.8, 46, 2.3], [12.5, 0.7, 30, 1.25], [11.5, 0.6, 16, 0.62], [13, 5, 110, 4.6]];
 /** How a name is written on the map: the kind of street in short, all in capitals */
@@ -37,14 +38,17 @@ export function edges(a, w, h, r) {
   const out = new Float64Array(n), inn = new Float64Array(n); for (let i = 0; i < n; i++) { const v = a[i] / 255; if (v === 0) { out[i] = 1e20; } else if (v === 1) inn[i] = 1e20; else { const d = 0.5 - v; out[i] = d > 0 ? d * d : 0; inn[i] = d < 0 ? d * d : 0; } } run(out); run(inn); const o = new Uint8Array(n); for (let i = 0; i < n; i++) o[i] = 255 * clamp(0.5 - (Math.sqrt(out[i]) - Math.sqrt(inn[i])) / (2 * r)); return o;
 }
 
-/** One picture with every letter that the names need, and how wide each letter and pair of letters is */
-class Letters {
-  constructor(texts) {
-    const px = (this.px = tier.fine ? 60 : 44), R = (this.R = Math.round(px * SHADE)), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), W = 1024, set = [...new Set(texts.join(''))].filter((q) => q !== ' '), h = Math.ceil((UP + DOWN) * px) + R * 2; g.font = FONT(px); this.g = g; this.w = new Map(); this.at = new Map(); let x = 0, y = 0; for (const q of set) { const w = Math.ceil(g.measureText(q).width) + R * 2 + 2; if (x + w > W) { x = 0; y += h; } this.at.set(q, { x, y, w }); x += w; }
-    const H = Math.ceil((y + h) / 4) * 4, D = new Uint8Array(W * H); c.width = 160; c.height = h; for (const [q, o] of this.at) { g.clearRect(0, 0, c.width, h); g.font = FONT(px); g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText(q, R + 1, R + UP * px); const I = g.getImageData(0, 0, o.w, h).data, a = new Uint8Array(o.w * h); for (let i = 0; i < a.length; i++) a[i] = I[i * 4 + 3]; const e = edges(a, o.w, h, R); for (let j = 0; j < h; j++) D.set(e.subarray(j * o.w, (j + 1) * o.w), (o.y + j) * W + o.x); o.uv = [o.x / W, (o.y + h) / H, o.w / W, -h / H]; }
-    const t = (this.tex = new THREE.DataTexture(D, W, H, THREE.RedFormat)); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.unpackAlignment = 1; t.needsUpdate = true; this.box = [-(DOWN + R / px), h / px];
+/** One picture with every letter that some texts need, and how wide each letter and pair of letters is. px: size of the letters in it, w: their weight. ink() draws them, one after the other */
+export class Letters {
+  constructor(texts, px = tier.fine ? 60 : 44, w = 550) {
+    this.px = px; this.font = FONT(px, w); const R = (this.R = Math.round(px * SHADE)), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), W = 1024, set = [...new Set(texts.join(''))].filter((q) => q !== ' '), h = Math.ceil((UP + DOWN) * px) + R * 2; g.font = this.font; this.g = g; this.w = new Map(); this.at = new Map(); let x = 0, y = 0; for (const q of set) { const w = Math.ceil(g.measureText(q).width) + R * 2 + 2; if (x + w > W) { x = 0; y += h; } this.at.set(q, { x, y, w }); x += w; }
+    const H = Math.ceil((y + h) / 4) * 4; this.box = [-(DOWN + R / px), h / px]; this.size = [W, H, h];
   }
-  wide(t) { let w = this.w.get(t); if (w == null) { this.g.font = FONT(this.px); this.w.set(t, (w = this.g.measureText(t).width / this.px)); } return w; }
+  *ink() {
+    const { px, R, g } = this, [W, H, h] = this.size, c = g.canvas, D = new Uint8Array(W * H); c.width = Math.max(160, ...[...this.at.values()].map((o) => o.w)); c.height = h; for (const [q, o] of this.at) { g.clearRect(0, 0, c.width, h); g.font = this.font; g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText(q, R + 1, R + UP * px); const I = g.getImageData(0, 0, o.w, h).data, a = new Uint8Array(o.w * h); for (let i = 0; i < a.length; i++) a[i] = I[i * 4 + 3]; const e = edges(a, o.w, h, R); for (let j = 0; j < h; j++) D.set(e.subarray(j * o.w, (j + 1) * o.w), (o.y + j) * W + o.x); o.uv = [o.x / W, (o.y + h) / H, o.w / W, -h / H]; yield; }
+    const t = (this.tex = new THREE.DataTexture(D, W, H, THREE.RedFormat)); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.unpackAlignment = 1; t.needsUpdate = true; return this;
+  }
+  wide(t) { let w = this.w.get(t); if (w == null) { this.g.font = this.font; this.w.set(t, (w = this.g.measureText(t).width / this.px)); } return w; }
   /** The letters of a line about its middle: [where to find it, middle, half its width], all in letter heights */
   line(t) { const out = []; let x = 0, was = ''; for (const q of t) { if (was) x += this.wide(was + q) - this.wide(was) - this.wide(q); const o = this.at.get(q), w = this.wide(q); if (o) out.push([o.uv, x + w / 2, o.w / this.px / 2]); x += w; was = q; } for (const o of out) o[1] -= x / 2; return { out, w: x }; }
 }
@@ -64,7 +68,7 @@ export class Names {
     this.w = w; const { e, d } = w; this.names = D.names.map(([ka, en]) => ({ ka, en: en || ka, id: ka })); this.lines = tracks(D, (x, y) => w.gz(x, y));
     d.lakes.forEach((l, i) => { const R = l.ring, n = R.length, cx = R.reduce((a, p) => a + p[0], 0) / n, cy = R.reduce((a, p) => a + p[1], 0) / n; let xx = 0, xy = 0, yy = 0; for (const [x, y] of R) { xx += (x - cx) ** 2; xy += (x - cx) * (y - cy); yy += (y - cy) ** 2; } const a = Math.atan2(2 * xy, xx - yy) / 2, c = Math.cos(a), s = Math.sin(a), h = Math.max(...R.map((p) => Math.abs((p[0] - cx) * c + (p[1] - cy) * s))) * 0.82, z = l.level - d.datum, D1 = { names: [[0, 0, 4]], lines: [[0, 0, [cx - c * h, cy - s * h, 2 * c * h, 2 * s * h].map((v) => v * 10)]] }; this.names.push({ ka: l.ka, en: ['Big Lake', 'Small Lake'][i] || l.en, id: l.ka }); this.lines.push({ ...tracks(D1, () => z)[0], name: this.names.length - 1, spots: spots(1e-3 + 2 * h).slice(0, 1) }); });
     let n = 0; for (const T of this.lines) { T.o = n; n += T.n; } const H = Math.ceil(n / 1024), P = new Float32Array(1024 * H * 4); for (const T of this.lines) P.set(T.p, T.o * 4); const way = new THREE.DataTexture(P, 1024, H, THREE.RGBAFormat, THREE.FloatType); way.minFilter = way.magFilter = THREE.NearestFilter; way.generateMipmaps = false; way.needsUpdate = true;
-    this.ink = new Letters(this.names.flatMap((q) => [written(q.ka), written(q.en)])); this.text = new Map(); this.sight = new Map(); const v4s = () => Array.from({ length: SLOTS }, () => new THREE.Vector4(0, 1, 0, 1)); this.u = { uS: { value: v4s() }, uL: { value: v4s() }, uWay: { value: way }, uInk: { value: this.ink.tex }, uBox: { value: new THREE.Vector2(...this.ink.box) }, uLift: { value: 0.0011 } }; for (const q of this.u.uL.value) q.set(1, 0, 0, 0);
+    this.ink = finish(new Letters(this.names.flatMap((q) => [written(q.ka), written(q.en)])).ink()); this.text = new Map(); this.sight = new Map(); const v4s = () => Array.from({ length: SLOTS }, () => new THREE.Vector4(0, 1, 0, 1)); this.u = { uS: { value: v4s() }, uL: { value: v4s() }, uWay: { value: way }, uInk: { value: this.ink.tex }, uBox: { value: new THREE.Vector2(...this.ink.box) }, uLift: { value: 0.0011 } }; for (const q of this.u.uL.value) q.set(1, 0, 0, 0);
     const g = (this.g = geometry({ position: [new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2], iA: [new Float32Array(LETTERS * 4), 4, false, true], iB: [new Float32Array(LETTERS * 4), 4, false, true] }, new Uint16Array([0, 1, 2, 0, 2, 3]), null, 1)); this.A = g.getAttribute('iA'); this.B = g.getAttribute('iB'); this.A.usage = this.B.usage = THREE.DynamicDrawUsage; g.instanceCount = 0; const o = { transparent: true, depthWrite: false, side: THREE.DoubleSide };
     this.trace = { value: 0.3 }; this.m = [e.add(g, material(VS, FS, { ...this.u, uK: { value: 1 } }, o), { order: 19, cull: false }), e.add(g, material(VS, FS, { ...this.u, uK: this.trace }, { ...o, depthFunc: THREE.GreaterDepth }), { order: 24, cull: false })];
     this.on = true; this.lang = 'ka'; this.pick = null; this.show = []; this.free = Array.from({ length: SLOTS }, (_, i) => i); this.t = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
