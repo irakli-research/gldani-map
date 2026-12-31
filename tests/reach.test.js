@@ -96,3 +96,7 @@ test('no block has a way through another building, and none is measured on foot 
 test('flats that the models take for something else are homes, a hotel is none', () => {
   assert.equal(real.lived.length, 6); for (const i of real.lived) { const b = model.list.find((q) => q.id === i); assert.ok(home(b) && flats(b)); assert.notEqual(b.kind, 1); } for (const i of real.hotel) assert.equal(home(model.list.find((q) => q.id === i)), false);
 });
+test('the dashboard of every microdistrict finds its distances, on foot', async () => {
+  const { digest } = await import('../src/ui/hub.js'), to = Object.fromEntries(['stop', 'shopd', 'parkd'].map((k) => [k, { foot: { d: Float32Array.from(real.bin[`${k}_m`], (v) => (v === 65535 ? Infinity : v)) } }])), app = { d, w: { model }, facts: json('district'), places: PL, projects: [], areas: [], photos: [], reach: { to } };
+  assert.equal(d.md.length, 10); d.md.forEach((m, i) => { const q = digest(app, i); assert.ok(q.blocks.length, m.ka); for (const k of ['toStop', 'toShop', 'toPlay']) assert.ok(q[k] > 20 && q[k] < 900, `${m.ka} ${k} ${q[k]}`); });
+});

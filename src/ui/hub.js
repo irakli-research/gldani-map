@@ -16,9 +16,9 @@ const tally = (list, key) => { const m = new Map(); for (const q of list) { cons
 
 /** What lies inside a district, by its place on the map and never by its name: "III" is also found in "VIII" */
 export const inside = (m, list) => list.filter((p) => p.x != null && within(m.ring, p.x, p.y));
-/** Facts of a district put together from everything that is loaded. Counted once */
+/** Facts of a district put together from everything that is loaded, the distances on foot. Counted once */
 export function digest(app, i) {
-  const S = (app.md1 ??= []); if (S[i]) return S[i]; const { d, w } = app, m = d.md[i], f = app.facts.microdistricts[m.ka] || {}, blocks = w.model.list.filter((b) => b.md === i + 1 && b.kind === 1), stops = d.stops.map((s, k) => k).filter((k) => within(m.ring, d.stops[k][3], d.stops[k][4]) || gap(m.ring, d.stops[k][3], d.stops[k][4]) < EDGE), places = app.places.filter((p) => p.md === m.ka), D = app.paint.dist, far = (k) => mean(blocks.map((b) => D[k][b.id]).filter((v) => v != null && v < 5000));
+  const S = (app.md1 ??= []); if (S[i]) return S[i]; const { d, w } = app, m = d.md[i], f = app.facts.microdistricts[m.ka] || {}, blocks = w.model.list.filter((b) => b.md === i + 1 && b.kind === 1), stops = d.stops.map((s, k) => k).filter((k) => within(m.ring, d.stops[k][3], d.stops[k][4]) || gap(m.ring, d.stops[k][3], d.stops[k][4]) < EDGE), places = app.places.filter((p) => p.md === m.ka), far = (k) => mean(blocks.map((b) => app.reach.to[k].foot.d[b.id]).filter((v) => v != null && v < 5000));
   return (S[i] = { m, f, blocks, places, stops, routes: [...new Set(stops.flatMap((k) => d.stops[k][5]))].sort((a, b) => a - b), floors: [...tally(blocks, (b) => b.floors)].sort((a, b) => a[0] - b[0]), years: tally(blocks, (b) => (b.yr ? Math.floor(b.yr) : null)), series: [...tally(blocks, (b) => b.info?.series)].sort((a, b) => b[1] - a[1]), tall: blocks.slice().sort((a, b) => b.floors - a.floors || b.h - a.h)[0], toStop: far('stop'), toShop: far('shopd'), toPlay: far('parkd'), crowd: f.people ? f.people / m.ha : null, shade: m.trees / m.ha,
     projects: inside(m, app.projects), plots: inside(m, app.areas), city: inside(m, app.facts.projects), past: app.facts.timeline.filter((q) => q.md?.includes(m.ka)), photos: inside(m, app.photos) });
 }
