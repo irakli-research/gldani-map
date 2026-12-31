@@ -8,6 +8,8 @@ export const SEEN = [
   ['ch:pay-vekua-4', -6.8, -1291, PI, 'wave'], ['n11013825416', -4.9, -1148, PI, 'wave'], ['n12445349540', -6.2, -1139, PI, 'visor'],
   // Khizanishvili street, west pavement, then the pair before the shops across the street
   ['n11013764481', -132.9, -1211.4, PI, 'gold'], ['ch:pay-khizanishvili-1', -133, -1229.6, PI, 'gold'], ['n10939932955', -133.4, -1251, PI, 'hood'], ['n11013825398', -133.9, -1294.6, PI, 'wave'], ['n11013825388', -135.6, -1381, PI, 'wave'],
+  // beside the steps of the bakery Madart, where the map has it on them: moved to the north corner (assumed)
+  ['n12437228396', -108, -505.6, PI, 'visor'],
   // by the bakery kiosk south of the footbridge
   [null, -132.7, -918.9, 0.3, 'yellow'],
   // corner of the market street

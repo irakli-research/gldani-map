@@ -4,12 +4,12 @@ import { S } from './kit.js';
 
 export const MOST = 12; // shops that the panes can tell apart
 /** Light of the lamps in the rooms, and daylight that comes in from the street. uLamp: lamplight on a surface right under it */
-const DAY = /* glsl */ `uniform float uLamp; const vec3 WARM = vec3(1.,.87,.69);
+const DAY = /* glsl */ `uniform float uLamp; const vec3 WARM = vec3(1.,.93,.82);
 vec3 sky_in(vec3 f){ return irradiance(normalize(vec3(f.xy,.45))); } vec3 street_in(vec3 f){ return uGroundCol*.75+irradiance(vec3(f.xy,0.))*.20; }`;
 
-/** For people who stand in a room: which of the two nearest rooms a spot is in, and what light it gets there. n: normal; uRoomA: place and turn of the model, uRoomB: its sides, uRoomC: floor, ceiling, lamps, front */
-export const INDOOR = DAY + /* glsl */ `uniform vec4 uRoomA[2], uRoomB[2], uRoomC[2];
-bool indoor(vec3 p, vec3 n, float ao, out vec3 light){ light = vec3(0.); for (int i = 0; i < 2; i++) { vec4 C = uRoomC[i]; if (p.z < C.x-.1 || p.z > C.y) continue; vec2 d = p.xy-uRoomA[i].xy; float c = uRoomA[i].z, s = uRoomA[i].w; vec2 q = vec2(d.x*c+d.y*s, d.y*c-d.x*s); vec4 B = uRoomB[i]; if (q.x < B.x || q.y < B.y || q.x > B.z || q.y > B.w) continue;
+/** For people who stand in a room: which of the three nearest rooms a spot is in, and what light it gets there. n: normal; uRoomA: place and turn of the model, uRoomB: its sides, uRoomC: floor, ceiling, lamps, front */
+export const INDOOR = DAY + /* glsl */ `uniform vec4 uRoomA[3], uRoomB[3], uRoomC[3];
+bool indoor(vec3 p, vec3 n, float ao, out vec3 light){ light = vec3(0.); for (int i = 0; i < 3; i++) { vec4 C = uRoomC[i]; if (p.z < C.x-.1 || p.z > C.y) continue; vec2 d = p.xy-uRoomA[i].xy; float c = uRoomA[i].z, s = uRoomA[i].w; vec2 q = vec2(d.x*c+d.y*s, d.y*c-d.x*s); vec4 B = uRoomB[i]; if (q.x < B.x || q.y < B.y || q.x > B.z || q.y > B.w) continue;
     vec3 f = vec3(s,-c,0.); float in_ = q.y-B.y, h = C.y-C.x, z = p.z-C.x, a = atan(max(h-z,.1),in_+.3), b = atan(z,in_+.3), nf = dot(n,f), up = n.z; vec3 S = sky_in(f)*max(.5*(sin(a)*nf+(1.-cos(a))*up)+.02,.004), G = street_in(f)*max(.5*(sin(b)*nf-(1.-cos(b))*up)+.02,.004);
     light = S+G+(sky_in(f)*.05*exp(-in_*.16)+WARM*uLamp*C.z*(.42+.34*up+.10*smoothstep(-.2,.9,n.z)))*ao; return true; } return false; }`;
 
@@ -17,13 +17,14 @@ export const VS = /* glsl */ `in vec3 position; in vec4 aN, aCol, aLit, iA, iB, 
 export const FS = DAY + /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; in vec4 vI; flat in vec4 vC, vB, vE; out vec4 o; uniform sampler2D uSheet; uniform float uSheetK;
 /** What a shiny thing in the room mirrors. l: spot, r: ray, both in the axes of the room; f: the way the front looks on the board */
 vec3 roomAt(vec3 l, vec3 r, vec3 f, vec3 S, vec3 G, vec3 mid, float blur){ vec3 k = 1./(abs(r)+1e-4); float tx = (r.x > 0. ? vB.z-l.x : l.x-vB.x)*k.x, ty = (r.y > 0. ? vB.w-l.y : l.y-vB.y)*k.y, tz = (r.z > 0. ? vE.y-l.z : l.z-vE.x)*k.z, t = max(min(min(tx,ty),tz),0.); vec3 h = l+r*t; if (t == ty && r.y < 0.) { float w = smoothstep(.02,.02+blur,vE.y-.35-h.z)*smoothstep(.0,.05+blur,h.z-vE.x), b = smoothstep(.03,.07+blur,abs(fract(h.x/1.7)-.5)*1.7); return mix(mid*.3, mix(G,S*1.25,smoothstep(-.03,.12+blur*.3,r.z)), w*b); }
-  if (t == tz && r.z > 0.) { vec2 q = abs(fract(h.xy/vec2(2.4,2.4))-.5); return mid*.8+WARM*uLamp*vE.z*2.2*(1.-smoothstep(.10,.14+blur*.4,q.x))*(1.-smoothstep(.10,.14+blur*.4,q.y)); } return mid*.55; }
+  if (t == tz && r.z > 0.) { vec2 q = abs(fract((h.xy-vec2(0.,.73))/vec2(1.2,2.4))-.5); return mid*.8+WARM*uLamp*vE.z*2.2*(1.-smoothstep(.23,.29+blur*.5,q.x))*(1.-smoothstep(.115,.15+blur*.4,q.y)); } return mid*.55; }
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), f = vec3(sin(vE.w),-cos(vE.w),0.); if (dot(n,v) > 0.) n = -n; float px = length(vP-uCam)*uPx, rough = .8, shine = 0.; vec2 q = vUv; vec3 lamp = WARM*uLamp*vE.z;
   if (m == ${S.lamp}) { o = vec4(fog(alb*(irradiance(vec3(0.,0.,1.))*.06+vec3(1.,.95,.86)*uLamp*vE.z*4.6),vP),1.); return; }
   if (m == ${S.shade}) { o = vec4(fog(alb*(lamp*3.2+irradiance(f)*.05),vP),1.); return; }
   if (m == ${S.screen}) { vec3 t = srgb(texture(uSheet,q*vec2(1.,uSheetK)).rgb); o = vec4(fog(t*(uLamp*vE.z*1.5+.01)+sky_in(f)*.01,vP),1.); return; }
-  if (m == ${S.floor}) { vec2 g = q/.6, e = fwidth(g), j = abs(fract(g)-.5); float k = max(smoothstep(.5-.008-e.x,.5,j.x)*min(1.,.02/e.x),smoothstep(.5-.008-e.y,.5,j.y)*min(1.,.02/e.y)); alb *= (.93+.12*hash2(floor(g)))*(.93+.14*noise(q*.31).g)*(1.-.35*k); shine = .5; }
+  if (m == ${S.floor}) { vec2 g = q/.8, e = fwidth(g), j = abs(fract(g)-.5); float k = max(smoothstep(.5-.004-e.x,.5,j.x)*min(1.,.012/e.x),smoothstep(.5-.004-e.y,.5,j.y)*min(1.,.012/e.y)); alb *= (.97+.05*hash2(floor(g)))*(.92+.16*noise(q*.31).g)*(1.-.45*k); shine = .62; }
   else if (m == ${S.tile}) { vec2 g = q/vec2(.30,.10); g.x += .5*mod(floor(g.y),2.); vec2 e = fwidth(g), j = abs(fract(g)-.5); float far = smoothstep(.3,.8,max(e.x,e.y)), k = max(step(.485,j.x),step(.455,j.y)); alb *= mix((.92+.14*hash2(floor(g)))*(1.-.25*k),.93,far); shine = .35; }
+  else if (m == ${S.damask}) { vec2 g = q/.30, c = floor(g), f = fract(g)-.5; float h = hash2(c), w = max(fwidth(g.x),fwidth(g.y)); f = h < .5 ? f : vec2(-f.y,f.x); vec2 a = abs(f); float r = length(f), t = atan(f.y,f.x), d = min(abs(r-.34-.07*cos(t*4.*(1.+step(.6,h)))),min(abs(r-.17-.05*cos(t*4.)),abs(max(a.x,a.y)-.47)*1.3)), p = mix(1.-smoothstep(.022,.045+w,d),.32,smoothstep(.15,.5,w)); alb *= mix(1.04,.72,p*(.55+.45*hash2(c+7.)))*(.93+.14*noise(q*.6).g); shine = .2; }
   else if (m == ${S.wood}) { float g = noise(vec2(q.x*.35,q.y*5.)+floor(q.y/.22)*.37).b; alb *= (.70+.55*g)*(.92+.16*noise(q*.4).g); shine = .18; }
   else if (m == ${S.slats}) { float p = q.y/.09, w = fwidth(p), s = abs(fract(p)-.5)*2.; alb *= mix(mix(.35,1.08,smoothstep(.0,.30+w,1.-s)),.84,smoothstep(.4,1.,w)); shine = .1; }
   else if (m == ${S.brick}) { vec2 g = q/vec2(.24,.075); g.x += .5*mod(floor(g.y),2.); vec2 e = fwidth(g), j = abs(fract(g)-.5); float far = smoothstep(.3,.8,max(e.x,e.y)); alb *= mix((.72+.5*hash2(floor(g)))*(1.-.45*max(step(.47,j.x),step(.42,j.y))),.84,far); }

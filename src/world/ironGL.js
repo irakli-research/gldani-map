@@ -1,0 +1,36 @@
+// How the pieces of the metal garages look (iron.js, PIECE): waves of tin, flat sheet in a frame, bars, cages, patched fronts, blocks; paint that comes off, rust from the edges and from the foot.
+// Whatever gets thinner than a pixel is given by its mean, so a garage keeps its colour from afar.
+export const IRON = /* glsl */ `
+float stripes(float x, float p, float h, float w){ float e = abs(fract(x/p+.5)-.5)*p; return mix(bx(e,-h,h,w), 2.*h/p, smoothstep(.22,.5,w/p)); } // bars of half width h, one every p metres
+vec3 rusty(vec4 a, vec4 b){ return mix(mix(vec3(.092,.048,.031), vec3(.175,.084,.045), a.g), vec3(.245,.112,.048), smoothstep(.55,.9,b.g)*.6); }
+/** Old paint or zinc with rust. q: place on the sheet, s: its size, k: number of the sheet, age: 0 to 1 */
+vec3 worn(vec3 c, vec2 q, vec2 s, float k, float age){
+  vec4 a = noise(q*.31+k*7.3), b = noise(q*1.35+k*3.1), d = noise(vec2(q.x*1.1+k*5.,q.y*.10+k)); float edge = min(min(q.x,s.x-q.x),max(s.y-q.y,0.)), r = a.g*.42+b.r*.26+d.g*.34+.30*exp(-max(q.y,0.)*3.6)+.16*exp(-max(edge,0.)*14.)+(age-.5)*.42;
+  c *= .80+.30*a.b+.12*(b.b-.5); c = mix(c, vec3(dot(c,vec3(.33)))*vec3(1.02,.98,.90), .22+.2*d.r); return mix(c, rusty(a,b), smoothstep(.56,.80,r)*.92); }
+/** The waves of a sheet in its light; joints between sheets about a metre wide, each a little different */
+vec3 waves(vec3 c, float x, float k, vec3 T, inout vec3 n, float w){ float p = .105, f = 1.-smoothstep(.22,.55,w/p), h = sin(x/p*6.28318), j = x/.94+k*5., g = fract(j)*.94; n = normalize(n+T*cos(x/p*6.28318)*.55*f); return c*(1.+.20*h*f)*(.84+.30*hash1(floor(j)*1.7+k*31.))*(1.-.45*line(min(g,.94-g),0.,.012,w)); }
+void iron(vec4 U, float code, vec3 paint, vec3 v, vec3 T, float sun, float ao, inout vec3 n, out vec3 alb, inout float rough, inout float metal, inout float aoK, inout vec3 gl, inout float gk){
+  int t = int(mod(code,8.)+.5); float k = floor(code/8.)/4095., k2 = fract(k*17.31), k3 = fract(k*71.7); vec2 q = U.xy, s = U.zw, w = max(fwidth(q),vec2(.0025))*.5; float dn = max(-dot(v,n),.14); vec2 par = vec2(dot(v,T),v.z)/dn; rough = .72; metal = .12; aoK = t > 5 ? 1. : 1.-.26*exp(-max(q.y,0.)*1.6)-.34*exp(-max(s.y-q.y,0.)*3.2);
+  if (t == 0) alb = waves(worn(paint,q,s,k,k2), q.x, k, T, n, w.x);
+  else if (t == 1) { // two or three fields of flat sheet, welded into a frame
+    float m = q.y-s.y*(.44+.16*k2), f = min(min(q.x,s.x-q.x),min(q.y,s.y-q.y)), bar = max(1.-bx(f,.055,9.,w.x), line(m,0.,.028,w.y)), dent = noise(q*.55+k*9.).b-.5; if (k3 > .55) bar = max(bar, line((q.x/s.x-.5)*s.y*.42-(q.y-s.y*.5)*.42,0.,.022,w.x+w.y)*step(0.,-m)); // a strut across the lower field
+    alb = worn(paint,q,s,k,k2*.9); alb *= mix(.92+.16*step(0.,m)*k3, 1.10, bar)*(1.-.42*line(m,-.045,.014,w.y))*(1.-.34*line(f,.066,.012,w.x)); n = normalize(n+T*dent*.22+vec3(0.,0.,dent*.12)); vec4 pt = vec4(.2+.5*k3,.12+.5*k2,.5+.5*k3,.42+.5*k2)*s.xyxy*vec4(1.,.6,1.,.6); alb = mix(alb, worn(vec3(.30,.31,.30)*(.6+.7*k),q+3.,s+9.,k2,k), rect(q,pt,w)*step(.62,k2)); // a patch
+    alb = mix(alb, vec3(.035), rect(q,vec4(s.x-.16,s.y*.47,s.x-.10,s.y*.47+.10),w)*step(k,.5)); }
+  else if (t == 2 || t == 3) { // bars: before a sheet, or open to the dark of the garage with a sheet hung over a part of it
+    bool open = t == 3; float p = open ? .135 : .115, h = open ? .0085 : .0105, y1 = s.y*(.40+.2*k2); vec2 e = min(q,s-q);
+    float b = stripes(q.x+k, p, h, w.x), r = max(max(line(q.y,.10,.020,w.y),line(q.y,s.y-.10,.020,w.y)),max(line(q.y,y1,.022,w.y),line(q.y,y1+.42,.014,w.y)*step(.5,k3))), f = max(1.-bx(e.x,.035,99.,w.x),1.-bx(e.y,.035,99.,w.y)); if (open && s.x > 1.7) f = max(f, line(q.x,s.x*.5,.024,w.x)); float cov = clamp(max(max(b,r),f),0.,1.);
+    alb = worn(paint,q*2.,vec2(99.),k,open ? .72 : k3*.6)*mix(.82,1.08,b); vec2 sp = vec2(dot(uSunDir,T),uSunDir.z)/max(dot(uSunDir,n),.12); vec3 nb = n, c;
+    if (!open) { vec2 o = q+par*.05; vec2 sh = o+sp*.05; float shd = sun*(1.-.9*max(stripes(sh.x+k,p,h,w.x+.004),line(sh.y,y1,.022,w.y+.004))); c = waves(worn(mix(vec3(.17,.10,.062),vec3(.27,.26,.24),step(.55,k2)),o,s,k2,.62), o.x, k2, T, nb, w.x); c = shade(c,nb,vP,.8,.05,ao*aoK*.8,shd); }
+    else { float D = .75+1.1*k2; vec2 o = q+par*D; float top = s.y+.15; vec2 hit = o; float dark = .30; vec3 m = vec3(.10,.066,.046), hn = n; if (o.y < 0.) { hn = vec3(0.,0.,1.); m = vec3(.085,.075,.058); dark = .36; } else if (o.y > top) { hn = vec3(0.,0.,-1.); m = vec3(.05,.04,.034); dark = .12; }
+      else { m = waves(worn(mix(vec3(.12,.072,.048),vec3(.21,.205,.19),step(.5,k3)),o,s,k3,.6), o.x, k3, T, nb, w.x); hn = nb; m *= 1.-.55*smoothstep(.2,.9,noise(o*.23+k*3.).g); } float in_ = clamp(1.-abs(par.x)*D/s.x*.55,.25,1.), lit = sun*smoothstep(.06,-.06,o.y+sp.y*D-s.y)*(1.-stripes(o.x+sp.x*D+k,p,h*1.5,w.x+.012))*step(0.,o.y); c = shade(m,hn,vP,.9,0.,ao*dark*in_,lit);
+      vec4 A = vec4(.06+.4*k*s.x,y1,.06+.4*k*s.x+.42*s.x+.2,s.y-.12), B = vec4(.04,.05,s.x*(.35+.6*k3),y1*(.7+.3*k2)); vec2 o2 = q+par*.03; vec3 n2 = n, n3 = n; float a = rect(o2,A,w)*step(.35,k3), z = rect(o2,B,w)*step(.42,k2); if (z > 0.) { vec3 u = waves(worn(vec3(.30,.30,.285),o2,s,k3,.55),o2.x,k,T,n3,w.x); c = mix(c, shade(u,n3,vP,.75,.1,ao*aoK*.9,sun*(1.-b*.6)), z); } if (a > 0.) c = mix(c, shade(worn(paint,o2,s,k2,.42),n2,vP,.7,.1,ao*aoK*.9,sun*(1.-b*.6)), a);
+      float iv = noise(q*vec2(.42,.30)+k*4.).g+.28*smoothstep(.5,-.4,abs(q.x-s.x*k)/s.x)-.12*q.y/s.y, far = smoothstep(.02,.05,w.x); if (k3 < .45 && iv > .44) { // ivy that grows through the bars, leaf by leaf
+        vec2 g = q*13.+noise(q*1.9+k).rg*1.5, e = floor(g), f = fract(g)-.5; float l = hash2(e+k*31.), a2 = mix(step(l,(iv-.50)*7.)*step(length(f*vec2(1.,1.15)),.52), clamp((iv-.50)*7.,0.,1.)*.75, far)*(.15+.85*uSummer), tn = mix(fract(l*13.7),.5,far); c = mix(c, shade(mix(vec3(.026,.055,.012),vec3(.105,.175,.035),tn),normalize(n+vec3(fract(l*37.)-.5,fract(l*7.)-.5,.35)),vP,.75,0.,ao*.8,sun), a2); cov *= 1.-a2*.8; } }
+    gl = c; gk = 1.-cov; }
+  else if (t == 4) { // pieces of whatever there was
+    float yy = s.y*(.36+.26*k2), up = step(yy,q.y), wd = .55+.6*fract(k*7.7+up*.37), x = q.x/wd+up*k3*.7, c = floor(x), h = hash2(vec2(c+k*97.,up+k2*13.)), g = hash2(vec2(c*3.+k2*51.,up+k*7.)), f = fract(x)*wd; vec3 m = h < .26 ? vec3(.15,.074,.043) : h < .46 ? vec3(.29,.295,.285) : h < .60 ? vec3(.44,.43,.385) : h < .68 ? vec3(.20,.045,.030) : h < .76 ? vec3(.12,.185,.135) : h < .82 ? vec3(.12,.17,.22) : paint;
+    vec2 o = vec2(f, q.y-up*yy), z = vec2(wd, mix(yy,s.y-yy,up)); alb = worn(m,o,z,g,g*.8+.1); if (g > .45) alb = waves(alb, q.x, g, T, n, w.x); alb *= 1.-.55*max(line(min(f,wd-f),0.,.013,w.x), line(q.y,yy+.02*(g-.5),.013,w.y)); }
+  else if (t == 5) { vec2 g = vec2(q.x/.41,q.y/.205); g.x += .5*mod(floor(g.y),2.); vec2 e = fwidth(g); float f = 1.-smoothstep(.3,.8,max(e.x,e.y)), pl = smoothstep(.40,.52,noise(q*.17+k*5.).g); vec4 a = noise(q*.23+k*3.); rough = .92; metal = 0.; alb = paint*(.80+.32*a.r)*mix(mix(.90,(.74+.26*step(.05,fract(g.x))*step(.09,fract(g.y)))*(.90+.18*hash2(floor(g))),f), 1.04, pl)*(1.-.22*smoothstep(.5,.9,noise(vec2(q.x*.5,q.y*.05)+k).g)); }
+  else if (t == 6) alb = worn(paint,q+k*9.,vec2(99.),k,.62);
+  else { alb = vec3(.085,.060,.045)*(.7+.6*noise(q*.4+k).g); rough = .9; metal = 0.; aoK = .45; } }
+`;

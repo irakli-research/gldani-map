@@ -2,6 +2,7 @@
 // panel joints, stains and light at night. Reads the plan made in facade.js from a texture, one texel per bay and floor.
 import { WINGS } from './nooks.js';
 import { DOOR } from '../porches/place.js';
+import { IRON } from './ironGL.js';
 /** How far a building is still under the ground in the year on show; it rises during its year of building */
 export const GROW = /* glsl */ `uniform highp sampler2D uYr; uniform float uYear; float sink(int id){ if (uYear > 9000.) return 0.; vec2 y = texelFetch(uYr, ivec2(id&255, id>>8), 0).rg; float k = clamp((uYear-y.x)/.9,0.,1.); return k <= 0. ? 1e6 : (1.-k*k*(3.-2.*k))*(y.y+3.); }
 `;
@@ -45,7 +46,7 @@ float bx(float x, float a, float b, float w){ return clamp((min(x+w,b)-max(x-w,a
 const vec3 STEEL = vec3(${[1, 3, 5].map((i) => (parseInt(DOOR.grey.slice(i, i + 2), 16) / 255).toFixed(3))});
 float rect(vec2 p, vec4 r, vec2 w){ return bx(p.x,r.x,r.z,w.x)*bx(p.y,r.y,r.w,w.y); }
 float line(float x, float c, float h, float w){ return bx(x,c-h,c+h,w); }
-void main(){
+${IRON}void main(){
   int id = int(vC.w+.5), face = int(vC.z+.5); vec4 I0 = inf(id,0), I1 = inf(id,1), I2 = inf(id,2), I3 = inf(id,3); int style = int(I1.w+.5), kind = int(I2.w+.5); float seed = I3.x, dist = length(uCam-vP), near = 1.-smoothstep(40.,190.,dist); vec3 n = normalize(vN), v = normalize(vP-uCam), alb, emit = vec3(0.); float rough = .88, metal = 0., aoK = 1.; vec3 gl = vec3(0.); float gk = 0.; vec4 bal = vec4(0.);
   float ao = mix(groundAO(vP.xy+n.xy*1.6), 1., smoothstep(0.,16.,vP.z-I0.x)*.85), sun = sunShadow(vP,n); vec4 tn = noise(vP.xy*.05+vP.z*.03);
   vec3 roofed = vU.z > .5 ? vec3(floor(floor(vU.z-.5)/1024.),mod(floor(floor(vU.z-.5)/32.),32.),mod(floor(vU.z-.5),32.))/31. : I2.rgb; // the roof of a single garage brings its own colour
@@ -129,6 +130,7 @@ void main(){
     float rb = abs(fract(a/.24)-.5)*2., w = fwidth(a/.24); alb *= mix(1.,.72+.42*smoothstep(.1,.5,rb),1.-smoothstep(.25,.7,w)); n = normalize(n+s*(rb-.5)*.22*(1.-smoothstep(.2,.6,w))); rough = .42; metal = .25; } else { vec2 b = vec2(a/.22, dot(vP,cross(n,s))/.32); vec2 w = fwidth(b); alb = mix(alb, vec3(.30,.13,.08), .25)*mix(1.,.72+.4*fract(b.y),1.-smoothstep(.3,.8,w.y))*(.92+.16*hash2(floor(b))); rough = .85; } alb *= .82+.36*tn.r; alb = mix(alb, vec3(.22,.11,.06), smoothstep(.72,.95,tn.g)*(vU.z > .5 ? .5 : .06+.5*smoothstep(.72,1.,fract(seed*7.3)))); }
   else if (face == 3) { alb = mix(srgb(I1.rgb), vec3(.5), .35)*(.85+.3*tn.g); }
   else if (face == 4) { alb = srgb(I1.rgb)*(style == 1 ? .92 : .86)*(.82+.36*tn.r); if (style == 12) alb = srgb(I1.rgb); if (style == 4) { int cr = int(lk(id,2).w+.5); if (cr > 0 && cr < 4) alb = paint(id,cr)*(.82+.36*tn.r); } alb *= 1.-.25*smoothstep(.55,.85,noise(vec2(vU.x*.3,vP.z*.05)).g); if (vU.z > 3.3 && vU.z < 5.5) { vec2 q = vec2(vU.x-vU.z*.5,vU.y); float w = fwidth(vU.x)+.01; alb = mix(alb, vec3(.12,.08,.06), rect(q,vec4(-.42,.05,.42,1.95),vec2(w))*step(vU.z,3.6)); } }
+  else if (face == 8) { vec3 c = vec3(floor((vC.y-1.)/1024.),mod(floor((vC.y-1.)/32.),32.),mod(vC.y-1.,32.))/31.; iron(vU, vC.x, srgb(c), v, vec3(-n.y,n.x,0.), sun, ao, n, alb, rough, metal, aoK, gl, gk); }
   else if (face == 5) { alb = vec3(.085,.085,.09)*(.8+.4*tn.r); }
   else { alb = vec3(.30,.26,.20)*(.8+.4*tn.r); rough = .35; metal = .5; }
   vec4 pt = texelFetch(uPaint, ivec2(id&255,id>>8), 0); alb = mix(alb, srgb(pt.rgb)*(.55+.9*dot(alb,vec3(.33))/max(dot(srgb(I1.rgb),vec3(.33)),.05)*.5), pt.a);
