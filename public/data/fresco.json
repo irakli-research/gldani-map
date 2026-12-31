@@ -1,0 +1,117 @@
+{ "day": "2026-12-31",
+  "sources": [["Mozo", "https://mozo.ge/markets/fresco"], ["tarifebi.ge", "https://tarifebi.ge/store/gl-fresco-tbi"]],
+  "chains": { "carrefour": ["კარფური", "Carrefour"], "2nabiji": ["2 ნაბიჯი", "2 Nabiji"], "spar": ["სპარი", "Spar"], "agrohub": ["აგროჰაბი", "Agrohub"], "ioli": ["იოლი", "Ioli"], "zgapari": ["ზღაპარი", "Zgapari"], "magniti": ["მაგნიტი", "Magniti"], "georgita": ["ჯორჯიტა", "Georgita"] },
+  "cats": [
+    { "id": "fruit", "ka": "ხილი და ბოსტნეული", "en": "Fruit and vegetables", "items": [
+      ["მანდარინი", "Mandarins", "1 kg", 2.99, 5.5, "2027-01-05"],
+      ["ფორთოხალი", "Oranges", "1 kg", 2.99, 3.8, "2027-01-05"],
+      ["ანანასი", "Pineapple", "1 pc", 7.99, 15.99, "2027-01-06"],
+      ["ჩერი პომიდორი", "Cherry tomatoes", "1 kg", 6.99, 14.9, "2027-01-05"],
+      ["გოგრა, ქართული", "Pumpkin, Georgian", "1 kg", 1.29],
+      ["ვაშლი კეხურა", "Kekhura apples", "1 kg", 3.45, 0, 0, "carrefour"],
+      ["ბანანი", "Bananas", "1 kg", 4.95, 0, 0, "carrefour"],
+      ["კარტოფილი, ქართული", "Potatoes, Georgian", "1 kg", 1.15, 0, 0, "2nabiji"],
+      ["ხახვი, ქართული", "Onions, Georgian", "1 kg", 1.25, 0, 0, "2nabiji"]
+    ] },
+    { "id": "meat", "ka": "ხორცი და ფრინველი", "en": "Meat and poultry", "items": [
+      ["ქათამი ნედლი „მწვანე ქვეყანა“", "Fresh chicken, Mtsvane Kvekana", "1 kg", 9.99, 15.5, "2027-01-04"],
+      ["საქონლის ფარში", "Minced beef", "1 kg", 24.5, 31.5, "2027-01-04"],
+      ["ღორის ბასტურმა", "Pork basturma", "1 kg", 14.99, 28.9, "2027-01-04"],
+      ["კუპატი ნედლი", "Fresh kupati sausage", "1 kg", 18.9, 25, "2027-01-04"],
+      ["ქართული გოჭი ნედლი", "Georgian suckling pig", "1 kg", 36.99, 39.99, "2027-01-04"],
+      ["ქაბაბი ნედლი", "Fresh kebab", "1 kg", 18.99, 24.9, "2026-12-31"],
+      ["შნიცელი ნედლი", "Fresh schnitzel", "1 kg", 17.99, 21.8, "2026-12-31"],
+      ["იხვი გაყინული", "Duck, frozen", "1 kg", 13.99, 29.9, "2026-12-31"],
+      ["აფხაზურა ნედლი", "Fresh abkhazura", "1 kg", 24.9],
+      ["კოტლეტი შერეული ხორცით", "Mixed meat cutlet", "200 g", 7.78],
+      ["პელმენი საქონლის „მირატორგი“", "Beef pelmeni, Miratorg", "400 g", 16.15]
+    ] },
+    { "id": "fish", "ka": "თევზი და ხიზილალა", "en": "Fish and caviar", "items": [
+      ["კალმახი ახალი", "Fresh trout", "1 kg", 22.99, 28.99, "2027-01-06"],
+      ["ორაგული გასუფთავებული", "Salmon, cleaned", "1 kg", 36.71],
+      ["ორაგულის ხიზილალა", "Salmon caviar", "100 g", 75.99, 125.9, "2026-12-31"],
+      ["წითელი ხიზილალა „უმალი“", "Red caviar, Umali", "100 g", 38.25],
+      ["ორაგულის ხიზილალა „რუსკოე მორე“", "Salmon caviar, Russkoe More", "95 g", 169]
+    ] },
+    { "id": "dairy", "ka": "რძის ნაწარმი და კვერცხი", "en": "Dairy and eggs", "items": [
+      ["კვერცხი", "Eggs", "10 pc", 3.49, 5.55, "2027-01-04"],
+      ["სულგუნი ნატურალური", "Natural sulguni", "1 kg", 17.99, 24.9, "2027-01-04"],
+      ["ყველი ქარხნული", "Factory cheese", "1 kg", 15.99, 23.9, "2026-12-31"],
+      ["ხაჭო 6 % „სანტინო“", "Curd 6 %, Santino", "320 g", 8.8],
+      ["ყველი ალპური 45 % „სანებო“", "Alpine cheese 45 %, Sanebo", "240 g", 15.82],
+      ["ყველი ულაქტოზო „ოლტერმანი“, Valio", "Lactose-free Oltermanni, Valio", "250 g", 21.59],
+      ["რძე 3.2 % „სანტე“", "Milk 3.2 %, Sante", "1 l", 5.85, 0, 0, "zgapari"],
+      ["მაწონი 3.2 % „სანტე“", "Matsoni 3.2 %, Sante", "400 g", 1.99, 0, 0, "carrefour"],
+      ["არაჟანი ნაღებით „სანტე“", "Sour cream, Sante", "400 g", 3.59, 0, 0, "spar"]
+    ] },
+    { "id": "bread", "ka": "პური და ტკბილეული", "en": "Bread and sweets", "items": [
+      ["ქოქოსის ნამცხვარი, ნაჭერი", "Coconut cake, slice", "1 pc", 2.2, 3.8, "2026-12-31"],
+      ["ორცხობილა შოკოლადის ნატეხებით", "Chocolate chip cookie", "1 pc", 0.99, 1.5, "2026-12-31"],
+      ["ბეზეს ტორტი, 20 სმ", "Meringue cake, 20 cm", "1 pc", 25, 38, "2026-12-31"],
+      ["ბანანის ვეგანური მუსი", "Vegan banana mousse", "1 pc", 1.99, 2.99, "2026-12-31"],
+      ["ჩურჩხელა ნიგოზით", "Churchkhela with walnuts", "1 pc", 2.49, 3.65, "2026-12-31"],
+      ["პური თეთრი „ქართო“", "White bread, Karto", "500 g", 1.25, 0, 0, "spar"],
+      ["ლავაში „მამაპაპური“", "Lavash, Mamapapuri", "580 g", 1.65, 0, 0, "ioli"],
+      ["პური ჭვავის „ბოროდინული“", "Borodinsky rye bread", "600 g", 3.3, 0, 0, "agrohub"]
+    ] },
+    { "id": "dry", "ka": "ბაკალეა", "en": "Groceries", "items": [
+      ["თაფლი ნატურალური, გაზაფხულის ან ცაცხვის", "Honey, spring or linden", "1 kg", 15.99, 32.5, "2027-01-01"],
+      ["ნიგოზი, 1 ხარისხი", "Walnuts, grade 1", "1 kg", 19.99, 29.9, "2027-01-01"],
+      ["ზეთისხილი მწვანე „კოპოლივა“", "Green olives, Coopoliva", "405 g", 7.94],
+      ["ჩიფსი არაჟნითა და ხახვით, Lay’s", "Crisps, sour cream and onion, Lay’s", "140 g", 7.99],
+      ["შაქარი „აგარა“", "Sugar, Agara", "1 kg", 2.99, 0, 0, "carrefour"],
+      ["ფქვილი ხორბლის „მაკფა“", "Wheat flour, Makfa", "1 kg", 3.5, 0, 0, "agrohub"],
+      ["ბრინჯი", "Rice", "1 kg", 3.5, 0, 0, "agrohub"],
+      ["ზეთი მზესუმზირის „ოლეინა“", "Sunflower oil, Oleina", "1 l", 7.95, 0, 0, "ioli"],
+      ["მარილი", "Salt", "1 kg", 1.6, 0, 0, "agrohub"],
+      ["ჩაი შავი „გურიელი“, 25 პაკეტი", "Black tea, Gurieli, 25 bags", "1 pc", 2.95, 0, 0, "agrohub"]
+    ] },
+    { "id": "drinks", "ka": "წყალი და გამაგრილებელი", "en": "Water and soft drinks", "items": [
+      ["ნაბეღლავი", "Nabeghlavi mineral water", "1 l", 1.19, 2.1, "2027-01-04"],
+      ["კოკა-კოლა ან ფანტა", "Coca-Cola or Fanta", "1 l", 1.59, 2.8, "2027-01-04"],
+      ["ბორჯომი", "Borjomi mineral water", "500 ml", 1.7, 0, 0, "georgita"],
+      ["წვენი ატმის „კაპი პალპი“", "Peach juice, Cappy Pulpy", "1 l", 2.99, 0, 0, "magniti"]
+    ] },
+    { "id": "wine", "ka": "ცქრიალა და ვერმუტი", "en": "Sparkling wine and vermouth", "items": [
+      ["ბაგრატიონი, ბრუტი", "Bagrationi, brut", "750 ml", 7.95, 19.3, "2027-01-05"],
+      ["ბაგრატიონი, ნახევრად ტკბილი", "Bagrationi, semi-sweet", "750 ml", 7.95, 19.3, "2027-01-05"],
+      ["ბაგრატიონი, როზე", "Bagrationi, rosé", "750 ml", 7.95, 19.3, "2027-01-05"],
+      ["დუგლაძე, ბრუტი", "Dugladze, brut", "750 ml", 6.99, 16.2, "2027-01-05"],
+      ["დუგლაძე, ნახევრად მშრალი თეთრი", "Dugladze, semi-dry white", "750 ml", 6.99, 16.2, "2027-01-05"],
+      ["პროსეკო Baglietti", "Prosecco, Baglietti", "750 ml", 24.99, 42.5, "2026-12-31"],
+      ["პროსეკო როზე Baglietti", "Prosecco rosé, Baglietti", "750 ml", 24.99, 42.5, "2026-12-31"],
+      ["ჩიპრიანი, მოსკატო", "Cipriani, moscato", "750 ml", 16.99, 36.5, "2026-12-31"],
+      ["ვერმუტი Martini Bianco", "Martini Bianco vermouth", "500 ml", 18.99, 34.9, "2026-12-31"]
+    ] },
+    { "id": "spirits", "ka": "ძლიერი სასმელი", "en": "Spirits", "items": [
+      ["ბრენდი „ასკანელი“ XO", "Askaneli XO brandy", "700 ml", 99.9, 229.95, "2027-01-04"],
+      ["ბრენდი „ასკანელი“ V.S.", "Askaneli V.S. brandy", "700 ml", 89.99, 145.99, "2027-01-04"],
+      ["ბრენდი „ქართული ლეგენდა“ XO10", "Georgian Legend XO10 brandy", "700 ml", 45.99, 157, "2027-01-04"],
+      ["ვისკი Jim Beam", "Jim Beam bourbon", "700 ml", 38.99, 89.95, "2027-01-04"],
+      ["ვისკი Bushmills", "Bushmills whiskey", "700 ml", 45.99, 79.8, "2027-01-04"],
+      ["ვისკი Glen Moray", "Glen Moray whisky", "700 ml", 49.99, 95.9, "2027-01-04"],
+      ["ვისკი Chivas Regal, 12 წელი", "Chivas Regal whisky, 12 years", "700 ml", 85.99, 161.9, "2027-01-04"],
+      ["ვისკი Johnnie Walker Black Label", "Johnnie Walker Black Label", "1 l", 109.99, 209, "2027-01-04"],
+      ["ვისკი Glenfiddich, 12 წელი", "Glenfiddich whisky, 12 years", "700 ml", 129, 218.95, "2027-01-04"],
+      ["არაყი Absolut", "Absolut vodka", "1 l", 39.99, 70.9, "2027-01-04"],
+      ["არაყი Danzka", "Danzka vodka", "1 l", 26.99, 69.4, "2027-01-04"],
+      ["არაყი Koskenkorva", "Koskenkorva vodka", "1 l", 23.99, 57.45, "2027-01-04"],
+      ["ლიქიორი „მილდიანი“, შოკოლადის", "Mildiani chocolate liqueur", "500 ml", 16.99, 31.5, "2026-12-31"]
+    ] },
+    { "id": "clean", "ka": "სახლის მოვლა", "en": "Household", "items": [
+      ["სარეცხი ფხვნილი Savex Color", "Washing powder, Savex Color", "2.25 kg", 10.99, 26.4, "2026-12-31"],
+      ["სარეცხი სითხე Savex White", "Washing gel, Savex White", "960 ml", 10.99, 26.4, "2026-12-31"],
+      ["სარეცხი ფხვნილი Ariel", "Washing powder, Ariel", "5 kg", 54.9],
+      ["სარეცხი სითხე Perwoll", "Washing liquid, Perwoll", "2.97 l", 24.99],
+      ["ტუალეტის ქაღალდი Selpak, 3 ფენა", "Toilet paper, Selpak, 3-ply", "32 pc", 33.49],
+      ["სველი საწმენდი ProWipe", "Surface wipes, ProWipe", "50 pc", 7.95],
+      ["საუთაო მაგიდა Vileda", "Ironing board, Vileda", "1 pc", 34.99, 69.95, "2026-12-31"]
+    ] },
+    { "id": "feast", "ka": "საახალწლო", "en": "New Year", "items": [
+      ["ნაძვის ხე, 150 სმ", "Christmas tree, 150 cm", "1 pc", 48, 69, "2026-12-31"],
+      ["ნაძვის ხე, 180 სმ", "Christmas tree, 180 cm", "1 pc", 69, 99, "2026-12-31"],
+      ["ნაძვის ხე დათოვლილი, 210 სმ", "Snowy Christmas tree, 210 cm", "1 pc", 175, 227.5, "2026-12-31"],
+      ["თოვლის ბაბუა, 45 სმ", "Santa figure, 45 cm", "1 pc", 35.99, 58.1, "2026-12-31"],
+      ["თოვლის ბაბუა, 60 სმ", "Santa figure, 60 cm", "1 pc", 49.99, 75, "2026-12-31"]
+    ] }
+  ] }
