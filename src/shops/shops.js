@@ -33,7 +33,7 @@ void main(){
   } else {
     if (m == ${S.sign}) {
       float sh = B.w, row = B.y; vec2 q = vec2(.5+vUv.x/(sh*8.), 1.-vUv.y); float t = 0., halo = 0.; if (abs(q.x-.5) < .5 && uSignN.x > 0.) { vec2 g = (vec2(mod(row,2.),floor(row*.5))+q)/vec2(2.,uSignN.x); t = texture(uSigns,g).r; halo = textureLod(uSigns,g,4.).r; } vec3 ink = srgb(I.rgb); float live = on*(open > .5 ? 1. : step(.55,fract(A.w*31.))*.35); int k = int(B.z+.5);
-      if (k == 0) { em = mix(alb*.30/(1.+1.3*dot(alb,vec3(.3,.6,.1))),ink*.42,t)*live*(1.-.35*pow(abs(vUv.y*2.-1.),3.)); alb = mix(alb,ink,t); rough = .3; } else if (k == 1) { vec3 col = dot(ink,vec3(.33)) > .25 ? ink : vec3(.9); em = col*(t*.62+halo*.05)*live; alb = mix(alb,col*.8,t); alb *= 1.-.35*halo*(1.-t); rough = .4; } else { alb = mix(alb,ink,t); em = alb*vec3(1.,.9,.75)*live*(.16+.34*vUv.y*vUv.y); rough = .7; } }
+      if (k == 0) { em = mix(alb*.30/(1.+1.3*dot(alb,vec3(.3,.6,.1))),ink*.42*smoothstep(.01,.16,dot(ink,vec3(.3,.6,.1))),t)*live*(1.-.35*pow(abs(vUv.y*2.-1.),3.)); alb = mix(alb,ink,t); rough = .3; } else if (k == 1) { vec3 col = dot(ink,vec3(.33)) > .25 ? ink : vec3(.9); em = col*(t*.62+halo*.05)*live; alb = mix(alb,col*.8,t); alb *= 1.-.35*halo*(1.-t); rough = .4; } else { alb = mix(alb,ink,t); em = alb*vec3(1.,.9,.75)*live*(.16+.34*vUv.y*vUv.y); rough = .7; } }
     else if (m == ${S.print}) { vec4 t = texture(uGoods,vec2(vUv.x,.5+.5*vUv.y)); if (t.a < .5) discard; alb = srgb(t.rgb/t.a)*.94; em = alb*vec3(1.,.93,.82)*(open*mix(.05,.10,on)); rough = .5; }
     else if (m == ${S.frame}) { rough = .35; metal = .2; } else if (m == ${S.steel}) { rough = .35; metal = .7; }
     else if (m == ${S.clad}) { alb *= .88+.24*noise(vL.xz*.31+A.w*7.).r; rough = .55; }

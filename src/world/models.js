@@ -1,5 +1,6 @@
 // Street furniture, modelled to published dimensions (metres). Forward is +x, the kerb side is -y.
 import { Kit, M } from './kit.js';
+import { bench, bin, containers, gate, gym, liftgate, slide, swing, tap } from './gear.js';
 
 /** The folds between the two halves of an articulated bus */
 export function bellows(L = 1.35, W = 2.4, H = 2.95) { const k = new Kit(), xs = [], rs = [], n = 11; for (let i = 0; i < n; i++) { const w = W / 2 - (i % 2) * 0.07, z = H - (i % 2) * 0.07; xs.push(-L / 2 + (i / (n - 1)) * L); rs.push([[0, 0.42], [w * 0.95, 0.42], [w, 0.55], [w, z - 0.3], [w - 0.2, z], [0, z]]); } return k.loft(xs, rs, () => ['#232426', M.matte], false); }
@@ -20,14 +21,16 @@ export const FURNITURE = {
   bollard: () => { const G = '#1f6152', D = '#575d56', R = '#8b8d84'; return new Kit().pole(0, 0, 0, 0.1, 0.112, 0.112, 12, D, M.rubber).pole(0, 0, 0.1, 0.34, 0.1, 0.1, 12, D, M.rubber).pole(0, 0, 0.34, 0.47, 0.088, 0.088, 12, R, M.paint).pole(0, 0, 0.47, 0.58, 0.1, 0.1, 12, '#47594f', M.rubber).pole(0, 0, 0.58, 0.68, 0.088, 0.088, 12, R, M.paint).pole(0, 0, 0.68, 0.8, 0.1, 0.1, 12, G, M.rubber).pole(0, 0, 0.8, 0.82, 0.1, 0.07, 12, G, M.rubber); },
   // ball of cast iron on a flat foot, as they stand on the kerbs of Khizanishvili street
   ball: () => new Kit().tube([[0, 0, 0], [0, 0, 0.05], [0, 0, 0.06], [0, 0, 0.1], [0, 0, 0.15], [0, 0, 0.235], [0, 0, 0.32], [0, 0, 0.37], [0, 0, 0.395], [0, 0, 0.4]], (t) => [0.15, 0.13, 0.07, 0.09, 0.138, 0.165, 0.138, 0.09, 0.045, 0.004][Math.round(t * 9)], 12, '#2a2c2f', M.pole),
-  bin: () => new Kit().pole(0, 0, 0, 0.85, 0.22, 0.24, 10, '#3b4a40', M.pole).pole(0, 0, 0.85, 0.9, 0.26, 0.18, 10, '#26302a', M.pole),
-  dumpster: () => { const k = new Kit(); for (const y of [-1.55, 0, 1.55]) { k.box(-0.52, y - 0.68, 0.18, 0.52, y + 0.68, 1.15, '#858783', M.pole); k.box(-0.56, y - 0.72, 1.15, 0.56, y + 0.72, 1.24, '#6b6e6c', M.pole); for (const x of [-0.42, 0.42]) for (const e of [-0.55, 0.55]) k.box(x - 0.06, y + e - 0.05, 0, x + 0.06, y + e + 0.05, 0.18, '#111', M.rubber); } return k; },
-  gate: () => new Kit().box(-0.05, -1.7, 0.1, 0.05, 1.7, 2.0, '#3f5b52', M.pole).box(-0.12, -1.85, 0, 0.12, -1.7, 2.2, CONC).box(-0.12, 1.7, 0, 0.12, 1.85, 2.2, CONC),
-  liftgate: () => new Kit().box(-0.17, -0.17, 0, 0.17, 0.17, 1.05, '#d9742a', M.paint).box(-0.04, 0.1, 0.86, 0.04, 3.8, 0.96, '#e9e9e6', M.paint).box(-0.045, 0.9, 0.855, 0.045, 1.4, 0.965, '#b3241f', M.paint).box(-0.045, 2.2, 0.855, 0.045, 2.7, 0.965, '#b3241f', M.paint),
-  gym: () => { const k = new Kit(), Y = '#e0a020', B = '#1f5f93'; for (const [x, y] of [[-2, -1.2], [2, -1.2], [-2, 1.4], [1.6, 1.6]]) { k.pole(x, y, 0, 2.1, 0.05, 0.05, 8, B, M.pole); k.tube([[x - 0.6, y, 1.7], [x + 0.6, y, 1.7]], 0.025, 6, Y, M.pole); k.box(x - 0.35, y - 0.2, 0.4, x + 0.35, y + 0.2, 0.45, Y, M.pole); k.tube([[x, y, 0.45], [x + 0.5, y, 1.05]], 0.03, 6, Y, M.pole); } k.tube([[-3.2, 0, 0], [-3.2, 0, 2.4], [-1, 0, 2.4], [-1, 0, 0]], 0.045, 7, B, M.pole); return k; },
-  swing: () => { const k = new Kit(); for (const x of [-1.6, 1.6]) for (const y of [-0.9, 0.9]) k.tube([[x, y, 0], [x, 0, 2.2]], 0.045, 6, '#b8372c', M.pole); k.tube([[-1.6, 0, 2.2], [1.6, 0, 2.2]], 0.05, 7, '#2a6fa8', M.pole); for (const x of [-0.75, 0.75]) { for (const e of [-0.2, 0.2]) k.tube([[x + e, 0, 2.2], [x + e, 0, 0.5]], 0.012, 4, '#8a8d90', M.metal); k.box(x - 0.25, -0.12, 0.46, x + 0.25, 0.12, 0.5, '#1c1c1c', M.rubber); } return k; },
-  tap: () => new Kit().box(-0.22, -0.22, 0, 0.22, 0.22, 0.85, '#8e9490').tube([[0.2, 0, 0.7], [0.36, 0, 0.7], [0.36, 0, 0.6]], 0.02, 6, '#9b7b3a', M.metal),
-  bench: () => { const k = new Kit(); for (const y of [-0.7, 0.7]) { k.box(-0.26, y - 0.03, 0, 0.22, y + 0.03, 0.42, STEEL, M.pole); k.box(-0.27, y - 0.03, 0.42, -0.21, y + 0.03, 0.88, STEEL, M.pole); } for (const x of [-0.18, -0.04, 0.1]) k.box(x, -0.9, 0.42, x + 0.11, 0.9, 0.46, '#8a5b34'); for (const z of [0.58, 0.74]) k.box(-0.23, -0.9, z, -0.19, 0.9, z + 0.11, '#8a5b34'); return k; },
+  bin: () => bin(),
+  dumpster: () => containers(0),
+  dumpster2: () => containers(1),
+  gate: () => gate(),
+  liftgate: () => liftgate(),
+  gym: () => gym(),
+  swing: () => swing(),
+  tap: () => tap(),
+  bench: () => bench(true),
+  bench2: () => bench(false),
   sign: () => new Kit().pole(0, 0, 0, 2.6, 0.03, 0.03, 6, '#8d9193', M.metal).box(-0.02, -0.3, 2.1, 0.02, 0.3, 2.7, '#1d58a5', M.paint).box(-0.025, -0.05, 2.2, 0.025, 0.05, 2.6, '#f2f4f2', M.paint),
   // railing of the kerbs of the two avenues after street photographs: posts with a ball, a frame, seven thin bars and a figure of bent flat iron
   rail: () => { const k = new Kit(), C = '#17181a', b = (x0, z0, x1, z1, d, skip) => k.box(x0, -d, z0, x1, d, z1, C, M.pole, skip); b(-0.04, 0, 0.04, 1.08, 0.04); b(-0.055, 0, 0.055, 0.03, 0.055); b(-0.03, 1.08, 0.03, 1.13, 0.03); for (const x of [0.09, 1.91]) b(x - 0.02, 0.1, x + 0.02, 1.03, 0.018); for (const z of [0.1, 0.99]) b(0.04, z, 1.96, z + 0.04, 0.02, 'fb'); for (let i = 0; i < 7; i++) b(0.09, 0.223 + i * 0.105, 1.91, 0.237 + i * 0.105, 0.007, 'fb');
@@ -36,7 +39,7 @@ export const FURNITURE = {
   signal: () => { const k = new Kit().pole(0, 0, 0, 5.6, 0.09, 0.07, 8, '#1a1c1d', M.pole).tube([[0, 0, 5.35], [0, -3.6, 5.6]], 0.05, 6, '#1a1c1d', M.pole); heads(k, [[-3.3, 4.75], [0.02, 2.55]]); return k; },
   /** Traffic lights of the two avenues after street photographs: on a boom from the right, on one from the left, on a pole alone */
   boom: () => boom(-1, 5.9), boomleft: () => boom(1, 4.8), stand: () => { const k = striped(new Kit(), 0.06, 3.75); heads(k, [[0.02, 2.65]]); return k; },
-  slide: () => { const k = new Kit(), R = '#c23b30', Y = '#e8b52c', B = '#2a78b5'; for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) k.pole(x, y, 0, 2.9, 0.05, 0.05, 7, B, M.pole); k.box(-0.55, -0.55, 1.35, 0.55, 0.55, 1.42, '#7a5a3a'); k.box(-0.62, -0.62, 2.9, 0.62, 0.62, 2.96, R, M.paint); k.quad([-0.7, -0.7, 2.95], [0.7, -0.7, 2.95], [0, 0, 3.55], [0, 0, 3.55], R, M.paint); k.quad([0.7, 0.7, 2.95], [-0.7, 0.7, 2.95], [0, 0, 3.55], [0, 0, 3.55], R, M.paint); k.quad([0.7, -0.7, 2.95], [0.7, 0.7, 2.95], [0, 0, 3.55], [0, 0, 3.55], R, M.paint); k.quad([-0.7, 0.7, 2.95], [-0.7, -0.7, 2.95], [0, 0, 3.55], [0, 0, 3.55], R, M.paint); k.quad([0.55, -0.3, 1.4], [3.1, -0.3, 0.3], [3.1, 0.3, 0.3], [0.55, 0.3, 1.4], Y, M.paint); for (const y of [-0.3, 0.3]) k.quad([0.55, y, 1.4], [3.1, y, 0.3], [3.1, y, 0.5], [0.55, y, 1.65], Y, M.paint); for (let i = 0; i < 6; i++) k.tube([[-0.55 - (5 - i) * 0.16, -0.35, 0.2 + i * 0.22], [-0.55 - (5 - i) * 0.16, 0.35, 0.2 + i * 0.22]], 0.03, 5, R, M.pole); for (const y of [-0.35, 0.35]) k.tube([[-1.45, y, 0], [-0.55, y, 1.5]], 0.03, 5, R, M.pole); return k; },
+  slide: () => slide(),
   /** Street kiosk: panelled booth on a plinth, serving window with goods behind the glass, counter, awning, lit sign, side door, air conditioner */
   kiosk: () => {
     const k = new Kit(), W = '#d8d9d4', G = '#1f6d55', D = '#2a2e30'; k.box(-1.28, -1.88, 0, 1.28, 1.88, 0.16, '#77756f').box(-1.25, -1.85, 0.16, 1.25, 1.85, 2.5, W, M.paint, 'ud'); for (const y of [-1.85, -0.62, 0.62, 1.85]) k.box(1.25, y - 0.035, 0.16, 1.275, y + 0.035, 2.5, D, M.pole); for (const y of [-1.85, 1.85]) k.box(-1.275, y - 0.03, 0.16, -1.2, y + 0.03, 2.5, D, M.pole);

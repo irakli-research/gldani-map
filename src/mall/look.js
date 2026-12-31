@@ -44,7 +44,7 @@ void main(){ int k = int(vC.a+.5), m = k&63; float ao = pow(.62,float(k>>6)); ve
   ${more}
   else alb *= (.93+.14*noise(q*.37).g)*coarse(n, vP, ${GRAIN.plaster}., 2., .6, .35);
   alb *= 1.-.18*uWet; if (ao > .5) alb = snowy(alb,n.z,vP.xy,rough); if (uTint.a > 0.) alb = mix(alb, srgb(uTint.rgb)*(.75+dot(alb,vec3(.5))), uTint.a);
-  vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.picture}) c += alb*on*${shown}*vC.r; ${glow} o = vec4(fog(mark(c,v,n),vP),soft_); }`;
+  vec3 c = shade(alb,n,vP,rough,metal,ao,sun); if (m == ${S.picture}) { float w = dot(alb,vec3(.3,.6,.1)); c += alb*on*${shown}*vC.r*min(.22+2.9*w,1.)/(1.+w); } /* dark letters let little light through, white grounds do not dazzle */ ${glow} o = vec4(fog(mark(c,v,n),vP),soft_); }`;
 export const FS = surfaces();
 
 /** The sheet of names and drawings, painted when someone comes near */

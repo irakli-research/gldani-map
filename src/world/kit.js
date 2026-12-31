@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { material, plain, HEAD, geometry, attribute } from '../gfx/common.js';
 
 /** Material codes (alpha of the vertex colour) */
-export const M = { matte: 0, paint: 1, glass: 2, lamp: 3, metal: 5, rubber: 6, red: 11, amber: 12, green: 13, ad: 14, pole: 16, rope: 19, spark: 20, wire: 21 };
+export const M = { matte: 0, paint: 1, glass: 2, lamp: 3, metal: 5, rubber: 6, zinc: 7, wood: 8, film: 9, stone: 10, red: 11, amber: 12, green: 13, ad: 14, pole: 16, rust: 17, wood2: 18, rope: 19, spark: 20, wire: 21 };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 export class Kit {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; this.v = 0; this.o = [0, 0, 0, 0]; }
@@ -34,6 +34,14 @@ export const KIT_VS = /* glsl */ `in vec3 position; in vec4 aN, iA, iB, iE; in v
 const KIT_FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o;
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), em = vec3(0.); if (dot(n,v) > 0. && m != 2) n = -n; float rough = .75, metal = 0., coat = 0., ao = mix(groundAO(vP.xy),1.,.35), sun = sunShadow(vP,n), on = smoothstep(.25,.6,uNight); ao *= mix(.55,1.,smoothstep(-.1,.55,vL.z+n.z*.4));
   if (m == 1) { coat = .8; rough = .5; } else if (m == 5) { metal = .7; rough = .38; } else if (m == 6) rough = .95; else if (m == 16) { rough = .5; metal = .2; }
+  else if ((m > 6 && m < 11) || m == 17 || m == 18) { // sheet zinc, boards, plastic film, rough stone, old paint on steel: worn, with the dust of the street at the foot
+    vec3 l = vL+vB.w*3.; vec4 a = noise(vec2(l.y+l.x*1.3,l.z)*.42), b = noise(vec2((l.x+l.y)*2.3,l.z*.12)); float low = 1.-smoothstep(.0,.55,vL.z);
+    if (m == 7) { alb *= .80+.24*a.g+.16*b.r; alb = mix(alb, vec3(.42,.43,.42), smoothstep(.60,.74,noise(vec2(l.y-l.x,l.z*1.4)*.9).b)*.25); alb = mix(alb, vec3(.20,.105,.052), smoothstep(.66,.84,b.g*.6+a.r*.35+low*.12)*.5); n = normalize(n+(vec3(a.r,a.b,b.b)-.5)*vec3(.30,.30,.12)); metal = .35; rough = .52; }
+    else if (m == 9) { n = normalize(n+(noise(l.xz*1.7+l.y).rgb-.5)*1.1); rough = .28; }
+    else if (m == 10) { alb *= coarse(n,vP,4.,.9,1.,.8)*(.82+.36*a.g); rough = .95; }
+    else if (m == 17) { alb *= .80+.36*a.g; float r = smoothstep(.56,.70,a.r*.5+b.g*.42+low*.18); alb = mix(alb, vec3(.24,.115,.055)*(.6+.8*b.r), r); rough = mix(.55,.95,r); }
+    else { vec2 g = m == 8 ? vec2(l.x*2.6+l.z*2.9,l.y*.10) : vec2(l.y*2.6+l.z*2.9,l.x*.10); vec4 w = noise(g*2.), f = noise(g*vec2(9.,5.)+floor(vUv.x*.5)); alb *= .58+.50*w.g+.36*f.r; alb = mix(alb, vec3(dot(alb,vec3(.33)))*1.35, .22+.4*smoothstep(.45,.7,a.g)*step(.5,n.z)); alb *= 1.-.5*smoothstep(.63,.75,f.b); n = normalize(n+vec3(f.r-.5,0.,f.g-.5)*.30); rough = .72; }
+    alb = mix(alb, vec3(.33,.30,.26), m == 8 ? 0. : low*(.06+(m == 7 ? .16 : .36)*smoothstep(.35,.7,a.b))); }
   else if (m == 2) { vec3 r = reflect(v,n); float f = .06+.94*pow(1.-max(-dot(v,n),0.),5.); vec3 e = mix(uGroundCol*.55+irradiance(vec3(r.xy,0.))*.05, skyOver(r,vP,1.), smoothstep(-.06,.12,r.z)); vec3 c = irradiance(vec3(0,0,1))*vec3(.012,.013,.013)*(1.+.7*sin(vUv.x*5.+vP.x*.1)); c += e*(f+.04)*(.4+.6*ao); vec3 h = normalize(uSunDir-v); c += uSunCol*sun*pow(max(dot(n,h),0.),600.)*5.; o = vec4(fog(c,vP),soft_); return; }
   else if (m == 3) { em = uLampC*on*5.*uGleam; alb = vec3(.6); }
   else if (m == 11 || m == 12 || m == 13) { float ph = mod(uTime+vB.w*7.,60.), k = floor(vB.w*7./60.+.001), g = k < .5 ? 25. : k < 1.5 ? 32. : 18., s = m == 11 ? step(g+3.,ph) : m == 13 ? step(ph,g) : step(g,ph)*step(ph,g+3.); em = (m == 11 ? vec3(1.,.05,.02) : m == 12 ? vec3(1.,.55,.02) : vec3(.05,1.,.42))*s*(1.2+uSunCol.g*.5)*mix(1.,uGleam,.35); alb *= .3; }
