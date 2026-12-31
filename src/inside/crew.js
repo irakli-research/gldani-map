@@ -7,11 +7,13 @@ import { Town, lively } from '../crowd/town.js';
 import { COLD, WARM, moves } from '../crowd/who.js';
 import { pic as file } from '../gfx/common.js';
 import { clamp, hash } from '../util.js';
-import { INDOOR } from './look.js';
+import { INDOOR, LATE } from './look.js';
 
 const STAFF = ['w8', 'w6', 'w1'], GUESTS = { cold: { A: 'c4', B: 'c5' }, warm: { A: 'w2', B: 'w5' } };
-/** Those who sell wear yellow and a brown apron, those who bake white with a white cap and a pale apron, those in the workshop upstairs dark blue */
-const DRESS = { staff: { top: ['#d9a22b', '#cf9a2a'], low: ['#17191d', '#22252b'], bag: '#1d1a19' }, baker: { hair: ['#e9e8e3'], top: ['#e6e5e0', '#dcdbd5'], low: ['#3a3d40', '#dcdbd5', '#22252b'], bag: '#cfcbc0' }, blue: { top: ['#24375f', '#1f2f52'], low: ['#1f2b47', '#22252b'], bag: '#24375f' } };
+/** At Madart those who sell wear yellow and a brown apron, those who bake white with a white cap and a pale apron, those in the workshop upstairs dark blue */
+const DRESS = { staff: { top: ['#d9a22b', '#cf9a2a'], low: ['#17191d', '#22252b'], bag: '#1d1a19' }, baker: { hair: ['#e9e8e3'], top: ['#e6e5e0', '#dcdbd5'], low: ['#3a3d40', '#dcdbd5', '#22252b'], bag: '#cfcbc0' }, blue: { top: ['#24375f', '#1f2f52'], low: ['#1f2b47', '#22252b'], bag: '#24375f' },
+  // the supermarkets, each chain in its colour
+  green: { top: ['#2f7d4c', '#2a7045'], low: ['#1b1d21', '#22252b'], bag: '#24613c' }, royal: { top: ['#2a4fa8', '#264899'], low: ['#1b1d21', '#23262d'], bag: '#22408a' }, red: { top: ['#b92a34', '#a8262f'], low: ['#1b1d21', '#22252b'], bag: '#8e1f28' }, wine: { top: ['#5d1f42', '#521b3a'], low: ['#17181b', '#1f2125'], bag: '#17181b' } };
 const at = (h, [a, b]) => h >= a && h < b;
 export const work = (w) => ({ ...moves(w), till: ['stand', { stoop: 0.05, swing: ['till', 'tillup', 9, 0.4] }], serve: ['stand', { stoop: 0.10, swing: ['near', 'reach', 2, 0, 'R'] }], knead: ['stand', { stoop: 0.14, swing: ['dough', 'doughfar', 5, 0.12] }] });
 
@@ -22,7 +24,7 @@ export class Crew {
   async load(season) {
     if (this.going) return this.going; const run = (async () => {
       const want = [...STAFF, ...Object.values(GUESTS[season])], m = await this.w.crowd.moving(), files = {};
-      for (const id of want) { if (this.bodies[id]) continue; const set = id[0] === 'c' ? 'cold' : 'warm', M = await (files[set] ??= loadCrowd(set)), pic = await this.e.picture(file(`crowd-${id}`)); if (this.gone) { pic.dispose(); return; } const w = (set === 'cold' ? COLD : WARM)[id], B = new Body(this.e, M[id], pic, m, STAFF.includes(id) ? work(w) : moves(w), { light: INDOOR, u: this.u }); B.w = w; B.clear(); B.send(); this.bodies[id] = B; this.cast[id] = { moves: B.moves }; do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet && !this.gone); if (this.gone) return; }
+      for (const id of want) { if (this.bodies[id]) continue; const set = id[0] === 'c' ? 'cold' : 'warm', M = await (files[set] ??= loadCrowd(set)), pic = await this.e.picture(file(`crowd-${id}`)); if (this.gone) { pic.dispose(); return; } const w = (set === 'cold' ? COLD : WARM)[id], B = new Body(this.e, M[id], pic, m, STAFF.includes(id) ? work(w) : moves(w), { light: INDOOR, u: this.u, order: LATE + 3 }); B.w = w; B.clear(); B.send(); this.bodies[id] = B; this.cast[id] = { moves: B.moves }; do await new Promise((r) => setTimeout(r, 30)); while (!this.e.quiet && !this.gone); if (this.gone) return; }
       for (const id in this.bodies) if (!want.includes(id)) { this.bodies[id].dispose(); delete this.bodies[id]; delete this.cast[id]; } this.season = season; this.stamp = null; this.e.dirty = true;
     })(); this.going = run; run.catch(() => { this.wait = performance.now() + 20000; }).finally(() => { this.going = null; }); return run;
   }
@@ -33,7 +35,7 @@ export class Crew {
     this.list = []; rooms.forEach(({ key, room, place, zero, hours }) => {
       const c = Math.cos(place.a), s = Math.sin(place.a), G = room.crew.filter((q) => q[0] === 'guest').length, most = at(h, hours) ? Math.round(G * Math.min(lively(h) * 1.05, 1)) : 0; let g = 0;
       room.crew.forEach(([kind, body, stops], i) => {
-        if (kind === 'guest' ? ++g > most : !at(h, kind === 'staff' ? [hours[0] - 0.4, hours[1] + 0.3] : [room.lit[0] + 0.2, room.lit[1] - 0.6])) return; const id = GUESTS[this.season][body] || body, B = this.bodies[id]; if (!B) return;
+        if (kind === 'guest' ? ++g > most : !at(h, kind === 'staff' || room.hall ? [hours[0] - 0.4, hours[1] + 0.3] : [room.lit[0] + 0.2, room.lit[1] - 0.6])) return; const id = GUESTS[this.season][body] || body, B = this.bodies[id]; if (!B) return;
         const n = key * 100 + i, look = looks({ ...B.w, ...(DRESS[kind] && { ...DRESS[kind], bag: [DRESS[kind].bag] }) }, 31 + n * 7); look[19] = DRESS[kind] ? 0 : 255; const S = stops.map(([x, y, a, move, sec]) => ({ x: place.x + x * c - y * s, y: place.y + x * s + y * c, a: a + place.a, move, sec })), k = Math.floor(hash(n * 3.3) * S.length), o = S[k];
         this.list.push({ id: n, body: id, x: o.x, y: o.y, z: place.z + room.z0 - zero + 0.012 + (o.move.startsWith('sit') ? 0.015 : 0), a: o.a, S, at: k, left: o.sec * hash(n * 5.1 + h), size: 0.97 + 0.06 * hash(n), look, v: 0, f: hash(n * 9.1), mix: 1 });
       });

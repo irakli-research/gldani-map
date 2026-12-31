@@ -1,5 +1,7 @@
 // Drawings for shop fronts: names on the signs and what stands behind the glass. Names are written in one plain face,
 // as a map would write them: no trade marks. A place without a name shows its trade.
+import { THING } from '../inside/stock.js';
+
 const F = '"Noto Sans Georgian", "FiraGO", system-ui, sans-serif';
 const SHORT = { grocery: 'მარკეტი', clothes: 'ტანსაცმელი', home: 'ავეჯი', electronics: 'ელექტრონიკა', household: 'სამეურნეო', telecom: 'მობილური', loans: 'ლომბარდი', exchange: 'ვალუტა', beauty: 'სალონი', auto: 'ავტონაწილები', alcohol: 'ღვინო', dentist: 'სტომატოლოგია', kids: 'საბავშვო', pet: 'ზოომაღაზია', courses: 'კურსები', gambling: 'ტოტალიზატორი' };
 /** Name on the sign, and the trade beside it when the name does not say it */
@@ -15,7 +17,7 @@ export function drawSigns(c, rows, cw, ch) {
   });
 }
 
-/** Cells of the goods sheet: 5.12 m by 2.56 m each; two columns for each look: the back of the shop, then what stands in the window */
+/** Cells of the goods sheet, in its upper half: 5.12 m by 2.56 m each; two columns for each look: the back of the shop, then what stands in the window */
 export const CELLS = [4, 4];
 export function drawGoods(c) {
   const g = c.getContext('2d', { willReadFrequently: false }), S = c.width / 2048; g.setTransform(S, 0, 0, S, 0, 0); g.clearRect(0, 0, 2048, 1024); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, R = (a, b) => a + r() * (b - a), P = (a) => a[Math.floor(r() * a.length)], box = (x, y, w, h, c1) => { g.fillStyle = c1; g.fillRect(x, y, w, h); }, G = 256;
@@ -40,4 +42,17 @@ export function drawGoods(c) {
   cell(6, 1, () => { for (const [x, w, h, col] of [[12, 62, 84, '#eef0f0'], [80, 62, 84, '#dfe3e4'], [190, 58, 52, '#b98a55'], [196, 46, 34, '#a87a47'], [288, 72, 60, '#c89a62'], [372, 50, 96, '#3d4a55'], [436, 62, 46, '#b98a55']]) { const y = 252 - h - (x === 196 ? 52 : 0); box(x, y, w, h, col); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + w - 4, y, 4, h); if (w === 62 && h === 84) { g.strokeStyle = '#8b9499'; g.lineWidth = 4; g.fillStyle = '#39424a'; g.beginPath(); g.arc(x + 31, y + 48, 19, 0, 7); g.fill(); g.stroke(); box(x + 6, y + 6, 50, 9, '#c3c9cb'); } else box(x, y + h * 0.42, w - 4, 5, 'rgba(255,255,255,.4)'); } for (const x of [150, 330]) { box(x, 70, 36, 50, '#efe9da'); box(x + 4, 75, 28, 21, P(['#5b7f9e', '#c98b3c'])); for (let j = 0; j < 3; j++) box(x + 5, 101 + j * 5, R(14, 26), 2, 'rgba(0,0,0,.5)'); } });
   cell(7, 0, () => { box(0, 0, 512, 256, '#d9b98c'); for (let y = 0; y < 150; y += 15) for (let x = (y / 15) % 2 ? -14 : 0; x < 512; x += 28) { g.fillStyle = `rgba(${120 + R(0, 40)},${70 + R(0, 26)},45,.32)`; g.fillRect(x, y, 26.6, 13.6); } for (const y of [72, 108, 144]) { box(10, y, 300, 5, '#6b4526'); for (let q = 18; q < 296; ) { const w = R(17, 34), h = R(9, 15), long = r() < 0.3; g.fillStyle = P(['#c98a3e', '#b06f2b', '#dcaa5c', '#8f5522']); g.beginPath(); g.ellipse(q + w / 2, y - h * 0.62, w / 2, h * 0.72, long ? 0.2 : 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,236,196,.42)'; g.fillRect(q + w * 0.25, y - h * 1.05, w * 0.5, 1.8); q += w + 2; } } g.fillStyle = '#7a4a30'; g.beginPath(); g.arc(406, 158, 70, Math.PI, 0); g.lineTo(476, 200); g.lineTo(336, 200); g.fill(); g.fillStyle = '#1c0f08'; g.beginPath(); g.arc(406, 168, 34, Math.PI, 0); g.fill(); g.fillStyle = '#ff9a3c'; g.beginPath(); g.ellipse(406, 166, 24, 7, 0, 0, 7); g.fill(); person(330, '#f2efe8'); box(0, 178, 512, 78, '#5a3b24'); box(0, 170, 512, 9, '#e6d3ae'); });
   cell(7, 1, () => { box(0, 176, 512, 6, '#6b4526'); box(0, 218, 512, 5, '#6b4526'); for (const y of [174, 216]) for (let i = 0; i < 12; i++) { const x = 8 + i * 42; g.fillStyle = '#e9dcc2'; g.fillRect(x, y - 5, 36, 6); for (let j = 0; j < 4; j++) { g.fillStyle = P(['#c98a3e', '#b06f2b', '#dcaa5c', '#e8c27e', '#7c4a22']); g.beginPath(); g.ellipse(x + 5 + j * 9, y - 8 - (j % 2) * 2, 5.4, 4.6, 0, 0, 7); g.fill(); } } });
+  prints(g);
+}
+/** Under the rooms: words for the glass and posters of the supermarkets (PRINTS in form.js). General words and made-up goods, no trade marks and no prices */
+function prints(g) {
+  g.save(); g.translate(0, 1024); g.clearRect(0, 0, 2048, 1024); g.save(); g.beginPath(); g.rect(0, 0, 2048, 256); g.clip(); g.fillStyle = 'rgba(243,246,243,.96)'; g.textBaseline = 'alphabetic'; g.font = `700 62px ${F}`; const t = 'დაბალი ფასები ', w = g.measureText(t).width; for (let j = 0; j < 4; j++) for (let x = -((j * 0.37) % 1) * w; x < 2048; x += w) g.fillText(t, x, 50 + j * 63); g.restore();
+  const LOOKS = [['#eef1f2', '#2a4fa8', '#efb02c', 'აქცია', 'bottle'], ['#eef1f2', '#e8ab22', '#23418f', 'დაზოგე', 'carton'], ['#c8352c', '#c8352c', '#ffffff', 'აქცია', 'bag'], ['#eef0ea', '#2c7d49', '#ffffff', 'სიახლე', 'jar'], ['#f1ece2', '#5d1f42', '#f2e6ee', 'გემრიელი', 'plate'], ['#eef1f3', '#1f4fa0', '#ffffff', 'აქცია', 'bottle'], ['#f0ede4', '#b3352c', '#ffffff', 'ახალი', 'plate'], ['#f0ede4', '#3f7a4a', '#ffffff', 'დაზოგე', 'carton']];
+  LOOKS.forEach(([ground, cap, ink, name, what], i) => {
+    g.save(); g.translate(i * 256, 256); g.beginPath(); g.rect(0, 0, 256, 384); g.clip(); g.fillStyle = ground; g.fillRect(0, 0, 256, 384); g.fillStyle = cap; g.fillRect(0, 0, 256, 84); g.fillRect(0, 344, 256, 40); g.font = `800 50px ${F}`; const m = g.measureText(name).width, k = Math.min(1, 212 / m); g.save(); g.translate(128, 60); g.scale(k, k); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = ink; g.fillText(name, 0, 0); g.restore(); g.fillStyle = ink; g.globalAlpha = 0.85; g.fillRect(48, 358, 160, 5); g.fillRect(70, 368, 116, 4); g.globalAlpha = 1;
+    g.fillStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.ellipse(128, 322, 92, 13, 0, 0, 7); g.fill();
+    if (what === 'plate') { for (const [r, c] of [[94, '#ffffff'], [80, '#e6e2d8'], [66, '#a8562c'], [54, '#c9793a']]) { g.fillStyle = c; g.beginPath(); g.ellipse(128, 226, r, r * 0.92, 0, 0, 7); g.fill(); } for (let j = 0; j < 46; j++) { const a = j * 2.4, r = Math.sqrt(j / 46) * 56; g.fillStyle = ['#7a9a3a', '#c8372a', '#e9c46a', '#8a3a1c', '#f0e2c0'][j % 5]; g.beginPath(); g.ellipse(128 + Math.cos(a) * r, 226 + Math.sin(a) * r * 0.9, 8, 5, a, 0, 7); g.fill(); } }
+    else { g.translate(128, 324); g.scale(720, 720); const L = { bottle: [['bottle', 0.088, 0.30, { body: '#7fb79a', label: '#f1f0ea', ink: '#1f5a3f', cap: '#1f6a48', name: 'წყალი' }], 0.095], carton: [['carton', 0.095, 0.24, { body: '#d9772a', spot: '#f0a030', name: 'წვენი', slope: 1 }], 0.1], bag: [['bag', 0.17, 0.26, { body: '#e6b22a', ink: '#7a1f1c', spot: '#d98a2a', name: 'ჩიფსი' }], 0], jar: [['jar', 0.13, 0.2, { body: '#9a2f1e', name: 'აჯიკა' }], 0.14] }[what]; for (const x of L[1] ? [-1, 1] : [0]) { g.save(); g.translate((x * L[1]) / 2, 0); THING[L[0][0]](g, 0, L[0][1], L[0][2], L[0][3]); g.restore(); } }
+    g.restore();
+  }); g.restore();
 }

@@ -2,6 +2,7 @@
 // outer wall, between the stair doors. Nothing is invented: a front exists only where a place is known.
 import { HUNG } from '../rows/index.js';
 import { clamp, hash } from '../util.js';
+import { BROAD, hall } from './brands.js';
 
 /** Looks: how a front and its window are furnished */
 export const LOOK = { grocery: 0, pharmacy: 1, clothes: 2, cafe: 3, beauty: 4, office: 5, goods: 6, bakery: 7 };
@@ -39,6 +40,8 @@ export function placeShops(places, model, ground) {
       const room = f.b - f.a; f.l.sort((x, y) => !!(y.p.ka || y.p.en) - !!(x.p.ka || x.p.en)); f.l.length = Math.min(f.l.length, Math.floor((room + GAP) / (MIN + GAP))); f.l.sort((x, y) => x.u - y.u || (x.p.id < y.p.id ? -1 : 1)); if (!f.l.length) continue;
       const want = f.l.reduce((q, s) => q + s.T[1], 0) + GAP * (f.l.length - 1), k = Math.min(1, (room - GAP * (f.l.length - 1)) / (want - GAP * (f.l.length - 1))); let W = f.l.map((s) => Math.max(s.T[1] * k, MIN)); const over = W.reduce((q, v) => q + v, 0) + GAP * (W.length - 1) - room; if (over > 1e-6) { const slack = W.reduce((q, v) => q + v - MIN, 0) || 1; W = W.map((v) => v - ((v - MIN) * over) / slack); }
       const c = f.l.map((s, i) => clamp(s.u, f.a + W[i] / 2, f.b - W[i] / 2)); for (let i = 1; i < c.length; i++) c[i] = Math.max(c[i], c[i - 1] + (W[i - 1] + W[i]) / 2 + GAP); c[c.length - 1] = Math.min(c.at(-1), f.b - W.at(-1) / 2); for (let i = c.length - 2; i >= 0; i--) c[i] = Math.min(c[i], c[i + 1] - (W[i] + W[i + 1]) / 2 - GAP);
+      // a supermarket of a chain takes what is left free on both sides of it
+      f.l.forEach((s, i) => { if (!hall(s.p) || W[i] >= BROAD) return; const lo = i ? c[i - 1] + W[i - 1] / 2 + GAP : f.a, hi = i + 1 < c.length ? c[i + 1] - W[i + 1] / 2 - GAP : f.b, w = Math.min(BROAD, hi - lo); if (w <= W[i]) return; c[i] = clamp(c[i], lo + w / 2, hi - w / 2); W[i] = w; });
       f.l.forEach((s, i) => {
         const x = w.a[0] + w.dx * c[i], y = w.a[1] + w.dy * c[i], nx = w.dy, ny = -w.dx, g = Math.max(...[-0.5, 0, 0.5].map((q) => ground(x + w.dx * W[i] * q + nx * 0.7, y + w.dy * W[i] * q + ny * 0.7))), up = b.floors > 1 ? b.zg + b.plinth + b.fh - 0.14 : b.zt - 0.12, top = Math.min(up, g + 5), z = Math.max(g + 0.05, top - 3.75), seed = hash(Math.round(s.p.x * 10) * 31 + Math.round(s.p.y * 10)); if (top - z < 2.25) return;
         out.push({ p: s.p, b, i: w.i, x, y, a: Math.atan2(w.dy, w.dx), u: c[i], w: W[i], z, top, rise: z - g, ground: g, look: s.T[0], open: s.T[2], close: s.T[3], seed });

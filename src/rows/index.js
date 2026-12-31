@@ -49,6 +49,7 @@ import { breadTop, breadkiosk, bridgefoot, greyTop as greyLowTop, greylow, pinkT
 import { bluetools, toolsTop, yellowTop as hubTop, yellowframe } from './khizshops.js';
 import { bankRowTop, bankrow, fashionTop, fashionbay, glassHeadTop, glasshead, lantern, lanternTop, redPiersTop, redpiers, stoneRowTop, stonerow, whiteBowTop, whitebow } from './pillarrow.js';
 import { branch, branchTop, brownhouse, brownTop, longhouse, longTop, pawnhouse, pawnTop, salons, salonTop } from './west.js';
+import { libreboard, sparboard, stepboard } from './chainboards.js';
 import { cheapmarket, khergieast, khergilane, khergiwest, overTop, overfloor, sheetterrace, terraceRoof, towershops } from './khergiani.js';
 import { beigeTop, beigewall, blockTop, blockhouse, clinkerTop, clinkermarket, garageTop, moretieast, moretisouth, moretiwest, redgarage, redkiosk, tinTop, tinroofshop } from './moreti.js';
 import { parkeast } from './gparkeast.js';
@@ -123,6 +124,8 @@ export const ROWS = {
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
 /** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */
 export const HUNG = {
+  // boards of supermarkets over fronts made by rule
+  1243550647: [[-481.586, -1721.26, 22.15, -0.4311, of(MARKET, stepboard), 8]], 22435624: [[112.002, -1358.028, 29.32, 0.5646, of(MARKET, libreboard), 8]], 1060260776: [[55.481, -1419.614, 27.12, 2.988, of(MARKET, sparboard), 8]],
   // a new house in the third microdistrict
   1342982880: [[-418.3, 150.7, 95, 1.6627, of(CREST, redportals, redportalsTop), 36]],
   // the street along the lake side

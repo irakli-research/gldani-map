@@ -41,7 +41,7 @@ export class Mirror {
   }
   /** What is mirrored, in the order in which it is drawn, cut into pieces that take about as long */
   sort(e, mask) {
-    const L = this.list, C = this.cost; L.length = 0; for (const m of e.scene.children) if (m.isMesh && m.visible && m.layers.mask & mask && !e.cold.some((w) => w.m === m)) L.push(m); L.sort((a, b) => a.material.transparent - b.material.transparent || a.renderOrder - b.renderOrder);
+    const L = this.list, C = this.cost; L.length = 0; for (const m of e.scene.children) if (m.isMesh && m.visible && m.layers.mask & mask && !e.holes.has(m) && !e.cold.some((w) => w.m === m)) L.push(m); L.sort((a, b) => a.material.transparent - b.material.transparent || a.renderOrder - b.renderOrder);
     let sum = 0; C.length = 0; for (const { geometry: g } of L) { const n = ((g.index || g.attributes.position)?.count || 0) * (g.isInstancedBufferGeometry && Number.isFinite(g.instanceCount) ? g.instanceCount : 1); C.push((sum += 1 + n / 45000)); }
     this.cut[0] = 0; for (let k = 1, i = 0; k <= PARTS; k++) { while (i < L.length && (k === PARTS || C[i] <= (sum * k) / PARTS)) i++; this.cut[k] = i; }
   }
@@ -56,6 +56,6 @@ export class Mirror {
   }
   paint(e, rt, clear) {
     const { r, sky } = e, { now, was } = this; was.vp.copy(U.uVP.value); was.eye.copy(U.uCam.value); was.inv.copy(sky.du.uInv.value); was.disc.copy(sky.du.uSunDisc.value); const px = U.uPx.value; U.uVP.value.copy(now.vp); U.uCam.value.copy(now.eye); this.begin?.(); sky.du.uSunDisc.value.set(0, 0, 0); U.uPx.value /= this.share;
-    sky.du.uInv.value.copy(now.inv); /* directions for the sky, without the tilted near plane */ r.setRenderTarget(rt); if (clear) { r.setClearColor(0, 1); r.clear(); } for (const w of e.cold) { w.mask = w.m.layers.mask; w.m.layers.mask = 0; } /* what still waits for its shaders stays out of the mirror too */ r.render(e.scene, this.cam); for (const w of e.cold) w.m.layers.mask = w.mask; U.uVP.value.copy(was.vp); U.uCam.value.copy(was.eye); sky.du.uInv.value.copy(was.inv); sky.du.uSunDisc.value.copy(was.disc); U.uPx.value = px; this.end?.();
+    sky.du.uInv.value.copy(now.inv); /* directions for the sky, without the tilted near plane */ r.setRenderTarget(rt); if (clear) { r.setClearColor(0, 1); r.clear(); } for (const m of e.holes) { m.userData.mask = m.layers.mask; m.layers.mask = 0; } for (const w of e.cold) { w.mask = w.m.layers.mask; w.m.layers.mask = 0; } /* what still waits for its shaders stays out of the mirror too */ r.render(e.scene, this.cam); for (const w of e.cold) w.m.layers.mask = w.mask; for (const m of e.holes) m.layers.mask = m.userData.mask; U.uVP.value.copy(was.vp); U.uCam.value.copy(was.eye); sky.du.uInv.value.copy(was.inv); sky.du.uSunDisc.value.copy(was.disc); U.uPx.value = px; this.end?.();
   }
 }

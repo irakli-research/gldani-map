@@ -67,7 +67,7 @@ test('what waits for its shaders stays out of the water mirror as well, and keep
   const { Mirror, mirrored } = await import('../src/gfx/mirror.js'), seen = [];
   const cam = new THREE.PerspectiveCamera(38, 1.6, 1, 30000); cam.position.set(0, -200, 60); cam.up.set(0, 0, 1); cam.lookAt(0, 0, 20); cam.updateMatrixWorld(true);
   const cold = mirrored(new THREE.Mesh()), warm = mirrored(new THREE.Mesh()); cold.layers.disable(0); // as warm() leaves it
-  const e = { vp: new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), dirty: true, scale: 1, W: 640, H: 400, dpr: 1, cam, scene: new THREE.Scene(), cold: [{ m: cold }], sky: { du: { uInv: { value: new THREE.Matrix4() }, uSunDisc: { value: new THREE.Vector3(1, 2, 3) } } },
+  const e = { vp: new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), dirty: true, scale: 1, W: 640, H: 400, dpr: 1, cam, scene: new THREE.Scene(), cold: [{ m: cold }], holes: new Set(), sky: { du: { uInv: { value: new THREE.Matrix4() }, uSunDisc: { value: new THREE.Vector3(1, 2, 3) } } },
     r: { setRenderTarget() {}, setClearColor() {}, clear() {}, render: (scene, c) => seen.push([c.layers.test(cold.layers), c.layers.test(warm.layers)]) } };
   const m = new Mirror(0.5); m.draw(e); assert.equal(seen.length, 0, 'no water in view, no mirror');
   m.aim(20); m.draw(e); assert.deepEqual(seen, [[false, true]]);
@@ -78,7 +78,7 @@ test('what waits for its shaders stays out of the water mirror as well, and keep
 test('the mirror of a wet street is drawn in pieces, one for each picture, and shown when it is whole', async () => {
   const { Mirror, onStreet } = await import('../src/gfx/mirror.js'), drawn = [], scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 1, 1000); cam.position.set(0, 0, 50); cam.lookAt(100, 0, 0); cam.updateMatrixWorld(true);
   const all = Array.from({ length: 12 }, (_, i) => { const m = onStreet(new THREE.Mesh(new THREE.BoxGeometry())); m.renderOrder = i % 3; scene.add(m); return m; }), masks = all.map((m) => m.layers.mask);
-  const e = { r: { setRenderTarget() {}, setClearColor() {}, clear() { drawn.push('clear'); }, render: (s, c) => drawn.push(...all.filter((m) => c.layers.test(m.layers))) }, sky: { du: { uInv: { value: new THREE.Matrix4() }, uSunDisc: { value: new THREE.Vector3() } } }, scene, cam, cold: [], W: 8, H: 8, dpr: 1, scale: 1 };
+  const e = { holes: new Set(), r: { setRenderTarget() {}, setClearColor() {}, clear() { drawn.push('clear'); }, render: (s, c) => drawn.push(...all.filter((m) => c.layers.test(m.layers))) }, sky: { du: { uInv: { value: new THREE.Matrix4() }, uSunDisc: { value: new THREE.Vector3() } } }, scene, cam, cold: [], W: 8, H: 8, dpr: 1, scale: 1 };
   const m = new Mirror(0.5, true), shown = []; m.shown = (t) => shown.push(t); m.lay([0, 0, 0], [0, 0, 1]); m.draw(e); assert.equal(shown.length, 1, 'the first one is there at once'); assert.equal(drawn.length, 13);
   drawn.length = 0; const counts = []; for (let k = 0; k < 4; k++) { const n = drawn.length; m.draw(e); counts.push(drawn.length - n); assert.equal(shown.length, k < 3 ? 1 : 2); }
   assert.equal(drawn.filter((q) => q === 'clear').length, 1); assert.equal(new Set(drawn).size, 13); assert.equal(drawn.length, 13, 'each thing once'); assert.ok(Math.max(...counts) <= 5, counts.join()); assert.deepEqual(all.map((q) => q.layers.mask), masks); assert.notEqual(shown[0], shown[1]);
