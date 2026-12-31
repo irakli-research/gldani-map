@@ -14,7 +14,7 @@ import { runUp } from './board.js';
 import { BOARD } from './boards.js';
 import { MiniMap } from './minimap.js';
 
-const MODES = [['district', 'block'], ['places', 'pin'], ['transport', 'bus'], ['weather', 'cloud'], ['rain', 'rain'], ['sun', 'sun'], ['build', 'crane'], ['next', 'people'], ['care', 'lift'], ['layers', 'layers']], phone = () => innerWidth <= 900, /* room for a column on each side of the district in focus */ broad = () => innerWidth >= 1180, touch = () => matchMedia('(pointer: coarse)').matches;
+const MODES = [['district', 'block'], ['places', 'pin'], ['transport', 'bus'], ['weather', 'cloud'], ['rain', 'rain'], ['sun', 'sun'], ['build', 'crane'], ['next', 'people'], ['care', 'lift'], ['ideas', 'bulb'], ['layers', 'layers']], phone = () => innerWidth <= 900, /* room for a column on each side of the district in focus */ broad = () => innerWidth >= 1180, touch = () => matchMedia('(pointer: coarse)').matches;
 
 export class Interface {
   constructor(app) { this.app = app; this.ref = {}; this.snap = 0; this.root = document.querySelector('#ui'); this.build(); this.keys(); }
