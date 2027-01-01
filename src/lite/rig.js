@@ -40,13 +40,13 @@ export class LiteRig {
     const q = this.p.get(e.pointerId); if (!q) { if (e.pointerType === 'mouse') this.cb.hover?.([x, y]); return; } const dx = x - q.x, dy = y - q.y; q.x = x; q.y = y; if (!q.m && Math.hypot(x - q.x0, y - q.y0) < (q.touch ? 7 : 4)) return; q.m = true;
     if (this.p.size === 2) {
       const g = this.pair(), o = this.pr; this.pr = g; const da = wrap(((g.a - o.a) * 180) / Math.PI); this.mode ??= gesture(...this.p.values());
-      if (this.mode === 'tilt') this.turn(0, (g.y - o.y) * 0.24); else if (this.mode === 'pinch') { this.zoom(o.d / Math.max(g.d, 1), 0, 0, this.follow ? null : this.hold); if (!this.follow) this.pan(g.x - o.x, g.y - o.y); this.about(da); } return;
+      if (this.mode === 'tilt') this.turn(0, (g.y - o.y) * 0.24); else if (this.mode === 'pinch') { this.zoom(o.d / Math.max(g.d, 1), 0, 0, this.follow ? null : this.hold); if (!this.follow) this.pan(g.x - o.x, g.y - o.y); this.about(-da); /* the map turns with the fingers */ } return;
     }
     if (q.b === 2) { this.turn(dx * 0.3, dy * 0.24); return; }
     if (this.follow) this.cb.unfollow?.(); const v = this.view, G = this.g, now = performance.now(), px = v.x, py = v.y; if (G && !G.far) { const n = this.plane(x, y, G.z), mx = G.x - n[0], my = G.y - n[1]; if (n[2] && Math.hypot(mx, my) < v.dist) this.set({ x: v.x + mx, y: v.y + my }); else this.pan(dx, dy); this.w.place(); } else this.pan(dx, dy);
     const dt = Math.max(now - (q.t1 || q.t), 1); q.wx = lerp(q.wx || 0, (v.x - px) / dt, 0.5); q.wy = lerp(q.wy || 0, (v.y - py) / dt, 0.5); q.t1 = now;
   }
-  /** Turns about the spot between the fingers, which stays where it is */
+  /** Turns the camera about the spot between the fingers, which stays where it is */
   about(da) { const v = this.view, h = this.hold; if (!da) return; if (!h || h.far || this.follow) return this.turn(da, 0); const a = -da * D, c = Math.cos(a), s = Math.sin(a), x = v.x - h.x, y = v.y - h.y; this.set({ az: v.az + da, x: h.x + x * c - y * s, y: h.y + x * s + y * c }); this.w.place(); }
   up(e, lost) {
     const q = this.p.get(e.pointerId); this.p.delete(e.pointerId); if (!q) return; if (this.p.size === 1) { const r = [...this.p.values()][0]; r.m = true; r.t1 = 0; r.wx = r.wy = 0; this.g = this.grab(r.x, r.y); return; } if (this.p.size) return; this.cb.grab?.(false); const now = performance.now(), two = this.two; this.two = false;

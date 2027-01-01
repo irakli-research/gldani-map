@@ -62,7 +62,7 @@ export class Rig {
     if (this.walk) { if (this.p.size === 1) this.look(dx * 0.17, -dy * 0.15); else if (this.walk.bus) { const g = this.pair(), o = this.pr; this.pr = g; this.walk.bus.wheel((o.d - g.d) * 3.2); } else if (!this.walk.bike && !this.walk.drone) { const g = this.pair(), o = this.pr; this.pr = g; this.step((g.d - o.d) * 0.03 - (g.y - o.y) * 0.02, 0); } return; }
     if (this.p.size === 2) {
       const g = this.pair(), o = this.pr; this.pr = g; let da = ((g.a - o.a) * 180) / Math.PI; da = wrap(da); this.mode ??= gesture(...this.p.values());
-      if (this.mode === 'tilt') this.turn(0, (g.y - o.y) * 0.28); else if (this.mode === 'pinch') { this.zoom(o.d / Math.max(g.d, 1), g.x, g.y); this.follow || this.pan(g.x - o.x, g.y - o.y); this.turn(da, 0); } return;
+      if (this.mode === 'tilt') this.turn(0, (g.y - o.y) * 0.28); else if (this.mode === 'pinch') { this.zoom(o.d / Math.max(g.d, 1), g.x, g.y); this.follow || this.pan(g.x - o.x, g.y - o.y); this.turn(-da, 0); /* the map turns with the fingers */ } return;
     }
     if (q.b === 2) { this.turn(dx * 0.3, dy * 0.24); this.v = null; q.o = true; q.vx = dx; q.vy = dy; q.t1 = performance.now(); return; }
     if (this.follow) this.cb.unfollow?.(); const v = this.view, G = this.g, now = performance.now(), px = v.x, py = v.y; if (G && !G.far) { const n = this.plane(x, y, G.z); if (n[2]) this.set({ x: v.x + G.x - n[0], y: v.y + G.y - n[1] }); else this.pan(dx, dy); this.w.place(); } else this.pan(dx, dy);
