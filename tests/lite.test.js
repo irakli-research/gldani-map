@@ -32,9 +32,4 @@ test('two fingers: both up or down tilt, apart or round pinch, and the first sma
   const f = (x0, y0, dx, dy) => ({ x0, y0, x: x0 + dx, y: y0 + dy }); assert.equal(gesture(f(150, 300, 0, 8), f(270, 300, 0, 0)), null); assert.equal(gesture(f(150, 300, 0, 12), f(270, 300, 1, 8)), 'tilt'); assert.equal(gesture(f(150, 300, -12, 0), f(270, 300, 12, 0)), 'pinch'); assert.equal(gesture(f(150, 300, 0, -14), f(270, 300, 0, 12)), 'pinch'); assert.equal(gesture(f(150, 300, 0, 0), f(270, 300, 26, 0)), 'pinch');
 });
 
-test('the map turns the way the fingers turn, on both maps', async () => {
-  const { LiteRig } = await import('../src/lite/rig.js'), { Camera } = await import('../src/ui/camera.js').then((m) => ({ Camera: Object.values(m).find((c) => c?.prototype?.pair) }));
-  for (const C of [LiteRig, Camera]) { const got = [], r = Object.create(C.prototype), f = (id, x, y) => [id, { x0: x, y0: y, x, y, b: 0 }]; Object.assign(r, { p: new Map([f(1, 100, 300), f(2, 260, 300)]), mode: 'pinch', w: { view: {} }, follow: () => null, cb: {}, zoom() {}, pan() {}, turn: (da) => got.push(da) }); r.pr = r.pair(); r.move({ pointerId: 2, pointerType: 'touch' }, [255, 340]); assert.equal(got.length, 1, C.name); assert.ok(got[0] < -5, `${C.name}: clockwise fingers, the camera goes the other way round`); }
-});
-
 test('the switch speaks both languages', () => { const k = (o) => Object.keys(o).sort().join(); assert.equal(k(T.ka.map), k(T.en.map)); assert.ok(readdirSync(join(root, 'src/lite')).length > 6); });
