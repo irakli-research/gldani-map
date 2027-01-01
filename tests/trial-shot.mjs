@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 const [out, query = '', size = '640x400', wait = '0'] = process.argv.slice(2), [w, h] = size.split('x').map(Number);
-const b = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-features=Vulkan', '--use-vulkan=swiftshader'] });
+const b = await chromium.launch({ ...(process.env.VIA ? { proxy: { server: process.env.VIA } } : {}), args: ['--enable-unsafe-webgpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-features=Vulkan', '--use-vulkan=swiftshader'] });
 const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); p.on('console', (m) => { console.log(((Date.now() - t0) / 1000).toFixed(1), m.type(), m.text().slice(0, 2500)); }); const t0 = Date.now(); p.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 1500)));
 const t = Date.now(); await p.goto(`${process.env.URL || 'http://localhost:5199'}/trial.html?${query}`); 
 try { await p.waitForFunction('window.ready === true', null, { timeout: 240000 }); } catch (e) { console.log('not ready:', await p.evaluate(() => document.getElementById('state').textContent)); }
