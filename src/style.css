@@ -30,6 +30,7 @@ button, input { font: inherit; color: inherit; } button { border: 0; background:
 #veil { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #101316; color: #f4f4f1; transition: opacity 1s .1s var(--ease), visibility 0s 1.1s; } #veil.off { opacity: 0; visibility: hidden; }
 #veil .vp { position: relative; width: min(300px, 76vw); padding-bottom: 26px; text-align: center; } #veil .vp::before, #veil .vp::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .16); } #veil .vp::after { background: #ff8a3d; transform: scaleX(var(--k, 0)); transform-origin: left; transition: transform .4s ease-out; }
 #veil b { display: block; font-weight: 500; font-size: 44px; line-height: 1.15; letter-spacing: -.01em; } #veil span { display: block; margin-top: 6px; font-size: 13.5px; color: rgb(255 255 255 / .62); } #veil .er { color: #fff; line-height: 1.45; } #veil button { margin: 18px auto 0; padding: 11px 24px; border: 0; border-radius: var(--pill); font: inherit; font-weight: 600; color: #14171a; background: #fff; cursor: pointer; }
+.lite { background: #e9e7e2; } .lite #veil { background: #e9e7e2; color: #2b2926; transition-duration: .5s; } .lite #veil span, .lite #veil .er { color: rgb(43 41 38 / .72); } .lite #veil .vp::before { background: rgb(43 41 38 / .14); } .lite #veil .vp::after { background: #d9573f; } .lite #veil button { background: #2b2926; color: #fff; }
 
 /* the row on top: search, modes, sky */
 .head { position: absolute; left: 20px; right: 20px; top: 20px; display: flex; align-items: center; gap: 12px; z-index: 4; pointer-events: none !important; } .head > * { pointer-events: auto; }
@@ -144,3 +145,6 @@ button, input { font: inherit; color: inherit; } button { border: 0; background:
 }
 @media (max-height: 700px) and (min-width: 901px) { .tool { height: 34px; } .tools { gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+/* the switch between the full map and the light one */
+.which { pointer-events: auto; flex: none; background: var(--glass); box-shadow: var(--shade), inset 0 0 0 1px var(--edge); } .which button { padding: 6px 13px; font-size: 12.5px; font-weight: 550; white-space: nowrap; }
+@media (max-width: 900px) { .which button { padding: 9px 14px; } }

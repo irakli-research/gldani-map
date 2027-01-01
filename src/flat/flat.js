@@ -2,8 +2,7 @@
 // What a card says of sun, view and ways is worked out here from the map, once for each flat. The card itself (card.js, flat.css) is fetched when the first flat is opened.
 import { el } from '../util.js';
 import { btn, icon, num } from '../ui/bits.js';
-import { FOV } from '../ui/camera.js';
-import { Ghosts } from '../world/overlay.js';
+import { FOV } from '../ui/lens.js';
 import { planWall } from '../world/facade.js';
 import { FLATS, compass, gateOf, side } from './list.js';
 import { days, lookOut, sunIn } from './measure.js';
@@ -25,8 +24,9 @@ function facts(app, f, b, top) {
 }
 
 export class Flats {
-  constructor(app) {
-    this.app = app; this.known = new Map(); this.box = new Ghosts(app.w.e); this.on = this.bar = null; const { w } = app; this.top = (x, y) => w.fields.top(x, y) ?? w.gz(x, y);
+  /** box: draws the box of light round a flat, set([{ ring, z, h, color }]) */
+  constructor(app, box) {
+    this.app = app; this.known = new Map(); this.box = box; this.on = this.bar = null; const { w } = app; this.top = (x, y) => w.fields.top(x, y) ?? w.gz(x, y);
     this.list = FLATS.filter((f) => { const b = this.block(f); if (!b) return false; const { at: [x, y, z], n } = wallOf(b, f.floor, f.front), p = `$${num(f.usd)}`; app.big.push({ id: f.id, x: x + Math.cos(n) * 0.9, y: y + Math.sin(n) * 0.9, z: z + 0.6, ka: WORDS.ka.pin(p), en: WORDS.en.pin(p), icon: 'house', color: COLOR, min: 1.5, hit: { flat: f.id } }); return true; });
   }
   get w() { return WORDS[this.app.s.lang]; }

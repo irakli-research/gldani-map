@@ -2,7 +2,7 @@
 import './holo.css';
 import { el } from '../util.js';
 import { icon, btn } from '../ui/bits.js';
-import { FOV } from '../ui/camera.js';
+import { FOV } from '../ui/lens.js';
 import { HOLO, PLATES } from './kinds.js';
 import { stand, fits, lower, tallest, WIDTH, LABEL, GAP } from './aim.js';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, roomy = () => innerWidth > 900 && innerHeight > 520;

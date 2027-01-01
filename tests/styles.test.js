@@ -3,7 +3,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src'), files = readdirSync(SRC, { recursive: true }).map((f) => f.replaceAll('\\', '/')), read = (f) => readFileSync(join(SRC, f), 'utf8'), part = (f) => (f.includes('/') ? f.split('/')[0] : 'app');
 /** Pieces of the interface that several parts use as they are, and words for a state, which are styled only together with another name */
-const COMMON = new Set([...'acts btn cap chart cu exit gone hh how ie list more rb rows shut src strip sub tags tick tl val'.split(' '), ...'four ka main nil no off ok on open still two'.split(' ')]);
+const COMMON = new Set([...'acts btn cap chart cu er exit gone hh how ie list more rb rows shut src strip sub tags tick tl val'.split(' '), ...'four ka main nil no off ok on open still two'.split(' ')]);
 /** Every name in the value of a class: also those that are chosen between, or put together */
 const names = (js) => { const out = new Set(); for (const m of js.matchAll(/\b(?:class|className)\b['"]?\s*[:=]\s*((?:\$\{[^}]*\}|[^,;}])*)|classList\.\w+\(([^)]*)\)|class=\\?"([^"\\]*)/g)) for (const s of m[3] != null ? [m[3]] : [...(m[1] ?? m[2]).matchAll(/'([^']*)'|"([^"]*)"|`([^`]*)`/g)].map((q) => (q[1] ?? q[2] ?? q[3]).replace(/[\w-]*\$\{[^}]*\}[\w-]*/g, ' '))) for (const c of s.split(/\s+/)) if (/^[a-z][\w-]*$/i.test(c)) out.add(c); return out; };
 

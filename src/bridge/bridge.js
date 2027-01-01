@@ -6,7 +6,7 @@ import { S } from './form.js';
 import { SHEET, paint } from './mural.js';
 
 const box = ({ at: [l, t, w, h], of: [x0, x1, z0, z1] }) => [w / (x1 - x0) / SHEET.w, h / (z1 - z0) / SHEET.h, (l - (x0 * w) / (x1 - x0)) / SHEET.w, (t + (z1 * h) / (z1 - z0)) / SHEET.h].map((v) => v.toFixed(7)).join(), W = box(SHEET.wall), O = box(SHEET.owl), o = SHEET.owl.of;
-export const DEPTH = /* glsl */ `precision mediump float; flat in vec4 vC; in vec2 vUv; in vec3 vL; out vec4 o; uniform float uSummer; void main(){ int m = int(vC.a+.5); if (m == ${S.neon}) discard; if (m == ${S.leaf}) { vec2 q = abs(vUv*2.-1.); if (q.x+q.y > 1. || uSummer < .3) discard; } o = vec4(1.); }`;
+export const DEPTH = /* glsl */ `precision mediump float; flat in vec4 vC; in vec2 vUv; in vec3 vL; out vec4 o; uniform highp float uSummer; void main(){ int m = int(vC.a+.5); if (m == ${S.neon}) discard; if (m == ${S.leaf}) { vec2 q = abs(vUv*2.-1.); if (q.x+q.y > 1. || uSummer < .3) discard; } o = vec4(1.); }`;
 export const FS = /* glsl */ `in vec3 vP, vN, vL; in vec2 vUv; flat in vec4 vC, vB, vE; out vec4 o; uniform float uSel, uMe, uDim; uniform vec3 uSelCol; uniform vec4 uTint; uniform sampler2D uArt;
 const vec4 WALL = vec4(${W}), NEAR = vec4(${O});
 void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam), alb = srgb(vC.rgb), em = vec3(0.); if (dot(n,v) > 0.) n = -n; float d = length(vP-uCam), rough = .92, metal = 0., ao = 1., in1 = 0., on = smoothstep(.1,.4,uNight), lit = on*smoothstep(.03,.12,uLit); vec2 w = abs(n.y) > .5 ? vL.xz : abs(n.x) > .5 ? vL.yz : vL.xy;

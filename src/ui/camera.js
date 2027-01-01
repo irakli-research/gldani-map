@@ -5,7 +5,8 @@ import { Solids } from '../bike/solid.js';
 import { CYC } from '../traffic/net.js';
 import * as pilot from '../drone/pilot.js';
 
-export const LIMIT = { near: 3, far: 5400, low: 3, top: 89 }, FOV = { map: 38, walk: 64 };
+import { FOV, gesture, LIMIT } from './lens.js';
+export { FOV, LIMIT };
 const D = Math.PI / 180, EYE = 1.68, KEYS = ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd', 'q', 'e', '+', '=', '-', 'shift'], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2), wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
@@ -60,7 +61,7 @@ export class Rig {
     const q = this.p.get(e.pointerId); if (!q) { if (e.pointerType === 'mouse') this.cb.hover?.([x, y]); return; } const dx = x - q.x, dy = y - q.y; q.x = x; q.y = y; if (!q.m && Math.hypot(x - q.x0, y - q.y0) < (q.touch ? 7 : 4)) return; q.m = true;
     if (this.walk) { if (this.p.size === 1) this.look(dx * 0.17, -dy * 0.15); else if (this.walk.bus) { const g = this.pair(), o = this.pr; this.pr = g; this.walk.bus.wheel((o.d - g.d) * 3.2); } else if (!this.walk.bike && !this.walk.drone) { const g = this.pair(), o = this.pr; this.pr = g; this.step((g.d - o.d) * 0.03 - (g.y - o.y) * 0.02, 0); } return; }
     if (this.p.size === 2) {
-      const g = this.pair(), o = this.pr; this.pr = g; let da = ((g.a - o.a) * 180) / Math.PI; da = wrap(da); this.acc ??= { t: 0, z: 0 }; const [a, b] = [...this.p.values()], up = Math.abs(a.y - a.y0) > 14 && Math.abs(b.y - b.y0) > 14 && Math.sign(a.y - a.y0) === Math.sign(b.y - b.y0) && Math.abs(a.x - a.x0) < Math.abs(a.y - a.y0) * 0.7; this.mode ??= up && Math.abs(Math.hypot(a.x0 - b.x0, a.y0 - b.y0) - g.d) < 22 ? 'tilt' : Math.abs(Math.hypot(a.x0 - b.x0, a.y0 - b.y0) - g.d) > 18 || Math.abs(da) > 1.2 ? 'pinch' : null;
+      const g = this.pair(), o = this.pr; this.pr = g; let da = ((g.a - o.a) * 180) / Math.PI; da = wrap(da); this.mode ??= gesture(...this.p.values());
       if (this.mode === 'tilt') this.turn(0, (g.y - o.y) * 0.28); else if (this.mode === 'pinch') { this.zoom(o.d / Math.max(g.d, 1), g.x, g.y); this.follow || this.pan(g.x - o.x, g.y - o.y); this.turn(da, 0); } return;
     }
     if (q.b === 2) { this.turn(dx * 0.3, dy * 0.24); this.v = null; q.o = true; q.vx = dx; q.vy = dy; q.t1 = performance.now(); return; }

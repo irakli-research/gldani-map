@@ -2,6 +2,8 @@
 // Units: metres, z up, board coordinates. Light is linear; exposure and tone mapping happen in post.js.
 import * as THREE from 'three';
 import { GRAIN_GLSL } from './grainGL.js';
+import { tier } from './tier.js';
+export { tier };
 
 const v = (x) => ({ value: x }), v2 = () => v(new THREE.Vector2()), v3 = (a = 0, b = 0, c = 0) => v(new THREE.Vector3(a, b, c)), v4 = () => v(new THREE.Vector4()), m4 = () => v(new THREE.Matrix4());
 
@@ -21,8 +23,6 @@ const FLAT = Object.fromEntries(['uSH', 'uNear', 'uNearC'].map((k) => [k, v(new 
 /** Brings the numbers that the materials hold up to date with the vectors in `U`; the engine calls it before every picture and when the light has changed */
 export function flatten() { for (const k in FLAT) { const a = FLAT[k].value, l = U[k].value, n = a.length / l.length; for (let i = 0; i < l.length; i++) l[i].toArray(a, i * n); } }
 
-/** Quality step the materials are made for; set by the engine before any of them exist */
-export const tier = { level: 2, lean: !!globalThis.matchMedia?.('(pointer: coarse)').matches, get fine() { return this.level > 0 && !this.lean; } }; // lean: a phone or tablet, whose browser closes a page that takes too much memory, however fast the chip
 /** How far a thing is drawn, in metres: on a phone only as far as it matters, elsewhere until it is about three pixels large, so that nothing is seen to vanish */
 export const reach = (phone, far) => (tier.lean ? phone : far);
 export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ defines: { TIER: tier.level }, glslVersion: THREE.GLSL3, vertexShader: HEAD + vs, fragmentShader: HEAD + LIGHT + fs, uniforms: { ...U, ...FLAT, ...uniforms }, ...o });

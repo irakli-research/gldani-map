@@ -33,6 +33,16 @@ npm run dev
 
 Plain WebGL 2 through three.js with its own shaders: nested ground maps painted from vector streets, fitted to the view so that their pixels are about as fine as the screen's (5 cm close by), windows, loggias and balconies planned per wall from the building's series, instanced trees and street furniture, three sun shadow maps with edges that widen with distance, light bounced between buildings, a physical sky, ambient occlusion and bloom. A view costs 1 to 2 million triangles in about 300 draw calls. Small things are drawn until they are about three pixels large (`reach()` in `src/gfx/common.js`, shorter on phones), and what replaces a model farther away keeps its colours. Resolution adapts to keep the frame rate while the view moves and comes back when there is room (`src/gfx/pace.js`); on a computer a resting view is always drawn in full, and there are four quality steps in the settings.
 
+## The light map
+
+Phones and tablets open a second map by themselves: the same streets and buildings as a white architect's model, with the whole information layer on top. A computer opens the full map. The switch "Full / Light" at the foot of the picture changes between them on every device; the choice holds until the tab is closed, and `#map=light` in a link opens the light one on a computer.
+
+- `src/main.js` only chooses (`src/ui/choice.js`) and then fetches `src/full.js` or `src/lite/main.js`. `src/core.js` holds everything both maps share: what is chosen, the panels, years, layers, links. `App` and `LiteApp` say how each does it.
+- `src/lite/` draws with WebGL2 itself, without three.js: `shape.js` builds the buildings, ground and trees from the pack, `look.js` holds the colours, the light and the shaders, `scene.js` draws, `rig.js` moves, `names.js` and `world.js` bring the street names, marks, lines and live buses. It draws only when something changes.
+- The pack (`public/data/lite.bin.gz`, trees in `lite-green.bin.gz`) is made by `node pipeline/lite.mjs`. **Run it after any change of buildings, ground, roads or trees**; `tests/lite.test.js` fails when it no longer fits the full data. About 1.4 MB come before everything is on the screen, against about 10 MB for the full map; the distances, layers and cards follow when they are asked for.
+- Walks, rides, the tour, rain, sun, ideas and bins are only on the full map. A link to one of them asks on a phone before the heavy map is fetched.
+- The A-frame house is drawn without any label, as on the full map.
+
 ## Interface and marks
 
 - **Focus and dashboard.** Choosing a microdistrict keeps it sharp and blurs what is around it with a soft edge (`src/gfx/zone.js`, last pass in `src/gfx/post.js`), while its dashboard rises card by card beside it. Its border shows only for as long (`Walls` in `src/world/overlay.js`). `src/ui/board.js` holds the parts, `src/ui/hub.js` is the district's, `src/ui/boards.js` says which kinds of things have one. The focus takes any outline.

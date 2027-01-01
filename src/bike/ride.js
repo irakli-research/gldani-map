@@ -1,9 +1,11 @@
 // How the bicycle rolls: pedalling, coasting, braking, hills, steering and leaning into bends. Metres, seconds, radians; yaw 0 is north and grows to the right.
+import { SPEEDS } from './speeds.js';
 import { clamp, lerp, smooth } from '../util.js';
 import { FRONT, REAR } from './form.js';
 
 /** What one reaches in each gear on the flat, km/h, and how much more in a sprint */
-export const SPEEDS = [9, 15, 21, 28, 36], SPRINT = 1.35, TOP = 60 / 3.6;
+export { SPEEDS };
+export const SPRINT = 1.35, TOP = 60 / 3.6;
 const G = 9.81, BASE = FRONT[1] - REAR[1], LEAN = 0.42, NOSE = 0.95, TAU = Math.PI * 2, turnTo = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Ride {

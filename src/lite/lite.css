@@ -1,0 +1,7 @@
+/* The light map: panels as white card over a white model. Everything else of the interface is as in the full map (src/style.css) */
+.lite { --glass: rgb(255 254 251 / .96); --blur: none; --hot: #d9573f; --bar: #6f7f8a; background: #e9e7e2; }
+.lite #gl { background: #e9e7e2; }
+.lite .foot .time { display: none; }
+.lite .credit, .lite .credit a { color: rgb(43 41 38 / .72); text-shadow: 0 0 4px rgb(255 254 251 / .9), 0 0 1px #fff; }
+.lite .ms button[aria-pressed='true'] { color: #fff; }
+@media (max-width: 900px) { .lite .tools .tg:last-child .tool:nth-child(n) { display: grid; } }

@@ -50,7 +50,7 @@ test('the map names its rights holder in one language at a time', () => {
   for (const l of ['ka', 'en']) assert.ok(T[l].about[0].includes(`© ${T[l].rights}`), l);
 });
 test('the directions of the compass stand where they truly are, outside of everything that is Gldani', async () => {
-  const { SIDES, NEAR, rim, outward } = await import('../src/world/compass.js'), { readFileSync } = await import('node:fs'), start = +readFileSync(new URL('../src/app.js', import.meta.url), 'utf8').match(/const START = \{[^}]*dist: (\d+)/)[1], d = await board(), m = d.meta, turn = (a) => ((a % 360) + 540) % 360 - 180;
+  const { SIDES, NEAR, rim, outward } = await import('../src/world/compass.js'), { readFileSync } = await import('node:fs'), start = +readFileSync(new URL('../src/core.js', import.meta.url), 'utf8').match(/const START = \{[^}]*dist: (\d+)/)[1], d = await board(), m = d.meta, turn = (a) => ((a % 360) + 540) % 360 - 180;
   const inner = (x, y) => { const cx = (m.x0 + m.x1) / 2, cy = (m.y0 + m.y1) / 2, az = (Math.atan2(x - cx, y - cy) * 180) / Math.PI + m.bearing, r = rim(m, az); return Math.hypot(x - cx, y - cy) < Math.hypot(r[0] - cx, r[1] - cy); };
   assert.deepEqual(SIDES.map((q) => q[0]), [0, 45, 90, 135, 180, 225, 270, 315]); for (const [az, ka, kaW, en, enW] of SIDES) {
     assert.ok(/^[Ა-Ჿ]+$/.test(ka) && /^[Ა-Ჿ]*$/.test(kaW) && /^[NESW]+$/.test(en) && /^[A-Z]*$/.test(enW), en); assert.equal(!!enW, az % 90 === 0); assert.equal(!!kaW, az % 90 === 0); assert.ok(kaW.startsWith(kaW && ka) && enW.startsWith(enW && en));

@@ -3,7 +3,7 @@
 import { el, clamp } from '../util.js';
 import { h, item, note, num, icon, seg, btn, figures, rows, range } from './bits.js';
 import { srcLine } from './cards.js';
-import { shaft } from '../world/liftview.js';
+import { shaft } from '../world/shaft.js';
 
 const KIND = { lift: ['lift', '#2f6fb0'], roof: ['roof', '#a8502c'], yard: ['tree', '#2c7a56'], park: ['drop', '#1f7f9c'], sport: ['gym', '#80519c'], road: ['road', '#5f6b70'] };
 /** The view that holds all marks */
