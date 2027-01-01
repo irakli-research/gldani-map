@@ -60,7 +60,7 @@ Hit meet(vec3 o, vec3 d, float far){
 vec3 unpack3(float c){ return srgb(vec3(floor(c/65536.), mod(floor(c/256.),256.), mod(c,256.))/255.); }
 /** Colour and own light of what a ray has met */
 vec3 skin(Hit h, vec3 p, out vec3 em, out float glassy){ em = vec3(0.); glassy = 0.; vec3 a;
-  if (h.kind == 3) { vec2 q = (p.xy-uBoard.xy)/uBoard.zw; a = srgb(textureLod(uMapG,q,1.).rgb); }
+  if (h.kind == 3) { vec2 q = (p.xy-uBoard.xy)/uBoard.zw; vec4 g = textureLod(uMapG,q,1.); a = lawn(srgb(g.rgb),smoothstep(.72,.95,g.a)); }
   else if (h.kind == 5) { int k = int(h.ref); vec3 q = p*.06; float v = noise(q.xy+q.z*.7).r*.6+noise((q.xz+q.y*.6)*3.1).g*.4; return (k == 2 || k == 3 || k == 6 || k == 8 ? vec3(.056,.080,.045) : mix(vec3(.13,.11,.09), uLeafC, uLeaf.z))*(.35+1.3*v); }
   else a = unpack3(h.col);
   if (h.kind == 2) { int i = int(h.ref)*3; ivec2 c = ivec2(i%W4.x, i/W4.x); vec4 A = texelFetch(uWalls,c,0), B = texelFetch(uWalls,ivec2((i+1)%W4.x,(i+1)/W4.x),0), C = texelFetch(uWalls,ivec2((i+2)%W4.x,(i+2)/W4.x),0); float u = dot(p.xy-A.xy,A.zw), y = p.z-C.x, bw = B.x/B.y, bk = clamp(floor(u/bw),0.,B.y-1.), fl = floor(y/C.y); if (y < 0.) return a*.7; if (fl >= C.z) return a;
