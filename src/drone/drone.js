@@ -39,7 +39,7 @@ export class Drone {
     const q = build(), { e } = this, u = (this.u = { uEye: { value: new THREE.Matrix4() }, uTurn: { value: new THREE.Matrix3() }, uGo: { value: new THREE.Vector4(0, 0, 1, 1) } }), both = { side: THREE.DoubleSide }; this.parts = [e.add(geometry({ position: [q.pos, 3], aN: [q.nor, 3], aM: [q.mat, 4] }, q.idx), material(PART_VS, PART_FS, u, both), { order: -6, cull: false }), e.add(geometry({ position: [q.disc.pos, 3], aAt: [q.disc.at, 3] }, q.disc.idx), material(DISC_VS, DISC_FS, u, { ...both, transparent: true, premultipliedAlpha: true, depthWrite: false }), { order: 90, cull: false })];
   }
   /** f: the flight that begins, or null when it ends */
-  take(f) { if (f && !this.parts) this.make(); if (f) { this.feed.on(); this.burst = 1; this.met = null; this.bumps = f.bumps; } else this.feed.off(); this.flight = f; for (const m of this.parts || []) this.e.show(m, false); this.e.dirty = true; }
+  take(f) { if (f && !this.parts) this.make(); if (f) { this.feed.on(); this.burst = 1; this.met = null; this.bumps = f.bumps; } else this.feed.off(); this.flight = f; this.e.sh.slack = f ? 0.4 : 0.22; /* turning on the spot swings the view far round: a picture with a shadow map to redraw comes late, and one feels it */ for (const m of this.parts || []) this.e.show(m, false); this.e.dirty = true; }
   /** near: how much of the glide from the map to the drone is done */
   update(w, t) {
     const f = this.flight, dt = clamp((t - (this.t ?? t)) / 1000, 0, 0.1), { feed } = this; this.t = t; this.sound ??= new Sound(w.dogs?.voice); this.sound.update(f, this.bad || 0); if (!f && this.k <= 0) return; const calm = !!(f || this.last)?.calm; if (f) this.last = f;

@@ -13,6 +13,9 @@ export const LOW = 0.05;
 /** How the camera is fixed: a little down, so that level flight shows the street; how far one can look up and down */
 export const REST = -0.12, LOOK = [-1.45, 0.95];
 /** Half the size of the drone, the reach of a balcony, height it keeps over ground and roofs */
+/** How quickly it answers, each as a rate a second: the view to the mouse, the turn to a key and to its release, and the speed when it is asked for, when one lets go and when one brakes.
+ *  30 is there after a tenth of a second, 3.6 after two thirds. Lower is softer, and soon feels late */
+const QUICK = { look: 32, turn: 18, ease: 22, go: 3.6, drift: 1.9, brake: 4.5, lift: 6, boost: 7 };
 const BODY = 0.55, LEDGE = 1.5, CUSHION = 0.55;
 const G = 9.81, RING = Array.from({ length: 8 }, (_, i) => [Math.sin((i * Math.PI) / 4), Math.cos((i * Math.PI) / 4)]);
 
@@ -31,6 +34,8 @@ export class Flight {
   get dead() { return this.charge <= 0; }
   /** Metres a second, over all */
   get speed() { return Math.hypot(this.vx, this.vy, this.vz); }
+  /** It moves or turns: no time for work that can wait */
+  get going() { return this.speed > 0.6 || Math.abs(this.toYaw - this.yaw) + Math.abs(this.toPitch - this.pitch) + Math.abs(this.turn) > 0.004; }
   get kmh() { return this.speed * 3.6; }
   /** Metres over the ground */
   get height() { return this.z - this.gz(this.x, this.y); }
@@ -50,18 +55,19 @@ export class Flight {
   }
   move(dt, { go, side, turn, up, boost }) {
     if (this.dead) return this.sink(dt);
-    this.boost += ((boost && (go || side || up) ? 1 : 0) - this.boost) * Math.min(dt * 3, 1); this.push *= Math.max(0, 1 - dt * 2.6);
-    // the nose: keys turn it at a rate, the mouse sets where it points; it follows softly
-    this.turn += (turn - this.turn) * Math.min(dt * (turn ? 7 : 9), 1); this.toYaw += this.turn * lerp(1.75, 1.3, smooth(4, 26, this.speed)) * dt; const was = this.yaw, k = 1 - Math.exp(-dt * 11); this.yaw += (this.toYaw - this.yaw) * k; this.pitch += (this.toPitch - this.pitch) * k; const rate = (this.yaw - was) / dt;
+    this.boost += ((boost && (go || side || up) ? 1 : 0) - this.boost) * Math.min(dt * QUICK.boost, 1); this.push *= Math.max(0, 1 - dt * 2.6);
+    // the nose: keys turn it at a rate, the mouse sets where it points; it follows at once, with just enough give to hide the steps of the mouse
+    this.turn += (turn - this.turn) * Math.min(dt * (turn ? QUICK.turn : QUICK.ease), 1); this.toYaw += this.turn * lerp(1.75, 1.3, smooth(4, 26, this.speed)) * dt; const was = this.yaw, k = 1 - Math.exp(-dt * QUICK.look); this.yaw += (this.toYaw - this.yaw) * k; this.pitch += (this.toPitch - this.pitch) * k; const rate = (this.yaw - was) / dt;
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw), a = climb(this.pitch), S = lerp(SPEED, BOOST, this.boost), f = go * S * (go < 0 ? 0.5 : 1), q = side * S * 0.62, idle = !go && !side && !up; let tx = s * Math.cos(a) * f + c * q, ty = c * Math.cos(a) * f - s * q, tz = Math.sin(a) * f + up * CLIMB * (1 + 0.8 * this.boost) + this.push;
     // the edge of the signal: ahead of it the drone is turned back, softly at first
     const B = this.box, h = this.height, over = smooth(RANGE.top - 45, RANGE.top, h); if (tz > 0) tz *= 1 - over; if (h > RANGE.top) tz = Math.min(tz, (RANGE.top - h) * 1.5); const e = [this.x - B[0], B[1] - this.x, this.y - B[2], B[3] - this.y].map((d) => smooth(RANGE.edge, RANGE.edge + 45, d)); if (tx < 0) tx *= e[0]; else tx *= e[1]; if (ty < 0) ty *= e[2]; else ty *= e[3];
     this.signal = Math.min(1, 1 - smooth(RANGE.thin, RANGE.top, h) * 0.75, ...[this.x - B[0], B[1] - this.x, this.y - B[2], B[3] - this.y].map((d) => 0.2 + 0.8 * smooth(RANGE.edge, RANGE.fade, d)));
-    // thrust: what is asked for comes with a delay, and without it the drone drifts on
-    const grip = idle ? 1.05 : go < 0 && this.vx * s + this.vy * c > 1 ? 2.6 : 1.9, most = lerp(15, 27, this.boost); let ax = (tx - this.vx) * grip, ay = (ty - this.vy) * grip, az = (tz - this.vz) * 3.2; const l = Math.hypot(ax, ay); if (l > most) { ax *= most / l; ay *= most / l; } az = clamp(az, -13, 17); this.vx += ax * dt; this.vy += ay * dt; this.vz += az * dt;
+    // thrust: what is asked for comes quickly but not at once, and without it the drone drifts on
+    const grip = idle ? QUICK.drift : go < 0 && this.vx * s + this.vy * c > 1 ? QUICK.brake : QUICK.go, most = lerp(25, 38, this.boost); let ax = (tx - this.vx) * grip, ay = (ty - this.vy) * grip, az = (tz - this.vz) * QUICK.lift; const l = Math.hypot(ax, ay); if (l > most) { ax *= most / l; ay *= most / l; } az = clamp(az, -20, 28); this.vx += ax * dt; this.vy += ay * dt; this.vz += az * dt;
     // it leans the way it pushes, and swings a little past it
-    const across = ax * c - ay * s, along = ax * s + ay * c, R = clamp(Math.atan(across / G) * 0.62 + rate * 0.13, -0.85, 0.85), N = clamp(-Math.atan(along / G) * 0.3, -0.24, 0.2), spring = (v, p, to, w, z) => v + ((to - p) * w * w - 2 * z * w * v) * dt; this.rollV = spring(this.rollV, this.roll, R, 8.5, 0.72); this.roll += this.rollV * dt; this.noseV = spring(this.noseV, this.nose, N, 7.5, 0.7); this.nose += this.noseV * dt;
-    const T = Math.hypot(ax, ay, Math.max(az + G, 1.5)) / G + 0.012 * this.speed; this.thrust += (T - this.thrust) * Math.min(dt * 9, 1); this.spin += (rate - this.spin) * Math.min(dt * 8, 1);
+    const across = ax * c - ay * s, along = ax * s + ay * c, R = clamp(Math.atan(across / G) * 0.52 + rate * 0.13, -0.85, 0.85), N = clamp(-Math.atan(along / G) * 0.3, -0.24, 0.2), spring = (v, p, to, w, z) => v + ((to - p) * w * w - 2 * z * w * v) * dt; this.rollV = spring(this.rollV, this.roll, R, 12, 0.8); this.roll += this.rollV * dt; this.noseV = spring(this.noseV, this.nose, N, 10, 0.8); this.nose += this.noseV * dt;
+    // what the motors are heard to do and what it takes from the battery, a little less than such quick moves would really need
+    const T = Math.hypot(ax * 0.66, ay * 0.66, Math.max(az * 0.62 + G, 1.5)) / G + 0.012 * this.speed; this.thrust += (T - this.thrust) * Math.min(dt * 9, 1); this.spin += (rate - this.spin) * Math.min(dt * 8, 1);
     this.fly(dt);
   }
   /** One small step, and what is in the way of it */
