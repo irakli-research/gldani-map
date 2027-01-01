@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Gldani: engine trial</title>
+<style>
+html, body { margin: 0; height: 100%; background: #10141a; color: #e9edf2; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+#stage, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#panel { position: absolute; left: 14px; top: 14px; width: 300px; padding: 14px 16px; background: rgba(16, 20, 26, 0.86); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; }
+#panel h1 { font-size: 15px; margin: 0 0 2px; } #panel p { margin: 0 0 10px; color: #a9b3bf; font-size: 12.5px; }
+.row { display: flex; gap: 6px; margin: 0 0 8px; } .lab { font-size: 12px; color: #a9b3bf; margin: 8px 0 4px; }
+button { flex: 1; padding: 7px 8px; font: inherit; color: #e9edf2; background: #232a33; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; cursor: pointer; }
+button[aria-pressed="true"] { background: #2f6fed; border-color: #2f6fed; } button:disabled { opacity: 0.45; cursor: default; }
+#go { background: #1d7a4a; border-color: #1d7a4a; font-weight: 600; } input[type="range"] { width: 100%; }
+#read { font-variant-numeric: tabular-nums; margin-top: 8px; font-size: 13px; } #state { color: #ffd479; font-size: 12.5px; min-height: 18px; }
+#out { position: absolute; right: 14px; top: 14px; max-width: min(640px, calc(100% - 360px)); max-height: calc(100% - 28px); overflow: auto; padding: 14px 16px; background: rgba(16, 20, 26, 0.93); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; display: none; }
+#out h2 { font-size: 15px; margin: 0 0 8px; } table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); white-space: nowrap; } th:first-child, td:first-child { text-align: left; } th { color: #a9b3bf; font-weight: 500; font-size: 12px; }
+#out small { display: block; color: #a9b3bf; margin-top: 8px; font-size: 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="panel">
+  <h1>Engine trial</h1>
+  <p>A plain test model of Gldani, not the look of the map. Drag to turn, wheel to zoom, right button to move.</p>
+  <div class="lab">Foundation</div>
+  <div class="row"><button id="e-gl">Today (WebGL 2)</button><button id="e-gpu">New (WebGPU)</button></div>
+  <div class="lab">Sun shadows</div>
+  <div class="row"><button id="rt-0">None</button><button id="rt-1">Ray-traced</button></div>
+  <div class="lab">Time of day</div>
+  <input id="sun" type="range" min="0" max="1000" value="330" aria-label="Time of day" />
+  <div id="read"></div>
+  <div class="row" style="margin-top:10px"><button id="go">Measure (under a minute)</button></div>
+  <div id="state" role="status"></div>
+</div>
+<div id="out"></div>
+<script type="module" src="/src/trial/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+import { chromium } from 'playwright';
+const [out, size = '240x150'] = process.argv.slice(2), [w, h] = size.split('x').map(Number);
+const b = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-features=Vulkan', '--use-vulkan=swiftshader'] });
+const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); const t0 = Date.now(); p.on('console', (m) => { if (m.type() === 'error') console.log(m.text().slice(0, 800)); }); p.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 800)));
+await p.goto(`${process.env.URL || 'http://localhost:5199'}/trial.html?run`); const tick = setInterval(async () => { try { console.log(((Date.now() - t0) / 1000).toFixed(0), await p.evaluate(() => document.getElementById('state').textContent)); } catch {} }, 20000);
+await p.waitForFunction('window.result', null, { timeout: 1500000 }); clearInterval(tick); console.log(JSON.stringify(await p.evaluate(() => window.result), null, 0)); await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(3000); await p.screenshot({ path: out, timeout: 120000 }).catch((e) => console.log('no screenshot')); await b.close();
