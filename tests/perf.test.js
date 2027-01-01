@@ -19,6 +19,7 @@ test('the box says speed, script time, what is drawn, size and card', () => {
   assert.equal(lines[2], '812 draws   2.34 M triangles');
   assert.equal(lines[3], '1920x1080 at 80%   high');
   assert.equal(lines[4], 'Some Card');
+  assert.equal(report({ ...base, free: true, cost: 7.26 }).split('\n')[5], 'card 7.3 ms a picture of this view (F4 measures again)');
   // a resting view is drawn only when something changes: then the count of the last second is what is true
   assert.match(report({ ...base, free: false, n: 12 }).split('\n')[0], /^12 fps, drawn as needed/);
   assert.equal(report({ ...base, free: true, scale: 1, level: 0, lean: true }).split('\n')[3], '1920x1080   low (phone)');

@@ -3,7 +3,7 @@
 // Nothing here is loaded, and nothing is held on the graphics card, until a render is asked for; phones cannot ask.
 import * as THREE from 'three';
 import { U, pass, plain, tier } from '../gfx/common.js';
-import { WIDE } from './scene.js';
+import { take, give } from './district.js';
 import { relight, TRACE, FULL, MEAN2, MEAN, CALM } from './shaders.js';
 import { season } from '../world/season.js';
 
@@ -18,14 +18,13 @@ export class Path {
   constructor(world, base = new URL('./data/', document.baseURI).href) { this.w = world; this.e = world.e; this.base = base; this.n = 0; this.on = false; this.strips = 4; this.mats = new Map(); this.u = null; this.max = DONE; }
   /** Loads the shapes the first time; resolves when tracing can begin */
   async start() {
-    this.on = true; if (this.u) return; this.ready ??= new Promise((ok, no) => { const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.onerror = (e) => { w.terminate(); no(new Error(e.message || 'worker')); }; w.onmessage = ({ data }) => { w.terminate(); data.error ? no(new Error(data.error)) : ok(data); }; w.postMessage({ base: this.base }); });
-    let s; try { s = await this.ready; } catch (e) { this.ready = null; this.on = false; throw e; } this.ready = null; if (!this.on || this.u) return; this.make(s); await this.compile();
+    this.on = true; if (this.u || this.ready) return this.ready; let s; try { s = await (this.ready = take(this.base)); } catch (e) { this.ready = null; this.on = false; throw e; } this.ready = null; if (!this.on || this.u) return give(); this.make(s); await this.compile();
   }
   /** Turns it off and gives all its memory back */
-  stop() { this.on = false; this.n = 0; this.size = ''; if (!this.u) return; for (const t of this.tex) t.dispose(); for (const m of this.mats.values()) m?.dispose(); this.mats.clear(); for (const m of Object.values(this.m)) m.dispose(); this.free(); if (this.fence) this.e.r.getContext().deleteSync(this.fence); this.fence = null; this.u = null; this.e.sh.invalidate(); this.e.dirty = true; }
+  stop() { this.on = false; this.n = 0; this.size = ''; if (!this.u) return; give(); for (const m of this.mats.values()) m?.dispose(); this.mats.clear(); for (const m of Object.values(this.m)) m.dispose(); this.free(); if (this.fence) this.e.r.getContext().deleteSync(this.fence); this.fence = null; this.u = null; this.e.sh.invalidate(); this.e.dirty = true; }
   free() { for (const t of this.targets || []) t.dispose(); this.depth?.dispose(); this.targets = null; this.size = ''; }
   make(s) {
-    const T = (a) => { const t = new THREE.DataTexture(a, WIDE, a.length / 4 / WIDE, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; t.image.data = null; }; return t; }, v = (value) => ({ value }), w = this.w; this.tex = [T(s.nodes), T(s.shapes), T(s.walls)]; this.shapes = s.n;
+    const v = (value) => ({ value }), w = this.w; this.tex = s.tex; this.shapes = s.n;
     this.u = { ...U, uNodes: v(this.tex[0]), uShapes: v(this.tex[1]), uWalls: v(this.tex[2]), uCells: w.city.u.uCells, uMapG: v(w.ground.lv[3].rt.texture), uG: v(null), uD: v(null), uSeen: v(null), uInv: v(new THREE.Matrix4()), uView: v(new THREE.Matrix4()), uPass: v(0), uBounces: v(3), uLeaf: v(new THREE.Vector4()), uLeafC: v(new THREE.Vector3()), uVeil: v(new THREE.Vector3()) };
     this.pt = { uPtMode: v(0), uPtJ: v(new THREE.Vector2()), uPtE: v(null), uPtR: v(null) }; const q = (fs, u) => plain(FULL, fs, u, FLAT);
     this.m = { trace: q(TRACE, this.u), mean2: q(MEAN2, { uA: v(null), uB: v(null), uA0: v(null), uB0: v(null), uK: v(1) }), mean: q(MEAN, { uA: v(null), uA0: v(null), uK: v(1) }), calm: q(CALM, { uA: v(null), uG: this.u.uG, uD: this.u.uD, uInv: this.u.uInv, uStep: v(1), uSharp: v(1) }) };
