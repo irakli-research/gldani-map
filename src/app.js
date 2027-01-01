@@ -38,10 +38,11 @@ export class App extends Core {
     this.rig = new Rig($('#gl'), w, { tap: (p) => this.tap(p), hover: (p) => (this.ptr = p), move: () => (this.viewed = performance.now()), grab: (on, b) => { $('#gl').style.cursor = on ? (b ? 'move' : 'grabbing') : ''; this.held = on; }, unfollow: () => this.follow(null), walk: (on) => this.walking(on), taken: () => this.guide?.pause(), empty: () => this.fallen(), hold: (on) => document.documentElement.classList.toggle('held', on) });
     const q = this.q, v = q.get('v')?.split(',').map(Number); Object.assign(w.view, START); w.view.z = d.ground(START.x, START.y); if (v?.length === 5 && v.every(Number.isFinite)) { this.rig.set({ x: v[0], y: v[1], dist: v[2], az: v[3], el: v[4] }, true); this.given = true; }
     this.flats = new Flats(this, new Ghosts(w.e));
-    w.dogs.voice.on = store.get('gldani-sound') !== '0'; w.traffic.on = store.get('gldani-traffic') !== '0'; w.crowd.on = store.get('gldani-people') !== '0'; this.ui = new Interface(this); this.holo = new Holo(this); w.cats.voice.on = w.dogs.voice.on; this.tip = new Tip($('#ui')); this.speech = new Speech($('#ui')); this.applyTime(true); this.syncFleet(); this.ui.all(); this.mode(this.s.mode, true); if (this.q.get('bins')) this.bins(true); return this;
+    w.dogs.voice.on = store.get('gldani-sound') !== '0'; w.traffic.on = store.get('gldani-traffic') !== '0'; w.crowd.on = store.get('gldani-people') !== '0'; w.e.flare.want = store.get('gldani-flare') !== '0'; this.ui = new Interface(this); this.holo = new Holo(this); w.cats.voice.on = w.dogs.voice.on; this.tip = new Tip($('#ui')); this.speech = new Speech($('#ui')); this.applyTime(true); this.syncFleet(); this.ui.all(); this.mode(this.s.mode, true); if (this.q.get('bins')) this.bins(true); return this;
   }
 
   sound(on) { this.w.dogs.voice.on = this.w.cats.voice.on = on; store.set('gldani-sound', on ? '1' : '0'); }
+  flare(on) { this.e.flare.want = on; store.set('gldani-flare', on ? '1' : '0'); this.need = true; }
   traffic(on) { this.w.traffic.on = on; store.set('gldani-traffic', on ? '1' : '0'); this.need = true; }
   /** A still view rendered by path tracing (src/path): fetched the first time it is asked for, never on phones */
   async render() { if (tier.lean) return; try { const { Studio } = await import('./path/studio.js'); (this.studio ??= new Studio(this)).open(); } catch (x) { console.warn('render', x); this.ui.toast(this.t.shot.fail); } }
