@@ -2,7 +2,7 @@
 // sun's light back and forth gives one ghost with a place, a size, a colour and a brightness of its own (first-order optics, as in Lee and Eisemann 2013).
 // Added to the light of the picture before exposure, so it is strong and weak when it is in a photograph: a low clear sun over dim ground, never a grey day.
 import * as THREE from 'three';
-import { QUAD, U, pass, plain, tier } from './common.js';
+import { U, plain, tier } from './common.js';
 import { cloudAt } from '../world/eye.js';
 import { clamp, smooth } from '../util.js';
 
@@ -54,10 +54,12 @@ export const lasts = (a, edge) => (a >= 89 ? 0 : Math.cos((a * Math.PI) / 180) *
 /** Claude's choice and not optics: from roof height down it fades, so that one looks at streets and houses through a clean glass. 0 at 25 m, 1 from 700 m */
 export const aloft = (high) => smooth(Math.log(25), Math.log(700), Math.log(Math.max(high, 1)));
 
-/** What a real lens on a real day adds to the sums above. glass: how dirty and how old it is, 1 would be one clean coated lens (a zoom has twice the surfaces, and there is always dust). glow, veil: light scattered round the sun and over the whole picture.
- *  spike, star: the rays, how strong and how far (1 is 45 degrees). most: what one ghost may add at most, where 1 is white, since the town behind it must stay readable. shut: how far the camera closes while the sun itself is in the picture, as every camera does; that takes back what the stray light washes out */
-export const LOOK = { glass: 5, glow: 0.18, veil: 0.0001, spike: 0.035, star: 0.3, most: 0.2, shut: 0.42 };
-const N = tier.lean ? 8 : 15;
+/** What a real lens on a real day adds to the sums above. glass: how dirty and how old it is, 1 would be one clean coated lens (a zoom has twice the surfaces, and there is always dust). There is no scattered light over the picture and no ghost wide enough to look like haze: Irakli does not want any (2027-01-02).
+ *  spike, star: the rays, how strong and how far (1 is 45 degrees). most: what one ghost may add at most, where 1 is white, since the town behind it must stay readable. shut: how far the camera closes while the sun itself is in the picture, as every camera does; without it the rays drown in the bright sky */
+export const LOOK = { glass: 5, spike: 0.035, star: 0.3, most: 0.2, shut: 0.42 };
+/** Widest ghost that is drawn, half its width where 1 is 45 degrees: wider ones are faint sheets that lie over the town like haze */
+const WIDEST = 0.11;
+const N = tier.lean ? 8 : 12;
 const VS = /* glsl */ `precision highp float; precision highp int; in vec2 position; uniform vec3 uC[${N}], uR[${N}], uL[${N}], uK[${N}]; uniform vec2 uS, uP, uO; uniform vec4 uSee; uniform vec3 uSun; uniform highp sampler2D uCol; out vec2 vQ; flat out vec3 vC, vR, vL, vK; flat out float vE, vStar;
 /** How much of the sun the picture shows: clouds, blocks and crowns in front of it are in the picture already. Outside the picture the height map has answered */
 float seen(){ vec2 u = (uS*uP+uO)*.5+.5, e = min(u,1.-u); float k = smoothstep(0.,.012,min(e.x,e.y)), s = 0.; if (k > 0.) { for (int i = 0; i < 9; i++) { float a = float(i)*.785398; s += min(textureLod(uCol,u+(i == 8 ? vec2(0.) : vec2(cos(a),sin(a))*.0032*uP*.5),0.).g*uSee.y,1.); } s /= 9.; } return mix(uSee.x,s,k); }
@@ -72,16 +74,12 @@ void main(){ if (vStar < .5) { vec2 dir = uS/max(length(uS),1e-5); vec3 c = vL*v
   // the star: light bent at the straight edges of the blades, two rays for each where their number is odd. Long waves bend farther, so a ray ends red
   vec2 p = vQ-uS; float l = length(p), a = atan(p.y,p.x)+.35, k = a/B*2., n = floor(k+.5), off = abs(k-n)*B*.5*l, h = fract(sin((mod(n,${2 * BLADES}.)+1.)*12.9898)*43758.5453); vec3 w = vec3(1.,.9,.76), t = l/w; float end = uMost.z*(.5+.5*h);
   vec3 c = vL*uMost.y*(.55+.45*h)/(t*t+1e-4)*exp(-off*off/(3e-6+l*l*2.4e-4))*(1.+.35*cos(t*210.+h*6.))*(1.-smoothstep(end*.25,end,l)); o = vec4(c,0.); }`;
-/** Light that dust and the glass itself scatter: round the sun it falls with the square of the angle, and a little lies over the whole picture */
-const WIDE = /* glsl */ `precision highp float; in vec2 vUv; flat in vec3 vL; uniform vec2 uP, uO; uniform vec3 uTo; uniform vec2 uHaze; out vec4 o; void main(){ vec3 d = normalize(vec3((vUv*2.-1.-uO)/uP,1.)); float s = length(cross(d,uTo)), a = atan(s,dot(d,uTo))*57.2958; o = vec4(vL*(uHaze.x/(a*a+6.)*(1.-smoothstep(20.,60.,a))+uHaze.y),0.); }`;
-const WV = `${VS.slice(0, VS.indexOf('void main'))} out vec2 vUv; void main(){ vUv = position*.5+.5; vL = uSun*seen(); vQ = vec2(0.); vC = vR = vK = vec3(0.); vE = vStar = 0.; gl_Position = vec4(position,0.,1.); }`;
-
 export class Flare {
   constructor() {
-    this.look = LOOK; this.want = true; this.on = false; this.g = ghosts().slice(0, N); const v = (q) => this.g.map((g) => new THREE.Vector3(...g[q])), V = (x) => ({ value: x }); this.k = this.g.map(() => new THREE.Vector3()); this.gain = [1, 1, 1];
-    this.u = { uC: V(v('c')), uR: V(v('r')), uL: V(v('l')), uK: V(this.k), uS: V(new THREE.Vector2()), uP: V(new THREE.Vector2()), uO: V(new THREE.Vector2()), uSee: V(new THREE.Vector4()), uSun: V(new THREE.Vector3()), uCol: V(null), uMost: V(new THREE.Vector3()), uTo: V(new THREE.Vector3()), uHaze: V(new THREE.Vector2()) };
+    this.look = LOOK; this.want = true; this.on = false; this.g = ghosts().filter((g) => Math.abs(g.r[1]) < WIDEST).slice(0, N); const v = (q) => this.g.map((g) => new THREE.Vector3(...g[q])), V = (x) => ({ value: x }); this.k = this.g.map(() => new THREE.Vector3()); this.gain = [1, 1, 1];
+    this.u = { uC: V(v('c')), uR: V(v('r')), uL: V(v('l')), uK: V(this.k), uS: V(new THREE.Vector2()), uP: V(new THREE.Vector2()), uO: V(new THREE.Vector2()), uSee: V(new THREE.Vector4()), uSun: V(new THREE.Vector3()), uCol: V(null), uMost: V(new THREE.Vector3()) };
     const o = { depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), 2)); g.instanceCount = N + 1; g.boundingSphere = new THREE.Sphere();
-    this.mesh = new THREE.Mesh(g, plain(VS, FS, this.u, o)); this.mesh.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.mesh); this.cam = new THREE.Camera(); this.wide = plain(WV, WIDE, this.u, o);
+    this.mesh = new THREE.Mesh(g, plain(VS, FS, this.u, o)); this.mesh.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.mesh); this.cam = new THREE.Camera();
   }
   /** Share of the sun that hills and blocks leave free, for a sun outside the picture: a look along the height map, soft at its edge */
   clear(w, eye, s) { const L = Math.hypot(s.x, s.y); if (L < 1e-3) return 1; let k = 1; for (let r = 5; r < 9000 && k > 0; r *= 1.22) { const z = eye[2] + (s.z / L) * r; if (z > 900) break; const x = eye[0] + (s.x / L) * r, y = eye[1] + (s.y / L) * r, top = r < 700 ? (w.fields?.top(x, y) ?? w.gz(x, y)) : w.gz(x, y); k = Math.min(k, clamp((z - top) / (r * 0.012 + 0.4) + 0.5)); } return k; }
@@ -90,11 +88,9 @@ export class Flare {
     const { u, gain } = this, { cam, sky } = w.e, s = sky.u.uS.value, m = cam.matrixWorld.elements, P = cam.projectionMatrix.elements, c = U.uSunCol.value, alt = sky.L?.sun.alt ?? -90; this.on = false; this.shut = 1; if (!this.want || alt < -0.8 || c.y < 1e-3) return;
     const z = -(s.x * m[8] + s.y * m[9] + s.z * m[10]); if (z < 0.05) return; const x = (s.x * m[0] + s.y * m[1] + s.z * m[2]) / z, y = (s.x * m[4] + s.y * m[5] + s.z * m[6]) / z, l = Math.hypot(x, y), a = (Math.atan(l) * 180) / Math.PI, edge = l > 1e-4 ? (Math.atan(Math.min(l / Math.max(Math.abs(x) * P[0], 1e-6), l / Math.max(Math.abs(y) * P[5], 1e-6))) * 180) / Math.PI : 90;
     const high = w.eye[2] - w.gz(w.eye[0], w.eye[1]), k = stray(a, edge) * aloft(high), K = lasts(a, edge) * aloft(high); if (k < 0.004) return; const free = this.clear(w, w.eye, s) * cloudAt(w.eye[0], w.eye[1]), px = x * P[0] - P[8], py = y * P[5] - P[9]; if (free < 0.01 && Math.max(Math.abs(px), Math.abs(py)) > 1) return;
-    thinner(Math.max(high, 0), alt, sky.u.uTurb.value, gain); u.uS.value.set(x, y); u.uP.value.set(P[0], P[5]); u.uO.value.set(-P[8], -P[9]); u.uTo.value.set(x * z, y * z, z); u.uCol.value = w.e.post.col.texture; u.uSee.value.set(free, 1 / Math.max(sky.du.uSunDisc.value.y * 80, 1e-3), 0, LOOK.star); u.uSun.value.set(c.x * gain[0], c.y * gain[1], c.z * gain[2]).multiplyScalar(k); u.uHaze.value.set(LOOK.glow, LOOK.veil);
+    thinner(Math.max(high, 0), alt, sky.u.uTurb.value, gain); u.uS.value.set(x, y); u.uP.value.set(P[0], P[5]); u.uO.value.set(-P[8], -P[9]); u.uCol.value = w.e.post.col.texture; u.uSee.value.set(free, 1 / Math.max(sky.du.uSunDisc.value.y * 80, 1e-3), 0, LOOK.star); u.uSun.value.set(c.x * gain[0], c.y * gain[1], c.z * gain[2]).multiplyScalar(k);
     for (let i = 0; i < N; i++) { let d = 0, h = 9, far = 9; for (const q of this.g[i].rims) { const e = q[0] * l; if (q[1] - Math.abs(e) < far) { far = q[1] - Math.abs(e); d = e; h = q[1]; } } this.k[i].set(d, h, LOOK.glass * (K / k) * smooth(-1, 0.3, far)); } this.shut = 1 - LOOK.shut * free * aloft(high) * (1 - smooth(edge - 7, edge + 1, a)) * smooth(0.05, 0.6, c.y); this.on = true;
   }
-  /** What is soft and wide goes into an eighth of the picture's size, where it costs next to nothing; `k` turns light into what the target holds */
-  spread(r, target, k) { const { u } = this; u.uSun.value.multiplyScalar(k); pass(r, this.wide, target); u.uSun.value.multiplyScalar(1 / k); }
   /** Ghosts and star: one call, and only the pixels that they cover, at half the picture's size */
   draw(r, target, k, share) { const { u } = this; u.uSun.value.multiplyScalar(k); u.uSee.value.z = 0.0006 / share; u.uMost.value.set(share / LOOK.most, LOOK.spike, LOOK.star); r.setRenderTarget(target); r.render(this.scene, this.cam); u.uSun.value.multiplyScalar(1 / k); }
 }

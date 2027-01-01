@@ -41,3 +41,5 @@ test('the camera closes only while the sun is in the picture, smoothly as it com
 });
 
 test('a hill before a sun outside the picture takes the flare away', () => { assert.equal(look(30, 0, { high: 300 }).on, true); assert.equal(look(30, 0, { high: 300, wall: 4000 }).on, false); });
+
+test('the flare lays nothing like haze over the town: no wide sheet of light and only ghosts that are small in the picture', () => { const f = new Flare(); assert.ok(f.g.length >= 6); for (const g of f.g) assert.ok(Math.abs(g.r[1]) < 0.12); assert.equal(f.wide, undefined); assert.equal(f.u.uC.value.length, f.g.length); });
