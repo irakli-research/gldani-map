@@ -175,8 +175,9 @@ export const LOOKS = {
   1343585586: { s: 'plaster', c: '#beae92', long: 'x0', end: 'x0', roof: 'flat', shops: false },
   1343585585: { s: 'garage', c: '#97605a', long: 'x0', end: 'x0' },
   1343585565: { s: 'garage', c: '#b5aa96', end: 'x0' },
-  184269584: { s: 'mono', c: '#965649', a: '#e0dcd3', long: 'w0 l1 w0', end: 'w0 l1' }, // no. 26b
-  184269599: { s: 'mono', c: '#dadbdc', a: '#a4584d', b: '#a7b089', d: '#d3c8b4', long: 'w0', end: 'w0', '#0': 'W4', '#1': 'W4', '#2': 'W4', '#4': 'W4', '#5': 'W4', '#6': 'W4', '#13': 'W4', '#14': 'W4', '#15': 'W4', '#16': 'W4', '#18': 'W4', '#19': 'W4', '#21': 'W4', '#22': 'W4', '#23': 'W4', '#25': 'W4', '#26': 'W4', '#27': 'W4', '#34': 'W4', '#35': 'W4', '#36': 'W4', '#38': 'W4', '#39': 'W4', '#40': 'W4', '#7': 'w3', '#28': 'w3', '#9': 'w2', '#30': 'w2', '#11': 'l2', '#32': 'l2', '#12': 'w0 x0', '#33': 'w0 x0', bal: ['#a7b089', 1], fr: 'white', top: 'plain' }, // no. 26g: round columns of balconies with red bands
+  // four towers of one design (Monolit-1); numbers of the walls as in rounds.js, round: the stacks of balconies. Colours and shape of 26b and 26g after photographs, looked at only
+  184269584: { s: 'mono', c: '#965649', a: '#d9d5cc', long: 'w0', end: 'w0', round: 'o1', '#10': 'l4', '#20': 'l4', open: true, top: 'plain' }, // no. 26b: plain red walls, pale round stacks
+  184269599: { s: 'mono', c: '#dadbdc', a: '#a4584d', b: '#a7b089', d: '#d3c8b4', long: 'w0', end: 'w0', round: 'o1', '#4': 'w3', '#16': 'w3', '#6': 'w3', '#18': 'w3', '#8': 'l2', '#20': 'l2', '#9': 'w0 x0', '#21': 'w0 x0', '#1': 'l4', '#13': 'l4', fr: 'white', top: 'plain' }, // no. 26g: round stacks with red bands
   184910613: { s: 'castle', c: '#e6ddd0', bal: ['#2f5290', 0.88], '#1': '=b0 s0 s0 b0 s0 s0 b0 s0 s0 b0', '#3': 'x0', '#4': 's0', '#6': 'b0', '#15': 'x0', end: 'x0 s0 x0', top: 'plain' }, // no. 2
   184910614: { s: 'castle', c: '#d0d0a2', bal: ['#e2e0d8', 0.85], '#5': '=b0 b0 s0 s0 x0', '#6': 's0 b0', '#8': '=w0 b0 s0 w0 b0 s0 w0 b0 s0 w0', top: 'plain' }, // no. 1
   184910615: { s: 'castle', c: '#c6b09c', bal: ['#b7a294', 0.5], top: 'plain' }, // no. 4
@@ -293,7 +294,8 @@ export const LOOKS = {
   1531870236: { s: 'modern', c: '#cbccca', a: '#7b8083', long: 'w0 T0', end: 'w0 T0', bay: 2.6, fr: 'dark', shops: false, top: 'plain' }, // the finished one of the three towers in building by the metro
   1531870237: { s: 'unfinished', c: '#a29e97', bay: 3, long: 'f0 f0 f0 l0', end: 'f0 l0 f0', shops: false, top: 'plain' },
   1531870238: { s: 'unfinished', c: '#aba8a2', bay: 3, long: 'f0 f0 l0 f0', end: 'f0 l0 f0', shops: false, top: 'plain' },
-  187417652: { s: 'tower', c: '#c98f84', a: '#e6decd', long: 's0 w0 s0', end: 's0 w0', '#0': '=r1', '#1': '=r1', '#2': '=r1', '#7': '=r1', '#8': '=r1', '#9': '=r1', '#11': '=r1', '#12': '=r1', '#13': '=r1', '#15': '=r1', '#16': '=r1', '#17': '=r1', '#19': '=r1', '#20': '=r1', '#21': '=r1', '#22': '=r1', '#26': '=r1', '#27': '=r1', '#28': '=r1', '#30': '=r1', '#31': '=r1', '#32': '=r1', '#34': '=r1', '#35': '=r1', '#36': '=r1', fr: 'white', top: 'plain' }, // no. 7, with round loggias on its corners
+  187417652: { s: 'mono', c: '#c98f84', a: '#e6decd', long: 's0 w0 s0', end: 's0 w0', round: 'o1', '#7': 'l4', '#17': 'l4', open: true, fr: 'white', top: 'plain' }, // no. 18
+  187417656: { s: 'mono', c: '#d5c1a6', a: '#e6decd', long: 's0 w0 s0', end: 's0 w0', round: 'o1', '#7': 'l4', '#17': 'l4', open: true, fr: 'white', top: 'plain' }, // no. 17; paint of its stacks is assumed
   // Seen only from the air (James Emery, 4 May 2013, CC BY 2.0, see tones.js): tall blocks of the Soviet years, and the colour of the schools
   64963302: { s: 'tower' }, // no. 6
   292695072: { s: 'frame16', c: '#aea495', a: '#a98f7c', '+y': 'P0', '-x': '=x1 w1 P0 P0', top: 'crown', crown: 1, attic: 0.7 }, // no. 5

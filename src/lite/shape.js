@@ -3,6 +3,7 @@
 import earcut from 'three/src/extras/lib/earcut.js';
 import { soften, unpack } from '../data.js';
 import { FORM, tents } from '../world/roofs.js';
+import { rounded } from '../world/rounds.js';
 import { clamp, hash } from '../util.js';
 
 /** What lies on the ground, from below upwards, as pipeline/lite.mjs numbers it; water comes last */
@@ -24,7 +25,7 @@ export function terrain(bin, meta) {
 /** Buildings as the cards, the search and the marks know them: the same numbers as in the full map */
 export function list(bin, { num, st, bname }, blocks) {
   const X = sum(bin.b_x), Y = sum(bin.b_y), out = []; for (let id = 0, r = 0, k = 0; id < bin.b_kind.length; id++) {
-    const rings = []; for (let j = 0; j < bin.b_rings[id]; j++, r++) { const o = []; for (let i = 0; i < bin.b_rn[r]; i++, k++) o.push([X[k] / 10, Y[k] / 10]); rings.push(o); } const R = rings[0], zg = bin.b_zg[id] / 10, h = bin.b_h[id] / 10; let area = 0, cx = 0, cy = 0, best = 0, ax = 0, round = 0; R.forEach((p, i) => { const q = next(R, i), c = p[0] * q[1] - q[0] * p[1], l = Math.hypot(q[0] - p[0], q[1] - p[1]); area += c / 2; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c; round += l; if (l > best) { best = l; ax = Math.atan2(q[1] - p[1], q[0] - p[0]); } }); cx /= 6 * area; cy /= 6 * area; const xs = R.map((p) => p[0]), ys = R.map((p) => p[1]), zt = zg + h, b = { id, rings, kind: bin.b_kind[id], md: bin.b_md[id], floors: bin.b_floors[id], h, zg, zt, top: zt + bin.b_top[id] / 10, src: bin.b_src[id], osm: bin.b_osm[id], rel: !!bin.b_rel[id], num: num[bin.b_num[id]], name: bname[id] || null, info: blocks?.b[id] || null, area, cx, cy, ax, style: bin.b_style[id], form: bin.b_form[id], fh: bin.b_fh[id] / 20, plinth: bin.b_kind[id] === 1 ? 0.8 : bin.b_kind[id] === 2 ? 0.3 : 0.25, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+    const rings = []; for (let j = 0; j < bin.b_rings[id]; j++, r++) { const o = []; for (let i = 0; i < bin.b_rn[r]; i++, k++) o.push([X[k] / 10, Y[k] / 10]); rings.push(o); } const arcs = rounded(bin.b_osm[id], 0.05); if (arcs?.ring) rings[0] = arcs.ring; const R = rings[0], zg = bin.b_zg[id] / 10, h = bin.b_h[id] / 10; let area = 0, cx = 0, cy = 0, best = 0, ax = 0, round = 0; R.forEach((p, i) => { const q = next(R, i), c = p[0] * q[1] - q[0] * p[1], l = Math.hypot(q[0] - p[0], q[1] - p[1]); area += c / 2; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c; round += l; if (l > best) { best = l; ax = Math.atan2(q[1] - p[1], q[0] - p[0]); } }); cx /= 6 * area; cy /= 6 * area; const xs = R.map((p) => p[0]), ys = R.map((p) => p[1]), zt = zg + h, b = { id, rings, kind: bin.b_kind[id], md: bin.b_md[id], floors: bin.b_floors[id], h, zg, zt, top: zt + bin.b_top[id] / 10, src: bin.b_src[id], osm: bin.b_osm[id], rel: !!bin.b_rel[id], num: num[bin.b_num[id]], name: bname[id] || null, info: blocks?.b[id] || null, area, cx, cy, ax, style: bin.b_style[id], form: bin.b_form[id], fh: bin.b_fh[id] / 20, plinth: bin.b_kind[id] === 1 ? 0.8 : bin.b_kind[id] === 2 ? 0.3 : 0.25, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
     [b.st, b.stEn] = (st[bin.b_st[id]] || '|').split('|'); if (bin.b_zr[id]) b.zr = zt - bin.b_zr[id] / 10; if (b.kind === 1) b.deep = (2.3 * Math.abs(area)) / round; out.push(b);
   } return out;
 }

@@ -34,7 +34,7 @@ class Shapes {
 
 /** d: board, st: streets, blocks: what is known of each block. Returns textures ready to be handed to the graphics card */
 export function makeScene(d, st, blocks) {
-  const M = buildBuildings(d, blocks, d.streetDist || (() => 99)), S = new Shapes(8e5), { P, UV, CC, IX, info } = M, walls = [], seen = new Map(), at = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  const M = buildBuildings(d, blocks, d.streetDist || (() => 99), true), S = new Shapes(8e5), { P, UV, CC, IX, info } = M, walls = [], seen = new Map(), at = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
   // ---- walls and roofs
   for (let i = 0; i < IX.length; i += 3) {
     const [p, q, r] = [IX[i], IX[i + 1], IX[i + 2]], face = CC[p * 4 + 2], id = CC[p * 4 + 3]; if (face === FACE.iron && (SLIGHT.has(CC[p * 4] % 8) || UV[p * 4 + 2] < 1)) continue; const k = id * 16, wc = [info[k + 4], info[k + 5], info[k + 6]], own = (face === FACE.roof || face === FACE.pitch) && UV[p * 4 + 2] > 0.5 ? UV[p * 4 + 2] - 1 : -1, rc = own < 0 ? [info[k + 8], info[k + 9], info[k + 10]] : [(own >> 10) / 31, ((own >> 5) & 31) / 31, (own & 31) / 31]; let kind = K.one, col, ref = 0;

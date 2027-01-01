@@ -5,12 +5,12 @@ import { hash } from '../util.js';
 import { LOOKS } from './looks.js';
 import { DEEP } from './garages.js';
 
-export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5, infill: 6, lattice: 7, stair: 8, door: 9, shop: 10, curtain: 11, garage: 12, wide: 13, frame: 14, siding: 15, ribbon: 16, louvre: 17, slit: 18, tall: 19, slats: 20, square: 21, niche: 22, patch: 23 };
+export const CELL = { blank: 0, win: 1, small: 2, balc: 3, loggia: 4, glazed: 5, infill: 6, lattice: 7, stair: 8, door: 9, shop: 10, curtain: 11, garage: 12, wide: 13, frame: 14, siding: 15, ribbon: 16, louvre: 17, slit: 18, tall: 19, slats: 20, square: 21, niche: 22, patch: 23, bow: 24 };
 export const STYLE = { plaster: 0, white: 1, castle: 2, lattice: 3, tower: 4, mono: 5, modern: 6, house: 7, shop: 8, works: 9, school: 10, garage: 11, church: 12, site: 13, plaza: 14, mall: 15, kiosk: 16, unfinished: 17, frame16: 18, clad: 19, stone: 20, brick: 21, paint: 22 };
 const C = CELL, S = STYLE;
 
 /** Letters of the patterns in looks.js, and how a pattern falls on the bays of a wall: over and over, or with "=" in front once, stretched over the whole wall */
-const SIGN = { x: C.blank, w: C.win, s: C.small, b: C.balc, l: C.loggia, g: C.glazed, i: C.infill, t: C.lattice, h: C.shop, c: C.curtain, W: C.wide, p: C.siding, r: C.ribbon, u: C.louvre, v: C.slit, T: C.tall, k: C.slats, q: C.square, f: C.frame, n: C.niche, P: C.patch, e: C.stair };
+const SIGN = { x: C.blank, w: C.win, s: C.small, b: C.balc, l: C.loggia, g: C.glazed, i: C.infill, t: C.lattice, h: C.shop, c: C.curtain, W: C.wide, p: C.siding, r: C.ribbon, u: C.louvre, v: C.slit, T: C.tall, k: C.slats, q: C.square, f: C.frame, n: C.niche, P: C.patch, e: C.stair, o: C.bow };
 const parsed = new Map(), read = (t) => parsed.get(t) || parsed.set(t, t.replace('=', '').trim().split(/\s+/).map((q) => [SIGN[q[0]], +(q[1] || 0)])).get(t), bay = (t, k, nb) => { const p = read(t); return p[t[0] === '=' ? Math.floor(((k + 0.5) / nb) * p.length) : k % p.length]; };
 /** Pattern of one wall of a building that was seen: by the way it faces, else by its length */
 const facing = (n) => (Math.abs(n[0]) > Math.abs(n[1]) ? (n[0] > 0 ? '+x' : '-x') : n[1] > 0 ? '+y' : '-y');
@@ -30,8 +30,8 @@ const BAY = [3.4, 2.6, 3.1, 2.75, 3.2, 3.1, 3.3, 3.1, 4, 4.4, 3.4, 3, 9, 3.4, 4.
  * The end of a block is about as wide as the block is deep; a longer wall of a stepped or angled block is a piece of its front, with windows and balconies.
  */
 export function planWall(b, st, w, F) {
-  const L = w.L, id = b.id, r = (k) => hash(id * 131 + w.i * 977 + k), look = LOOKS[b.osm], tiny = L < 2.2, nb = look?.nb?.['#' + w.i] ?? Math.max(1, Math.round(L / (look?.bay || BAY[st]))), n = Math.max(F, 1), cells = new Uint8Array(nb * n * 4), balc = [], col = new Uint8Array(nb), bw = L / nb;
-  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || (w.long < 0.45 && !(L > 1.3 * w.deep)), seen = look && (look['#' + w.i] ?? look[facing(w.n || [0, 1])] ?? (end ? look.end : look.long)); if (tiny) { const one = cells.slice(0, n * 4), k = look?.['#' + w.i]; if (k) for (let f = 0; f < n; f++) one[f * 4] = bay(k, 0, 1)[0] + bay(k, 0, 1)[1] * 32; return { nb: 1, cells: one, balc }; }
+  const L = w.L, id = b.id, r = (k) => hash(id * 131 + w.i * 977 + k), look = LOOKS[b.osm], tiny = L < 2.2, nb = look?.nb?.['#' + w.i] ?? Math.max(1, Math.round(L / (w.round ? 1.65 : look?.bay || BAY[st]))), n = Math.max(F, 1), cells = new Uint8Array(nb * n * 4), balc = [], col = new Uint8Array(nb), bw = L / nb;
+  const slab = st === S.white || st === S.castle || st === S.lattice, big = L > 9, end = !big || (w.long < 0.45 && !(L > 1.3 * w.deep)), seen = w.round ? look?.round || 'o0' : look && (look['#' + w.i] ?? look[facing(w.n || [0, 1])] ?? (end ? look.end : look.long)); if (tiny) { const one = cells.slice(0, n * 4), k = look?.['#' + w.i]; if (k) for (let f = 0; f < n; f++) one[f * 4] = bay(k, 0, 1)[0] + bay(k, 0, 1)[1] * 32; return { nb: 1, cells: one, balc }; }
   if (slab) {
     const doors = w.doors.map((d) => Math.min(nb - 1, Math.floor(d / bw))), sect = Math.max(4, Math.round(15.6 / bw)), stairs = new Set(doors); let front = doors.length > 0;
     if (!front && !end && st === S.lattice) { const m = Math.max(1, Math.round(L / 15.6)); for (let k = 0; k < m; k++) stairs.add(Math.floor(((k + 0.5) / m) * nb)); }
@@ -65,6 +65,7 @@ export function planWall(b, st, w, F) {
     if (t === C.loggia && !(w.landing && col[k] === C.loggia)) { const shut = look?.open ? 0 : st === S.frame16 ? 0.86 : st === S.castle ? 0.8 : st === S.unfinished ? 0 : 0.62; if (a < shut) t = a < (st === S.frame16 ? 0.05 : 0.14) ? C.infill : C.glazed; } if (slab && (t === C.win || t === C.small) && a > 0.985) t = C.infill;
     if (t === C.patch && a < 0.3) t = a < 0.09 ? C.loggia : C.glazed;
     cells[q] = t | (p << 5); cells[q + 1] = a * 255; cells[q + 2] = c * 255; cells[q + 3] = e * 255;
+    if (t === C.bow) { cells[q + 2] = hash(id * 17 + w.i * 401 + f * 1213) * 255; cells[q + 3] = hash(id * 29 + w.i * 211 + f * 5581) * 255; } // a round balcony belongs to one family: one light and one kind of frames all the way round
   }
   return { nb, cells, balc, shops };
 }
