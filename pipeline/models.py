@@ -14,7 +14,7 @@ BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 649
           1343585606: 10, 1343585608: 11, 106: 8, 1344782685: 13, 1343585605: 5,  # finished since the map was drawn (dated photographs of their building progress)
           293014943: 9, 293014955: 9, 292677729: 9, 293014457: 9,  # seen from an aeroplane, see FLOORS
           # a storey or two by the estimate, blocks on satellite pictures, see FLOORS
-          1247791910: 12, 1334576196: 13, 880304569: 8, 1351917866: 8, 1351917865: 8, 1062295686: 7, 836413563: 8, 1073373827: 9, 1073373828: 5, 1342982832: 7, 1343856472: 10, 1213880793: 9, 476042085: 12, 1213808184: 12,
+          1247791910: 12, 1334576196: 13, 880304569: 8, 1351917866: 8, 1351917865: 8, 1062295686: 7, 836413563: 8, 1073373827: 10, 1073373828: 5, 1342982832: 7, 1343856472: 10, 1213880793: 9, 476042085: 12, 1213808184: 12,
           1342983193: 13, 1213609613: 8, 64220094: 9, 64220095: 9,
           # three storeys by the estimate or one; found when every roof was measured by how far it leans off its footprint, see FLOORS
           293014458: 9, 291892350: 7, 64953025: 7, 79812743: 5, 63951669: 5, 1342982958: 8, 1222949317: 8, 1222949318: 8}
@@ -64,7 +64,7 @@ FLOORS = {1342982957: (8, 25.5),  # on an aerial news photograph of March 2025
           1343585606: (10, 32), 1343585608: (11, 35), 1344782685: (13, 42), 1343585605: (5, 18), 1344782686: (3, 11.4), 18438306: (2, 8.7), 106: (8, 25.5), 184912530: (2, 8.6), 1343585632: (2, 8.2), 1343585594: (3, 12.4), 1343585607: (2, 8), 1343585577: (1, 4), 1343585603: (1, 3.4),
           # Measured on satellite pictures of June 2022 and October 2025 (Esri World Imagery): the lean of the walls and the length of the shadow over the ground of this map,
           # both set by eighteen blocks whose height was known (three metres were added in December 2026, when those turned out to be higher, see height()). Good to about a storey in nine. First those that were too low here, then those that were too high
-          1247791910: (12, 41.5), 1334576196: (13, 44.5), 880304569: (8, 28.5), 1351917866: (8, 28.5), 1351917865: (8, 28.5), 1062295686: (7, 27.5), 836413563: (8, 28), 1073373827: (9, 31.5), 1073373828: (5, 19), 1342982832: (7, 25.5),
+          1247791910: (12, 41.5), 1334576196: (13, 44.5), 880304569: (8, 28.5), 1351917866: (8, 28.5), 1351917865: (8, 28.5), 1062295686: (7, 27.5), 836413563: (8, 28), 1073373827: (10, 31.5), 1073373828: (5, 19), 1342982832: (7, 25.5),
           1343856472: (10, 35.5), 1213880793: (9, 32), 476042085: (12, 40.5), 1213808184: (12, 41.5), 1342983193: (13, 44.5), 1213609613: (8, 28), 64220094: (9, 30), 1343856471: (4, 14.5), 1343481648: (5, 18.5), 1071336227: (18, 60), 1222606911: (16, 53),
           64959615: (3, 10), 171202981: (4, 14), 171202982: (3, 12), 171202983: (3, 13), 171202978: (3, 13), 171203508: (3, 13), 171203506: (2, 10), 1244851417: (2, 8.5),
           64220095: (9, 30), 184342111: (9, 30), 1222606916: (12, 40.5), 1342983373: (8, 28), 1073373829: (10, 34.5), 1073373831: (10, 35.5), 292573640: (5, 19), 1212682382: (2, 8), 1243550639: (4, 12.5), 1243550643: (2, 7.5),
@@ -151,6 +151,9 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        74156621: dict(form='oldlong', x=-863.1, y=271.2, a=1.7365, z=92.2, h=9.8, floors=2, src=7), 109: dict(form='flathouse', x=-858.6, y=298, a=0.1843, z=92.2, h=8.1, floors=2, src=7), 1073373843: dict(form='southhall', x=-618.1, y=-1608.5, a=-0.1021, z=25, h=5.0, floors=1, src=7),
        1344880940: dict(form='solarfive', x=-274.5, y=1469.8, a=0.7104, z=113.6, h=8.3, floors=2, src=7),
        # its north half (src/rows/kerchinorth.js)
+       1241987475: dict(form='redchapel', x=182, y=-727, a=0, z=51.2, h=11.8, floors=1, src=7), 291892367: dict(form='framehall', x=250, y=-702, a=0, z=51.4, h=5.5, floors=1, src=7),
+       1243550642: dict(form='roundvilla', x=-510, y=-1697, a=0, z=20.2, h=7.7, floors=2, src=7), 1243550641: dict(form='tinvilla', x=-521, y=-1692, a=0, z=20.5, h=5.6, floors=1, src=7), 1243550640: dict(form='redvilla', x=-510, y=-1678, a=0, z=21.3, h=9.9, floors=2, src=7),  # after an aerial photograph of 2023: src/rows/fromair.js
+       1343516982: dict(form='ribshop', x=-976, y=705, a=0, z=103.1, h=3.6, floors=1, src=7), 1059584662: dict(form='pinkgable', x=-970, y=694, a=0, z=103, h=6.9, floors=1, src=7),
        1343481845: dict(form='quoinhouse', x=-806, y=-256, a=0, z=74.7, h=6.7, floors=2, src=7), 1343514071: dict(form='bandmarket', x=-834, y=-120, a=0, z=79.5, h=4.4, floors=1, src=7), 1343514083: dict(form='archhouse', x=-839, y=-35, a=0, z=82.1, h=9, floors=2, src=7), 769695713: dict(form='bakeryhouse', x=-847, y=13, a=0, z=83.6, h=8.3, floors=2, src=7),
        1341952883: dict(form='darkmarket', x=-866, y=100, a=0, z=86, h=4.7, floors=1, src=7), 1343514080: dict(form='humphouse', x=-905, y=64, a=0, z=83.9, h=7.6, floors=2, src=7), 1343513979: dict(form='garagegable', x=-924, y=160, a=0, z=85.6, h=6.5, floors=1, src=7), 1343513980: dict(form='beigethree', x=-911, y=141, a=0, z=85.7, h=9.9, floors=3, src=7),
        1343514032: dict(form='redgable', x=-858, y=67, a=0, z=85, h=9.1, floors=2, src=7), 1341905025: dict(form='tilecafe', x=-934, y=331, a=0, z=93, h=4.7, floors=1, src=7), 1341905080: dict(form='fourarches', x=-961, y=396, a=0, z=93.8, h=9.5, floors=2, src=7), 1341905028: dict(form='guardhouse', x=-943, y=389, a=0, z=94.8, h=2.9, floors=1, src=7),

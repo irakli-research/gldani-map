@@ -115,6 +115,9 @@ export const NORTH = {
   sandgable: { g: 75.6, o: [-803, -225], houses: [at([-805.9, -235, -795.8, -232], { w: 18, t: 3.6, roof: 'gable', rise: 4.6, e: 0.6, col: '#8f908b', two: '#9c9d97', wall: '#b9a27a', as: 'home', front: 9 })], more(k, P) { const L = k.wall(P(-810.9, -217.7), P(-805.9, -235)); win(k, L / 2 - 1.4, 80.4, 1.4, 1.3, 2); win(k, L / 2 + 3, 80, 0.6, 0.6, 1); k.box(2, -2, 78.5, L - 3, 0, 78.66, '#7d7a72', S.metal, ''); for (const x of [3.4, 8, 13]) win(k, x, 76.8, 1.5, 1.3, 2); k.at(); } },
   // roofs of tiles and sheets behind the walls
   tilehip: { g: 82.6, o: [-900, -2], houses: [at([-889.7, -6.7, -892.8, 7], { w: 18.9, t: 3.8, roof: 'hip', rise: 3.4, e: 0.6, col: '#7e4c3b', wall: '#b9af9b', mat: S.plaster, as: 'home', front: 0 })] },
+  // brown shop of ribbed metal with a row of white windows, and the pink house beside it with its gable to the street
+  ribshop: { g: 103.1, o: [-976, 705], houses: [at([-980.6, 706.9, -979.8, 701.2], { w: 8.6, t: 3.2, rise: 0.35, e: 0.35, col: '#b9bdba', wall: '#5a4034', mat: S.rib, open: { 1: [['d', 5]] } })], more(k, P) { const L = k.wall(P(-980.6, 706.9), P(-979.8, 701.2)), g = Math.max(k.here(1, -0.5), k.here(4.8, -0.5)) + 0.05; k.shop(0.35, g + 0.75, 4.2, g + 2.35, -0.05, { n: 5, door: -1, col: PVC }); k.shop(4.45, g, L - 0.3, g + 2.35, -0.05, { n: 1, door: 0, col: PVC }); } },
+  pinkgable: { g: 103, o: [-970, 694], houses: [at([-975.8, 685.9, -963, 687.1], { w: 14, t: 3.9, roof: 'gable', rise: 2.9, e: 0.5, col: '#c98a5f', two: '#8a5a43', wall: '#c99c90', as: 'home', front: 9 })], more(k, P) { const L = k.wall(P(-977.1, 699.9), P(-975.8, 685.9)); for (const x of [2.6, 6.9, 11.3]) win(k, x, 104.4, 1.5, 1.4, 2); win(k, L / 2, 107.2, 1, 0.9, 2); } },
   rustgable: { g: 98.5, o: [-937, 511], houses: [at([-945.9, 515.2, -943.9, 503.4], { w: 14, t: 4, roof: 'gable', rise: 2.6, e: 0.5, col: '#84523f', two: '#915c47', wall: '#cdc4ae', as: 'home', front: 0 })] },
   // wall of pale blocks of stone right on the pavement, no window to the street
   stonelow: { g: 97.8, o: [-939, 494], houses: [at([-943, 499, -940.5, 488.6], { w: 4.8, t: 3.3, rise: 0.3, e: 0.3, col: '#6f6a62', wall: '#c9bda2', mat: S.stone, open: { 1: [['d', 2]], 2: [['w', 1, 10, 2, 1.2, 1.2]] } })], more(k, P) { const L = k.wall(P(-943, 499), P(-940.5, 488.6)), g = k.here(5, -0.5); for (let i = 0; i < 9; i++) k.box(0.4 + i * 1.15, -0.06, g + 0.5 + ((i * 5) % 4) * 0.55, 0.95 + i * 1.15, 0, g + 0.74 + ((i * 5) % 4) * 0.55, ['#d6ccb4', '#b5a98e', '#c4b798'][i % 3], S.stone, 'ld'); k.box(-0.1, -0.4, 101.1, L + 0.1, 0, 101.2, '#4f4b45', S.metal); k.at(); } },
@@ -150,7 +153,7 @@ const DRAW = {
   cross: (k, P, a, b) => panels(k, P, a, b, 2.05, (u, v, z) => { const c = '#8b9193', r = 0.022; k.tube([[u, 0, z - 0.2], [u, 0, z + 0.95]], 0.03, 5, c, S.metal); for (const e of [0.18, 0.92]) k.tube([[u, 0, z + e], [v, 0, z + e]], r, 4, c, S.metal); k.tube([[u, 0, z + 0.18], [v, 0, z + 0.92]], r * 0.8, 3, c, S.metal); k.tube([[u, 0, z + 0.92], [v, 0, z + 0.18]], r * 0.8, 3, c, S.metal); }),
 };
 /** Three stretches of the edge, each a piece of its own: [middle x, middle y, how far it reaches], from and to */
-export const STRETCH = [[[-838, -165, 165], -320, -12], [[-885, 115, 150], -12, 255], [[-938, 430, 200], 255, 620]];
+export const STRETCH = [[[-838, -165, 165], -320, -12], [[-885, 115, 150], -12, 255], [[-950, 480, 270], 255, 735]];
 export const northedge = (n) => (ground) => {
   const [o, from, to] = STRETCH[n], k = opener(TEMKA, 0)(ground), P = (x, y) => [x - o[0], y - o[1]]; k.at();
   for (const [s, y0, y1, d, kind, q] of LINE) { if (y0 < from || y0 >= to) continue;

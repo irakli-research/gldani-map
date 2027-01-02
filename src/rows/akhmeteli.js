@@ -15,12 +15,11 @@ const around = (k, R, f) => { const o = [...k.o]; R.forEach((A, i) => { k.o = [.
 const roof = (k, R, top, low, col, rim) => { k.flat(R, top - low, col, S.roof); const o = [...k.o]; R.forEach((A, i) => { k.o = [...o]; const L = k.wall(R[(i + 1) % R.length], A); k.sheet(0, top - low, L, top, 0.002, rim, P); }); k.o = o; };
 
 // ---- the strip in the middle of the street
-/** Trodden earth under the planes, with fallen leaves and a little dry grass; 2.4 by 4.8 m */
+/** Red bark under the planes, as it lies there since the rebuilding of September 2025, with fallen leaves; 2.4 by 4.8 m */
 const earth = (seed) => (c, w, h) => {
-  const R = seeded(seed), m = w / 4.8, blot = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }; c.fillStyle = '#6d5f4c'; c.fillRect(-2, -2, w + 4, h + 4);
-  each(70, () => blot(R() * w, R() * h, (0.1 + 0.3 * R()) * m, ['rgba(108,92,70,.16)', 'rgba(146,128,102,.18)', 'rgba(92,80,60,.14)'][Math.floor(R() * 3)]));
-  each(60, () => { c.fillStyle = ['#7f7a4b', '#8f8452', '#6c7042'][Math.floor(R() * 3)]; c.fillRect(R() * w, R() * h, 1 + R() * 4, 1 + R()); });
-  each(330, () => { const x = R() * w, y = R() * h, r = (0.035 + 0.045 * R()) * m, t = R() * 6.28; c.fillStyle = ['#75604a', '#6b5440', '#7f6a4e', '#5f4a3a', '#877255', '#6a5644'][Math.floor(R() * 6)]; c.beginPath(); each(10, (i) => { const q = t + i * 0.6283, d = i % 2 ? r * 0.45 : r; i ? c.lineTo(x + Math.cos(q) * d, y + Math.sin(q) * d) : c.moveTo(x + Math.cos(q) * d, y + Math.sin(q) * d); }); c.fill(); });
+  const R = seeded(seed), m = w / 4.8; c.fillStyle = '#4b322b'; c.fillRect(-2, -2, w + 4, h + 4); c.lineCap = 'round';
+  each(2600, () => { const x = R() * w, y = R() * h, l = (0.012 + 0.03 * R()) * m, t = R() * 3.14; c.strokeStyle = ['#583a31', '#604237', '#412b26', '#6a4b3f', '#4f362e', '#38251f'][Math.floor(R() * 6)]; c.lineWidth = (0.008 + 0.014 * R()) * m; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(t) * l, y + Math.sin(t) * l); c.stroke(); });
+  each(46, () => { const x = R() * w, y = R() * h, r = (0.035 + 0.045 * R()) * m, t = R() * 6.28; c.fillStyle = ['#8a7350', '#7f6a4e', '#8d7a52', '#7a6850'][Math.floor(R() * 4)]; c.beginPath(); each(10, (i) => { const q = t + i * 0.6283, d = i % 2 ? r * 0.45 : r; i ? c.lineTo(x + Math.cos(q) * d, y + Math.sin(q) * d) : c.moveTo(x + Math.cos(q) * d, y + Math.sin(q) * d); }); c.fill(); });
 };
 /** Where a piece of the strip stands on the board and how far it reaches */
 export const STRIPS = PIECES.map(([a, b]) => [(a + b) / 2, middle((a + b) / 2), (b - a) / 2 + 2]);
@@ -33,9 +32,8 @@ export const planted = (n) => (ground) => {
       k.quad([...A, zA - 0.3], [...B, zB - 0.3], [...B, zB + H - 0.03], [...A, zA + H - 0.03], c, S.concrete); k.quad([...A, zA + H - 0.03], [...B, zB + H - 0.03], [...b1, zB + H], [...a1, zA + H], c, S.concrete); k.quad([...a1, zA + H], [...b1, zB + H], [...b2, zB + H], [...a2, zA + H], c, S.concrete); }
     const L = at(p, -1, 0.17), M = at(q, -1, 0.17), N = at(q, 1, 0.17), O = at(p, 1, 0.17), [[u0, v0], , [u1, v1]] = SET[(i * 5 + n) % 3 ? 0 : 1], s = ((p - a) % 4.8) / 4.8, t = Math.min(s + (q - p) / 4.8, 1), uv = (x, pt) => [u0 + (u1 - u0) * x, v0 + (v1 - v0) * Math.min(Math.max((pt[1] + Y - middle(pt[0] + X)) / 2.4 + 0.5, 0), 1)], i0 = k.v;
     [[L, s], [M, t], [N, t], [O, s]].forEach(([pt, x]) => k.vert([...pt, up(...pt) + RISE], [0, 0, 1], PAINT, S.picture, ...uv(x, pt))); k.i.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3); });
-  // single leaves that stand up from the ground, tufts of dry grass
-  each(Math.round((b - a) * 3.2), () => { const x = a + 1 + (b - a - 2) * R(), w = wide(x, a, b) - 0.22, y = middle(x) + (R() * 2 - 1) * w, u = x - X, v = y - Y, z = up(u, v) + RISE + 0.008, t = R() * 6.28, r = 0.05 + 0.05 * R(), c = ['#7b6047', '#6f543e', '#866c4d', '#8d7756'][Math.floor(R() * 4)], q = (e, h) => [u + Math.cos(t + e) * r, v + Math.sin(t + e) * r, z + h * R()]; k.quad(q(0, 0.01), q(1.4, 0.04), q(3.1, 0.01), q(4.6, 0.05), c, S.plain); });
-  each(Math.round((b - a) * 1.1), () => { const x = a + 1 + (b - a - 2) * R(), w = wide(x, a, b) - 0.25, u = x - X, v = middle(x) + (R() * 2 - 1) * w - Y, z = up(u, v) + RISE, C = R() < 0.6 ? ['#9c8e5c', '#a89a68'] : ['#6b7544', '#5f6b3a']; each(4, (j) => { const t = R() * 6.28, h = 0.07 + 0.13 * R(), s = t + 1.57, g = 0.014; const i0 = k.vert([u - Math.cos(s) * g, v - Math.sin(s) * g, z], [0, 0, 1], C[j % 2], S.plain); k.vert([u + Math.cos(s) * g, v + Math.sin(s) * g, z], [0, 0, 1], C[j % 2], S.plain); k.vert([u + Math.cos(t) * h * 0.6, v + Math.sin(t) * h * 0.6, z + h], [0, 0, 1], C[(j + 1) % 2], S.plain); k.i.push(i0, i0 + 1, i0 + 2); }); });
+  // single leaves and chips of bark that stand up from the ground
+  each(Math.round((b - a) * 3.2), () => { const x = a + 1 + (b - a - 2) * R(), w = wide(x, a, b) - 0.22, y = middle(x) + (R() * 2 - 1) * w, u = x - X, v = y - Y, z = up(u, v) + RISE + 0.008, t = R() * 6.28, r = 0.05 + 0.05 * R(), c = ['#7b6047', '#6f4438', '#5f382f', '#8d7756'][Math.floor(R() * 4)], q = (e, h) => [u + Math.cos(t + e) * r, v + Math.sin(t + e) * r, z + h * R()]; k.quad(q(0, 0.01), q(1.4, 0.04), q(3.1, 0.01), q(4.6, 0.05), c, S.plain); });
   return { k };
 };
 
@@ -202,5 +200,12 @@ export function pubgarden(ground) {
   const k = opener(MARKET, 35)(ground); k.at(); const z = (x, y) => k.ground(x, y) + 0.06;
   for (const [x, y] of [[2.4, 3], [6.2, 3.4], [10, 3], [4.2, 7]]) { const h = z(x, y); umbrella(k, x, y, h, h + 3, 1.5, '#ddd6c8', 4); k.pole(x, y, h + 0.68, h + 0.72, 0.5, 0.5, 10, '#6b4d36', S.wood); k.flat(Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * 0.628) * 0.5, y + Math.sin(i * 0.628) * 0.5]), h + 0.72, '#7a5a40', S.wood); for (const a of [0.6, 2.2, 3.7, 5.3]) { const u = x + Math.cos(a) * 0.95, v = y + Math.sin(a) * 0.95; k.box(u - 0.2, v - 0.2, h + 0.42, u + 0.2, v + 0.2, h + 0.47, '#4b3a2e', S.wood); for (const [p, q] of [[-0.17, -0.17], [0.17, 0.17]]) k.box(u + p - 0.02, v + q - 0.02, h, u + p + 0.02, v + q + 0.02, h + 0.42, '#2f2a27', S.metal); k.box(u - 0.2 + (Math.cos(a) > 0 ? 0.36 : 0), v - 0.2, h + 0.47, u - 0.16 + (Math.cos(a) > 0 ? 0.36 : 0), v + 0.2, h + 0.9, '#4b3a2e', S.wood); } }
   for (let i = 0; i < 5; i++) { const a = 0.2 + i * 2.6, h = Math.min(z(a, 0), z(a + 2.5, 0)); k.board(a, h, a + 2.5, h + 1.35, 0, { g: '#26262b', d: 0.04, paint: true, name: 'printed', draw: (p) => { for (let u = 0; u < 7; u++) for (let v = 0; v < 4; v++) p.disc(0.08 + u * 0.14, 0.14 + v * 0.24, 0.035, (u + v) % 2 ? '#8d7a4a' : '#5d5a63'); p.pill(0.36, 0.3, 0.28, 0.4, '#b0823a', 0.5); } }); k.box(a - 0.05, -0.04, h - 0.2, a, 0.03, h + 1.4, '#1c1d1f', S.metal); }
+  return { k };
+}
+
+// ---- tower 70: thin upright fins of concrete between the bays of both long sides, over the whole height; after a photograph of 2014 (looked at only) that shows the south side, the north side follows it
+export function towerfins(ground) {
+  const k = opener(MARKET, 37)(ground), R = [[0, 0], [40.8, -0.2], [41, 14.4], [0.1, 14.6]], T = 87.7; // a hand below the top of its walls
+  for (const i of [0, 2]) { const L = k.wall(R[i], R[i + 1]); for (let j = 0; j <= 12; j++) { const u = Math.min(Math.max((L * j) / 12, 0.09), L - 0.09), z = k.here(u, -0.2) - 0.3; k.box(u - 0.08, -0.34, z, u + 0.08, 0, T, j % 3 ? '#d3c9b7' : '#c8beac', S.concrete, 'ld'); } k.at(); }
   return { k };
 }

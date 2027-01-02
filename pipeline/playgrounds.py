@@ -15,6 +15,7 @@ SRC = {
     'commersant_md3a': {'title': 'სკვერი III მიკრორაიონში, კორპუსები 3ა და 3ბ (Commersant, 05.05.2025)', 'url': 'https://commersant.ge/news/infrastructure/gldanis-mesame-mikroraionshi-1-500-kvadratul-metramde-fartobze-skveris-reabilitatsia-mimdinareobs-tbilisis-meria', 'licence': 'facts cited'},
     'news2020_md3b': {'title': 'სკვერი III მიკრორაიონში, 3ბ კორპუსთან (2020news, 20.08.2026)', 'url': 'https://2020news.ge/news/sazogadoeba/gldanshi-iii-mikroraionis-n3b-korpusis-mimdebared-skveri-moetsyo', 'licence': 'facts cited'},
     'metronome_md3b': {'title': 'სკვერი III მიკრორაიონში, 3ბ კორპუსთან (Mix Metronome, 20.08.2026)', 'url': 'https://mix.metronome.ge/news/322572', 'licence': 'facts cited'},
+    'ipn_md3n': {'title': 'სკვერი III მიკრორაიონში, მე-9 კორპუსთან (InterPressNews, 09.07.2024)', 'url': 'https://www.interpressnews.ge/ka/article/805621-gldanis-mesame-mikroraionis-n9-korpustan-skveris-mocqoba-daicqo/', 'licence': 'facts cited'},
     'gtg_park': {'title': 'გლდანის პარკი, aerial photographs (Georgian Travel Guide), looked at only', 'url': 'https://georgiantravelguide.com/ka/gldanis-parki', 'licence': 'facts cited'}}
 NEW = [
     dict(id='z:play-8east', at=(159.9, 900.6), src=['commersant_md8a', 'esri']),                  # VIII, blocks 28 to 33
@@ -29,6 +30,7 @@ NEW = [
     dict(id='z:play-3', at=(143.5, -644), src=['commersant_md3c', 'esri']),                        # III, blocks 69 and 70
     dict(id='z:play-3a', at=(596.2, -592), src=['commersant_md3a']),                                 # III, between blocks 3ა and 3ბ
     dict(id='z:play-3b', at=(649.6, -573.6), src=['news2020_md3b', 'metronome_md3b']),              # III, the strip by block 3ბ, placed by the block behind it on a photograph
+    dict(id='z:play-3nine', at=(425, -403), src=['ipn_md3n', 'esri']),                              # III, the garden by block 9
     dict(id='z:play-3oval', at=(130.2, -410.6), src=['esri'], sat=True),                           # III, by the park with the yellow track
     dict(id='z:play-5long', at=(331, 113), src=['esri'], sat=True),                                # V, the long park, among its coloured grounds
     dict(id='z:play-smalllake', at=(-423, 986.5), src=['ambebi_lake', 'esri']),                    # the park round the small lake, opened in September 2025

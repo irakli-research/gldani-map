@@ -18,7 +18,7 @@ export const TREES = [[-325.6, -1574.4, 'D', 8.6, 0.3], [-332.4, -1571.4, 'D', 7
 export const BARE = [[-362, -1611, -318, -1550], [-352, -1558, -339, -1538]];
 export const LAMPS = [[-345.4, -1560.4, Math.PI / 2 + 0.5], [-322.6, -1595.4, -1.1], [-311.6, -1590, Math.PI]];
 /** Walls by rule that do not stand there: round the garden, across the way to the ice rink */
-export const AWAY = [[-336, -1593, -310.5, -1558], [-312, -1579, -286, -1575.5]];
+export const AWAY = [[-336, -1593, -310.5, -1558], [-312, -1579, -286, -1575.5], [-500, -1738, -452, -1708]];
 const row = (n, x, y, dx, dy, a) => Array.from({ length: n }, (_, i) => [x + i * dx + 0.2 * Math.sin(i * 2.3), y + i * dy, a + 0.05 * Math.sin(i * 1.9) + (i % 3 === 1 ? Math.PI : 0)]);
 /** In front of the shops in the towers, along both long walls of the ice rink, by the garden */
 export const CARS = [...row(3, -326.6, -1562, -5.9, 2.1, 2.8), ...row(3, -302, -1577.9, 5.9, 0.67, 0.113), ...row(6, -299, -1601.1, 5.8, 0.66, 0.113), ...row(4, -349.4, -1609.4, 5.7, 2.6, 0.43)];
