@@ -173,7 +173,7 @@ export const LOOKS = {
   292623974: { s: 'castle', c: '#d2cdc4', end: 'x0 w0 x0', bal: ['#c9c2b6', 0.4], top: 'plain' }, // no. 83
   292677724: { s: 'white', c: '#c2b9a9', bal: ['#85807a', 0.55], end: 'x0 s0 x0' }, // no. 13
   1213878416: { s: 'castle', c: '#b9ae9c', a: '#b5765a', bay: 2.75, '#8': '=b0 s0 e0 s0 b0 w0 w0 b0 s0 e0 s0 b0 w0 w0 b0 s0 e0 s0 b0 w0 w0 b0 s0 e0 s0 b0 w0', '#10': '=w0 b0 s0 b0 b0 P0 P0 x0 x0', '#6': 'w0 w0 b0 s0 e0 s0 b0', '+x': 'w0 b0 w0 w0 b0 w0 w0', end: 'x0 w0 x0', bal: ['#8d9a94', 0.75], crown: 9, top: 'plain' }, // the wall to the west after a photograph from the roof of a tower, autumn 2025
-  184910617: { s: 'castle', c: '#cbbc9e', bal: ['#b9ab90', 0.35], end: 'x0 s0 b0', top: 'plain' },
+  184910617: { s: 'lattice', c: '#c9bfae', '#1': '=' + 'w0 b0 w0 b0 t0 '.repeat(6).trim(), '#6': '=b0 x0 b0 x0', '#7': '=x0 w0 w0 t0 w0 b0 w0 ' + 't0 w0 b0 w0 b0 '.repeat(5).trim(), nb: { '#1': 30, '#6': 4, '#7': 32 }, end: 'x0 s0 b0', bal: ['#a39c90', 0.5], top: 'plain' },
   // Jabidze street by the way into the fifth microdistrict: new blocks of ten to thirteen storeys, a cream house of five, a glass shop. How they are painted
   // was noted by eye from street pictures that may only be looked at; the walls behind and the bays are typical, not counted
   1343585606: { s: 'modern', c: '#e2dfd8', a: '#a57f64', '-y': '=w1 w0 b0 w0 b0 w0 w0 b0 w0 w1 w1 b0 x0 x0', '+y': '=x0 w0 b0 w1 b0 w0 w0 b0 w1 b0 w0 x0', '+x': '=b0 w1 w1 b0', '-x': '=b0 w0 x0 b0', bal: ['#56544f', -1], fr: 'dark', shops: false, top: 'plain' },
@@ -398,4 +398,17 @@ export const LOOKS = {
   1343570490: { c: '#c9c7be', r: '#ced2cf' }, 1344881031: { r: '#8a453e', roof: 'hip', rise: 1.5 }, 1344881032: { r: '#8a453e', roof: 'hip', rise: 1.5 }, 1344881033: { r: '#8a453e', roof: 'hip', rise: 1.6 }, 1344881034: { c: '#d8d6cd', r: '#c9c8c2', roof: 'flat' }, 1344881036: { c: '#9d9484', r: '#8d887d' },
   1342496843: { c: '#c8c6bd', r: '#a5a69f', roof: 'flat' }, 1342496840: { r: '#c6c6bc', roof: 'flat' }, 1342496841: { r: '#c6c6bc', roof: 'flat' }, 1342496845: { r: '#c2c5bf', roof: 'flat' }, 1342496846: { r: '#b9c5c2', roof: 'gable', rise: 1.2 }, 1343513977: { c: '#cfccc2', r: '#aab4b2', roof: 'hip', rise: 2.4 },
   1343516979: { c: '#d3d0c6', r: '#c9cecb', roof: 'flat' }, 1059584664: { c: '#cbc8be', r: '#bcc4c0', roof: 'flat' },
+  // more of the photographs from the tower roof (autumn 2025), views to the east, the south and the west: only walls they show, the other walls of each block go by the rule of its series; sides of the towers that look away are taken as on towers 102 to 104
+  58415812: { s: 'tower', c: '#b0a392', d: '#8c7a6d', r: '#4c4b4b', '#0': '=w0 P0 P0 x0 w0', '#1': '=P0 P0 s0 w0 P0 P0', '#2': '=w0 x0 P0 P0 w0', '#3': 'P0', rows: [[-1, -1, '=w0 s0 s0 x0 w0', '#0'], [-1, -1, '=s0 s0 s0 x0 s0 s0', '#1'], [-1, -1, 'x0 s0 x0 w0 x0', '#2'], [-1, -1, 'x0 s0 x0 w0 x0', '#3']], nb: { '#0': 5, '#1': 6, '#2': 5 }, attic: 0.7, crown: 3 }, // no. 12, fifth microdistrict
+  184272565: { s: 'tower', c: '#aba091', d: '#8c7a6d', r: '#4c4b4b', '#0': 'P0', '#3': '=w0 P0 P0 x0 w0', '#1': '=w0 x0 P0 P0 w0', '#2': '=P0 P0 w0 s0 l0 P0 P0', rows: [[-1, -1, '=s0 l0 l0 l0 l0 s0', '#0'], [-1, -1, '=w0 s0 s0 x0 w0', '#3'], [-1, -1, 'x0 s0 x0 w0 x0', '#1'], [-1, -1, 'x0 s0 x0 w0 x0', '#2']], nb: { '#1': 5, '#2': 7, '#3': 5 }, attic: 0.7, crown: 3 }, // no. 25
+  291903384: { s: 'tower', c: '#aca294', a: '#c9c5bd', d: '#8c7a6d', r: '#4c4b4b', '#2': '=P0 P0 w1 s1 l1 P0 P0', '#0': 'P0', '#1': '=x0 w0 P0 P0 w0 x0', '#3': '=x0 w0 P0 P0 w0 x0', rows: [[-1, -1, '=l0 l0 l0 g0 g0 g0 g0', '#2']], nb: { '#2': 7 }, attic: 0.7, crown: 3 }, // no. 13, first microdistrict
+  184915793: { '#0': '=b0 w0 b0 w0', '#2': '=b0 w0 b0 x0 b0 w0 b0 x0', '#4': '=w0 w0 b0 x0', '#11': '=w0 b0 b0 w0 x0 b0 w0 b0 w0 x0 b0 w0 w0 b0 b0 w0 b0 x0', nb: { '#0': 4, '#2': 8, '#4': 4, '#11': 18 }, bal: ['#a39a8c', 0.55] }, // no. 7, fifth
+  292677731: { '#2': '=w0 w0 w0 w0 b0 b0 w0 e0 w0 w0 w0 w0 w0 b0 b0 w0 e0 w0 w0 w0 w0 w0 b0 b0 w0 w0 e0 w0 x0 x0', '#3': '=P0 P0 P0 P0', nb: { '#2': 30, '#3': 4 }, bal: ['#a7a096', 0.6] }, // no. 13ა, third
+  292677729: { '#9': '=b0 w0 w0 x0', '#1': '=t0 w0 b0 x0 b0 w0 b0 x0 x0', nb: { '#9': 4, '#1': 9 }, bal: ['#8f8d86', 0.55] }, // no. 14
+  292695075: { '#2': '=w0 w0 b0 w0 b0 w0 b0 w0 b0 ' + 'b0 w0 b0 w0 b0 '.repeat(9).trim(), nb: { '#2': 54 }, bal: ['#8d8a82', 0.6] }, // no. 1
+  292695077: { '#2': '=w0 w0 b0 w0 b0 w0 b0 w0 b0 b0 w0 b0 w0 b0 w0 b0 w0 w0', nb: { '#2': 18 }, bal: ['#8d8a82', 0.7] }, // no. 2
+  74168473: { '#1': '=b0 w0 w0 b0 w0 w0 b0 x0', '#2': '=w0 b0 w0 x0 x0', nb: { '#1': 8, '#2': 5 }, bal: ['#8a7c62', 0.6] }, // no. 32, sixth
+  64220094: { '#0': '=b0 w0 w0 b0 w0 w0 b0 x0', '#1': '=w0 b0 w0 w0 b0', nb: { '#0': 8, '#1': 5 }, bal: ['#b3b0a8', 0.5] },
+  293014954: { '#6': '=b0 x0 w0 b0 x0 b0 w0 x0 b0', '#8': '=b0 w0 x0 b0 b0 w0 b0 x0 b0', '#13': '=w0 x0 b0 x0', nb: { '#6': 9, '#8': 9, '#13': 4 }, bal: ['#d3cfc6', 0.5] }, // no. 92ბ, fourth
+  293014942: { '#7': '=b0 w0 x0 b0 w0 b0 w0 x0 b0 b0 w0 b0 w0 x0 b0 w0 b0 w0 b0 x0 w0 b0', nb: { '#7': 22 }, bal: ['#cfc9bd', 0.5] }, // no. 97
 };
