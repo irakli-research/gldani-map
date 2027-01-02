@@ -15,6 +15,7 @@
 //   fr  window frames, crown  paint of the upper edge (8: with a drawing, 9: pairs of raised diamonds on the panels of an old block), top  'teeth', 'crown' or 'plain', shops  whether the ground floor is made of shops
 //   roof  'gable', 'hip' or 'flat', rise  its height, bay  width of a bay in metres
 //   nb  how many bays a single wall has, by '#0' '#1' ..., where that does not follow from their width
+//   lay  rows of windows, where a tall storey has two of them; the number of storeys stays in the data
 //   stilts  metres over the ground where the walls begin: what stands below is a piece of its own (src/rows/stilts.js)
 //   the letter e is the low window of a stair
 //   the letter n is an open recess with bars along its edge: the paint is that of its back, its frame has the colour of the wall; open: 1  no loggia is glazed
@@ -110,7 +111,7 @@ export const LOOKS = {
   // Vekua street, east side: the row of shops
   1073350060: { s: 'clad', c: '#5a5048', '-x': 'x0 r0 x0', long: 'x0 r0 x0', fr: 'white' },
   1073350048: { s: 'plaster', c: '#c4b195', long: 'w0 w0 x0', end: 'w0 w0 x0', top: 'plain', shops: false },
-  1073350050: { s: 'plaster', c: '#cfc7b4', a: '#a48d79', b: '#8f7967', long: 'w0 w0 x0', '-x': 'x5', shops: false },
+  1073350050: { s: 'plaster', c: '#d6cebd', a: '#a48d79', b: '#8f7967', long: 's0 w0 s0', '-x': 'x5', shops: false, lay: 8, rows: [[0, 0, 'r0', '#0'], [2, 2, 'r0', '#0'], [4, 4, 'r0', '#0'], [6, 6, 'r0', '#0'], [0, 0, 'r0', '#1'], [2, 2, 'r0', '#1'], [4, 4, 'r0', '#1'], [6, 6, 'r0', '#1'], [0, 0, 'r0', '#2'], [2, 2, 'r0', '#2'], [4, 4, 'r0', '#2'], [6, 6, 'r0', '#2']], nb: { '#0': 48, '#1': 12, '#2': 48 } }, // its south front on a view of 2009: tall storeys, each with a ribbon of glass and a row of small windows above
   1213848262: { s: 'plaster', c: '#cbb791', '-x': 'W0 x0', '-y': 'x0 q0 x0', '+y': 'x0 q0 x0' },
   1343882022: { s: 'clad', c: '#4a4d50', a: '#95322d', b: '#c9ac49', d: '#3b845f', '-x': 'h1 h2 h0 h3 h0', shops: false },
   // Blocks above Vekua street and round the microdistricts on that side
@@ -432,7 +433,20 @@ export const LOOKS = {
   127758116: { s: 'lattice', '#9': '=w0 t0 w0 b0 w0 w0 b0 w0 t0 w0 b0 w0 w0 b0 w0', nb: { '#9': 15 } }, // no. 7 in VII
   292573630: { '#3': '=w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0', nb: { '#3': 61 } }, // no. 72
   // blocks of microdistrict a after an aerial news photograph, looked at only: ends of the long blocks, and the plain sides of the short ones
-  836413573: { '#4': '=x0 w0 b0 w0 x0', nb: { '#4': 5 } }, 836413570: { '#8': '=x0 w0 b0 w0 x0', nb: { '#8': 5 } }, 836413568: { '#8': '=x0 w0 b0 w0 x0', nb: { '#8': 5 } }, // nos. 59, 28, 29A
+  836413573: { '#4': '=x0 w0 b0 w0 x0', '#7': '=u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0', nb: { '#4': 5, '#7': 41 } }, 836413570: { '#8': '=x0 w0 b0 w0 x0', '#13': '=w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0', nb: { '#8': 5, '#13': 31 } }, 836413568: { '#8': '=x0 w0 b0 w0 x0', '#13': '=w0 w0 b0 w0 b0 w0 w0 u0 w0 w0 b0 w0 b0 w0 w0 u0 w0 w0 b0 w0 b0 w0 w0', nb: { '#8': 5, '#13': 23 } }, // nos. 59, 28, 29A
   836413572: { '#0': '=x0 x0 w0 w0 w0 g0 g0 w0 w0 w0 x0', nb: { '#0': 11 } }, 836413571: { '#0': '=x0 x0 w0 w0 w0 g0 g0 w0 w0 w0 x0', nb: { '#0': 11 } }, // nos. 27 and 27A
   79864202: { '#2': '=x0 x0 s0 b0 s0 w0 w0 s0 b0 s0 x0 x0', nb: { '#2': 12 } }, 79864205: { '#2': '=w0 w0 x0 w0 w0', nb: { '#2': 5 } }, // nos. 25 and 26 in VIII, their east sides on an aerial news photograph, the lower storeys of 26
+  291892384: { '#0': '=b0 w0 w0', '#2': '=x0 w0 b0 b0 w0 b0 x0 b0 w0 b0 b0 w0 x0 w0 b0 b0 w0 b0 x0 b0 w0 b0 b0 w0 x0 w0 b0 b0 w0 b0 x0', '#4': '=w0 w0 b0', nb: { '#0': 3, '#2': 31, '#4': 3 }, bal: ['#b9ad94', 0.55] }, // no. 20 in I, its south-east part on a news photograph of the square beside it, the rest repeats
+  // walls on an openly licensed view of 2009 from the Chronicle of Georgia (Jelger Groeneveld, CC BY 2.0, README), laid flat and read by eye; walls turned away from it, hidden ones and the stairs between the sections go by rule
+  258888111: { '#4': '=x0 w0 b0 w0 x0', nb: { '#4': 5 } }, 377885352: { '#19': '=x0 w0 b0 w0 x0', nb: { '#19': 5 } }, // ends of 24b in a and 53
+  63954761: { '#1': '=x0 x0 w0 w0 w0 w0 w0 w0 w0 w0 x0', nb: { '#1': 11 } }, // no. 30
+  293014939: { '#0': '=x0 x0 s0 b0 s0 w0 w0 s0 b0 s0 x0 x0', nb: { '#0': 12 } }, 293014944: { '#0': '=x0 x0 s0 b0 s0 w0 w0 s0 b0 s0 x0 x0', nb: { '#0': 12 } }, 293014455: { '#0': '=x0 x0 s0 b0 s0 w0 w0 s0 b0 s0 x0 x0', nb: { '#0': 12 } }, // nos. 94, 93, 89
+  836413561: { '#8': '=x0 w0 b0 w0 x0', '#13': '=w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0', nb: { '#8': 5, '#13': 23 } }, // no. 40
+  836413565: { '#8': '=x0 w0 b0 w0 x0', '#13': '=w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0', nb: { '#8': 5, '#13': 39 } }, // the long stepped block of five sections beside it
+  476042082: { '#0': '=b0 w0 w0', '#4': '=w0 b0 w0 w0 b0 w0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0', nb: { '#0': 3, '#4': 23 } }, // no. 41
+  64953055: { '#3': '=b0 w0 w0', '#5': '=w0 b0 w0 x0', '#9': '=x0 w0 b0 w0 x0', nb: { '#3': 3, '#5': 4, '#9': 5 } },
+  58414611: { '#1': '=w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0', nb: { '#1': 56 } }, 476042084: { '#0': '=x0 x0 b0 b0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0', nb: { '#0': 54 } }, // nos. 27 and 26
+  293014935: { '#1': '=w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 b0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 w0', nb: { '#1': 26 } }, 293014950: { '#0': '=x0 w0 w0 x0 x0', nb: { '#0': 5 } }, // nos. 96a and 101
+  291892375: { '#3': '=P0 P0 P0 P0 P0 P0 P0 P0 P0 P0 P0 P0 P0', nb: { '#3': 13 } }, // no. 15: closed loggias from edge to edge
+  79812743: { '#16': '=l0', '#4': '=l0', nb: { '#16': 18, '#4': 4 }, bal: ['#cdc4b2', 0.8] }, // the long house of five storeys west of the district: loggias of six metres between thin piers
 };

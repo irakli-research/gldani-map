@@ -1,12 +1,12 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { board } from './node-data.js'; import { LOOKS } from '../src/world/looks.js'; import { TONES } from '../src/world/tones.js'; import { CELL, STYLE, planWall, styleOf } from '../src/world/facade.js';
 
-const d = await board(), ways = new Map([...d.bin.b_osm].map((w, i) => [w, i])), KEYS = new Set(['open', 'round', 'nb', 's', 'c', 'r', 'a', 'b', 'd', '+x', '-x', '+y', '-y', 'long', 'end', 'rows', 'bal', 'fr', 'crown', 'top', 'shops', 'roof', 'rise', 'bay', 'attic', 'stilts']), ONE = /^#\d+$/; // #n: one single wall, by the number of its edge
+const d = await board(), ways = new Map([...d.bin.b_osm].map((w, i) => [w, i])), KEYS = new Set(['open', 'round', 'nb', 's', 'c', 'r', 'a', 'b', 'd', '+x', '-x', '+y', '-y', 'long', 'end', 'rows', 'bal', 'fr', 'crown', 'top', 'shops', 'roof', 'rise', 'bay', 'attic', 'stilts', 'lay']), ONE = /^#\d+$/; // #n: one single wall, by the number of its edge
 test('every front that was seen belongs to a building of the map and is written in terms the drawing knows', () => {
   assert.ok(Object.keys(LOOKS).length > 100);
   for (const [w, l] of Object.entries(LOOKS)) {
     assert.ok(ways.has(+w), `no building ${w}`); assert.ok(!('s' in l) || l.s in STYLE, `${w} ${l.s}`); for (const k of Object.keys(l)) assert.ok(KEYS.has(k) || ONE.test(k), `${w} ${k}`);
-    for (const k of ['c', 'r', 'a', 'b', 'd']) assert.ok(!l[k] || /^#[0-9a-f]{6}$/.test(l[k]), `${w} ${k} ${l[k]}`); if (l.bal) assert.ok(/^#[0-9a-f]{6}$/.test(l.bal[0]) && Math.abs(l.bal[1]) <= 1, w);
+    for (const k of ['c', 'r', 'a', 'b', 'd']) assert.ok(!l[k] || /^#[0-9a-f]{6}$/.test(l[k]), `${w} ${k} ${l[k]}`); if ('lay' in l) assert.ok(Number.isInteger(l.lay) && l.lay > 1 && l.lay < 13, `${w} lay`); if (l.bal) assert.ok(/^#[0-9a-f]{6}$/.test(l.bal[0]) && Math.abs(l.bal[1]) <= 1, w);
     for (const p of [l['+x'], l['-x'], l['+y'], l['-y'], l.long, l.end, l.round, ...Object.keys(l).filter((k) => ONE.test(k)).map((k) => l[k]), ...(l.rows || []).map((q) => q[2])]) if (typeof p === 'string') assert.match(p.replace('=', ''), /^([xwsblgithcWpruvTkqfnPeoG][0-7]?)( [xwsblgithcWpruvTkqfnPeoG][0-7]?)*$/, w);
     for (const n of [1, 2, 3]) if (JSON.stringify(l).match(new RegExp(`"[^"#]*[a-zA-Z]${n}[ "]`))) assert.ok(l[' abd'[n]] || n === 1, `${w} has no paint ${n}`);
   }
