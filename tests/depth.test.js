@@ -33,3 +33,8 @@ test('surfaces stand out against the brightness around them, and light is warm a
   // the last pass is written on one line: a // comment in it would cut off its end, and the picture would stay black
   assert.ok(!post.split('\n').find((l) => l.includes('c = agx(c*1.18)')).includes('//'));
 });
+
+test('a grey roof is a warm grey with soft dust and no double sheen; a painted or tin roof keeps its colour', () => {
+  const f = src('world/facadeGL.js'); assert.ok(f.includes('if (vU.z < .5) { float hi = max(alb.r,max(alb.g,alb.b)), lo = min(alb.r,min(alb.g,alb.b)); alb = mix(dot(alb,vec3(.33))*vec3(1.06,1.,.9), alb, smoothstep(.12,.3,(hi-lo)/max(hi,1e-3))); }'));
+  assert.ok(f.includes('noise(vP.xy*.0047+seed*3.).b'), 'dust in wide soft fields, never in strips: Irakli reads straight patterns on a roof as tiles'); assert.ok(f.includes('alb = max(alb-.016, alb*.55);'));
+});
