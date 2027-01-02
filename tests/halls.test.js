@@ -1,5 +1,5 @@
 // Supermarkets of the chains behind real glass (src/inside/chains.js, market.js): each hall is sound and small enough, fits into its house, and nobody stands in the shelves.
-import test from 'node:test'; import assert from 'node:assert/strict';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { board, json } from './node-data.js'; import { buildBuildings } from '../src/world/buildings.js'; import { placeShops } from '../src/shops/place.js'; import { measure } from '../src/shops/form.js'; import { BROAD, hall } from '../src/shops/brands.js';
 import { OWN, behind, own } from '../src/inside/chains.js'; import { build } from '../src/inside/inside.js'; import { finish } from '../src/porches/ahead.js'; import { Room } from '../src/inside/kit.js'; import { WORDS, market } from '../src/inside/market.js'; import { STOCK, fill } from '../src/inside/stock.js'; import { FORM } from '../src/world/own.js'; import { HUNG } from '../src/rows/index.js';
 
@@ -17,3 +17,14 @@ test('the panes written down for a building are where its model has glass', () =
     const pts = []; for (let i = 0; i < k.p.length; i += 3) { const u = k.p[i] * C + k.p[i + 1] * S, v = k.p[i + 1] * C - k.p[i] * S; if (Math.abs(v + o.off) < 0.2) pts.push([u, k.p[i + 2]]); }
     for (const [u0, u1, z0, z1] of o.G) for (const [u, z] of [[u0, z0], [u1, z1]]) assert.ok(pts.some((p) => Math.abs(p[0] - u) < 1.4 && Math.abs(p[1] - z) < 0.12), `${b.osm} ${u} ${z}`); } });
 test('the sheet with the goods has room for all of them, and every chain has a hall of its own colours', () => { fill(WORDS); assert.ok(STOCK.foot <= 2048, `${STOCK.foot}`); for (const n of ['ორი ნაბიჯი', 'ლიბრე', 'სპარი', 'ნიკორა', 'კარფური', 'ფრესკო']) assert.ok(hall({ cat: 'grocery', ka: n })?.staff); });
+test('no ceiling of a hall lies in the plane of a roof over it: two faces in one plane flicker when the view moves', () => {
+  const bad = []; for (const b of M.list) { const o = OWN[b.osm]; if (!o) continue; const { f, shop } = own(b), r = shop.rooms[0], Z = f.z + r.z1, C = Math.cos(f.a), S = Math.sin(f.a), P = [...(b.model ? [{ ...b.model, make: FORM[b.model.form] }] : []), ...(HUNG[b.osm] || []).map(([x, y, z, a, q]) => ({ x, y, z, a, make: q.make }))];
+    for (const { x, y, z, a, make } of P) { const c = Math.cos(a), s = Math.sin(a), k = make((u, v) => d.ground(x + u * c - v * s, y + u * s + v * c) - z).k, at = (i) => { const u = k.p[i * 3], v = k.p[i * 3 + 1], X = x + u * c - v * s - f.x, Y = y + u * s + v * c - f.y; return [X * C + Y * S, Y * C - X * S, z + k.p[i * 3 + 2]]; };
+      for (let i = 0; i < k.i.length; i += 3) { const T = [at(k.i[i]), at(k.i[i + 1]), at(k.i[i + 2])]; if (T.some((q) => Math.abs(q[2] - Z) > 0.05)) continue; const side = (p, q, u, v) => (q[0] - p[0]) * (v - p[1]) - (q[1] - p[1]) * (u - p[0]); let n = 0; for (let j = 0; j < 400; j++) { const u = r.x0 + (r.x1 - r.x0) * ((j % 20) + 0.5) / 20, v = r.y0 + (r.y1 - r.y0) * (Math.floor(j / 20) + 0.5) / 20, e = T.map((p, m) => side(p, T[(m + 1) % 3], u, v)); if (e.every((q) => q > 0) || e.every((q) => q < 0)) n++; } if (n > 4) bad.push(`${b.osm}: ${n} of 400 spots`); } } }
+  assert.deepEqual(bad, []);
+});
+test('a hall is drawn only through its own panes, and neither mirrors nor shadows nor the render get it', () => {
+  const s = readFileSync(new URL('../src/inside/inside.js', import.meta.url), 'utf8'), [, goods] = /this\.goodsMat = material\(([^;]*)\);/.exec(s), [, hole] = /this\.hole = plain\(([^;]*)\);/.exec(s);
+  assert.match(goods, /stencilWrite: true, stencilRef: 1, stencilFunc: THREE\.EqualStencilFunc/); assert.doesNotMatch(hole, /stencilZPass/); assert.match(s, /depth: q\.f \? null : this\.dep/); assert.match(s, /if \(q\.f\) this\.e\.holes\.add\(solid\)/);
+});
+test('under a roof lower than a person nobody stands in the hall', () => { let low = 0; for (const { f, shop } of FRONTS) if (shop && f.b.zr - f.z < 1.95) { low++; assert.equal(shop.rooms[0].crew.length, 0); } assert.ok(low); });

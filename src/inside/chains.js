@@ -4,8 +4,8 @@ import { HUNG } from '../rows/index.js';
 import { hall } from '../shops/brands.js';
 import { crowd, market, plan } from './market.js';
 
-/** Metres that a hall reaches into the house at most, and that it needs at least */
-const FAR = 14, LEAST = 3.2;
+/** Metres that a hall reaches into the house at most, and that it needs at least; under a roof lower than HEAD nobody stands, a head would show above it */
+const FAR = 14, LEAST = 3.2, HEAD = 1.95;
 /** How far one can go from a spot straight into a house before its next outer wall */
 export function deep(R, x, y, nx, ny) {
   let t = 1e9; for (let i = 0; i < R.length; i++) { const [ax, ay] = R[i], [bx, by] = R[(i + 1) % R.length], ex = bx - ax, ey = by - ay, q = nx * ey - ny * ex; if (Math.abs(q) < 1e-9) continue; const s = ((ax - x) * ey - (ay - y) * ex) / q, u = ((ax - x) * ny - (ay - y) * nx) / q; if (s > 0.4 && u >= -1e-6 && u <= 1 + 1e-6 && s < t) t = s; } return t;
@@ -14,7 +14,7 @@ export function deep(R, x, y, nx, ny) {
 export function behind(f, g) {
   if (!g.hall) return null; const I = g.inner / 2, c = Math.cos(f.a), s = Math.sin(f.a), D = Math.min(FAR, ...[-0.98, -0.5, 0, 0.5, 0.98].map((q) => deep(f.b.rings[0], f.x + c * I * q, f.y + s * I * q, -s, c))) - 0.35; if (D < LEAST) return null;
   const x0 = -I + 0.03, x1 = I - 0.03, y0 = 0.02, P = plan(x1 - x0, D - y0, g.dx - x0, f.seed), hours = [f.open, f.close];
-  return { chain: true, zero: 0, hours, make: 'market', panes: [[-I, -0.03, I, -0.03, 0.04, g.zs - 0.01, g.n, 0]], rooms: [{ x0, y0, x1, y1: D, z0: 0.015, z1: Math.max(g.H - 0.04, g.zs + 0.1), make: 'market', lit: hours, hall: g.hall, plan: P, dx: g.dx - x0, crew: crowd(P, x1 - x0, D - y0, g.hall.staff, [x0, y0]) }] };
+  return { chain: true, zero: 0, hours, make: 'market', panes: [[-I, -0.03, I, -0.03, 0.04, g.zs - 0.01, g.n, 0]], rooms: [{ x0, y0, x1, y1: D, z0: 0.015, z1: Math.max(g.H - 0.04, g.zs + 0.1), make: 'market', lit: hours, hall: g.hall, plan: P, dx: g.dx - x0, crew: f.b.zr - f.z < HEAD ? [] : crowd(P, x1 - x0, D - y0, g.hall.staff, [x0, y0]) }] };
 }
 /**
  * Supermarkets in buildings with a model of their own: their glass is part of that model, so what is written down here is where it hangs.
@@ -37,7 +37,7 @@ export const OWN = {
   292052830: { ka: 'ორი ნაბიჯი', turn: 180, off: 21.23, x: [-13.6, -6.6], floor: 3.88, top: 7, dx: -10.1, G: [[-13.35, -6.85, 3.95, 6.7, 5]] },
   1342982816: { ka: 'ორი ნაბიჯი', hung: 'moretisouth', turn: 90, off: -3.75, x: [-22, -14.6], floor: 2.8, top: 6, dx: -18.3, G: [[-21.8, -14.8, 2.87, 5.62, 5]] },
   352513657: { ka: 'კარფური', turn: 0, off: -3.76, x: [26, 46], floor: 0.03, top: 5.3, dx: 36.05, G: [[33.85, 38.25, 0.05, 3.65, 4], [39.9, 40.8, 0.12, 4.3, 1]] },
-  587716963: { ka: 'ფრესკო', turn: 0, off: 0.012, x: [42.6, 71.6], floor: 0.2, top: 4.6, dx: 46.7, G: [[42.9, 50.5, 0.3, 2.22, 8], [58, 71.3, 0.3, 2.22, 14]], bare: true },
+  587716963: { ka: 'ფრესკო', turn: 0, off: 0.012, x: [42.6, 71.6], floor: 0.2, top: 4.4, dx: 46.7, G: [[42.9, 50.5, 0.3, 2.22, 8], [58, 71.3, 0.3, 2.22, 14]], bare: true },
 };
 /** The same as behind(), for a building b of that list; nothing where its model is not on the map */
 export function own(b) {
