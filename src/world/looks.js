@@ -411,4 +411,14 @@ export const LOOKS = {
   64220094: { '#0': '=b0 w0 w0 b0 w0 w0 b0 x0', '#1': '=w0 b0 w0 w0 b0', nb: { '#0': 8, '#1': 5 }, bal: ['#b3b0a8', 0.5] },
   293014954: { '#6': '=b0 x0 w0 b0 x0 b0 w0 x0 b0', '#8': '=b0 w0 x0 b0 b0 w0 b0 x0 b0', '#13': '=w0 x0 b0 x0', nb: { '#6': 9, '#8': 9, '#13': 4 }, bal: ['#d3cfc6', 0.5] }, // no. 92ბ, fourth
   293014942: { '#7': '=b0 w0 x0 b0 w0 b0 w0 x0 b0 b0 w0 b0 w0 x0 b0 w0 b0 w0 b0 x0 w0 b0', nb: { '#7': 22 }, bal: ['#cfc9bd', 0.5] }, // no. 97
+  // the eastern edge of microdistrict III, after a view from the hill of July 2017 by Gaga.vaa (Wikimedia Commons, "Gldani,1st MD", CC BY-SA 4.0): the long castles with their stairs in two small windows a floor, and the white slabs behind them
+  291902156: { s: 'castle', a: '#c9b48f', b: '#e6dfd0', '#0': '=x0 x0 g0 g0 w0 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2', '#3': '=w0 q2 q2 w0', nb: { '#0': 36, '#3': 4 }, bal: ['#8f8b83', 0.6] },
+  291902153: { s: 'castle', a: '#cdb98f', b: '#e9e4d8', '#6': '=w0 b2 q2 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2 w0', '#8': '=w0 b2 q2 e1 q2 b2 x0', '#9': 'x0', '#10': '=g0 g0 g0 g0', '#11': '=x0 x0 x0 w0 q2 e1 q2 b2 x0', '#12': 'x0', '#13': '=w0 b2 q2 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2 x0', nb: { '#6': 14, '#8': 7, '#10': 4, '#11': 9, '#13': 14 }, bal: ['#a7a094', 0.65] },
+  61638334: { s: 'castle', a: '#cfbd95', b: '#ebe6da', '#0': '=x0 x0 g0 g0 w0 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2 w0 w0 b2 q2 e1 q2 b2 w0', nb: { '#0': 30 }, bal: ['#d5cfc2', 0.6] },
+  291902158: { s: 'castle' }, 61638336: { s: 'castle' },
+  291902160: { '#0': '=x0 w0 x0 w0 b0 w0 x0 b0 w0 x0 b0 w0 x0 b0 x0 b0 w0 x0 b0 w0 x0 b0 w0 x0 b0 w0 w0', '#3': '=b0 x0 b0 x0', nb: { '#0': 27, '#3': 4 }, bal: ['#6f6a63', 0.6] },
+  291902151: { '#0': '=x0 w0 x0 w0 b0 w0 x0 b0 w0 x0 b0 w0 x0 b0 x0 b0 w0 x0 b0 w0 x0 b0 w0 x0 b0 w0 w0', '#3': '=b0 x0 b0 x0', nb: { '#0': 27, '#3': 4 }, bal: ['#85807a', 0.6] },
+  291902162: { '#0': '=x0 w0 x0 w0 b0 w0 x0 b0 w0 x0 b0 w0 x0 b0 x0 b0 w0 x0 b0 w0 x0 b0 w0 x0 b0 w0 w0', '#3': '=b0 x0 b0 x0', nb: { '#0': 27, '#3': 4 }, bal: ['#85807a', 0.6] },
+  291902154: { '#0': '=x0 w0 b0 w0 x0', '#3': '=b0 x0 w0 w0 x0 x0 w0 b0 x0 w0 b0 b0 w0 w0 w0 b0 x0', nb: { '#0': 5, '#3': 17 }, bal: ['#9a958c', 0.6] },
+  292695081: { s: 'frame16', c: '#aea495', a: '#a98f7c', '+y': 'P0', '-x': '=x1 w1 P0 P0', '+x': '=P0 P0 w1 x1', top: 'crown', crown: 1, attic: 0.7 }, // no. 8, like no. 5
 };

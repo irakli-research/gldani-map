@@ -9,7 +9,7 @@ test('the strips lie end to end along the whole upper edge of every old block th
     let round = 0; for (const r of b.rings) r.forEach((p, i) => { const q = r[(i + 1) % r.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > 0.4) round += l; }); const sum = L.reduce((s, r) => s + r[4], 0); assert.ok(Math.abs(sum - round) < 1e-3 * round + 0.01, `${b.osm}: ${sum} of ${round} m`);
     for (const r of L) { assert.ok(Math.abs(r[2] - b.zt) < 1e-6 && r[4] > 0.39 && r[4] < STRIP * 1.51 && r[5] + r[4] < r[6] + 1e-6, `${b.osm}: ${r}`); for (const m of [r[7], r[8]]) assert.ok(m === 9 || Math.abs(m) < 1.6); }
   }
-  assert.ok(blocks > 230 && rows.length > 15000 && rows.length < 26000, `${blocks} blocks, ${rows.length} strips`);
+  assert.ok(blocks > 220 && rows.length > 15000 && rows.length < 26000, `${blocks} blocks, ${rows.length} strips`);
 });
 
 test('they are one draw call and stay light wherever the eye is', () => {

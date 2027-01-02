@@ -1,5 +1,6 @@
 // Yards inside the microdistricts: rows of garages that fall into single ones, and the trees that the canopy map lacks
 import test from 'node:test'; import assert from 'node:assert/strict'; import { board, json, streets } from './node-data.js'; import { buildBuildings, FACE, KIND } from '../src/world/buildings.js'; import { between, doorSide, drives, LOW, packed, roofs } from '../src/world/garages.js'; import { isIron } from '../src/world/buildings.js'; import { PIECE } from '../src/world/iron.js'; import { placeShops } from '../src/shops/place.js'; import { ROOFTOPS } from '../src/world/rooftops.js';
+import { LOOKS } from '../src/world/looks.js';
 import { rounded } from '../src/world/rounds.js';
 const d = await board(), M = buildBuildings(d, json('blocks')), area = (r) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 test('a row of garages is covered by the roofs of single garages, without a gap', () => {
@@ -23,8 +24,8 @@ test('the pieces of metal garages face outwards, keep near their row and are of 
 test('no metal front stands behind a shop, and what photographs show is left alone', () => {
   for (const f of placeShops(json('places').p, M, d.ground)) assert.ok(!isIron(f.b), `${f.b.osm}: add it to TRADING in src/world/iron.js`); for (const b of IRON) assert.ok(!b.model);
 });
-test('only garages, repaired roofs of blocks and the heads of round balconies carry a colour of their own', () => {
-  assert.equal(packed('#000000'), 1); assert.equal(packed('#ffffff'), 32768); const kinds = new Set(M.list.filter((b) => b.kind === KIND.garage || rounded(b.osm)?.arcs.length || ROOFTOPS.get(b.osm)?.patches.length).map((b) => b.id)); let own = 0;
+test('only garages, repaired roofs of blocks the heads of round balconies and the small windows over the stairs of a castle carry a colour of their own', () => {
+  assert.equal(packed('#000000'), 1); assert.equal(packed('#ffffff'), 32768); const kinds = new Set(M.list.filter((b) => b.kind === KIND.garage || rounded(b.osm)?.arcs.length || LOOKS[b.osm]?.s === 'castle' || ROOFTOPS.get(b.osm)?.patches.length).map((b) => b.id)); let own = 0;
   for (let v = 0; v < M.CC.length / 4; v++) { const f = M.CC[v * 4 + 2]; if ((f === FACE.roof || f === FACE.pitch) && M.UV[v * 4 + 2] > 0.5) { own++; assert.ok(kinds.has(M.CC[v * 4 + 3])); } } assert.ok(own > 20000, `${own}`);
 });
 test('a strip of a ring keeps to its lines', () => { const r = between([[0, 0], [10, 0], [10, 4], [0, 4]], 0, 3, 6); assert.equal(area(r), 12); assert.ok(r.every((p) => p[0] >= 3 && p[0] <= 6)); assert.equal(between([[0, 0], [1, 0], [1, 1]], 0, 5, 6).length, 0); });
