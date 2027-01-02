@@ -280,7 +280,7 @@ export const LOOKS = {
   64941807: { s: 'tower', c: '#c6b294', a: '#a9705c', '-y': 'w0 s0 l0 w4 b0 s0', long: 'w4 s0 w4 w0 s0 g4', bal: ['#bfae93', 0.3] }, // no. 1
   64941802: { s: 'castle', c: '#b5a892', a: '#d2c7b2', '-y': '=w0 x0 x0 x0', long: 'w4 s0 w4 g0', end: 'x0 s0 x0', bal: ['#c8bca6', 0.3] }, // no. 5a
   377885364: { s: 'castle', c: '#dcd5c2', a: '#60989e', b: '#ddd2ad', '+y': 'w0 w0 s0', '+x': 'w1 x1 w1', long: 'x6 w1 s6 w1', end: 'w1 x1 s1 w1', bal: ['#cfd8d2', 0.4], crown: 8, top: 'plain' }, // no. 52
-  377885360: { s: 'castle', c: '#d9cdb8', a: '#b5694f', long: 'w4 b4 w4 w4 g4 s4', end: 'g4 w4 w4 g4', bal: ['#d9cdb8', 0.5] }, // no. 54
+  377885360: { s: 'castle', c: '#d9cdb8', a: '#b5694f', long: 'w4 b4 w4 w4 g4 s4', end: 'g4 w4 w4 g4', '#2': '=l0 l0 l0 l0', '#3': '=x0 w0 w0 x0 s0 w0 w0 x0 w0 w0 x0 w0 w0 x0 s0 w0 w0 x0 w0 w0 x0 w0 w0 x0 s0 w0 w0 x0 w0 w0 x0 w0 w0 x0 s0 w0 w0', nb: { '#2': 4, '#3': 37 }, bal: ['#d9cdb8', 0.5] }, // no. 54: two open loggias fill the west end (photograph of about 1980)
   291880326: { s: 'tower', c: '#cfc3ae', a: '#8d6a55', '-x': 's0 x0 w0 x0 s0 w0', '-y': '=x0 w0 P0 P0 w0 x0', long: 'w0 b0 s0 b0 w0 s0', bal: ['#a58f78', -0.4] }, // no. 10
   291880315: { s: 'castle', c: '#d5cab3', a: '#b5917f', '+x': '=w1 x1 w1', '-y': '=w1 b1 w1 w1 b1 w1 b1 w1 x0 x0', long: 'w1 w1 b1 w1', end: 'x0 s0 x0', bal: ['#d5cab3', 0.35], top: 'plain' }, // no. 1, microdistrict 6
   878896617: { s: 'modern', c: '#b3593c', a: '#e2dfd8', '+x': 'b0 w0 w0 b0 w1 w1', '-x': '=x1 x0 x1 x1', long: 'b1 w1 w0 b1 w1 w1', end: 'w1 b0 w0', bal: ['#4b4a4c', -0.95], fr: 'white', top: 'plain' }, // no. 2
@@ -445,8 +445,16 @@ export const LOOKS = {
   836413565: { '#8': '=x0 w0 b0 w0 x0', '#13': '=w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0', nb: { '#8': 5, '#13': 39 } }, // the long stepped block of five sections beside it
   476042082: { '#0': '=b0 w0 w0', '#4': '=w0 b0 w0 w0 b0 w0 w0 u0 w0 w0 b0 w0 w0 b0 w0 u0 w0 w0 b0 w0 w0 b0 w0', nb: { '#0': 3, '#4': 23 } }, // no. 41
   64953055: { '#3': '=b0 w0 w0', '#5': '=w0 b0 w0 x0', '#9': '=x0 w0 b0 w0 x0', nb: { '#3': 3, '#5': 4, '#9': 5 } },
-  58414611: { '#1': '=w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0', nb: { '#1': 56 } }, 476042084: { '#0': '=x0 x0 b0 b0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0', nb: { '#0': 54 } }, // nos. 27 and 26
+  58414611: { '#1': '=w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 b0 w0 w0 w0', nb: { '#1': 56 } }, // no. 27
   293014935: { '#1': '=w0 w0 w0 w0 w0 w0 b0 w0 w0 w0 b0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 w0 w0 w0', nb: { '#1': 26 } }, 293014950: { '#0': '=x0 w0 w0 x0 x0', nb: { '#0': 5 } }, // nos. 96a and 101
   291892375: { '#3': '=P0 P0 P0 P0 P0 P0 P0 P0 P0 P0 P0 P0 P0', nb: { '#3': 13 } }, // no. 15: closed loggias from edge to edge
   79812743: { '#16': '=l0', '#4': '=l0', nb: { '#16': 18, '#4': 4 }, bal: ['#cdc4b2', 0.8] }, // the long house of five storeys west of the district: loggias of six metres between thin piers
+  // microdistrict a and the second one from a roof, a newspaper photograph of February 1979 kept by pastvu.com, looked at only: every window of these walls can be counted; loggias that stood open then are drawn closed. 31 and 38 are of one kind with 26 and take its south side as assumed
+  476042084: { '#0': '=x0 x0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 s0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 w0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 x0', nb: { '#0': 51 } }, 476042081: { '#0': '=x0 x0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 s0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 w0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 x0', nb: { '#0': 51 } }, 184345344: { '#0': '=x0 x0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 s0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 w0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 x0', nb: { '#0': 51 } }, // nos. 26, 31, 38
+  1059813835: { '#3': '=x0 x0 s0 b0 s0 w0 w0 s0 b0 s0 x0 x0', '#2': '=P0 P0 P0 P0', nb: { '#3': 12, '#2': 4 } }, // no. 25A
+  377885362: { '#2': '=x0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 w0 s0 b0 s0 w0 x0', '#3': '=P0 P0 P0 P0', nb: { '#2': 21, '#3': 4 } }, // no. 55
+  1061630088: { '#2': '=x0 b0 b0 x0', '#3': '=b0 b0 s0 b0 b0', nb: { '#2': 4, '#3': 5 }, bal: ['#cfc8ba', 0.6] }, // no. 58: wide balconies on both sides of the corner
+  // its neighbours, from a picture of about 1980 in a book on the architecture of Georgia kept by pastvu.com, looked at only: the first is seen whole, of 56 the north end of the west side; the rest of 56 and all of 57 are of one kind with them, assumed
+  350014206: { '#3': '=b0 b0 x0', '#0': '=b0 b0 s0 b0 b0', nb: { '#3': 3, '#0': 5 }, bal: ['#cfc8ba', 0.6] },
+  377885349: { '#3': '=x0 b0 b0 s0 s0 b0 b0 x0', nb: { '#3': 8 }, bal: ['#cfc8ba', 0.6] }, 377885350: { '#3': '=x0 b0 b0 s0 s0 b0 b0 x0', nb: { '#3': 8 }, bal: ['#cfc8ba', 0.6] }, // nos. 56 and 57
 };
