@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { quantile, report, Perf } from '../src/ui/perf.js';
+import { quantile, report, split, kindName, parts, Perf } from '../src/ui/perf.js';
 
 test('the slowest hundredth is read from the long end of the list', () => {
   assert.equal(quantile([], 0.99), 0);
@@ -60,4 +60,21 @@ test('?perf or #perf in the address switches the readout on from the start, anot
     }
     assert.equal(made.length, 3);
   } finally { delete globalThis.addEventListener; delete globalThis.document; delete globalThis.location; }
+});
+
+test('F4 splits a picture into its parts and names the heaviest kinds of surface', () => {
+  const lines = split({ script: 6.04, shadows: 2.96, mirrors: 0, scene: 18.2, small: 7.77, post: 5.1, kinds: [{ name: 'walls', ms: 7.12, tris: 1.21e6, calls: 40 }, { name: 'ground', ms: 4, tris: 3.1e5, calls: 3 }, { name: 'trees', ms: 3.3, tris: 1.9e6, calls: 103 }] });
+  assert.equal(lines[0], 'script 6.0   shadows 3.0   mirrors 0.0   scene 18.2 (quarter size 7.8)   effects 5.1');
+  assert.equal(lines[1], 'walls 7.1 (1.21 M, 40)   ground 4.0 (0.31 M, 3)');
+  assert.equal(lines[2], 'trees 3.3 (1.90 M, 103)');
+  assert.equal(kindName({ name: 'sky' }), 'sky');
+  assert.equal(kindName({ fragmentShader: 'precision highp float; float f(){ return 1.; }\nvoid main(){  int id = int(vC.w+.5),   face = int(vC.z+.5); o = vec4(1.); }' }), 'int id = int(vC.w+.5), fac #122');
+  // every part is timed by itself; each kind of surface is drawn alone and all are shown again afterwards
+  const mesh = (fs, tris) => ({ visible: true, isMesh: true, material: { fragmentShader: `void main(){ ${fs} }` }, tris }), A = mesh('a();', 10), B = mesh('b();', 30), C = mesh('a();', 5), hidden = { visible: false, isMesh: true, material: { fragmentShader: 'void main(){ z(); }' } };
+  const info = { render: { triangles: 0, calls: 0 }, reset() { this.render.triangles = this.render.calls = 0; } }, col = { width: 800, height: 600, clone() { return { setSize(w, h) { this.w = w; this.h = h; sizes.push([w, h]); }, dispose() { sizes.push('gone'); } }; } }, sizes = [], ran = [];
+  const e = { r: { info, setRenderTarget() {}, setClearColor() {}, clear() {}, render(sc) { for (const o of sc.list) if (o.visible) { info.render.triangles += o.tris; info.render.calls++; } } }, post: { col, run: () => ran.push('post') }, zone: { on: false }, sky: { exposure: 1 }, q: { ao: true }, cam: {}, sh: { update: () => ran.push('shadows') }, mirror: { draw: () => ran.push('mirror') }, street: { draw: () => ran.push('street') }, scene: { list: [A, B, C, hidden], traverse(f) { this.list.forEach(f); } } };
+  const p = parts(e, (f) => { info.reset(); f(); return info.render.triangles; });
+  assert.deepEqual(ran, ['shadows', 'mirror', 'street', 'post']); assert.deepEqual(sizes, [[400, 300], 'gone']);
+  assert.deepEqual(p.kinds.map((k) => [k.name.split(' #')[0], k.tris, k.calls]), [['b(); }', 30, 1], ['a(); }', 15, 2]]);
+  assert.ok([A, B, C].every((o) => o.visible) && !hidden.visible);
 });
