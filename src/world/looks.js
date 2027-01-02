@@ -78,7 +78,7 @@ export const LOOKS = {
   184345341: { s: 'frame16', c: '#dacfbc', end: 'x0 s0 x0', '#1': '=P0 P0 x0 x0 x0', nb: { '#1': 5 }, rows: [[0, 1, 'x0']], stilts: 6.2 }, // no. 37
   184345339: { s: 'frame16', c: '#d6cab6', rows: [[0, 1, 'x0']], stilts: 6.2 }, // no. 36
   184345343: { s: 'white', c: '#b3a793', bal: ['#d0cbbf', 0.55], '#1': '=w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 x0 x0 x0 w0', nb: { '#1': 34 } }, // no. 46
-  836413557: { s: 'castle', c: '#b5a78f', '#0': '=w0 w0 w0 s0 w0 w0 s0 w0 x0 x0 w0', nb: { '#0': 11 } }, // no. 47a
+  836413557: { s: 'castle', c: '#bca477', '#0': '=w0 w0 w0 s0 w0 w0 s0 w0 x0 x0 w0', nb: { '#0': 11 } }, // no. 47a
   293014456: { s: 'castle', c: '#ab9d88', bal: ['#a0968a', 0.6], end: 'x0 s0 s0 x0', top: 'plain' }, // no. 90
   293014463: { s: 'tower', c: '#a99e8e', d: '#8c7a6d', r: '#4c4b4b', '+x': '=x0 w0 P0 P0 w0 x0', '+y': 'P0', '-x': '=x0 w0 P0 P0 w0 x0', '-y': '=P0 P0 w0 s0 l0 P0 P0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3 }, // no. 102, after photographs of 2025
   293014464: { s: 'tower', c: '#aea392', d: '#8c7a6d', r: '#4c4b4b', '+x': '=x0 w0 P0 P0 w0 x0', '+y': 'P0', '-x': '=x0 w0 P0 P0 w0 x0', '-y': '=P0 P0 w0 s0 l0 P0 P0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3 }, // no. 104, after photographs of 2025
@@ -127,7 +127,8 @@ export const LOOKS = {
   291892369: { '#0': '=b0 w0 w0', '#1': 'x0', '#2': 'u0', '#3': 'x0', '#4': '=w0 w0 b0', '#5': '=x0 W0 b0 W0 x0', '#6': '=b0 w0 w0', '#7': 'x0', '#8': 'G3', '#9': 'x0', '#10': '=w0 w0 b0', '#11': '=x0 W0 b0 W0 x0', d: '#c3b9a4', nb: { '#0': 3, '#1': 1, '#2': 1, '#3': 1, '#4': 3, '#5': 5, '#6': 3, '#7': 1, '#8': 1, '#9': 1, '#10': 3, '#11': 5 } },
   291892366: { s: 'white', c: '#cfc2a8', bal: ['#bab3a4', 0.6] }, // no. 23
   190556207: { s: 'plaster', c: '#b9a78c', a: '#cab896', long: 's0 w0 s0', end: 's0 x0 s0', rows: [[0, 1, 1]] },
-  292573635: { s: 'white', c: '#d29f8c', a: '#b0b088', long: 'w0 b0 w0 s0 w1 b1', end: 'w0 s1', rows: [[0, 2, 1]], bal: ['#dfccac', 0.75] }, // no. 68ა
+  292573635: { s: 'white', c: '#d09a88', a: '#b4b994', b: '#c98d72', d: '#cf9697', '#11': '=b0 s0 b0 b0 s0', '#1': '=x3 s1 b1', '#8': '=x1 b0 x0 b0 w0', '#10': '=w0 b0', long: 'w0 b0 w0 s0 w1 b1', end: 'w0 s1', nb: { '#11': 5, '#1': 3, '#8': 5, '#10': 2 }, bal: ['#dfd6c6', 0.75],
+    rows: [[0, 2, '=b1 s1 b1 b1 s2', '#11'], [3, 4, '=b2 s2 b2 b2 s2', '#11'], [0, 1, '=x3 s2 b2', '#1'], [2, 4, '=x1 s2 b1', '#1'], [5, 5, '=x1 s1 b1', '#1'], [0, 1, '=x0 b0 x0 b1 w1', '#8'], [6, 7, '=x1 b0 x1 b0 w0', '#8'], [0, 2, '=w1 b1', '#10'], [0, 2, 1]] }, // no. 68ა, painted in fields: two views from the air
   292573634: { s: 'lattice', c: '#cbc7be', '#7': '=x0 w0 b0 w0 x0', bal: ['#7d6553', 0.45] }, // no. 68ბ
   292573632: { s: 'frame16', c: '#b3aa9b' }, // no. 77
   292623959: { s: 'tower', c: '#b1a493', d: '#8c7a6d', r: '#4c4b4b', '+x': '=P0 P0 w0 s0 l0 P0 P0', '+y': '=x0 w0 P0 P0 w0 x0', '-x': '=P0 P0 w0 s0 l0 P0 P0', '-y': '=x0 w0 P0 P0 w0 x0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3 }, // no. 87, after photographs of 2025, its east side after the one from block 10
@@ -261,7 +262,7 @@ export const LOOKS = {
   1345760215: { s: 'garage', c: '#7c5142', r: '#7f8c98' },
   // Khergiani and Moreti streets in the 4th microdistrict
   1342982816: { s: 'modern', c: '#e0d3b8', a: '#86625b', '+x': '=b0 b1 w0 s0 b0 s1 b0 b0 v1 b0 b0 w0', '-x': '=b0 x0 b0 b0 x0 b0 b0 x0 b0 b0 v1 x1', '+y': 'w0 b0 w0 w0 b0', '-y': 'b0 w0 v1 w0 b0', bal: ['#55585a', -0.98], shops: false, fr: 'dark', top: 'plain' },
-  1342982812: { s: 'modern', c: '#cdb98a', '-x': 'b0 x0 w0 b0 x0', long: 'b0 w0 w0 b0', end: 'w0 b0 w0', rows: [[0, 0, 'x0', '-x']], bal: ['#3a3c3e', -0.9], shops: false, top: 'plain' },
+  1342982812: { s: 'modern', c: '#cdb98a', r: '#56645e', '-x': 'b0 x0 w0 b0 x0', long: 'b0 w0 w0 b0', end: 'w0 b0 w0', rows: [[0, 0, 'x0', '-x']], bal: ['#3a3c3e', -0.9], shops: false, top: 'plain' },
   1342982814: { s: 'modern', c: '#b9afa0', '+x': 'W0 x0', '-x': 'w0 b0 w0', '+y': 'b0 w0', '-y': 'w0 x0 w0', bal: ['#cfc6b4', 0.7], shops: false, fr: 'white', top: 'plain' },
   1342982815: { s: 'modern', c: '#b9afa0', '-x': 'b0 w0 b0', '+x': 'w0 b0', '+y': 'w0 b0 w0', '-y': 's0 x0 x0 x0', bal: ['#cfc6b4', 0.7], shops: false, fr: 'white', top: 'plain' },
   1213785769: { s: 'modern', c: '#dedbd5', a: '#a98a7b', b: '#b9bcc0', '-x': 'w1 b0 b0 x1 w0', '+y': 'x1 w0 w1 w0 x1', '+x': 'w1 b0 w0', '-y': 'x2', rows: [[0, 0, 'x2 s2 x2', '+y']], bal: ['#232527', -0.95], shops: false, fr: 'dark', top: 'plain' },
@@ -383,13 +384,13 @@ export const LOOKS = {
   291892350: { s: 'modern', c: '#c8bfae', a: '#a1917f', b: '#6f6a63', r: '#756f66', long: 'b0 w1 b0 w0', end: 'w0 b1', bal: ['#c9bba3', 0.7], fr: 'dark' },
   64953025: { s: 'plaster', c: '#cfc5b3', a: '#b7ab97', r: '#716e68', long: 'w0 b0 w0', end: 'x0 s0 x0', bal: ['#c2b7a4', 0.55], shops: false },
   1343570512: { s: 'plaster', c: '#c6b496', a: '#ae9a7d', r: '#75695a', bay: 2.8, long: 'w0', end: 'w0 x0 w0', shops: false },
-  190556229: { s: 'plaster', c: '#9c8c77', a: '#857663', r: '#7d7266', long: 'w0', end: 'w0 x0', shops: false, top: 'plain' },
+  190556229: { s: 'plaster', c: '#a89878', a: '#93836a', r: '#6d6f70', long: 'w0', end: 'w0 x0', shops: false, top: 'plain' },
   1213880789: { s: 'modern', c: '#d3d2ca', a: '#5f5e59', r: '#8f897d', bay: 3, long: 'w0 w0 g0', end: 'w0', rows: [[-1, -1, 'g0 g0 x0']], roof: 'flat', fr: 'dark', shops: false, top: 'plain' },
   933972520: { c: '#d8d2c4', r: '#75695a', roof: 'flat' }, 1344782700: { c: '#d9d5cb', r: '#7d7870', roof: 'flat' }, 1343585614: { c: '#d3c4ab', r: '#73464a', roof: 'gable' },
   // Low houses between the blocks: roofs after the same pictures
   // long house of brick by the church behind the bridge building, red-brown sheet (photograph from above, 2025)
   1342982799: { s: 'brick', c: '#9a6f5c', r: '#6d4a45', roof: 'gable', rise: 2.4, shops: false }, 1342982800: { s: 'brick', c: '#9a6f5c', r: '#6d4a45', roof: 'gable', rise: 2.4, shops: false },
-  64953050: { c: '#dbdad4', r: '#a9b0b1', roof: 'hip', rise: 2.6 }, 1222949314: { c: '#dbdad4', r: '#a7b2b3', roof: 'hip', rise: 2.6 }, 64959615: { r: '#a8b0b0', roof: 'hip', rise: 2.4 }, 292677735: { r: '#7c4640', roof: 'hip', rise: 1.8 }, 1342983059: { r: '#6c4440', roof: 'hip', rise: 2.2 },
+  64953050: { c: '#dbdad4', r: '#a9b0b1', roof: 'hip', rise: 2.6 }, 1222949314: { c: '#dbdad4', r: '#a7b2b3', roof: 'hip', rise: 2.6 }, 64959615: { r: '#a8b0b0', roof: 'hip', rise: 2.4 }, 292677735: { r: '#7c4640', roof: 'hip', rise: 1.8 }, 1342983059: { s: 'plaster', c: '#d8cebd', r: '#8c403f', roof: 'hip', rise: 2.4, long: 'w0', end: 'w0' }, 113: { s: 'plaster', c: '#b3b5b8', r: '#555c62', roof: 'hip', rise: 1.5, long: 's0', end: 's0' },
   1343585604: { r: '#8f9a9b' }, 184922356: { r: '#a3a7a2' }, 184920671: { r: '#a6aca8' }, 539351003: { r: '#716b62' }, 1342982890: { r: '#a7aaa7' }, 1342982888: { r: '#a7aaa7' }, 174896712: { r: '#716c63' }, 127758162: { r: '#6f6961' }, 1343570460: { r: '#a5aaa5' }, 174962474: { r: '#8d8b86' }, 1342982923: { r: '#6f7c7c' },
   291892365: { r: '#85857f' }, 79860328: { r: '#8a998f' }, 1342983086: { r: '#857d70' }, 1342983108: { r: '#7d584c' }, 292677730: { r: '#85827a' }, 292677728: { r: '#9ea69e' }, 1343594202: { r: '#6d665c' }, 1241984437: { r: '#634340' }, 377885348: { r: '#4a5157' }, 79864209: { r: '#949b8f' },
   1241987473: { r: '#70483f' }, 880304572: { r: '#7d8a94' }, 1073373844: { r: '#98999a' }, 1222606913: { r: '#b3b3ac' }, 1342262628: { r: '#a19a8d' }, 1241987470: { c: '#dedbd3', r: '#55595c' }, // the last six outside the microdistricts

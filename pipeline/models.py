@@ -38,6 +38,7 @@ ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307
          dict(id=109, ring=[(-858.6, 298), (-829.1, 303.5), (-831.8, 318), (-861.3, 312.5)], kind=10, floors=2, h=8.1),  # flat house of the training centre in the west
          dict(id=110, ring=[(183.2, -1387.7), (183.6, -1410.5), (195.3, -1399.1), (210.5, -1414.7), (213.6, -1412.6), (224.5, -1404), (228.3, -1398.4), (216, -1374.7), (206.9, -1379.8), (208.4, -1392.8)], kind=7, floors=2, h=12.8),  # white roof and glazed corner between the malls by the metro
          dict(id=112, ring=[(-774.2, -451.6), (-760.2, -448.7), (-763.5, -434.3), (-777.1, -437.3)], kind=2, floors=2, h=8.4),  # grey house on Kerchi street, on panoramas of August 2023 and satellite pictures
+         dict(id=113, ring=[(-523.5, 222.3), (-514.3, 222.3), (-514.3, 236.3), (-523.5, 236.3)], kind=0, floors=1, h=4.4),  # house in the yard of school no. 132, new on the satellite pictures of 2026
          dict(id=111, ring=[(711.2, 635.2), (753.4, 636.5), (753.3, 641.9), (711.0, 640.6)], kind=3, floors=1, h=3.5, md=10)]  # garages along the yard side of the block 1343570509, on its developer's photograph
 # small houses and sheds between the others (missing.txt)
 def missing():
@@ -45,7 +46,7 @@ def missing():
         if l[0] != '#': n, k, m, c, *r = l.split(); c, form, F, h = c.split(':') if ':' in c else (c, None, 1, 3.1 if k == '2' else 3.4); yield dict(id=int(n), ring=[tuple(map(float, p.split(','))) for p in r], kind=int(k), md=int(m), floors=int(F), h=float(h), **({} if c == '-' else dict(roof=c)), **(dict(form=form) if form else {}))
 ADDED += missing()
 # Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
-FLOORS = {1342982957: (8, 25.5),  # on an aerial news photograph of March 2025
+FLOORS = {1342983059: (2, 6.8), 1342982957: (8, 25.5),  # on an aerial news photograph of March 2025
           1341952890: (11, 36.5), 1341952889: (8, 27),  # on panoramas of August 2023
           1343481803: (2, 6.6), 1342983046: (1, 3.2), 1213880790: (14, 49), 1213880792: (10, 34), 1342982880: (14, 47.5), 1241987474: (12, 42), 1047831034: (16, 53.5), 1047831035: (18, 59.5), 1343856405: (11, 37.5),  # measured on photographs from the roof of a tower, autumn 2025
           1344881034: (2, 6.4), 1343516979: (2, 7.0), 1059584664: (2, 6.6), 587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (10, 37), 188462635: (16, 50), 293014466: (5, 23.7), 1343862647: (1, 3.2), 1343862648: (1, 3.0), 1343862649: (1, 3.1), 1343862650: (1, 3.4), 1343862652: (1, 2.5), 1343862651: (1, 2.2), 1343856423: (1, 3.2), 1213609611: (4, 13.6), 1073350049: (5, 17.2), 1342983202: (17, 54.4), 1073373812: (3, 13.2), 1073373813: (1, 5.7), 1073317720: (2, 9.3), 1342982816: (9, 28.5), 1342982812: (7, 25.2), 1342982814: (9, 28.2), 1342982815: (9, 28.2), 1342982881: (8, 25.6), 1343481659: (11, 40), 127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 190556207: 5, 74168491: (9, 30.0), 1342982831: (11, 36.0), 1343570513: (10, 32.0), 1342262600: (12, 36.5), 1222606914: (16, 50.0), 1073350048: (5, 18.8), 1073350050: (5, 20.0),
@@ -293,7 +294,8 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
-RING = {74165192: [(-419.4, -1108), (-419.4, -1136.1), (-403.6, -1136), (-403.6, -1122.6), (-358.5, -1122.4), (-358.5, -1102.6), (-411.9, -1102.6), (-411.9, -1108.1)],  # the long house 25B in the second microdistrict
+RING = {1342982812: [(-468.5, -173), (-451.5, -174), (-436.9, -142.4), (-455.3, -131.4), (-471.5, -166)],  # longer to the south since 2023, on satellite pictures
+        74165192: [(-419.4, -1108), (-419.4, -1136.1), (-403.6, -1136), (-403.6, -1122.6), (-358.5, -1122.4), (-358.5, -1102.6), (-411.9, -1102.6), (-411.9, -1108.1)],  # the long house 25B in the second microdistrict
         1073373834: [(-550.4, -1479.4), (-527.1, -1464.0), (-537.0, -1449.0), (-560.3, -1464.3)], 1342983167: [(-543.6, -1431.4), (-554.1, -1431.2), (-554.2, -1436.3), (-543.7, -1436.5)],  # church of St Mary and its gate house
         1341905038: [(-967.6, 489.9), (-961.9, 491), (-965, 507.1), (-970.6, 506)],  # one café with 1341905039
         1342983019: [(-833.6, -287.5), (-826.9, -285.4), (-828.5, -274.6), (-830.8, -263.7), (-837.5, -265.8), (-835.2, -276.6)],  # one with 1342982992, as their roof

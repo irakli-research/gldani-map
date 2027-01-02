@@ -5,6 +5,7 @@
 // Axes of each: x across the main house, y along it. Heights are written above the zero of the map.
 import { assemble, heights, rect } from './assembly.js';
 import { opener } from './parts.js';
+import { S } from './kit.js';
 import { TEMKA } from './sheet.js';
 
 /** Main house whose ends are broader than its middle; a and d: outer walls of the ends, b and c: of the middle; s and n: ends in the south and in the north [end wall, corner on the side of a, corner on the side of d] */
@@ -13,11 +14,24 @@ const long = (a, b, c, d, s, n) => [[a, s[0]], [d, s[0]], [d, s[2]], [c, s[2]], 
 const sides = ({ east = 'w', west = 'w', se = 'x', ne = 'x', nw = 'x', sw = 'x' } = {}) => ['w', se, 'x', east, 'x', ne, 'w', nw, 'x', west, 'x', sw], three = (l, o) => [['w', l, o], ['w', 0, o], ['w', l, o]];
 /** Lower house: half of it a hall with high windows, half rooms in two storeys */
 const hall = (l) => ({ n: 2, s: 3.4, up: 0.7, sides: ['x', [['x', 2], ['v', l], ['x', 3], ['g', 0], ['x', 2]], 'x', [['x', 2], ['g', 0], ['x', 3], ['v', l], ['x', 2]]] }), link = { n: 2, s: 3.2, up: 0.5, sides: ['w', 'x', 'w', 'x'] }, across = { ...link, sides: ['x', 'w', 'x', 'w'] };
-const YELLOW = { c: '#c3ae77', low: '#8d877d' }, LILAC = { c: '#abaaaf', low: '#8d877d' };
+const GREY = '#b3b5b8', SUN = { c: '#d2b136' };
+/** School no. 132: yellow fins and a small balcony on the street side of the lower house, its northern front with the door of the canteen, the posts under the passage, a lift in a shaft of glass */
+function renewed(k) {
+  const Z = 99.3, T = 106.5, Y = SUN.c, pane = (x, z, w, h, n) => { k.glaze(x - w / 2, z, x + w / 2, z + h, -0.03, n, 1, '#69757a', S.glass); k.box(x - w / 2 - 0.05, -0.1, z - 0.06, x + w / 2 + 0.05, 0, z, '#c4c1b8', S.metal, 'ld'); };
+  k.wall([-24.7, 26.7], [-24.7, -27.5]); for (const [a, n] of [[4.2, 10], [31.9, 9]]) for (let i = 0; i <= n; i++) k.box(a + i * 2.05 - 0.2, -0.5, k.here(a + i * 2.05, -0.3) - 0.2, a + i * 2.05 + 0.2, 0, T - 0.35, Y, S.plain, 'ld');
+  k.box(26.9, -1.2, Z + 3.25, 29.7, 0, Z + 3.4, GREY, S.concrete, 'l'); for (let x = 26.95; x < 29.7; x += 0.34) k.box(x - 0.02, -1.17, Z + 3.4, x + 0.02, -1.13, Z + 4.4, '#4b4f52', S.metal, 'd'); k.box(26.9, -1.19, Z + 4.4, 29.7, -1.11, Z + 4.46, '#4b4f52', S.metal);
+  k.wall([-7.2, 26.7], [-24.7, 26.7]); k.sheet(7.2, Z + 3.5, 17.1, T - 0.3, -0.03, Y, S.plain); for (const x of [9, 12.2, 15.4]) pane(x, Z + 0.9, 1.7, 1.85, 3); for (const x of [1.2, 2.7, 4.2]) { pane(x, Z + 4.3, 0.6, 1.8, 1); pane(x, Z + 1.3, 0.8, 0.8, 1); } pane(6.1, Z + 4.3, 1.7, 1.8, 3);
+  k.box(0.2, -1.6, Z + 2.75, 7.2, 0, Z + 2.95, '#c9c8c4', S.concrete, 'l'); k.window(5.5, Z, 6.7, Z + 2.2, -0.03, { n: 2, sub: 0.6, col: '#3c4043', glass: '#69757a' }); const g = k.here(6, -1.5) - 0.3; k.box(4.9, -1.5, g, 7.3, 0, Z, '#b9b7b1', S.concrete, 'ld'); k.box(4.9, -1.85, g, 7.3, -1.5, Z - 0.17, '#b9b7b1', S.concrete, 'ld');
+  k.wall([10.7, 30.3], [10.7, -30.9]); const x = 45.6; k.sheet(x - 1, 99.1, x + 1, 113.2, -1.72, '#87959b', S.glass); for (const s of [-1, 1]) { k.box(x + s - 0.07, -1.8, 97.6, x + s + 0.07, -1.66, 113.3, '#3f4447', S.metal, 'd'); k.box(Math.min(x + s, x + s * 0.94), -1.72, 99.1, Math.max(x + s, x + s * 0.94), 0, 113.2, '#87959b', S.glass, 'lud'); } for (let i = 0; i <= 4; i++) k.box(x - 1.05, -1.78, 99.1 + i * 3.45, x + 1.05, 0, 99.25 + i * 3.45, '#3f4447', S.metal, 'l');
+  k.at(); for (const u of [-3.5, 1.5, 6.5]) for (const v of [-2.6, 1.3]) k.box(u - 0.2, v - 0.05, 97.3, u + 0.2, v + 0.35, 102.5, '#54585b', S.concrete, 'ud'); k.box(-7.2, -2.98, 102.4, 10.7, -2.88, 102.75, Y, S.plain, 'l'); k.box(-7.2, 1.88, 102.4, 10.7, 1.98, 102.75, Y, S.plain, 'r');
+}
 export const SCHOOLS = {
+  // no. 132 as renewed from 2024 on: after the picture of its design, and the satellite pictures of 2026, which show the same yellow field round the passage
   school132: { zero: 97.1, parts: [
-    { ring: long(7.2, 10.7, 22.8, 24.8, [-42, -30.9, -35.2], [41.9, 30.3, 35.4]), z: 99.1, n: 4, up: 0.4, wall: '#aeadb3', low: '#8d877d', roof: '#51585e', pitch: 2.6, hips: [[10.7, -42, 22.8, 41.9], [7.2, -42, 24.8, -31], [7.2, 30.4, 24.8, 41.9]], sides: sides({ east: [['w', 27, YELLOW], ['w', 0, LILAC], ['w', 25, YELLOW]], west: [['w', 25, YELLOW], ['w', 0, LILAC], ['w', 24, YELLOW]] }) },
-    { ring: rect(-24.7, -27.5, -7.2, 26.7), z: 99.3, ...hall(20), up: 0.4, wall: '#b3b0a8', roof: '#555c62', pitch: 2.6, hips: [[-24.7, -27.5, -7.2, 26.7]] }, { ring: rect(-7.3, -2.9, 10.8, 1.9), z: 99.2, ...link, wall: '#b3b0a8', roof: '#7f8488' }], porches: [{ part: 0, edge: 3, u: 34.7, w: 9, d: 3.4 }] },
+    { ring: long(7.2, 10.7, 22.8, 24.8, [-42, -30.9, -35.2], [41.9, 30.3, 35.4]), z: 99.1, n: 4, up: 0.4, wall: GREY, mat: S.plain, roof: '#51585e', pitch: 2.6, hips: [[10.7, -42, 22.8, 41.9], [7.2, -42, 24.8, -31], [7.2, 30.4, 24.8, 41.9]],
+      sides: [[['w', 0, SUN]], 'x', 'x', [['w', 25], ['w', 0, SUN], ['w', 24]], 'x', 'x', [['w', 0, SUN]], [['x', 6.4], ['c', 0]], 'x', [['w', 18.5], ['w', 21, SUN], ['w', 0], ['c', 3.6, SUN]], 'x', [['c', 5], ['x', 0]]] },
+    { ring: rect(-24.7, -27.5, -7.2, 26.7), z: 99.3, n: 2, s: 3.4, up: 0.4, wall: GREY, mat: S.plain, roof: '#555c62', pitch: 2.6, hips: [[-24.7, -27.5, -7.2, 26.7]], sides: [[['x', 2], ['w', 0], ['x', 2]], [['x', 2], ['g', 0], ['x', 3], ['w', 20], ['x', 2]], 'x', [['x', 4.2], ['v', 20.5], ['c', 7.2], ['v', 18.5], ['x', 0]]] },
+    { ring: rect(-7.3, -2.9, 10.8, 1.9), z: 102.5, n: 1, s: 3.3, up: 0.3, open: true, wall: GREY, mat: S.plain, rim: SUN.c, roof: '#7f8488', sides: ['w', 'x', 'w', 'x'] }], porches: [{ part: 0, edge: 3, u: 34.7, w: 9, d: 3.4 }], more: renewed },
   school167: { zero: 64.4, parts: [
     { ring: long(7, 10.8, 21.9, 24.3, [-42, -30.5, -32.4], [42.1, 31.9, 36.5]), z: 68.4, n: 4, wall: '#d6cbbb', roof: '#7a7466', hatches: [[16, 14, '#d5d2ca'], [15, -16, '#d5d2ca']], sides: sides({ east: three(21), west: three(20) }) },
     { ring: rect(-24.3, -23, -7.2, 31.1), z: 68.1, ...hall(24), wall: '#cfc4b3', roof: '#7d7b74', strips: [[-23.9, 6.4, -7.6, 11, '#5f5e59']] }, { ring: rect(-7.3, .9, 10.9, 6.1), z: 68.3, ...link, wall: '#cfc4b3', roof: '#5e5c57' }], porches: [{ part: 0, edge: 3, u: 34.8, w: 13 }] },
