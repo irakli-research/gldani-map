@@ -125,12 +125,13 @@ export const LOOKS = {
   836413579: { '#0': '=x0 s0 s0 s0 W0 W0 s0 s0 s0 W0 W0 s0 s0 s0 W0 W0 s0 s0 s0 W0 W0 s0 s0 s0 W0 W0 s0 s0 s0 x0', nb: { '#0': 30 } }, // no. 64: no balcony on the south side
   836413576: { c: '#dcd6c6', '#1': '=x0 s0 s0 s0 W0 W0 s0 s0 s0 W0 W0 s0 s0 s0 x0', nb: { '#1': 15 } },
   291892369: { '#0': '=b0 w0 w0', '#1': 'x0', '#2': 'u0', '#3': 'x0', '#4': '=w0 w0 b0', '#5': '=x0 W0 b0 W0 x0', '#6': '=b0 w0 w0', '#7': 'x0', '#8': 'G3', '#9': 'x0', '#10': '=w0 w0 b0', '#11': '=x0 W0 b0 W0 x0', d: '#c3b9a4', nb: { '#0': 3, '#1': 1, '#2': 1, '#3': 1, '#4': 3, '#5': 5, '#6': 3, '#7': 1, '#8': 1, '#9': 1, '#10': 3, '#11': 5 } },
-  291892366: { s: 'white', c: '#cfc2a8', bal: ['#bab3a4', 0.6] }, // no. 23
+  291892366: { s: 'white', c: '#cfc2a8', '#0': '=b0 w0 w0', '#2': 'u0', '#4': '=w0 b0 b0 w0 u0 w0 b0 b0 w0 u0 w0 b0 b0 w0 u0 w0 b0 b0 w0', '#6': 'u0', '#8': '=w0 w0 b0', nb: { '#0': 3, '#4': 19, '#8': 3 }, bal: ['#bab3a4', 0.6] }, // no. 23, its east side after an aerial news photograph
+  291892360: { '#0': '=b0 w0 w0', '#2': 'u0', '#4': '=w0 b0 b0 w0', '#6': 'u0', '#8': '=w0 b0 b0 w0', '#10': 'u0', '#12': '=w0 b0 b0 w0', '#14': 'u0', '#16': '=w0 w0 b0', nb: { '#0': 3, '#4': 4, '#8': 4, '#12': 4, '#16': 3 }, bal: ['#b9b09a', 0.6] }, // no. 14, the same
   190556207: { s: 'plaster', c: '#b9a78c', a: '#cab896', long: 's0 w0 s0', end: 's0 x0 s0', rows: [[0, 1, 1]] },
   292573635: { s: 'white', c: '#d09a88', a: '#b4b994', b: '#c98d72', d: '#cf9697', '#11': '=b0 s0 b0 b0 s0', '#1': '=x3 s1 b1', '#8': '=x1 b0 x0 b0 w0', '#10': '=w0 b0', long: 'w0 b0 w0 s0 w1 b1', end: 'w0 s1', nb: { '#11': 5, '#1': 3, '#8': 5, '#10': 2 }, bal: ['#dfd6c6', 0.75],
     rows: [[0, 2, '=b1 s1 b1 b1 s2', '#11'], [3, 4, '=b2 s2 b2 b2 s2', '#11'], [0, 1, '=x3 s2 b2', '#1'], [2, 4, '=x1 s2 b1', '#1'], [5, 5, '=x1 s1 b1', '#1'], [0, 1, '=x0 b0 x0 b1 w1', '#8'], [6, 7, '=x1 b0 x1 b0 w0', '#8'], [0, 2, '=w1 b1', '#10'], [0, 2, 1]] }, // no. 68ა, painted in fields: two views from the air
   292573634: { s: 'lattice', c: '#cbc7be', '#7': '=x0 w0 b0 w0 x0', bal: ['#7d6553', 0.45] }, // no. 68ბ
-  292573632: { s: 'frame16', c: '#b3aa9b' }, // no. 77
+  292573632: { s: 'frame16', c: '#b3aa9b', '#3': '=P0 P0 P0 P0 P0 P0 P0 P0 P0 P0 P0 P0', nb: { '#3': 12 } }, // no. 77, its east side after an evening photograph from the architecture biennial of 2018, looked at only
   292623959: { s: 'tower', c: '#b1a493', d: '#8c7a6d', r: '#4c4b4b', '+x': '=P0 P0 w0 s0 l0 P0 P0', '+y': '=x0 w0 P0 P0 w0 x0', '-x': '=P0 P0 w0 s0 l0 P0 P0', '-y': '=x0 w0 P0 P0 w0 x0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3 }, // no. 87, after photographs of 2025, its east side after the one from block 10
   292573644: { s: 'tower', c: '#a79c8e', d: '#8c7a6d', r: '#4c4b4b', '+x': '=x0 w0 P0 P0 w0 x0', '+y': '=P0 P0 w0 s0 l0 P0 P0', '-x': '=x0 w0 P0 P0 w0 x0', '-y': 'P0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3, open: 1 }, // no. 88, after photographs of 2025
   292623972: { s: 'tower', c: '#ada08f', d: '#8c7a6d', r: '#4c4b4b', '+x': '=P0 P0 w0 s0 l0 P0 P0', '+y': '=x0 w0 P0 P0 w0 x0', '-x': '=P0 P0 w0 s0 l0 P0 P0', '-y': '=x0 w0 P0 P0 w0 x0', rows: [[-1, -1, 'x0 s0 x0 w0 x0']], attic: 0.7, crown: 3 }, // no. 86, after photographs of 2025, its east side after the one from block 10
@@ -421,4 +422,17 @@ export const LOOKS = {
   291902162: { '#0': '=x0 w0 x0 w0 b0 w0 x0 b0 w0 x0 b0 w0 x0 b0 x0 b0 w0 x0 b0 w0 x0 b0 w0 x0 b0 w0 w0', '#3': '=b0 x0 b0 x0', nb: { '#0': 27, '#3': 4 }, bal: ['#85807a', 0.6] },
   291902154: { '#0': '=x0 w0 b0 w0 x0', '#3': '=b0 x0 w0 w0 x0 x0 w0 b0 x0 w0 b0 b0 w0 w0 w0 b0 x0', nb: { '#0': 5, '#3': 17 }, bal: ['#9a958c', 0.6] },
   292695081: { s: 'frame16', c: '#aea495', a: '#a98f7c', '+y': 'P0', '-x': '=x1 w1 P0 P0', '+x': '=P0 P0 w1 x1', top: 'crown', crown: 1, attic: 0.7 }, // no. 8, like no. 5
+  // the south sides of nine blocks, after a view through a long lens from the hills in the south (Flickr photo 10039878723, 2013; looked at only)
+  291880316: { '#3': '=w0 g0 l0 l0 g0 w0 w0 g0 l0 l0 g0 w0', nb: { '#3': 12 } }, // tower 7 in I
+  64941801: { '#1': '=w0 g0 l0 l0 g0 w0 w0 g0 l0 l0 g0 w0', nb: { '#1': 12 } }, 64941803: { '#1': '=w0 g0 l0 l0 g0 w0 w0 g0 l0 l0 g0 w0', nb: { '#1': 12 } }, // towers 2 and 4ა in VIII
+  291880320: { '#3': '=x0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 s0 b0 s0 w0 w0 s0 b0 w0 x0', nb: { '#3': 20 } }, // no. 3A
+  291892378: { '#11': '=w0 b0 w0 w0 w0', nb: { '#11': 5 } }, // no. 17
+  184922357: { '#4': '=w0 b0 x0 b0 w0 b0 x0 x0', nb: { '#4': 8 } }, // no. 24
+  292695080: { s: 'lattice', '#1': '=t0 w0 b0 w0 w0 b0 w0 t0 w0 b0 w0 w0 b0 w0 t0 w0 b0 w0 w0 b0 w0 t0 w0 b0 b0 w0 w0 w0 w0 x0', nb: { '#1': 30 } }, // no. 9 in III
+  127758116: { s: 'lattice', '#9': '=w0 t0 w0 b0 w0 w0 b0 w0 t0 w0 b0 w0 w0 b0 w0', nb: { '#9': 15 } }, // no. 7 in VII
+  292573630: { '#3': '=w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0 w0 w0 w0 b0 w0', nb: { '#3': 61 } }, // no. 72
+  // blocks of microdistrict a after an aerial news photograph, looked at only: ends of the long blocks, and the plain sides of the short ones
+  836413573: { '#4': '=x0 w0 b0 w0 x0', nb: { '#4': 5 } }, 836413570: { '#8': '=x0 w0 b0 w0 x0', nb: { '#8': 5 } }, 836413568: { '#8': '=x0 w0 b0 w0 x0', nb: { '#8': 5 } }, // nos. 59, 28, 29A
+  836413572: { '#0': '=x0 x0 w0 w0 w0 g0 g0 w0 w0 w0 x0', nb: { '#0': 11 } }, 836413571: { '#0': '=x0 x0 w0 w0 w0 g0 g0 w0 w0 w0 x0', nb: { '#0': 11 } }, // nos. 27 and 27A
+  79864202: { '#2': '=x0 x0 s0 b0 s0 w0 w0 s0 b0 s0 x0 x0', nb: { '#2': 12 } }, 79864205: { '#2': '=w0 w0 x0 w0 w0', nb: { '#2': 5 } }, // nos. 25 and 26 in VIII, their east sides on an aerial news photograph, the lower storeys of 26
 };

@@ -2,6 +2,7 @@
 // After three sources, all looked at only and none kept here: one photograph of the front (December 2023), the drawing published when the shop opened in December 2015, and
 // photographs of its east end and back wall taken from a car in June 2024 (Mapillary, user mapilarria, CC BY-SA 4.0). The cameras were worked out, sizes measured on them.
 // On the photographs: the panel with the name, the glass on both sides of it with the door, the east panel, the back wall of the east wing with its coolers, the white door, the duct.
+// The line of light under the white band of that back wall: a photograph of May 2018 at night ("Gldani VII at night", Gaga.vaa, Wikimedia Commons, CC BY-SA 4.0).
 // After the drawing alone: the other panels of the front, the narrow curled ribs, the green edges, the poles for flags. Assumed: the west and north walls, the roof, what is behind the glass.
 // Names in plain letters, without the mark. Axes: x along the front from the west corner, y into the building, heights as on the map.
 import { S } from './kit.js';
@@ -76,7 +77,7 @@ export function flaremarket(ground) {
   // east end: glass, then a panel
   k.wall([L, 0], [L, DEEP]); curtain(k, 0, 6); panel(k, 5.7, DEEP); k.sheet(9.62, F + 0.2, 9.66, F + SEAM, -0.32, '#c4c6c3', S.plain); k.at();
   // back of the east wing: coolers, a wide white door, a truck's platform in the corner
-  k.wall([L, DEEP], [WING, DEEP]); rear(k, L - WING, [1.7, 9.6, 16], [[2.6, 2.62, 2], [6, 1.85], [8.6, 2.3], [11.8, 1.9]]); k.box(16.3, -0.06, LOW, 22.9, 0, F + 3.2, '#e7e9e8', S.metal, 'ld'); k.at();
+  k.wall([L, DEEP], [WING, DEEP]); rear(k, L - WING, [1.7, 9.6, 16], [[2.6, 2.62, 2], [6, 1.85], [8.6, 2.3], [11.8, 1.9]]); k.box(16.3, -0.06, LOW, 22.9, 0, F + 3.2, '#e7e9e8', S.metal, 'ld'); for (const [a, b] of [[0.3, 9.4], [9.8, 15.8]]) k.box(a, -0.16, F + 3.17, b, -0.1, F + 3.23, '#e9edf6', S.lamp, 'l'); k.at();
   k.wall([WING, DEEP], [WING, D]); rear(k, D - DEEP, [7.4]); k.sheet(1.6, F + 0.9, 5.2, F + 3.05, -0.012, '#2a3036', S.metal); k.box(1.4, -0.12, F + 3.05, 5.4, 0, F + 3.18, STEEL, S.metal, 'l'); k.box(0.2, -3.2, LOW, 6, 0, F + 0.9, '#8f918d', S.concrete, 'ld'); k.at();
   k.tube([[42, DEEP + 1.6, F + 5.25], [WING - 0.4, DEEP + 1.6, F + 5.25], [WING + 0.42, DEEP + 1.6, F + 5.1], [WING + 0.62, DEEP + 1.6, F + 4.5], [WING + 0.62, DEEP + 1.6, F + 3.35]], 0.42, 10, STEEL, S.metal);
   // north and west walls
