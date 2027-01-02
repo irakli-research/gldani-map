@@ -6,13 +6,14 @@ import { ShapeUtils, Vector2 } from 'three';
 import { Kit } from '../world/kit.js';
 import { hash } from '../util.js';
 import { SHEET } from './mural.js';
-import { arch, felt, front, plain, red, towers } from './yard.js';
+import { PLACE, bay, south } from './south.js';
+import { felt, front, plain, red, towers } from './yard.js';
 
 /** Surfaces, the last byte of the vertex colour */
 export const S = { plaster: 0, concrete: 1, mural: 2, grid: 3, metal: 4, lamp: 5, neon: 6, felt: 7, grass: 8, brick: 9, cloth: 10, picture: 11, dark: 12, leaf: 13 };
 export const PITCH = 1.98, HOLE0 = -20.42, ZH = 13.7, SPRING = 9.3, RISE = 1.36, HALF = 2.72, WEST = -111.3;
 export const FRONT = { x0: -22.6, x1: 26, step: 12.3 }; // the painted wall and where its top steps down
-const TOP = 15.9, LOW = 15.2, UP = 18.6, SLAB = 7.4, G = 8.4, W0 = -143, W1 = -78, Y2 = -6.8, NORTH = 24.6;
+const TOP = 15.9, LOW = 15.2, UP = 18.6, SLAB = 7.4, G = 8.4, W0 = -143, W1 = -78, NORTH = 24.6;
 const PLASTER = '#cfcabd', PALE = '#dcd8cd', CONC = '#97907f', DIM = '#7d776b', OCHRE = '#c79c84', RIM = '#c9a596', RUST = '#9c5238', FRAME = '#e6e4de', FELT = '#575654', BLACK = '#17181a';
 export const holes = () => Array.from({ length: 24 }, (_, i) => HOLE0 + PITCH * i).filter((x) => x < FRONT.x1 - 1.2);
 const arches = (a, b) => { const o = []; for (let k = -22; k < 16; k++) { const x = HOLE0 + 3 * PITCH * k; if (x + HALF * 0.5 > a && x - HALF * 0.5 < b) o.push(x); } return o; };
@@ -48,8 +49,8 @@ function porthole(k, x, y, fine, kind = 0) {
 export const cooler = (k, x, y, z, w = 0.8) => { k.air(1); k.box(x - w / 2, y - 0.34, z, x + w / 2, y - 0.06, z + 0.56, '#dddcd6', S.metal); k.sheet(x - w / 2 + 0.06, z + 0.05, x + w * 0.16, z + 0.51, y - 0.345, '#4a4c4d', S.metal); };
 
 /** Front with arches below and, if asked for, round windows above. skin: [colour, code, uv] */
-function arcade(k, x0, x1, y, top, skin, round, fine = true) {
-  const [col, code, uv] = skin, A = arches(x0, x1), H = round ? holes2(x0, x1) : [];
+function arcade(k, x0, x1, y, top, skin, round, fine = true, keep = () => true) {
+  const [col, code, uv] = skin, A = arches(x0, x1).filter(keep), H = round ? holes2(x0, x1) : [];
   for (let i = 0; i < A.length; i++) { // one piece of wall for every arch, from middle of pier to middle of pier
     const a = i ? (A[i - 1] + A[i]) / 2 : x0, b = i + 1 < A.length ? (A[i] + A[i + 1]) / 2 : x1, P = arc(A[i], Math.max(a, x0), Math.min(b, x1)), tz = typeof top === 'function' ? top : () => top, mid = [FRONT.step].filter((q) => q > a + 0.01 && q < b - 0.01 && tz(a) !== tz(b)), out = [[a, SPRING], ...P.filter((p) => p[0] > a + 1e-3 && p[0] < b - 1e-3), [b, SPRING], [b, tz(b - 0.01)], ...mid.flatMap((q) => [[q, tz(b - 0.01)], [q, tz(a + 0.01)]]), [a, tz(a + 0.01)]];
     k.air(1).face(out, H.filter((x) => x > a && x < b).map((x) => ring(x, ZH, 0.55).reverse()), y, col, code, uv);
@@ -128,13 +129,14 @@ function back(k, x0, x1, y, z0, seed, base = -1.5) {
 }
 /** Over Omar Khizanishvili street and between the avenues. The street lies higher there, so the slab is thinner */
 export function west() {
-  const k = new Build(), skin = [PALE, S.plaster, null], a = WEST - 6.2, b = WEST + 6.4, Z = 8.45, B = 1.2, yN = NORTH;
-  frames(k, a, b, [0.3, 5.2, 10, 14.8, 19.6, yN - 0.5], Z, 0.3, CONC, B); slab(k, W0, W1, 0, yN - 0.02, Z, skin, false); gallery(k, W0, W1, 0); arcade(k, W0, W1, 0, 14.7, skin, true); k.air(1).band(wave(HOLE0, W0, W1), 0, 0.12, 0.13, PALE); k.box(W0, -0.12, 14.68, W1, 0.35, 14.85, PLASTER, S.plaster);
-  // beside the road: open bays with cars, walls beyond them
-  pillars(k, [b + 6.4, a - 6.4], [0.4, 5.2, 10, 14.8, 19.6, yN - 0.5], Z, 0.3, B); k.air(0.3).side(0.4, B, yN, Z, b + 10.8, '#a89f8e', S.concrete, 0.6, 0.6); k.side(0.4, B, yN, Z, a - 7, '#8d8678', S.concrete, 0.6, 0.6); k.air(0.85).sheet(W0, B, a - 7, Z, 0.1, PLASTER, S.plaster); k.sheet(b + 10.8, B, W1, Z, 0.1, PLASTER, S.plaster); for (let x = b + 12; x < W1 - 4; x += 5.4) { shop(k, x, x + 4.3, 0.1, 2.3, 5.2, x > -90 ? '#4b5a68' : '#7a4a33'); k.panes(x + 0.3, 6, x + 4, 7.7, 0.07, 5, 2); } for (let x = W0 + 1.4; x < a - 11; x += 5.6) shop(k, x, x + 4.4, 0.1, 4.0, 6.9, '#6b6f73');
-  // the block between the avenues comes forward
-  { const x0 = W1, x1 = -22.2, y = Y2; k.air(0.95).sheet(x0, -1, x1, TOP, y, PALE, S.plaster, 0.85, 1); for (const x of [x0, x1]) k.side(y, -1, 0.4, TOP, x, PALE, S.plaster); for (let x = x0 + 1.2, i = 0; x < x1 - 4; x += 5.75, i++) { const pass = i === 4; if (pass) { k.air(0.3).box(x + 0.4, y + 0.02, 0, x + 3.8, y + 3, 4.2, BLACK, S.dark, 'r'); k.air(0.9).box(x + 0.1, y - 0.12, 4.1, x + 4.1, y, 4.5, '#b9b3a6', S.concrete); } else shop(k, x, x + 4.6, y, 1.35, 4.5, ['#4b4f55', '#8a2c2e', '#5d6b4a', '#6b6f73', '#3b5a78'][i % 5]); k.panes(x + 0.4, 6.2, x + 4.2, 8, y - 0.02, 5, 2); k.panes(x + 0.4, 9.7, x + 4.2, 11.6, y - 0.02, 5, 2); k.panes(x + 0.4, 12.6, x + 4.2, 14.3, y - 0.02, 5, 2); if (hash(i * 3 + 7) > 0.5) cooler(k, x + 4.9, y, 10); } k.air(1).box(x0, y - 0.14, TOP - 0.02, x1, y + 0.3, TOP + 0.12, '#d7d5cc', S.plaster); }
-  back(k, W0, a - 7, yN, 0, 27, B); back(k, a - 7, b, yN, Z, 23); back(k, b, b + 10.8, yN, Z, 21); plain(k, b + 10.8, -22.6, yN); towers(k); felt(k, W0, W1, -22.4, Y2, yN); arch(k); k.air(0.8); k.side(0, B, yN, 14.7, W0, PLASTER, S.concrete); k.side(yN - 1.2, SLAB, yN, 14.7, -22.6, PLASTER, S.concrete);
+  const k = new Build(), skin = ['#c9bda6', S.plaster, null], a = WEST - 6.2, b = WEST + 6.4, Z = 8.45, B = 1.2, yN = NORTH;
+  frames(k, a, b, [0.3, 5.2, 10, 14.8, 19.6, yN - 0.5], Z, 0.3, CONC, B);
+  // the gallery lies higher than over the other avenue: all of it is built lower and lifted. Eight arches over the street, a blank piece of wall, six more as far as the open floor; two hidden behind the terrace
+  const UP1 = 1.7, T1 = 15.5, E1 = b + 10.8, E2 = PLACE.loggia, blank = (x) => Math.abs(x + 97.63) > 1; k.o = [0, 0, UP1, 0]; slab(k, W0, E1, 0, yN - 0.02, Z - UP1, skin, false); gallery(k, W0, E1, 0); gallery(k, E1, E2, 0); arcade(k, W0, E2, 0, T1 - UP1, skin, false, true, blank); k.air(0.9).sheet(PLACE.x0, 5, E2, SPRING, 0.06, skin[0], S.plaster); k.o = [0, 0, 0, 0];
+  k.air(1).box(W0, -0.12, T1 - 0.02, PLACE.tower, 0.35, T1 + 0.14, PLASTER, S.plaster); arcade(k, PLACE.x1, -35.2, 0, T1, skin, true); k.air(0.95).sheet(-35.2, 6, PLACE.tower, T1, 0, skin[0], S.plaster); slab(k, PLACE.x1, -35.2, 0, 1, 6.5, skin, false);
+  // beside the road: open bays with cars; to the west a raised floor behind a wall
+  pillars(k, [b + 6.4], [0.4, 5.2, 10, 14.8, 19.6, yN - 0.5], Z, 0.3, B); k.air(0.3).side(0.4, B, yN, Z, E1, '#a89f8e', S.concrete, 0.6, 0.6); k.side(7.2, B, yN, Z, a - 7, '#8d8678', S.concrete, 0.6, 0.6); bay(k, W0, Z, 7.2); south(k, T1);
+  back(k, W0, a - 7, yN, 0, 27, B); back(k, a - 7, b, yN, Z, 23); back(k, b, b + 10.8, yN, Z, 21); plain(k, b + 10.8, -22.6, yN); towers(k); felt(k, W0, W1, -22.4, 0, yN); k.air(0.8); k.side(0, B, yN, 14.7, W0, PLASTER, S.concrete); k.side(yN - 1.2, SLAB, yN, 14.7, -22.6, PLASTER, S.concrete);
   return { k, g: null };
 }
 /** Spiral ramp from the gallery down to the street: two lanes side by side round a wall, twice round */
@@ -150,7 +152,7 @@ export function ramp() {
   k.air(0.9).box(x0 - 0.1, y + 0.2, top - 0.32, x0 + 1.7, y + r + h, top - 0.02, C, S.concrete); k.sheet(x0, top, x0 + 1.7, top + 1.05, y + r + h, C, S.concrete); k.side(y + 0.2, top, y + r + h, top + 1.05, x0 + 1.7, C, S.concrete); return { k, g: null };
 }
 const inOpen = (x, a, b) => x > a && x < b;
-export const TOPS = { dkd: (x, y) => (x < FRONT.step ? (y > 1.6 && y < 21 ? UP + 0.2 : TOP) : x < FRONT.x1 ? LOW : 14.6), dkdwest: (x, y) => (x > -25.4 && y > 4 ? UP : 15.5), dkdramp: () => G + 1 };
+export const TOPS = { dkd: (x, y) => (x < FRONT.step ? (y > 1.6 && y < 21 ? UP + 0.2 : TOP) : x < FRONT.x1 ? LOW : 14.6), dkdwest: (x, y) => (x > -25.4 && y > 4 ? UP : y > -0.3 ? 15.5 : x > PLACE.tower ? 17.1 : x > PLACE.x0 && x < PLACE.x1 ? 12.6 : 8), dkdramp: () => G + 1 };
 /** Height up to which one can walk and drive through at a spot, or nothing */
 export const OPEN = { dkd: (x) => (inOpen(x, -11, 12.4) ? 6.2 : null), dkdwest: (x) => (inOpen(x, WEST - 13, WEST + 17) ? 8.1 : null), dkdramp: () => null };
 /** Lamps under the slabs: x, y, height, reach, strength */

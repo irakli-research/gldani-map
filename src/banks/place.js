@@ -6,6 +6,7 @@ import { clamp, smooth } from '../util.js';
 import { LAWN } from './lawn.js';
 import { MOUTH } from './mouth.js';
 import { TERRACE } from './terrace.js';
+import { YARD } from './yard.js';
 
 /** Length of a stretch in which the foot of a wall runs straight; a flight of stairs takes the place of one */
 export const ROW = 2.5;
@@ -33,12 +34,13 @@ export const BANKS = [
   { at: 'west', y: [-317.5, -147.5], ends: [6, 9], stairs: [-253.7], cut: [[-250, -237.5, 2.5]], knots: [[-317.5, 1, 3.2, 13], [-195, 1, 3.2, 13], [-172.5, 0.6, 3.2, 13], [-155, 0.4, 2.4, 12], [-147.5, 0.3, 0.8, 8]] },
   { at: 'bend', y: [-85, 12.5], ends: [2.5, 15], back: [7, 18], knots: [[-85, 3.45, 0.3, 4], [-77.5, 3.4, 0.4, 4], [-75, 3.75, 0.4, 4], [-60, 3.35, 0.4, 4], [-52.5, 3.35, 0.5, 4], [-45, 3.1, 0.5, 4], [-30, 2.6, 0.6, 4.5], [-15, 2.3, 0.8, 5], [0, 1.8, 1, 5], [12.5, 1.2, 1, 5]] },
   { at: 'inner', y: [-735, -577.5], ends: [9, 5], wall: 1, up: 0.5, run: 6, back: [9, 24] },
-  { at: 'inner', y: [-450, -380], ends: [5, 5], wall: 0.8, up: 0.2, run: 4, back: [8, 20] },
+  // the yard before the painted building lies level some seven metres above Vekua street and five above Khizanishvili street (aerial photograph of 1987): its two edges; to the south it sinks
+  { at: 'inner', y: [-450, -382.5], ends: [5, 0.5], back: [20, 40], knots: [[-450, 0.8, 0.2, 4], [-437.5, 0.8, 1.2, 6], [-415, 0.8, 3.9, 9], [-382.5, 0.8, 3.9, 9]] },
   { at: 'east', y: [-844.5, -690], ends: [0.4, 2], wall: 1.05, up: 3.6, run: 12, stairs: [-842.5, -757] },
   { at: 'east', y: [-647.5, -447.5], ends: [3, 4], wall: 1.1, up: 3.4, run: 12, stairs: [-515.4] },
   { at: 'east', y: [-347.5, -252.5], ends: [6, 10], wall: 0, up: 1.6, run: 14 },
   { at: 'middle', y: [-687.5, -590], ends: [7, 10], wall: 0, up: 2.4, run: 12, back: [16, 42] },
-  { at: 'middle', y: [-535, -432.5], ends: [4, 5], wall: 1.2, up: 2.6, run: 9, back: [13, 40], stairs: [-503.7] },
+  { at: 'middle', y: [-535, -365], ends: [4, 4], back: [13, 40], stairs: [-503.7], knots: [[-535, 1.2, 2.6, 9], [-462.5, 1.2, 2.6, 9], [-445, 1.2, 3.6, 10], [-430, 1.2, 4.8, 13], [-415, 1.2, 5.6, 15], [-365, 1.2, 5.6, 15]] },
   // earth above a yard, a parapet with trees behind it, a tall wall of concrete in layers, a bank under pines
   { at: 'hillwest', y: [657.5, 805], ends: [2.5, 9], back: [12, 34], knots: [[657.5, 0, 2.4, 4], [672.5, 0, 2.1, 5], [675, 0.95, 1.2, 5.5], [725, 0.95, 1.3, 5.5], [727.5, 5.2, 0.3, 6], [737.5, 5.95, 0.3, 6], [750, 5.95, 0.3, 6], [760, 5.4, 0.4, 6], [762.5, 4.4, 0.8, 6], [765, 0, 2.9, 4.5], [805, 0, 2.9, 5]] },
   { at: 'hillwest', y: [817.5, 905], ends: [7, 8], back: [30, 46], knots: [[817.5, 0, 3.4, 8], [837.5, 0, 3.6, 8], [840, 1.4, 2.2, 8], [862.5, 1.4, 2.3, 8], [865, 0, 3.7, 8], [890, 0, 3.6, 8], [905, 0, 2.9, 8]] },
@@ -47,8 +49,8 @@ export const BANKS = [
   { at: 'hilleast', y: [627.5, 957.5], ends: [9, 8], back: [30, 62], stairs: [671, 699, 749], cut: [[700, 707.5, 8]], knots: [[627.5, 0, 2, 8], [667.5, 0, 2.5, 8], [670, 0, 2.5, 5, 1], [672.5, 0, 2.5, 5, 1], [675, 3, 0.4, 5], [710, 3.1, 0.5, 5], [712.5, 4.5, 0.3, 5], [732.5, 4.5, 0.3, 5], [735, 3.8, 0.4, 5], [740, 3.8, 0.4, 5], [742.5, 0, 3.4, 6.8, 1], [757.5, 0, 3.4, 6.8, 1], [762.5, 0, 3.7, 9], [785, 0, 3.6, 9], [795, 0.5, 1.4, 4], [812.5, 0.5, 1.1, 3], [817.5, 0, 3.1, 9], [875, 0, 2.9, 9], [885, 0, 1.4, 3], [907.5, 0, 1.4, 3], [915, 0, 1.3, 7], [957.5, 0, 1.3, 7]] },
 ].map((b) => ({ back: [42, 78], stairs: [], cut: [], dry: { west: 1, inner: 0.6, east: 0.4, middle: 0.35, bend: 0.5, hillwest: 0.45, hilleast: 0.35 }[b.at], ...b, ...(b.knots && { run: Math.max(...b.knots.map((k) => k[3])) }), ...FOOT[b.at] }));
 
-/** Grounds given point by point: the terrace at the footbridge, which has walls of its own (rows/crest.js), the lawn before the police building, and the side street at the foot of a hill, which is laid over a bank (`after`). around: x and y of where buildings feel them */
-const FIELDS = [TERRACE, LAWN, MOUTH];
+/** Grounds given point by point: the terrace at the footbridge, which has walls of its own (rows/crest.js), the lawn before the police building, the side street at the foot of a hill and the yard between the avenues, which are laid over banks (`after`). around: x and y of where buildings feel them */
+const FIELDS = [TERRACE, LAWN, MOUTH, YARD];
 /** All places where the ground is laid out cell by cell */
 export const SITES = [...BANKS, ...FIELDS];
 

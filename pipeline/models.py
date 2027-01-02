@@ -131,7 +131,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        79880121: dict(form='sporthall', x=-431, y=-1469.5, a=0, z=29, h=22.7, floors=3, src=7),  # the handball school, after satellite pictures (src/rows/sporthall.js)
        292573642: dict(form='universam', x=155.6, y=-418, a=0, z=60.4, h=5.5, floors=1, src=7),  # self-service store by the park of microdistrict III, after a photograph from a tower roof (src/rows/universam.js)
        # large buildings after satellite pictures (src/rows/bigroofs.js)
-       2529134: dict(form='servicehouse', x=-67, y=-891, a=0, z=42.4, h=15.4, floors=3, src=7), 190556290: dict(form='longhall', x=-42, y=-465, a=0, z=56.6, h=8.4, floors=2, src=7), 878896618: dict(form='palehall', x=-195, y=-1622, a=0, z=22.4, h=8.7, floors=2, src=7),
+       2529134: dict(form='servicehouse', x=-67, y=-891, a=0, z=42.4, h=15.4, floors=3, src=7), 190556290: dict(form='longhall', x=-42, y=-465, a=0, z=61, h=8.4, floors=2, src=7), 878896618: dict(form='palehall', x=-195, y=-1622, a=0, z=22.4, h=8.7, floors=2, src=7),
        # works and institutes on Kerchi street, after satellite pictures (src/rows/kerchi.js)
        63951663: dict(form='liftedhall', x=-918.8, y=-1109.6, a=-0.4124, z=61.2, h=14.1, floors=2, src=7), 63954662: dict(form='bandworks', x=-876.4, y=-804.3, a=-0.4189, z=67.4, h=13.9, floors=2, src=7),
        63954664: dict(form='bandhouse', x=-898.4, y=-855.9, a=-0.4014, z=67.6, h=19.2, floors=5, src=7), 63954650: dict(form='towerends', x=-791.4, y=-894.7, a=1.1519, z=66, h=14.2, floors=4, src=7),

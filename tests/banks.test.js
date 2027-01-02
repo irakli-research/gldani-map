@@ -11,7 +11,8 @@ test('a wall stands at the foot of each bank, the slope rises behind it and meet
   for (const b of BANKS) {
     const y = (b.y[0] + b.y[1]) / 2 + 3.7, f = foot(b, y), at = (t, v = y) => d.ground(f + b.s * t, v), { wall, up, run } = form(b, y); if (share(b, y) < 0.95 || b.stairs.some((s) => Math.abs(s - y) < 4) || b.cut.some?.((c) => Array.isArray(c) && y > c[0] - 4 && y < c[1] + 4)) continue;
     assert.ok(at(0.5) - at(-0.5) > wall * 0.7, `${b.at} ${y}: wall ${at(0.5) - at(-0.5)}`); assert.ok(at(run) > at(1) + up * 0.5, `${b.at} ${y}: slope`);
-    for (let t = 1; t < 110; t += 1) assert.ok(Math.abs(at(t + 1) - at(t)) < 1.3, `${b.at} ${y}: step at ${t}`);
+    const other = (x) => BANKS.some((o) => o !== b && y > o.y[0] && y < o.y[1] && Math.abs(x - foot(o, y)) < 2); // the wall on the far side of the ground between the avenues
+    for (let t = 1; t < 110; t += 1) assert.ok(other(f + b.s * t) || Math.abs(at(t + 1) - at(t)) < 1.3, `${b.at} ${y}: step at ${t}`);
   }
 });
 test('walls, stairs and rails are whole', () => { const w = works(B); for (const k of Object.values(w)) { assert.ok(k.p.every(Number.isFinite)); assert.ok(k.i.every((i) => i * 3 < k.p.length)); } assert.ok(w.k.i.length > 3000); });

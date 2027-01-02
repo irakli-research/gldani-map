@@ -18,3 +18,8 @@ test('a block of shifted sections gets its front from its outline', () => {
 });
 
 test('a plain slab keeps the front of its series', () => { assert.equal(shifted([[0, 0], [94, 0], [94, 12], [0, 12]]), null); });
+
+test('a single house of nine storeys has balconies or stairs at a quarter and at three quarters of its front, and loggias at its ends', () => {
+  const b = { id: 9, osm: -1, kind: 1, rings: [[[0, 0], [31, 0], [31, 12], [0, 12]]], info: { series: 'P9-slab' } }, wall = (L, i, doors) => planWall(b, STYLE.white, { L, i, n: [0, 1], long: L / 31, deep: 12, doors, street: false }, 9), at = (w, k) => w.cells[(4 * w.nb + k) * 4] & 31;
+  const front = wall(31, 2, []), stairs = wall(31, 0, [7.8, 23.2]), end = wall(12, 1, []); assert.equal(front.nb, 10); assert.deepEqual([...new Set(front.balc.map((q) => q[0]))], [2, 7]); for (const k of [2, 7]) assert.equal(at(stairs, k), CELL.stair); assert.equal(end.nb, 4); for (let k = 0; k < 4; k++) assert.ok([CELL.loggia, CELL.glazed, CELL.infill, CELL.patch].includes(at(end, k)), `${at(end, k)}`);
+});

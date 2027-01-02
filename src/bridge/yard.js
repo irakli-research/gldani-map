@@ -58,7 +58,8 @@ export function towers(k) {
     for (const x of [x0, x1]) for (const e of [0, -0.4]) k.air(1).sheet(x - 0.35, z - 1.95, x + 0.35, z, y + e, PINK, S.plaster); for (const s of [x0 - 0.35, x1 + 0.35]) k.side(y - 0.4, z - 1.95, y, z, s, PINK, S.plaster);
     k.quad([x0 - 0.5, y + 0.15, z + 0.02], [x1 + 0.5, y + 0.15, z + 0.02], [x1 + 0.5, 24.4, z + 0.5], [x0 - 0.5, 24.4, z + 0.5], '#a3a7a6', S.metal); for (const f of [7.9, 11.7]) { k.air(0.7).box(x0, 24.5, f - 0.25, x1, y - 0.1, f, '#a89a8c', S.concrete); rail(k, x0 + 0.35, x1 - 0.35, y - 0.2, f, '#6b3a2e'); k.air(0.5); k.panes(x0 + 0.5, f + 0.1, x1 - 0.5, f + 2.5, 24.7, 4, 2, '#8a6a58', -1); } }
   for (const [x0, y0, x1, y1] of [[-31.4, 1.2, -25.6, 9.6], [-30.4, 9.8, -25.6, 20.4]]) { const m = (x0 + x1) / 2, q = (...P) => k.air(1).quad(...P, GREEN, S.metal); q([x0, y1, 15.35], [x0, y0, 15.35], [m, y0, 16.2], [m, y1, 16.2]); q([x1, y0, 15.35], [x1, y1, 15.35], [m, y1, 16.2], [m, y0, 16.2]); for (const y of [y0, y1]) k.quad([x0, y, 15.35], [x1, y, 15.35], [m, y, 16.2], [m, y, 16.199], '#8d8371', S.plaster); }
-  drum(k, [[-22.4, -6.7], [-22.4, 2.6], ...arc(-26, -0.4, 3, H, 2 * H, 5), [-29, -6.7]], 15.5, 17.1, 15.95, LEMON);
+  // the tower at the corner of the yard: from the bank of Vekua street up to the roof
+  drum(k, [[-22.4, -6.7], [-22.4, 2.6], ...arc(-26, -0.4, 3, H, 2 * H, 5), [-29, -6.7]], 2, 17.1, 15.95, '#c9bda6');
 }
 /** Behind the shops between the avenues: a rest of the painted front near the round tower, then bare plaster with small windows */
 export function plain(k, x0, x1, y) {
@@ -70,16 +71,10 @@ export function plain(k, x0, x1, y) {
 /** The long roof to the west: one sheet of black felt from end to end, a low wall round it, worn patches, vents, a length of duct and a young tree that has taken root by the round tower */
 export function felt(k, x0, m, x1, ys, yn) {
   const z = 15.02, e = 15.42, WALL = '#8f8878'; k.air(0.95).flat(x0, 0.3, m, yn, z, BLACK, S.felt); k.flat(m, ys + 0.3, x1, yn, z, BLACK, S.felt);
-  for (const [a, b, c, d, h = e] of [[x0, 0, m, 0.35], [x0, yn - 0.3, -42.4, yn], [x0, 0, x0 + 0.3, yn], [m - 0.3, ys, m, 0.35, 15.9], [m, ys, x1, ys + 0.3, 15.9], [-35.4, yn - 0.3, -28.4, yn]]) k.air(0.9).box(a, b, z - 0.2, c, d, h, WALL, S.concrete, 'd');
+  for (const [a, b, c, d, h = e] of [[x0, 0, m, 0.35], [x0, yn - 0.3, -42.4, yn], [x0, 0, x0 + 0.3, yn], [m, ys, x1, ys + 0.3], [-35.4, yn - 0.3, -28.4, yn]]) k.air(0.9).box(a, b, z - 0.2, c, d, h, WALL, S.concrete, 'd');
   for (let i = 0; i < 26; i++) { const a = hash(i * 7 + 3), b = hash(i * 13 + 5), x = x0 + 4 + a * (x1 - x0 - 28), w = 3 + 9 * hash(i * 5 + 1), y = 1.2 + b * (yn - 8), d = 1.2 + 4.5 * hash(i * 3 + 2); k.air(1).flat(x, y, x + w, Math.min(y + d, yn - 0.6), z + 0.012 + i * 0.0006, ['#4a4b4c', '#363738', '#525250', '#444648'][i % 4], S.felt); }
   for (const x of [-124.5, -101, -78.2, -61]) k.air(1).box(x, 0.6, z + 0.03, x + 0.14, yn - 0.6, z + 0.05, '#2f3031', S.felt);
   for (const [x, y, h] of [[-93, 17.5, 0.9], [-88.5, 20.4, 0.7], [-86.2, 15.8, 1], [-80.4, 19.8, 0.8], [-109, 16.4, 0.7], [-70.2, 11.2, 0.5], [-119.4, 8.8, 0.7], [-134, 18.6, 0.6], [-52.6, 8.4, 0.5]]) { k.air(0.95).box(x, y, z, x + 0.55, y + 0.55, z + h, '#a5a7a5', S.metal, 'd'); k.box(x - 0.12, y - 0.12, z + h, x + 0.67, y + 0.67, z + h + 0.1, '#8f9190', S.metal); }
   k.air(0.95).box(-104, 13.6, z + 0.15, -90.5, 14, z + 0.5, '#a9aba8', S.metal, 'd'); k.box(-90.9, 14, z + 0.15, -90.5, 18, z + 0.5, '#a9aba8', S.metal, 'd'); k.box(-104, 14, z + 0.15, -103.6, 16.2, z + 0.5, '#a9aba8', S.metal, 'd');
   bush(k, -46.2, 20.6, z, 1.7, 23, ['#7d7f45', '#8c8a4c', '#6b7440', '#94854a']);
-}
-/** Half ring of concrete with felt on its back over the wide stair before the south side */
-export function arch(k) {
-  const xc = -50.7, y0 = -10.4, y1 = -8, z = 1.8, R = 7.9, r = 5.9, n = 28, C = '#a39d90', P = (i, q) => { const t = (i / n) * Math.PI; return [xc - Math.cos(t) * q, z + Math.sin(t) * q]; };
-  for (let i = 0; i < n; i++) { const [a, b, c, d] = [P(i, r), P(i + 1, r), P(i + 1, R), P(i, R)]; for (const y of [y0, y1]) k.air(0.95).quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], C, S.concrete); k.air(0.6).quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], '#8b8578', S.concrete); k.air(1).quad([d[0], y0, d[1]], [c[0], y0, c[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], '#474645', S.felt); }
-  for (const s of [-1, 1]) k.air(0.8).box(xc + s * 6.9 - 1, y0, -2, xc + s * 6.9 + 1, y1, z, C, S.concrete, 'du'); for (let i = 0; i < 5; i++) k.air(0.95).box(xc - 5.9, y0 - 1.6 + i * 0.4, -1.5, xc + 5.9, -6.8, 0.42 + 0.17 * i, '#a7a196', S.concrete, 'd');
 }

@@ -35,14 +35,14 @@ export function servicehouse(ground) {
 
 // Long hall: origin (-42, -465). One photograph taken from a tower roof (2025, looked at only) shows its north-west corner: white cladding that hangs over a dark set-back ground floor,
 // a low head with shutters under a leaning white band with red letters (its words cannot be read, so it only says "shop" here), a paved terrace behind fences of mesh.
-const LONG = { zero: 56.6, parts: [
+const LONG = { zero: 56.6, up: 4.4 /* it stands this much higher than the heights below say: see src/banks/yard.js */, parts: [
   { ring: rect(-9.5, -19, 9.5, 18.6), z: 58, n: 2, s: 3.2, up: 0.8, wall: '#d3d2cc', low: '#55534e', base: '#4d4b47', roof: '#b7b3a8', sides: 'x', strips: [-14, -9, -4, 1, 6, 11].map((y) => [-9.2, y, 9.2, y + 0.3, '#9d998f']), hatches: [] },
   { ring: rect(9.5, -19, 13.5, 17), z: 57.6, n: 1, s: 3.4, up: 0.5, wall: '#c2beb3', roof: '#b3afa4', sides: ['x', 'w', 'x', 'x'] },
   { ring: [[-7, 18.6], [-0.6, 18.6], [-0.6, 24.6], [16, 24.6], [16, 30.6], [-3.6, 30.6], [-7, 27]], z: 58.4, n: 1, s: 3.3, up: 0.7, wall: '#b8b4aa', roof: '#6f7a80', sides: ['x', 'x', 'x', 'w', 'x', 'x', 'x'] },
   { ring: rect(-0.6, 18.6, 14.6, 24.6), z: 58.2, n: 1, s: 2.9, up: 0.3, wall: '#c2beb3', roof: '#bcb8ac', sides: ['x', 'w', 'x', 'x'] }] };
 export const longHallTop = heights(LONG);
 export function longhall(ground) {
-  const k = opener(TEMKA, LONG.zero)(ground); assemble(k, LONG); for (const y of [-12, -2, 8]) for (const x of [-3.4, 4.6]) k.pole(x, y, 64.6, 65.6, 0.25, 0.25, 8, '#7f7d77', S.metal);
+  const k = opener(TEMKA, LONG.zero)((x, y) => ground(x, y) - LONG.up); assemble(k, LONG); for (const y of [-12, -2, 8]) for (const x of [-3.4, 4.6]) k.pole(x, y, 64.6, 65.6, 0.25, 0.25, 8, '#7f7d77', S.metal);
   // cladding of the upper storey, half a metre before the wall, and dark glass under it
   const T = 65.45; around(k, [[10, 19.1], [-10, 19.1], [-10, -19.5], [10, -19.5]], (L) => { k.box(0, 0, 61.2, L, 0.5, T, '#dcdcd8', S.rib, 'l'); k.box(0, -0.06, T - 0.16, L, 0.5, T + 0.04, '#c3c4c1', S.metal, 'l'); k.box(0, -0.03, 61.1, L, 0.5, 61.24, '#6d7072', S.metal, 'l'); });
   around(k, [[-9.5, 18.6], [-9.5, -19], [9.5, -19]], (L, i) => { if (!i) for (let x = 1.4; x < L - 4; x += 5.8) k.glaze(x, 58, x + 4.4, 60.9, -0.03, 3, 1, '#3b4143', S.shop); else { k.shutter(3, 57.6, 6.4, 60.8, -0.03, '#8c9091'); k.window(9.4, 57.6, 11.4, 60, -0.03, { n: 2, col: '#d3d3ce' }); } });

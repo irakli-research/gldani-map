@@ -9,10 +9,10 @@ const doors = model.inst.porch.map((p) => ({ x: p.x + Math.sin(p.a) * 0.7, y: p.
 const live = (sec, hour, see, seed = 1, o = {}) => { let i = seed * 1000; const r = () => hash(++i), f = new Flow(network(ways, d.meta, d.signals, d.cross), r), T = new Town(W, { doors }, f, cast, { cross: d.cross, signals: d.signals, wall }, r), X = new Trio(three, r); T.posts = X.men; T.setTime(hour, { warm: 0.5, ...o }); T.look(...SPOT, 200, 280, { x: 260, y: 330 }); for (let k = 0; k < sec * 20; k++) { if (k % 2) f.step(0.1); T.step(0.05); X.step(0.05, T); see?.(X, T, k); } return X; };
 
 test('they stop grown men only, one at a time, always in the same order, and let every one go', () => {
-  let was = null, said = null, order = [], stops = 0, let_go = 0, far = 0; const X = live(420, 17, (X, T) => {
+  let was = null, said = null, order = [], stops = 0, let_go = 0, far = 0; const X = live(600, 17, (X, T) => {
     const p = X.who; if (p) { assert.ok(cast[p.body].man && !cast[p.body].kid, p.body); assert.equal(T.list.filter((q) => q.act === 'led').length, 1); if (X.civ.there) far = Math.max(far, Math.hypot(p.x - SPOT[0], p.y - SPOT[1])); } if (X.said && X.said !== said) { said = X.said; order.push(said.kind); }
     if (was && !p) { stops++; assert.deepEqual(order, ['stop', 'check', 'id', 'write', 'search', 'photo', 'free']); if (!was.gone) { let_go++; assert.equal(was.act, 'walk'); assert.equal(was.checked, true); } } if (!was && p) order = []; was = p; for (const m of X.men) assert.ok([m.x, m.y, m.a, m.m0, m.m1, m.k].every(Number.isFinite));
-  }); assert.ok(stops >= 4 && stops <= 14, `${stops} in seven minutes`); assert.ok(let_go >= stops - 1); assert.ok(far < 0.5, `${far}`); void X;
+  }); assert.ok(stops >= 4 && stops <= 20, `${stops} in ten minutes`); assert.ok(let_go >= stops - 1); assert.ok(far < 0.5, `${far}`); void X;
 });
 test('whoever was let go walks away, and nobody is stopped twice', () => { const gone = [], seen = new Set(); let was = null; live(300, 18, (X, T, k) => { if (X.who && X.who !== was) { assert.ok(!seen.has(X.who.id)); seen.add(X.who.id); } if (was && !X.who) gone.push([was, k]); was = X.who; for (const [p, k0] of gone) if (k === k0 + 200 && !p.gone) assert.ok(Math.hypot(p.x - SPOT[0], p.y - SPOT[1]) > 4, `${p.act} ${p.x} ${p.y}`); }, 3); assert.ok(gone.length > 2); });
 test('late in the evening somebody still comes by; in between they stand at their corner', () => {
