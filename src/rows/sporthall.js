@@ -1,12 +1,12 @@
 // The handball school in microdistrict ა: a hall as high as seven storeys between two low houses, each with a small court beside the hall.
-// No photograph of it from the street was found. Satellite pictures of 2024 and 2025, looked at only, show the outlines, heights, roofs with their huts and seams, the south front with seven white
+// No photograph of it from the street was found. Satellite pictures of 2024 and 2025, looked at only, show the outlines, heights, roofs with their huts, the south front with seven white
 // fields between fins, and the east front with two long bands of windows, a red-brown field by the stairs and a blank wall north of it. The west and north fronts repeat those: assumed, like doors and the insides of the courts.
 // Axes: x and y as on the board from the middle of the hall; heights above the zero of the map.
 import { S } from './kit.js';
 import { around, opener } from './parts.js';
 import { TEMKA } from './sheet.js';
 
-const Z = 29, TOP = 49.3, LOW = 37.3, WHITE = '#d3d3cc', FIN = '#c9c9c1', BASE = '#8d897f', RED = '#7f6358', BAND = '#5f7a78', DARK = '#565d5e', FELT = '#5c5a55', PALE = '#8f8b82', SEAM = '#8a877f';
+const Z = 29, TOP = 49.3, LOW = 37.3, WHITE = '#d3d3cc', FIN = '#c9c9c1', BASE = '#8d897f', RED = '#7f6358', BAND = '#5f7a78', DARK = '#565d5e', FELT = '#5c5a55', PALE = '#8f8b82';
 const X = 21.5, Y0 = -36.5, Y1 = 36.5, WY = [-7, 24], REACH = [-52, 53], COURTS = [[-32, 5, -X, 16.5], [X, 5, 32, 16.5]];
 const inside = ([a, b, c, d], x, y) => x > a && x < c && y > b && y < d;
 /** Height of the roofs above the zero of the form */
@@ -32,8 +32,8 @@ export function sporthall(ground) {
   const cap = (P, z, h = 0.35) => around(k, [...P, P[0]], (L) => k.box(0, -0.06, z - 0.12, L, 0.3, z + h, '#d9d9d3', S.concrete, 'd'));
   k.wall([-X, Y0], [X, Y0]); fields(43, [0, 6]); k.wall([X, Y0], [X, Y1]); flank(73, false); k.wall([X, Y1], [-X, Y1]); fields(43, [3]); k.wall([-X, Y1], [-X, Y0]); flank(73, true); k.at();
   k.flat(rect(-X, Y0, X, Y1), TOP, FELT, S.roof); cap(rect(-X, Y0, X, Y1), TOP);
-  // seams of the felt, mended strips, the joint across the middle, huts over the two stairs
-  const line = (a, b, c, d, col = SEAM) => k.quad([a, b, TOP + 0.02], [c, b, TOP + 0.02], [c, d, TOP + 0.02], [a, d, TOP + 0.02], col, S.concrete); line(-X + 0.4, -10, X - 0.4, -9.6, '#a5a299'); for (const [y0, y1, n] of [[12, 23, 5], [-33.5, -25, 6]]) { for (let i = 0; i < n; i++) line(-X + 1.4, y0 + ((y1 - y0) * i) / (n - 1), X - 1.4, y0 + ((y1 - y0) * i) / (n - 1) + 0.22); for (let x = -X + 2.5; x < X - 2; x += 2.6) line(x, y0, x + 0.14, y1); }
+  // the joint across the middle, huts over the two stairs
+  const line = (a, b, c, d, col) => k.quad([a, b, TOP + 0.02], [c, b, TOP + 0.02], [c, d, TOP + 0.02], [a, d, TOP + 0.02], col, S.concrete); line(-X + 0.4, -10, X - 0.4, -9.6, '#a5a299');
   for (const s of [-1, 1]) { const a = s < 0 ? -X : X - 8, b = a + 8; around(k, [...rect(a, -3.6, b, 0.4), [a, -3.6]], (L, i) => { if (i !== (s < 0 ? 3 : 1)) k.sheet(0, TOP, L, TOP + 2.2, 0, '#a19e95', S.concrete); if (i === 2) k.window(3, TOP + 0.1, 4, TOP + 2, -0.02, { n: 1, col: '#7d7a72' }); }); k.at().box(a - 0.15, -3.75, TOP + 2.2, b + 0.15, 0.55, TOP + 2.38, '#77746c', S.roof, 'd'); }
   // the low houses
   for (const s of [-1, 1]) {

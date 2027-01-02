@@ -15,7 +15,7 @@ void main(){ int m = int(vC.a+.5); vec3 n = normalize(vN), v = normalize(vP-uCam
   else if (m == ${S.plaster}) { float a = noise(w*.13+.3).g, b = noise(vec2(w.x*.9,w.y*.045)).b; alb *= (.80+.34*a)*(.90+.18*b)*(.94+.12*noise(w*1.7).b)*coarse(n, vP, ${GRAIN.plaster}., 2., .85, .5); }
   else if (m == ${S.concrete}) { float a = noise(w*.11).g, b = noise(vec2(w.x*.7,w.y*.04)+.4).b, e = noise(w*.9).b, f = abs(n.z) > .5 ? 1. : smoothstep(0.,.03+fwidth(w.y),abs(fract(w.y/1.21+.13)-.5)*1.21); alb *= (.70+.5*a)*(.82+.3*b)*coarse(n, vP, ${GRAIN.concrete}., 2.3, .9, .6)*(.88+.24*e)*mix(.86,1.,f); }
   else if (m == ${S.brick}) { vec2 q = w/vec2(.42,.2); float r = floor(q.y); q.x += .5*mod(r,2.); vec2 f = abs(fract(q)-.5), e = fwidth(q); float g = min(smoothstep(0.,.08+e.x,.5-f.x),smoothstep(0.,.12+e.y,.5-f.y)); alb *= mix(.62,1.,g)*(.78+.4*hash2(vec2(floor(q.x),r)))*(.75+.4*noise(w*.13).g); }
-  else if (m == ${S.felt}) { float a = noise(vL.xy*.07).g, b = noise(vL.xy*.6).b, s = smoothstep(.02,.05+fwidth(vL.y),abs(fract(vL.y)-.5)); alb *= (.7+.5*a)*(.85+.25*b)*mix(.85,1.,s); }
+  else if (m == ${S.felt}) { float a = noise(vL.xy*.07).g, b = noise(vL.xy*.6).b; alb *= (.7+.5*a)*(.85+.25*b); }
   else if (m == ${S.grass}) { float a = noise(vP.xy*.17).g, b = noise(vP.xy*1.3).b; alb = mix(srgb(vec3(142.,128.,88.)/255.), alb, uSummer)*(.6+.55*a)*(.7+.6*b); }
   else if (m == ${S.metal}) { rough = .5; metal = .1; }
   else if (m == ${S.picture}) { alb = srgb(texture(uArt,vUv).rgb); rough = .5; }
