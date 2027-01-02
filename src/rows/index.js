@@ -5,6 +5,7 @@ import { theatre, theatreTop } from './theatre.js';
 import { blueglass, blueTop } from './blueglass.js';
 import { sporthall, sportHallTop } from './sporthall.js';
 import { centreTop, hallyard, longHallTop, longhall, paleTop, palehall, servicehouse } from './bigroofs.js';
+import { redpavilion } from './redpavilion.js';
 import { bluevault, redawning, universam, universamTop, vaultTop } from './universam.js';
 import { longwall, whiteyard } from './whitehouse.js';
 import { KIOSK, WALL, blockwall, blueRoofTop, blueroof, endwall, frameTowerTop, frametower, guitarkiosk } from './bend.js';
@@ -128,6 +129,8 @@ export const ROWS = {
 // Garden walls and the bakery on the upper street stand between houses of the map: they come with the house behind them.
 /** Loose pieces, by the building they belong to: place on the board, turn, form and, where they reach further than the building, how far from their own place */
 export const HUNG = {
+  // the red pavilion before block 23 of the eighth microdistrict
+  79864178: [[63.6, 680, 95, 0, of(HILLS, redpavilion), 24]],
   // boards of supermarkets over fronts made by rule
   1243550647: [[-481.586, -1721.26, 22.15, -0.4311, of(MARKET, stepboard), 8]], 22435624: [[112.002, -1358.028, 29.32, 0.5646, of(MARKET, libreboard), 8]], 1060260776: [[55.481, -1419.614, 27.12, 2.988, of(MARKET, sparboard), 8]],
   // a new house in the third microdistrict

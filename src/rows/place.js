@@ -29,6 +29,8 @@ import * as WORKS from './workplace.js';
 import * as MIDDLE from './midplace.js';
 import * as KERCHI from './kerchisideplace.js';
 import * as KNORTH from './kerchinorthplace.js';
+import { TREES as SEEN } from './viewplace.js';
+import * as RED from './redpavilion.js';
 /** Where railings stand along Khizanishvili and Vekua streets: [x0, y0, x1, y1]; between the runs there is none */
 export const RAILS = [
   // Khizanishvili street, west and east kerb
@@ -42,7 +44,7 @@ export const RAILS = [
   [-14.78, -1423.47, -14.24, -1421.55], [-14.24, -1421.55, -14.18, -1419.55], [-14.18, -1419.55, -13.8, -1417.59], [-13.8, -1417.59, -12.71, -1415.91], [-12.71, -1415.91, -11.31, -1414.48], [-11.31, -1414.48, -9.87, -1413.1], [-9.87, -1413.1, -8.29, -1411.86], [-8.29, -1411.86, -6.6, -1410.8], [-6.6, -1410.8, -4.85, -1409.84], [-4.85, -1409.84, -3.05, -1408.96], [-3.05, -1408.96, -1.23, -1408.13],
 ];
 /** Trees along both pavements whose trunks two or more photographs show, so that their places could be worked out: [x, y, kind in banks/plants.js, height, share of the height that the crown is wide to one side] */
-const TREES = [...JABIDZE.TREES, ...BEND.TREES, ...POLICE.TREES, ...BRIDGE.TREES, ...HILL.TREES, ...KETS.TREES, ...TEMKA.TREES, ...CREST.TREES, ...SOUTH.TREES, ...MARKET.TREES, ...PARK.TREES, ...FUN.TREES, ...GROVE.TREES, ...MIDDLE.TREES, ...KERCHI.TREES, ...KNORTH.TREES, ...ANGEL.TREES, ...YARDS.TREES, ...SQUARES.TREES, ...COURTYARD.TREES, ...OPENMARKET.TREES, ...WORKS.TREES, ...WHITEHOUSE.TREES, ...LAKE.TREES,
+const TREES = [...SEEN, ...RED.TREES, ...JABIDZE.TREES, ...BEND.TREES, ...POLICE.TREES, ...BRIDGE.TREES, ...HILL.TREES, ...KETS.TREES, ...TEMKA.TREES, ...CREST.TREES, ...SOUTH.TREES, ...MARKET.TREES, ...PARK.TREES, ...FUN.TREES, ...GROVE.TREES, ...MIDDLE.TREES, ...KERCHI.TREES, ...KNORTH.TREES, ...ANGEL.TREES, ...YARDS.TREES, ...SQUARES.TREES, ...COURTYARD.TREES, ...OPENMARKET.TREES, ...WORKS.TREES, ...WHITEHOUSE.TREES, ...LAKE.TREES,
   // Khizanishvili street, west side: two tall cedars before the house with blue glass, young maples, old pines behind them on the bank
   [-134.4, -562, 'D', 19.5], [-134.6, -550.5, 'D', 20], [-133.4, -540.5, 'B', 9.5], [-133.6, -533.5, 'B', 11], [-134, -527.5, 'F', 7], [-138.4, -535, 'N', 15.5, 0.34], [-139.4, -527.5, 'N', 15, 0.34], [-138.6, -519.5, 'N', 14, 0.34],
   // the upper street of the seventh microdistrict: walnuts before block 121, thick green further west, two cypresses and a few trees behind the garden walls
@@ -59,7 +61,7 @@ const TREES = [...JABIDZE.TREES, ...BEND.TREES, ...POLICE.TREES, ...BRIDGE.TREES
   [-25, -1013, 'D', 20], [-26, -1002, 'N', 21], [-24.5, -987, 'D', 18], [-25.5, -966, 'D', 20.5], [-24.5, -956, 'N', 18], [-25, -944, 'D', 18.5], [-21.5, -931, 'N', 15], [-21.3, -921, 'N', 14],
 ];
 /** Ground under the great plane trees, where people walk and cars stand: no shrubs there */
-const BARE = [...JABIDZE.BARE, ...BEND.BARE, ...POLICE.BARE, ...BRIDGE.BARE, ...HILL.BARE, ...KETS.BARE, ...TEMKA.BARE, ...CREST.BARE, ...SOUTH.BARE, ...MARKET.BARE, ...PARK.BARE, ...FUN.BARE, ...GROVE.BARE, ...ANGEL.BARE, ...VPARK.BARE, ...YARDS.BARE, ...SCHOOLYARDS.BARE, ...SQUARES.BARE, ...COURTYARD.BARE, ...OPENMARKET.BARE, ...WORKS.BARE, ...MIDDLE.BARE, ...KERCHI.BARE, ...KNORTH.BARE, ...WHITEHOUSE.BARE, [678, 1097, 686, 1106], [558, 1068.2, 598, 1090], [484, 1072, 760, 1090], [-119.5, -1200, -101.5, -978], [-139.5, -1072, -133, -1060]];
+const BARE = [...RED.BARE, ...JABIDZE.BARE, ...BEND.BARE, ...POLICE.BARE, ...BRIDGE.BARE, ...HILL.BARE, ...KETS.BARE, ...TEMKA.BARE, ...CREST.BARE, ...SOUTH.BARE, ...MARKET.BARE, ...PARK.BARE, ...FUN.BARE, ...GROVE.BARE, ...ANGEL.BARE, ...VPARK.BARE, ...YARDS.BARE, ...SCHOOLYARDS.BARE, ...SQUARES.BARE, ...COURTYARD.BARE, ...OPENMARKET.BARE, ...WORKS.BARE, ...MIDDLE.BARE, ...KERCHI.BARE, ...KNORTH.BARE, ...WHITEHOUSE.BARE, [678, 1097, 686, 1106], [558, 1068.2, 598, 1090], [484, 1072, 760, 1090], [-119.5, -1200, -101.5, -978], [-139.5, -1072, -133, -1060]];
 /** STREETS: no railings by rule; FRONT: no pay terminals by rule, those of the photographs are in src/world/machines.js */
 const STREETS = [-141, -1620, -2, -230], FRONT = [...HILL.FRONT, ...KETS.FRONT, ...TEMKA.FRONT, ...CREST.FRONT, ...SOUTH.FRONT, ...MARKET.FRONT, [600, 1086, 614, 1105], [-139.5, -1385, -131.9, -1166], [-12, -1360, 12, -905], [-60, -1275, -18, -1045], [-147, -1100, -138.5, -1086.5], [-170, -1176, -143, -1161], [-119, -1222, -50, -978]];
 /** Iron balls on the kerb at both corners of the side street by Sky Plaza: [x, y] */
