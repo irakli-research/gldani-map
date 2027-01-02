@@ -35,20 +35,13 @@ export const LARGE = {
     { ring: rect(0, 0, 11, 21.6), z: 23.6, n: 1, s: 6.6, up: 0.3, wall: '#b9b6ac', low: '#b9b6ac', roof: '#d6d9d5', sides: ['x', 'x', 'x', 'g'] }, { ring: rect(11, 0, 33, 20.4), z: 23.2, n: 1, s: 4.4, up: 0.1, wall: '#b2ada1', low: '#b2ada1', roof: '#8d989c', sides: ['g', 'x', 'x', 'x'] },
     { ring: rect(17.6, 20.4, 31, 25.2), z: 23.2, n: 1, s: 3.8, up: 0.1, wall: '#a8a498', low: '#a8a498', roof: '#8fa1a8', sides: ['x', 'x', [['x', 6], ['w', 0]], 'x'] }, { ring: rect(33, 0, 49.5, 21.6), z: 22.6, n: 1, s: 4.6, up: 0.2, wall: '#bdb9ae', low: '#bdb9ae', roof: '#cfd6d5', sides: ['g', [['x', 6], ['g', 0]], [['g', 9], ['x', 0]], 'x'] }],
   gable: [[11, 0, 33, 20.4], 11.2, 27.75, 1.5, '#8fa3aa', '#c9d2d2', '#b2ada1'], gates: [[3, 2, 9], [1, 0, 9], [0, 2, 3]] },
-  sportblock: { zero: 23.8, parts: [
-    { ring: rect(11, 0, 40.9, 19.5), z: 25.8, n: 6, s: 3.45, up: 0.3, wall: '#8d979b', low: '#777f83', roof: '#7e8a8e', sides: ['r', 'x', 'w', 'x'] }, { ring: rect(0.1, 0, 11, 19.5), z: 25.4, n: 5, s: 3.45, up: 0.5, wall: '#a3a9ab', low: '#777f83', roof: '#5d6164', sides: ['r', 'x', 'w', 'r'], hatches: [[8, 15, '#d9dad8']] }],
-  porches: [{ part: 1, edge: 3, u: 9.6, w: 7, d: 2.4, doors: 3 }] },
 };
-export const largeTop = (form) => { const h = heights(LARGE[form]), q = LARGE[form].gable; if (form === 'sportblock') return (x, y) => h(x, y) + (x > 11 ? 0.1 + 0.8 * Math.min(1, Math.max(0, y / 19.5)) : 0); return q ? (x, y) => h(x, y) + (x > q[0][0] && x < q[0][2] && y > 0 && y < q[0][3] ? q[3] * (y < q[1] ? y / q[1] : (q[0][3] - y) / (q[0][3] - q[1])) : 0) : h; };
+export const largeTop = (form) => { const h = heights(LARGE[form]), q = LARGE[form].gable; return q ? (x, y) => h(x, y) + (x > q[0][0] && x < q[0][2] && y > 0 && y < q[0][3] ? q[3] * (y < q[1] ? y / q[1] : (q[0][3] - y) / (q[0][3] - q[1])) : 0) : h; };
 export const large = (form) => (ground) => {
   const q = LARGE[form], k = opener(TEMKA, q.zero)(ground); assemble(k, q); const T = topOf(q.parts[0]);
   for (const [a, b, c, d, h] of q.caps ?? []) { k.box(a, b, T - 0.4, c, d, T + h - 0.12, '#a9a69d', S.plaster, 'du'); sheet(k, [a - 0.15, b - 0.15, c + 0.15, d + 0.15], [T + h - 0.1, T + h - 0.1, T + h + 0.15, T + h + 0.15], '#e6e6e2', 'y'); }
   if (q.gable) ridge(k, ...q.gable);
   for (const [p, e, u] of q.gates ?? []) { const R = q.parts[p].ring, L = k.wall(R[e], R[(e + 1) % R.length]), x = Math.min(u, L - 4), g = Math.max(k.here(x, -0.4), k.here(x + 3.6, -0.4)) + 0.03; k.shutter(x, g, x + 3.6, g + 3.2, -0.05, '#66737a'); for (const v of [x - 0.12, x + 3.6]) k.box(v, -0.09, g, v + 0.12, 0, g + 3.3, '#50565a', S.metal, 'd'); k.box(x, -0.09, g + 3.2, x + 3.6, 0, g + 3.3, '#50565a', S.metal); k.at(); }
-  if (form === 'sportblock') { // one slope of pale blue sheet over the high part, bare beams over the terrace
-    sheet(k, [10.7, -0.5, 41.2, 19.9], [T + 0.1, T + 0.1, T + 0.9, T + 0.9], '#a9c4ca', 'y'); for (const [p, r] of [[[41, 0], [41, 19.5]], [[11, 19.5], [11, 0]], [[41, 19.5], [11, 19.5]]]) { const L = k.wall(p, r); k.poly(p[1] < r[1] ? [[0, T - 0.1], [L, T - 0.1], [L, T + 0.8], [0, T + 0.05]] : p[0] === r[0] ? [[0, T - 0.1], [L, T - 0.1], [L, T + 0.05], [0, T + 0.8]] : [[0, T - 0.1], [L, T - 0.1], [L, T + 0.8], [0, T + 0.8]], 0, '#9fb0b4', S.metal); } k.at();
-    const Z = topOf(q.parts[1]); for (const y of [0.3, 6.6, 12.9, 19.2]) { for (const x of [0.4, 5.6]) k.box(x, y - 0.15, Z - 0.3, x + 0.3, y + 0.15, Z + 2.9, '#cfcfca', S.concrete, 'd'); k.box(0.2, y - 0.18, Z + 2.9, 11, y + 0.18, Z + 3.2, '#cfcfca', S.concrete); }
-  }
   return { k };
 };
 /** Arched hangar: L long and W wide under a half round of ribbed sheet, x0: where the arch begins behind a low annex; side: a lean-to on its left */

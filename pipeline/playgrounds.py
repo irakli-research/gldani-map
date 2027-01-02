@@ -23,6 +23,7 @@ NEW = [
     dict(id='z:play-3oval', at=(130.2, -410.6), src=['esri'], sat=True),                           # III, by the park with the yellow track
     dict(id='z:play-5long', at=(331, 113), src=['esri'], sat=True),                                # V, the long park, among its coloured grounds
     dict(id='z:play-smalllake', at=(-423, 986.5), src=['ambebi_lake', 'esri']),                    # the park round the small lake, opened in September 2025
+    dict(id='z:play-theatre', at=(-338.6, -1580), src=['mapillary']),                              # the estate behind the Akhmeteli Theatre, in its garden
     dict(id='z:play-kurdadze', at=(-324.6, -149.2), src=['mapillary'])]                            # IV, Kurdadze street, behind the low green fence
 MOVED = {'n1954928607': dict(at=(-65.5, 155), src=['osm', 'gtg_park'])}  # Gldani park: OpenStreetMap has it at the exercise machines, a hundred metres west of where the photographs show it
 

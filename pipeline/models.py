@@ -136,7 +136,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        63954668: dict(form='slopeworks', x=-1000, y=-1077.3, a=-0.3997, z=58.8, h=14.4, floors=3, src=7), 1222949316: dict(form='yardsheds', x=-900, y=-550, a=-0.2199, z=67.6, h=6.9, floors=1, src=7),
        # clinics, shop, sports house, workshops and hangars, after satellite pictures (src/rows/largehouses.js)
        190556251: dict(form='shopwest', x=-88, y=-819, a=0, z=43.6, h=9.1, floors=2, src=7), 1211300097: dict(form='clinicnorth', x=-42, y=-822, a=0, z=43.2, h=14.8, floors=4, src=7), 190556277: dict(form='clinicsouth', x=-43.5, y=-977.5, a=0, z=38.4, h=16.6, floors=4, src=7),
-       74156620: dict(form='westlong', x=-836.3, y=418.6, a=0.185, z=95, h=11.1, floors=3, src=7), 79882087: dict(form='westshops', x=-747.6, y=-1729.6, a=-0.1134, z=21, h=9.5, floors=1, src=7), 1073373822: dict(form='sportblock', x=-304.5, y=-1599.9, a=0.1127, z=23.8, h=23.6, floors=6, src=7),
+       74156620: dict(form='westlong', x=-836.3, y=418.6, a=0.185, z=95, h=11.1, floors=3, src=7), 79882087: dict(form='westshops', x=-747.6, y=-1729.6, a=-0.1134, z=21, h=9.5, floors=1, src=7), 1073373822: dict(form='rinkhouse', x=-304.5, y=-1599.9, a=0.1127, z=23.8, h=20, floors=5, src=7),
        1222941799: dict(form='hangarred', x=-907.7, y=-914, a=1.2427, z=67, h=7.2, floors=1, src=7), 1222941801: dict(form='hangarwhite', x=-886.8, y=-913.8, a=1.2305, z=67.8, h=7.2, floors=1, src=7),
        # car wash and kiosk on the lot by the long hall, after a photograph from a tower roof (src/rows/washlot.js)
        # the covered market by the metro, the canopy beside it, the house with green roofs, the rows of stalls east of them; tall: height of one step of a row that runs down a slope
@@ -254,6 +254,11 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
            (1213785770, 'clinkermarket', -404, 6.7, 1.5708, 89, 8, 2), (1213785771, 'tinroofshop', -405.6, -7.9, 1.5708, 88, 5.4, 1), (1213785772, 'blockhouse', -406.5, -17.4, 1.5708, 88, 12, 3),
            (1342982813, 'redgarage', -406.5, -56.6, 1.5708, 85, 3.7, 1), (1342982810, 'beigewall', -407.8, -134, 3.14159, 82, 5, 1),
            (1343499112, 'sheetterrace', -469.7, -139.9, 1.3983, 80, 7.8, 2), (1343499109, 'overfloor', -459, -41.3, 1.5708, 84, 7, 2))},
+       # the estate behind the Akhmeteli Theatre (src/rows/estate.js), after panoramas of August 2023
+       **{way: dict(form=form, x=x, y=y, a=0, z=z, h=h, floors=floors, src=7) for way, form, x, y, z, h, floors in (
+           (1073373817, 'creamtower1', -328, -1549, 26.5, 49.4, 15), (1073373818, 'creamtower2', -353, -1516, 27.6, 49.7, 15), (1073373819, 'creamtower3', -319, -1484, 29.6, 49.3, 15),
+           (1071336225, 'olivewings1', -325, -1624, 22.2, 37.8, 12), (1071336226, 'olivewings2', -369, -1648, 21, 37.8, 12), (1071336224, 'creamwings', -249, -1625, 22.9, 55.7, 17),
+           (1073373815, 'stripeblock', -288, -1675, 19, 49.8, 15), (698780982, 'loggiablock', -385.5, -1582.7, 24, 46.7, 14))},
        # the south end of Khizanishvili street (src/rows/southtowers.js, southwest.js, southeast.js)
        **{way: dict(form=form, x=x, y=y, a=a, z=z, h=h, floors=floors, src=7) for way, form, x, y, a, z, h, floors in (
            (292052830, 'roundhouse', 25.6, -1189.8, 0, 34, 31.9, 9), (1075028636, 'foodhouse', 13.2, -1146.1, 0, 35, 16.7, 4),

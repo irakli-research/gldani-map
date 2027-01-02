@@ -29,6 +29,7 @@ import { loggias, loggiasTop, plaza, plazaTop } from './plaza.js';
 import { petTop, petshop } from './petshop.js';
 import { redTerraceTop, redterrace } from './redterrace.js';
 import { SIGNS } from './roadsigns.js';
+import { TOWERS, WINGED, creamtower, creamtowerTop, loggiablock, loggiablockTop, rinkhouse, rinkhouseTop, stripeblock, stripeblockTop, winged, wingedTop } from './estate.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
 import { ANGEL, CAFES, CREST, CROSSING, EAST, FUN, HILLS, JABIDZE, LAKE, MARKET, NORTH, PARK, PLANES, PLAZA, SKY, SOUTH, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
 import { autofront, malledge, southcorner } from './southend.js';
@@ -109,6 +110,7 @@ export const ROWS = {
   fuelroof: of(HILLS, fuelroof, fuelTop), oldhouse: of(HILLS, oldhouse, oldTop), carwash: of(HILLS, carwash, washTop), blackwhite: of(HILLS, blackwhite, flatsTop), cornerwhite: of(HILLS, cornerwhite, whiteCornerTop), stoneshop: of(HILLS, stoneshop, stoneTop), oilkiosk: of(HILLS, oilkiosk, oilTop), silvershed: of(HILLS, silvershed, silverTop), tyreshop: of(HILLS, tyreshop, tyreTop),
   ovenrow: of(HILLS, ovenrow, ovenTop), stallrow: of(HILLS, stallrow, stallTop), curtainhouse: of(HILLS, curtainhouse, curtainTop),
   courtyard: of(SOUTH, courtyard, courtTop), markethall: of(SOUTH, markethall, marketTop), greenshed: of(SOUTH, greenshed, greenShedTop), redpiers: of(SOUTH, redpiers, redPiersTop), fashionbay: of(SOUTH, fashionbay, fashionTop), stonerow: of(SOUTH, stonerow, stoneRowTop), bankrow: of(SOUTH, bankrow, bankRowTop), glasshead: of(SOUTH, glasshead, glassHeadTop), lantern: of(SOUTH, lantern, lanternTop), whitebow: of(SOUTH, whitebow, whiteBowTop),
+  ...Object.fromEntries(Object.keys(TOWERS).map((f) => [f, of(SOUTH, creamtower(f), creamtowerTop(f))])), ...Object.fromEntries(Object.keys(WINGED).map((f) => [f, of(SOUTH, winged(f), wingedTop(f))])), stripeblock: of(SOUTH, stripeblock, stripeblockTop), loggiablock: of(SOUTH, loggiablock, loggiablockTop), rinkhouse: of(SOUTH, rinkhouse, rinkhouseTop),
   bowtower: of(SOUTH, bowtower, bowTowerTop), bowtower2: of(SOUTH, bowtower2, bowTower2Top), fuelcorner: of(SOUTH, fuelcorner, fuelCornerTop), fuelshop: of(SOUTH, fuelshop, fuelShopTop), redframes: of(SOUTH, redframes, redFramesTop),
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),

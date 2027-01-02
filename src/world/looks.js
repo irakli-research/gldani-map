@@ -234,14 +234,15 @@ export const LOOKS = {
   377885360: { s: 'castle', c: '#d9cdb8', a: '#b5694f', long: 'w4 b4 w4 w4 g4 s4', end: 'g4 w4 w4 g4', bal: ['#d9cdb8', 0.5] }, // no. 54
   291880326: { s: 'tower', c: '#cfc3ae', a: '#8d6a55', '-x': 's0 x0 w0 x0 s0 w0', '-y': 'w0 b0 g0 b0 w0 s0', long: 'w0 b0 s0 b0 w0 s0', bal: ['#a58f78', -0.4] }, // no. 10
   291880315: { s: 'castle', c: '#d5cab3', a: '#b5917f', '+x': '=w1 x1 w1', '-y': '=w1 b1 w1 w1 b1 w1 b1 w1 x0 x0', long: 'w1 w1 b1 w1', end: 'x0 s0 x0', bal: ['#d5cab3', 0.35], top: 'plain' }, // no. 1, microdistrict 6
-  878896617: { s: 'modern', c: '#b07564', a: '#e2dfd8', '+x': 'b0 w0 w0 b0 w1 w1', long: 'b0 w0 w0', end: 'w1 b0 w0', bal: ['#4b4a4c', -0.95], fr: 'white', top: 'plain' }, // no. 2
-  878896616: { s: 'modern', c: '#dfddd7', a: '#b07564', long: 'w0 b0 w1 b0 w0 w0', end: 'w0 b0 w0', bal: ['#8c98a2', 0.9], fr: 'white', top: 'plain' }, // no. 2a
+  878896617: { s: 'modern', c: '#b3593c', a: '#e2dfd8', '+x': 'b0 w0 w0 b0 w1 w1', '-x': '=x1 x0 x1 x1', long: 'b1 w1 w0 b1 w1 w1', end: 'w1 b0 w0', bal: ['#4b4a4c', -0.95], fr: 'white', top: 'plain' }, // no. 2
+  878896616: { s: 'modern', c: '#dfddd7', a: '#bd7156', '-y': 'w1 b1 w1 b1 w0 w1', long: 'w0 b0 w1 b0 w0 w0', end: 'w0 b0 w0', bal: ['#8c98a2', 0.9], fr: 'white', top: 'plain' }, // no. 2a
+  // The block behind the three cream towers by the theatre: one corner of it seen in August 2023, the rest assumed; and the low hall of pale sheet beside the ice rink
+  1073373821: { s: 'modern', c: '#d3c3ac', a: '#7b4a40', long: 's0 l0 w0 l0', end: 'w0 s0 l0', bal: ['#d8ccb8', 0.5], fr: 'white', top: 'plain', shops: false }, 1342983194: { s: 'plaster', c: '#a9b9bf', a: '#8fa2aa', '-y': '=v0 x0 v0 x0 v0 x0 v0 x0', long: 'x0', end: 'x0', shops: false, roof: 'flat', top: 'plain' },
   1293354823: { s: 'mono', c: '#b3a596', long: 'w0 b0 w0 w0', end: 'w0 b0', bal: ['#cbc0b0', 0.6], rows: [[-1, -1, 1]], a: '#5d564f', fr: 'dark' }, // no. 108
   // Round the church of the Holy Archangels, after a photograph on the page of its parish (looked at only)
   1293354822: { s: 'shop', c: '#bdb6aa', a: '#583a36', r: '#d3d6d8', bay: 3.6, '#0': '=x1 r0 r0 r0 x1 r0 r0 x1 r0 x1 x0', long: 'x0 W0', end: 'x0', rows: [[0, 0, '=x1 h0 h0 h0 x1 h0 h0 x1 h0 x1 h0', '+x']], roof: 'flat', fr: 'dark', top: 'plain' },
   403834051: { s: 'plaster', c: '#a7a6b1', a: '#d5c5a3', r: '#8b9093', '-y': 'W0', '#5': 'x1', long: 'W0', end: 'x0 w0', roof: 'flat', shops: false, fr: 'white', top: 'plain' },
   1213609611: { s: 'plaster', c: '#c3c5c1', '-y': '=w0 b0', '+x': 'w0 x0', long: 'w0', end: 'w0', bal: ['#bdbbb2', -0.8], fr: 'white', shops: false, top: 'plain' },
-  1071336224: { s: 'modern', c: '#dddcd8', a: '#9a9c9e', long: 'w0 b0 b0 w0', end: 'b0 w0', bal: ['#4c4f53', -0.95], crown: 1, fr: 'dark', top: 'plain' },
   1071336227: { s: 'modern', c: '#dddcd8', a: '#9a9c9e', long: 'w0 b0 b0 w0', end: 'b0 w0', bal: ['#4c4f53', -0.95], crown: 1, fr: 'dark', top: 'plain' },
   // School no. 6 on Tianeti highway, after a photograph on its page in the state's register (looked at only): a dark frame round a beige field
   74156612: { s: 'school', c: '#4b3a42', a: '#b3947f', '#4': '=x0 x0 w1 s1 w1 w1 w1 w1 w1 w1 w1 w1 w1', '#3': '=x0 w1 w1 w1 w1 w1 w1 w1 w1 w1 w1 w1 w1 w1 w1 x0', '#1': '=x1 w1 w1 w1 w1 w1 w1 w1 w1 w1 w1 x0', '#0': '=w1 w1 w1 w1 w1 w1 w1 w1 x0', '#2': '=x0 s1 x0', '#5': '=x0 s1 x0', attic: 2.1, fr: 'white', top: 'plain', shops: false },
