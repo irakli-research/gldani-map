@@ -71,7 +71,7 @@ TTC sends no cross-site headers, so a browser cannot read the feed directly and 
 
 ## Chat of the neighbours
 
-`src/talk/` is a live chat in a pane of glass over the map: anonymous ("Neighbour 4821") or with a name. It is fetched when somebody opens it (about 12 kB) and connected only while it is open. The server is `proxy/chat/`: a Cloudflare Worker with one Durable Object that sleeps while nobody writes, which fits the free plan. `room.js` holds the rules and knows nothing of Cloudflare; `tests/talk.test.js` runs it with a database in memory.
+`src/talk/` is a live chat in a pane of glass over the map: anonymous ("№4821") or with a name. It is fetched when somebody opens it (about 12 kB) and connected only while it is open. The server is `proxy/chat/`: a Cloudflare Worker with one Durable Object that sleeps while nobody writes, which fits the free plan. `room.js` holds the rules and knows nothing of Cloudflare; `tests/talk.test.js` runs it with a database in memory.
 
 - Who sees it: `public/config.json` names the server, `"chat": { "url": "wss://…/live" }`. Without `"open": true` there only those with an invitation (`#chat=<INVITE>`) get the button, and the server itself refuses everyone else until its variable `OPEN` is `"yes"`.
 - Names: with `GOOGLE_ID` set in `wrangler.toml` a name comes from "Sign in with Google" and has a tick; without it a name is typed and marked as unconfirmed.

@@ -6,7 +6,7 @@ preview_urls = false
 [vars]
 ALLOW_ORIGIN = "https://irakli-research.github.io"
 # "yes" lets everyone in. With anything else only those come in who have the key of the invitation
-OPEN = "no"
+OPEN = "yes"
 # The client ID of "Sign in with Google" (it is public). While it is empty a name is only what someone types, and it is shown as unconfirmed
 GOOGLE_ID = ""
 [[durable_objects.bindings]]
