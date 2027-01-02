@@ -27,7 +27,7 @@ export class Bounce {
   /** hgt: heights (ground, top); map: picture of the whole ground */
   constructor(e, fields, map) {
     this.e = e; const low = !tier.fine, C = (this.C = low ? 6 : 4), [bw, bh] = [U.uBoard.value.z, U.uBoard.value.w], W = (this.W = Math.round(bw / C)), H = (this.H = Math.round(bh / C)), rt = (o) => new THREE.WebGLRenderTarget(W, H * 2, { ...H16, count: 2, ...o });
-    this.a = rt(); this.b = rt(); this.reach = new THREE.WebGLRenderTarget(W, H, { ...H16, format: THREE.RedFormat }); this.glow = new THREE.WebGLRenderTarget(W, H, { ...H16, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }); U.uGiG.value = this.glow.texture; U.uGiS.value.set(C, H, bw, bh);
+    this.a = rt(); this.b = rt(); this.reach = new THREE.WebGLRenderTarget(W, H, { ...H16, format: THREE.RedFormat }); this.glow = new THREE.WebGLRenderTarget(W, H, { ...H16, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }); U.uGiG.value = this.glow.texture; U.uGiR.value = this.reach.texture; U.uGiS.value.set(C, H, bw, bh);
     const u = { uH: { value: fields.height }, uL: U.uSunDir, uSz: { value: new THREE.Vector2(bw, bh) }, uC: { value: C }, uReach: { value: this.reach.texture }, uMapG: { value: map }, uCrown: { value: fields.crown }, uN: { value: low ? 12 : 16 } };
     this.mReach = plain(QUAD, REACH, u, FLAT); this.mGlow = plain(QUAD, GLOW, { ...U, ...u }, FLAT); this.mRound = plain(QUAD, ROUND, { ...U, ...u }, FLAT); this.key = ''; this.tile = -1;
   }
@@ -35,7 +35,7 @@ export class Bounce {
   state() { const s = U.uSunDir.value, c = U.uSunCol.value, h = U.uSH.value[0], q = (v) => (v > 1e-5 ? Math.round(Math.log(v) * 14) : -999); return [s.x * 110, s.y * 110, s.z * 110].map(Math.round).join() + [c.x, c.y, c.z, h.x, h.z].map(q).join() + Math.round(U.uSnow.value * 8) + Math.round(U.uNight.value * 12) + Math.round(U.uSummer.value * 6); }
   /** A little of the work per frame; all of it when `now`. Returns true while there is more to do */
   update(now) {
-    const r = this.e.r; if (this.tile < 0) { const k = this.state(); if (k === this.key) return false; now ||= !this.key; this.key = k; pass(r, this.mReach, this.reach); pass(r, this.mGlow, this.glow); this.tile = 0; if (!now) { r.setRenderTarget(null); return true; } }
+    const r = this.e.r; if (this.tile < 0) { const k = this.state(); if (k === this.key) return false; now ||= !this.key; this.key = k; { const lum = (c) => 0.3 * c.x + 0.59 * c.y + 0.11 * c.z, up = this.e.sky.up; U.uGiK.value = up ? Math.min(Math.max((lum(U.uSunCol.value) / Math.max(lum(up), 1e-4) - 0.5) / 2, 0), 1) : 0; } /* how much the sun outshines the sky: 1 on a clear day, 0 under cloud and at night, when a house casts no shadow and hides no bright sky */ pass(r, this.mReach, this.reach); pass(r, this.mGlow, this.glow); this.tile = 0; if (!now) { r.setRenderTarget(null); return true; } }
     const t = this.b, h = Math.ceil((this.H * 2) / TILES); for (; this.tile < TILES; ) { t.scissorTest = true; t.scissor.set(0, this.tile * h, this.W, h); pass(r, this.mRound, t); this.tile++; if (!now) break; } r.setRenderTarget(null);
     if (this.tile < TILES) return true; this.tile = -1; this.b = this.a; this.a = t; U.uGiA.value = t.textures[0]; U.uGiB.value = t.textures[1]; return now ? this.state() !== this.key : true;
   }

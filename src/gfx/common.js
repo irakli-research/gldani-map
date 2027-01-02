@@ -14,7 +14,7 @@ export const U = {
   uNight: v(0), uLit: v(0.4), uSnow: v(0), uWet: v(0), uSummer: v(0), uWind: v2(),
   uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v(Float32Array.from({ length: 48 }, (_, i) => +!((i % 16) % 5))), /* three matrices as plain numbers, see FLAT */ uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
   uNoise: v(null), uGrain: v(null), uAO: v(null), uHgt: v(null), uLampC: v3(1, 0.72, 0.42), uBoard: v4(), uSel: v(-1), uXray: v(-1) /* the block that a scheme stands in for (liftview.js) */, uSelCol: v3(0.2, 0.55, 1.25), uPast: v(0), uExpo: v(1),
-  uGiA: v(null), uGiB: v(null), uGiG: v(null), uGiS: v4(), uLampT: v(null), uCloudS: v3(), uSeason: v4(), uGrey: v(0), uGleam: v(1),
+  uGiA: v(null), uGiB: v(null), uGiG: v(null), uGiR: v(null), uGiK: v(0), uGiS: v4(), uLampT: v(null), uCloudS: v3(), uSeason: v4(), uGrey: v(0), uGleam: v(1),
   uNear: v([new THREE.Vector4(), new THREE.Vector4()]), uNearC: v([new THREE.Vector3(), new THREE.Vector3()]), uTab: v4(), uTabH: v3(), // lights in a garden: place and reach, colour; the table that throws a shadow under the first: middle and turn, half its sides and height
 };
 // Lists of vectors and matrices go to the graphics card as plain numbers. three.js sends every uniform again at every change of material, some hundred times a frame, and a list of vectors
@@ -46,7 +46,7 @@ float soft_ = 1.;
 float even_ = 0.; float grain(){ return even_ > .5 ? .6 : fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*6.2832; }
 /** Large-scale sky visibility is part of shade(); parts that pass it on multiply by one */
 #define groundAO(p) 1.
-uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uAO, uHgt; uniform highp sampler2DArray uGrain; uniform vec3 uCloudS, uLampC; uniform sampler2D uGiA, uGiB, uGiG, uLampT; uniform vec4 uGiS; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
+uniform vec3 uSunDir, uSunCol, uSH[9], uGroundCol; uniform vec4 uFog, uBoard; uniform sampler2D uSkyTex, uAO, uHgt; uniform highp sampler2DArray uGrain; uniform vec3 uCloudS, uLampC; uniform sampler2D uGiA, uGiB, uGiG, uLampT; uniform vec4 uGiS; uniform float uGiK; uniform float uPast, uExpo; uniform sampler2DShadow uSh0, uSh1, uSh2; uniform mat4 uShM[3]; uniform vec3 uShT;
 vec2 skyUV(vec3 d){ float t = asin(clamp(d.z,-1.,1.))/(PI*.5); return vec2(atan(d.y,d.x)/(2.*PI)+.5, .5+.5*sign(t)*sqrt(abs(t))); }
 vec3 skyAt(vec3 d, float lod){ return textureLod(uSkyTex, skyUV(d), lod).rgb; }
 /** Share of standing water in the last surface: it mirrors the clouds as they are drawn, which is much darker than the plain sky under them (uGrey: how closed they are) */
