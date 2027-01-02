@@ -7,8 +7,8 @@ import { clamp } from '../util.js';
 export const DEEP = 1.25, RAIL = 1.1, CLEAR = 5;
 /** The building with a courtyard that the bridge at the park runs through: ways in and out, and the paved yard one storey up */
 export const HOUSE = { osm: 2529135, x0: 213.55, x1: 281.15, west: { y: 680.4, x: 232.2 }, east: { y: 686.4, x: 261.9 }, half: 2.1, tall: 2.9, yard: 94.7 };
-/** Ways into the southern building of the same kind: where the bridges meet its walls. [x, y, floor, direction one looks out, depth, half the width] */
-export const DOORS = [[-101.45, -897.9, 48.6, [-1, 0], 18, 2.1], [-32.25, -895.1, 48.6, [1, 0], 15, 2.1], [-67.6, -922.65, 48.4, [0, -1], 14, 1.2]];
+/** A way into the southern building of the same kind that one cannot walk through: where the bridge meets its wall. [x, y, floor, direction one looks out, depth, half the width] */
+export const DOORS = [[-67.6, -922.65, 48.4, [0, -1], 14, 1.2]];
 /** The thick round columns of the footbridge over Vekua street by the third microdistrict, measured on photographs of June 2024 and December 2026: wider at the foot, a heavy beam lies on each pair, two girders on the beam */
 export const BENT = { r: 0.555, v: 1.65, girders: [2.33, 0.25], beam: [0.665, 0.95, 2.55] };
 /** Each part is a straight strip from a to b: deck, stair (from the upper to the lower end), earth (a solid ramp or landing), room (a corridor inside) or yard. z: height at both ends, w: width.
@@ -28,6 +28,8 @@ export const PARTS = [
   { k: 'stair', a: [246.8, 787.4], b: [247, 773.6], z: [98.7, 92.25], w: 3.4 }, { k: 'deck', a: [246.8, 787.4], b: [246.8, 821.6], z: [98.7, 98.7], w: 6, cols: [1.2, 17.8, 33], start: [3.4, 0], end: [3, 0.6] }, { k: 'stair', a: [246.2, 821.6], b: [246, 831.2], z: [98.7, 94.33], w: 3 },
   // the other courtyard building, to the south
   { k: 'stair', a: [-142, -898], b: [-151.6, -906.2], z: [50.5, 45.35], w: 3 }, { k: 'deck', a: [-142, -897.9], b: [-110.6, -897.9], z: [50.5, 50.5], w: 7.3, cols: [8.4, 27.2], board: [[7, 24.6, 1, 'red'], [7, 24.6, -1, 'red']], start: [3.6, 0] }, { k: 'deck', a: [-110.6, -897.9], b: [-101.5, -897.9], z: [50.5, 48.6], w: 7.3, steps: 12 },
+  // through it: in from the west, over the court, out by the wide way in the east
+  { k: 'room', a: [-101.5, -897.9], b: [-82, -897.9], z: [48.6, 48.6], w: 4.2 }, { k: 'yard', a: [-82, -891.8], b: [-51, -891.8], z: [48.6, 48.6], w: 35.4 }, { k: 'room', a: [-51, -895.1], b: [-32.2, -895.1], z: [48.6, 48.6], w: 6.6, tall: 3 },
   { k: 'deck', a: [-32.2, -895.1], b: [-23.6, -895.1], z: [48.6, 49.1], w: 6.6, steps: 3 }, { k: 'deck', a: [-23.6, -895.1], b: [0.5, -895.1], z: [49.1, 49.1], w: 6.6, cols: [2, 20.95], bent: BENT, board: [[4.6, 19.2, 1, 'red'], [4.6, 19.2, -1, 'red']] },
   // its eastern end goes down to a landing above the yard of the clinic, level with the street that climbs beside it
   { k: 'deck', a: [0.5, -895.1], b: [5.9, -895.1], z: [49.1, 46.42], w: 6.6, steps: 17, bent: BENT, screen: [[0.1, 5.3, 1, 1.15]], end: [5.9, -0.35] }, { k: 'earth', a: [5.9, -895.45], b: [8, -895.45], z: [46.42, 46.42], w: 5.9 },
@@ -84,5 +86,5 @@ export const strip = (x, y) => !away(x, y) && over(x, y, 0.3).length > 0;
 /** Ways for the people on foot over the bridges. dead: ends inside a building, where they turn back unseen */
 export const ROUTES = [
   { line: [[152.6, 681.1], [159.8, 680.6], [213.6, 680.4], [232.2, 680.5], [261.9, 686.4], [308.2, 686.4], [315.3, 686.4]] }, { line: [[234.8, 489.6], [234.85, 490.4], [235.2, 503.8], [235.5, 555.6], [235.7, 567.4], [235.8, 568.6]] }, { line: [[247.2, 772.4], [247, 773.6], [246.8, 787.4], [246.4, 821.6], [246, 831.2], [246, 836.4]] },
-  { line: [[-152.6, -907], [-151.6, -906.2], [-142, -898], [-101.5, -897.9], [-96.5, -897.9]], dead: 1 }, { line: [[11.4, -895.3], [8, -895.1], [5.9, -895.1], [0.5, -895.1], [-32.2, -895.1], [-37, -895.1]], dead: 1 }, { line: [[-71.3, -949.4], [-71.1, -948.4], [-68.8, -934.7], [-67.6, -922.6], [-67.4, -918.4]], dead: 1 }, { line: [[-73.7, -977.4], [-73.7, -985.4], [-73.9, -1015.5], [-74.1, -1049], [-73.7, -1064.6], [-73.7, -1065.8]] },
+  { line: [[-152.6, -907], [-151.6, -906.2], [-142, -898], [-101.5, -897.9], [-82, -897.9], [-51, -895.1], [-32.2, -895.1], [0.5, -895.1], [5.9, -895.1], [8, -895.1], [11.4, -895.3]] }, { line: [[-71.3, -949.4], [-71.1, -948.4], [-68.8, -934.7], [-67.6, -922.6], [-67.4, -918.4]], dead: 1 }, { line: [[-73.7, -977.4], [-73.7, -985.4], [-73.9, -1015.5], [-74.1, -1049], [-73.7, -1064.6], [-73.7, -1065.8]] },
 ];

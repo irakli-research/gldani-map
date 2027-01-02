@@ -51,7 +51,6 @@ FLOORS = {1341952890: (11, 36.5), 1341952889: (8, 27),  # on panoramas of August
           # Jabidze street: nine storeys of 3 m and more, a kiosk that the map takes for a house of five
           179238311: (9, 31.0), 64951035: (9, 30.0), 64951041: (9, 30.0), 64941940: (9, 30.6), 79812498: (9, 30.6), 184342106: (9, 30.4), 208561344: (9, 31.0), 1343570512: (5, 17.2), 933972521: (9, 30.4), 142380848: (1, 3.6),
           74156612: (4, 13.6),  # school no. 6: four storeys on the photograph in the register of schools
-          2529135: (4, 15.4),  # with a courtyard, by the footbridge over Vekua street
           293014943: (9, 30), 293014955: (9, 30), 292677729: (9, 30), 293014457: (9, 30), 3888060: (2, 7.4),  # against the blocks around them on two photographs out of an aeroplane (James Emery, 4 May 2013, CC BY 2.0)
           # new houses, counted on dated photographs of their building progress
           1073373824: (12, 38), 1241987476: (10, 32), 1344782687: (8, 26), 1343862658: (11, 36), 1351917867: (7, 24.5), 64963299: (7, 23.5), 1343856407: (8, 26.5), 1343585558: (16, 48.5), 1344782683: (13, 41), 1344782682: (15, 47), 1214014824: (15, 46.5),
@@ -131,7 +130,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        79880121: dict(form='sporthall', x=-431, y=-1469.5, a=0, z=29, h=22.7, floors=3, src=7),  # the handball school, after satellite pictures (src/rows/sporthall.js)
        292573642: dict(form='universam', x=155.6, y=-418, a=0, z=60.4, h=5.5, floors=1, src=7),  # self-service store by the park of microdistrict III, after a photograph from a tower roof (src/rows/universam.js)
        # large buildings after satellite pictures (src/rows/bigroofs.js)
-       2529134: dict(form='servicehouse', x=-67, y=-891, a=0, z=42.4, h=15.4, floors=3, src=7), 190556290: dict(form='longhall', x=-42, y=-465, a=0, z=61, h=8.4, floors=2, src=7), 878896618: dict(form='palehall', x=-195, y=-1622, a=0, z=22.4, h=8.7, floors=2, src=7),
+       2529134: dict(form='servicehouse', x=-67, y=-891, a=0, z=42.4, h=18, floors=3, src=7), 2529135: dict(form='courthouse', x=247.4, y=690.9, a=0, z=90, h=18.4, floors=4, src=7), 190556290: dict(form='longhall', x=-42, y=-465, a=0, z=61, h=8.4, floors=2, src=7), 878896618: dict(form='palehall', x=-195, y=-1622, a=0, z=22.4, h=8.7, floors=2, src=7),
        # works and institutes on Kerchi street, after satellite pictures (src/rows/kerchi.js)
        63951663: dict(form='liftedhall', x=-918.8, y=-1109.6, a=-0.4124, z=61.2, h=14.1, floors=2, src=7), 63954662: dict(form='bandworks', x=-876.4, y=-804.3, a=-0.4189, z=67.4, h=13.9, floors=2, src=7),
        63954664: dict(form='bandhouse', x=-898.4, y=-855.9, a=-0.4014, z=67.6, h=19.2, floors=5, src=7), 63954650: dict(form='towerends', x=-791.4, y=-894.7, a=1.1519, z=66, h=14.2, floors=4, src=7),

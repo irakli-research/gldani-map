@@ -45,7 +45,7 @@ export function build(ground, hole) {
       const g = (u, v) => ground(...out(p, u, v)) - 0.5, lo = Math.min(g(0, h), g(0, -h), g(L, h), g(L, -h)); if (p.steps) treads(R, p.steps, h - 0.15, PALE); else k.air(0.95).quad([0, -h, z(0)], [L, -h, z(L)], [L, h, z(L)], [0, h, z(0)], PALE, S.paving);
       for (const s of [-1, 1]) { const v0 = s > 0 ? h - 0.2 : -h; bar(0, L, v0, v0 + 0.2, lo, z(0) + 0.16, lo, z(L) + 0.16, CONC, S.concrete, 'd'); rail([0, s * (h - 0.1), z(0) + 0.14], [L, s * (h - 0.1), z(L) + 0.14]); } if (z(L) > z(0) || !p.steps) bar(L - 0.2, L + (p.steps ? 1.6 : 0), -h, h, lo, z(L) - (p.steps ? 0.3 : 0.02), lo, z(L) - (p.steps ? 0.3 : 0.02), CONC, S.concrete, 'd');
     } else if (p.k === 'room') {
-      const top = Math.max(...p.z) + HOUSE.tall, W = '#cbc4b4'; treads(R, 13, h, '#8b867c', S.paving); for (const s of [-1, 1]) k.air(0.42, 1).quad([0, s * h, Math.min(...p.z) - 0.2], [L, s * h, Math.min(...p.z) - 0.2], [L, s * h, top], [0, s * h, top], W, S.plaster); k.air(0.36, 1).quad([0, -h, top], [L, -h, top], [L, h, top], [0, h, top], '#b9b3a6', S.plaster); for (let i = 0; i < 4; i++) { const u = (L * (i + 0.5)) / 4; k.box(u - 0.6, -0.09, top - 0.06, u + 0.6, 0.09, top - 0.01, '#fff4dc', S.lamp); }
+      const top = Math.max(...p.z) + (p.tall ?? HOUSE.tall), W = '#cbc4b4'; treads(R, 13, h, '#8b867c', S.paving); for (const s of [-1, 1]) k.air(0.42, 1).quad([0, s * h, Math.min(...p.z) - 0.2], [L, s * h, Math.min(...p.z) - 0.2], [L, s * h, top], [0, s * h, top], W, S.plaster); k.air(0.36, 1).quad([0, -h, top], [L, -h, top], [L, h, top], [0, h, top], '#b9b3a6', S.plaster); for (let i = 0; i < 4; i++) { const u = (L * (i + 0.5)) / 4; k.box(u - 0.6, -0.09, top - 0.06, u + 0.6, 0.09, top - 0.01, '#fff4dc', S.lamp); }
     }
   }
   for (const q of all) q.at();
@@ -65,10 +65,10 @@ export function build(ground, hole) {
   } k.at();
   // the building with the courtyard: ways in and out, the paved yard one storey up
   const { x0, x1, west, east, half, tall, yard } = HOUSE, up = Math.max(...PARTS.find((p) => p.k === 'room').z);
-  for (const [x, y, z, [c, d], deep, w] of [[x0, west.y, up, [-1, 0], west.x - x0, half], [west.x, west.y, yard, [1, 0], west.x - x0, half], [east.x, east.y, yard, [-1, 0], x1 - east.x, half], [x1, east.y, up, [1, 0], x1 - east.x, half], ...DOORS]) {
-    const box = (...a) => k.box(...a, S.concrete); k.at(x, y, 0, Math.atan2(d, c)).air(0.8); k.quad([0.05, -w, z], [0.05, w, z], [0.05, w, z + tall], [0.05, -w, z + tall], '#' + [w * 40, tall * 40, deep * 10].map((q) => Math.round(q).toString(16).padStart(2, '0')).join(''), S.hall, [[-w, 0], [w, 0], [w, tall], [-w, tall]], [1, 0, 0]);
+  for (const [x, y, z, [c, d], deep, w] of [[x0, west.y, up, [-1, 0], 0, half], [west.x, west.y, yard, [1, 0], 0, half], [east.x, east.y, yard, [-1, 0], 0, half], [x1, east.y, up, [1, 0], 0, half], [-101.3, -897.9, 48.6, [-1, 0], 0, 2.1], ...DOORS]) { // deep: 0 for a way that one sees and walks through
+    const box = (...a) => k.box(...a, S.concrete); k.at(x, y, 0, Math.atan2(d, c)).air(0.8); if (deep) k.quad([0.05, -w, z], [0.05, w, z], [0.05, w, z + tall], [0.05, -w, z + tall], '#' + [w * 40, tall * 40, deep * 10].map((q) => Math.round(q).toString(16).padStart(2, '0')).join(''), S.hall, [[-w, 0], [w, 0], [w, tall], [-w, tall]], [1, 0, 0]);
     k.air(0.85); for (const s of [-1, 1]) box(-0.05, Math.min(s * w, s * (w + 0.4)), z - 0.3, 0.38, Math.max(s * w, s * (w + 0.4)), z + tall + 0.35, PALE); box(-0.05, -w, z + tall, 0.38, w, z + tall + 0.35, PALE); box(-0.05, -w - 0.5, z + tall + 0.35, 1.05, w + 0.5, z + tall + 0.5, CONC);
   } k.at();
-  if (hole) { const V = hole.map((p) => new Vector2(p[0], p[1])), i0 = k.v; k.air(0.7); for (const [x, y] of hole) k.vert([x, y, yard], [0, 0, 1], '#b3aa97', S.paving, 0.7, 0); for (const t of ShapeUtils.triangulateShape(V, [])) k.i.push(i0 + t[0], i0 + t[1], i0 + t[2]); }
+  if (hole) { const V = hole.map((p) => new Vector2(p[0], p[1])), i0 = k.v; k.air(0.7); for (const [x, y] of hole) k.vert([x, y, yard], [0, 0, 1], '#726e67', S.deck, 0.9, 0); for (const t of ShapeUtils.triangulateShape(V, [])) k.i.push(i0 + t[0], i0 + t[1], i0 + t[2]); }
   return { k, near, veil };
 }

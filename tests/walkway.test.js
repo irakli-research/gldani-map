@@ -32,7 +32,7 @@ test('nobody falls off a deck, and those below walk on under it', () => {
 });
 test('the shapes are sound, stand on the ground and are not heavy', () => {
   const { k, near, veil } = build(gz, [[232.2, 662], [261.9, 662], [261.9, 710], [232.2, 710]]), n = sound(k) + sound(near) + sound(veil); assert.ok(n < 60000, `${n} vertices`); let top = -1e9; for (let i = 2; i < k.p.length; i += 3) top = Math.max(top, k.p[i]); assert.ok(top < 106);
-  for (const c of columns()) assert.ok(c.z1 - gz(c.x, c.y) > 2.2, `column at ${c.x} ${c.y}`); assert.ok(RAIL >= 1); assert.equal(DOORS.length, 3); for (const s of [VS, FS(true), FS(false), DEPTH]) assert.ok(!/undefined|NaN/.test(s));
+  for (const c of columns()) assert.ok(c.z1 - gz(c.x, c.y) > 2.2, `column at ${c.x} ${c.y}`); assert.ok(RAIL >= 1); assert.equal(DOORS.length, 1); for (const s of [VS, FS(true), FS(false), DEPTH]) assert.ok(!/undefined|NaN/.test(s));
 });
 test('people on foot get ways over the bridges', () => {
   const W = new Walks(load('walks'), d.meta), n = W.ways.length, was = W.ways.reduce((a, w) => a + (w.busy ? w.len : 0), 0); W.high(ROUTES, strip); const up = W.ways.slice(n).filter((w) => w.high); assert.equal(up.length, ROUTES.length);

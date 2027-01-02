@@ -1,37 +1,10 @@
-// Three large buildings of which no photograph was found: the trade and service house of microdistrict II round its court, the long hall south of the building over the avenues,
-// and the white-roofed hall by Astra Park. Outlines, heights, roofs with everything on them and the colours of the walls that lean into view follow satellite pictures of 2024 and 2025 (looked at only).
+// Two large buildings of which hardly a photograph was found: the long hall south of the building over the avenues and the white-roofed hall by Astra Park. Outlines, heights, roofs with everything on them and the colours of the walls that lean into view follow satellite pictures of 2024 and 2025 (looked at only).
 // The order of windows and doors, and every wall that no picture shows, is assumed.
-// Axes: the first two as on the board from the place named in pipeline/models.py; the hall by the park along its own long side. Heights above the zero of the map.
-import { assemble, heights, rect, topOf } from './assembly.js';
+// Axes: the first as on the board from the place named in pipeline/models.py; the hall by the park along its own long side. Heights above the zero of the map.
+import { assemble, heights, rect } from './assembly.js';
 import { S } from './kit.js';
 import { around, letters, opener } from './parts.js';
 import { TEMKA } from './sheet.js';
-
-const FELT = '#5b5954', EDGE = '#d6d5ce', inside = ([a, b, c, d], x, y) => x > a && x < c && y > b && y < d;
-/** A box on the roof with a light rim */
-const hut = (k, a, b, c, d, z, h, col = '#a19c91', roof = '#6a6862') => { k.box(a, b, z - 0.4, c, d, z + h, col, S.plaster, 'du'); k.box(a - 0.15, b - 0.15, z + h, c + 0.15, d + 0.15, z + h + 0.16, EDGE, S.concrete, 'd'); k.quad([a, b, z + h + 0.17], [c, b, z + h + 0.17], [c, d, z + h + 0.17], [a, d, z + h + 0.17], roof, S.roof); };
-
-// Trade and service house: origin (-67, -891). A ring of three storeys round a court with a low hall in it, whose pale roof is a terrace.
-const COURT = [-15, -18.6, 16, 17], TERRACE = [[-15, -11], [-11.6, -14], [1.6, -14], [4.6, -11], [4.6, -6], [6, -5], [6, 9.6], [3.4, 13.4], [-1, 16.6], [-15, 16.6]];
-const FRONT = [['s', 3.6], ['w', 0], ['x', 1.2, { c: '#b5b1a6' }], ['w', 27], ['s', 3.6]];
-const CENTRE = { zero: 42.4, parts: [
-  { ring: [[-34.2, -30.8], [33.6, -31.6], [34.6, 30], [-33.4, 30.9]], hole: rect(...COURT), z: 43.8, n: 3, s: 3.3, up: 0.9, wall: '#c6c1b4', low: '#a8a297', roof: FELT, sides: [FRONT, [['w', 0], ['s', 3.6], ['w', 25]], [['w', 25], ['x', 1.2, { c: '#b5b1a6' }], ['w', 0], ['s', 3.6]], [['w', 24], ['s', 3.6], ['w', 0]]],
-    strips: [[-2, 17.4, 33.9, 30, '#55513f'], [-33, 20, -23, 30.2, '#6d7370'], [16.4, -14, 33.8, 11, '#5f5f5c'], [22, -31, 33, -14.6, '#8b867b']], hatches: [[-28, -12], [-22, -24], [26, 2], [8, 24]] },
-  { ring: TERRACE, z: 43.4, n: 1, s: 3.2, up: 0.1, wall: '#b9b0a1', roof: '#b9b09f', strips: [[-14.6, 3, 5.6, 12, '#cfc8b8']] }],
-porches: [{ part: 0, edge: 2, u: 30, w: 9, d: 2.4, doors: 3 }, { part: 0, edge: 0, u: 32.6, w: 6, d: 2.4, doors: 2 }] };
-/** Boxes on the roof: outline, height, colour */
-const HUTS = [[-28.4, -4, -15.2, 1, 2.6], [-13.6, 23, -8, 30.4, 2.1], [16.2, 11, 28.6, 19.4, 3.5, '#b0ab9f'], [16.2, -15, 22, -10.2, 2]];
-export const centreTop = (x, y) => (inside(COURT, x, y) ? (x < 5 && y > -13 ? 4.3 : 0.6) : heights(CENTRE)(x, y) + (HUTS.find((q) => inside(q, x, y))?.[4] ?? 0));
-export function servicehouse(ground) {
-  const k = opener(TEMKA, CENTRE.zero)(ground); assemble(k, CENTRE); const T = topOf(CENTRE.parts[0]) - 0.3;
-  for (const [a, b, c, d, h, col] of HUTS) hut(k, a, b, c, d, T, h, col); k.box(-25.6, 18, T - 0.3, -23, 24, T + 1.7, '#dad8d0', S.plaster, 'd');
-  for (const [a, b, c, d] of [[-2.3, 17.2, -2, 30.2], [-23.2, 24, -22.9, 30.4], [16, -9.8, 34, -9.5], [28.6, 11, 34, 11.3], [-3, -31, -2.7, -18.8]]) k.box(a, b, T - 0.2, c, d, T + 0.32, EDGE, S.concrete, 'd');
-  // sheds of sheet metal over the south side, and what is left of the roof at the corner
-  const sheet = (a, b, c, d, z0, z1, col) => { k.quad([a, b, z0], [c, b, z0], [c, d, z1], [a, d, z1], col, S.slat, [[0, 0], [c - a, 0], [c - a, d - b], [0, d - b]]); for (const [p, q, r, s, e, f] of [[a, b, c, b, z0, z0], [c, b, c, d, z0, z1], [c, d, a, d, z1, z1], [a, d, a, b, z1, z0]]) k.quad([p, q, T - 0.3], [r, s, T - 0.3], [r, s, f], [p, q, e], '#8b9194', S.rib); };
-  sheet(-2.2, -30.4, 7, -19.6, T + 0.6, T + 1.1, '#85939b'); sheet(7, -30.6, 22, -25.6, T + 1.4, T + 1.9, '#96a3aa'); sheet(7.6, -24.2, 19.6, -19.4, T + 0.3, T + 0.7, '#7a848a');
-  let n = 5; const r = () => (n = (n * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 34; i++) { const x = 22.4 + r() * 10, y = -30.6 + r() * 15.4, a = 0.3 + r() * 1.1, b = 0.2 + r() * 0.8; k.box(x, y, T - 0.1, x + a, y + b, T + 0.05 + r() * 0.45, ['#a7a094', '#8a5f4d', '#c4c0b4', '#6f6a62'][i % 4], S.concrete, 'd'); } for (const [a, b, c, d] of [[22, -17, 31, -16.7], [27, -24, 27.3, -17]]) k.box(a, b, T - 0.1, c, d, T + 1.1, '#a89a89', S.brick, 'd');
-  return { k };
-}
 
 // Long hall: origin (-42, -465). One photograph taken from a tower roof (2025, looked at only) shows its north-west corner: white cladding that hangs over a dark set-back ground floor,
 // a low head with shutters under a leaning white band with red letters (its words cannot be read, so it only says "shop" here), a paved terrace behind fences of mesh.
