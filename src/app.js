@@ -119,6 +119,7 @@ export class App extends Core {
 
   // ---- the loop
   start() {
+    if (this.gate?.now) this.chat(); // opened by an invitation to the chat
     this.transit.start(); const wx = () => this.wx.load().then(() => { this.applyTime(); this.ui.all(); if (this.wx.error) setTimeout(wx, 45e3); }); this.early.then(() => { this.applyTime(); this.ui.all(); if (this.wx.error) setTimeout(wx, 8e3); }); setInterval(() => !document.hidden && this.wx.load().then(() => this.applyTime()), 9e5); this.open(); if (!tier.lean) setTimeout(() => lakeside(this), 9000); let last = 0, slow = 0; const loop = (t) => { requestAnimationFrame(loop); this.tick(t, t - last) && (slow = 0); last = t; void slow; }; requestAnimationFrame(loop); addEventListener('resize', () => { this.need = true; this.ui.resize(); });
   }
   tick(t, dt) {

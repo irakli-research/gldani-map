@@ -64,6 +64,7 @@ export class LiteApp extends Core {
 
   // ---- the loop
   start() {
+    if (this.gate?.now) this.chat(); // opened by an invitation to the chat
     this.transit.start(); const wx = () => this.wx.load().then(() => { this.applyTime(); this.ui.all(); if (this.wx.error) setTimeout(wx, 45e3); }); this.early.then(() => { this.applyTime(); this.ui.time(); if (this.s.mode === 'weather') this.ui.panel(); if (this.wx.error) setTimeout(wx, 8e3); }); setInterval(() => !document.hidden && this.wx.load().then(() => this.applyTime()), 9e5); this.open(); this.names.cut(); let last = 0; const loop = (t) => { requestAnimationFrame(loop); this.tick(t, t - last); last = t; }; requestAnimationFrame(loop); addEventListener('resize', () => { this.need = true; this.ui.resize(); });
   }
   tick(t, dt) {

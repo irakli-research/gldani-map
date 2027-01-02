@@ -41,6 +41,9 @@ export class Core {
     for (const p of this.places) if (['mall', 'hospital', 'park'].includes(p.cat) && (p.ka || p.en)) L.push({ id: p.id, x: p.x, y: p.y, z: p.z + (p.b != null ? w.model.list[p.b].h * 0.7 : 4), ka: p.ka, en: p.en, icon: catOf(p.cat).i, color: catOf(p.cat).color, min: 0.85, hit: { place: p } });
   }
 
+  /** The chat of the neighbours (src/talk): fetched the first time it is opened. There is a button for it only where config.json or an invitation allows it */
+  async chat() { try { const { Talk } = await import('./talk/talk.js'); (this.talk ??= new Talk(this, this.gate)).toggle(); } catch (x) { console.warn('chat', x); this.ui.toast(this.t.loadFail); } }
+
   // ---- time and weather
   setTime(ms, live = false) { this.s.time = ms; this.s.live = live; this.applyTime(); this.ui.time(); }
   /** Goes to a typical day of a season at this hour, or in the afternoon if it is dark then */

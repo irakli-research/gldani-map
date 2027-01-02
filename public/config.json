@@ -1,1 +1,1 @@
-{ "transit": "https://gldani-buses.gldani-live.workers.dev" }
+{ "transit": "https://gldani-buses.gldani-live.workers.dev", "chat": { "url": "wss://gldani-chat.gldani-live.workers.dev/live" } }

@@ -1,0 +1,19 @@
+name = "gldani-chat"
+main = "chat.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
+[vars]
+ALLOW_ORIGIN = "https://irakli-research.github.io"
+# "yes" lets everyone in. With anything else only those come in who have the key of the invitation
+OPEN = "no"
+# The client ID of "Sign in with Google" (it is public). While it is empty a name is only what someone types, and it is shown as unconfirmed
+GOOGLE_ID = ""
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "ChatRoom"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChatRoom"]
+# Secrets, never variables here:  npx wrangler secret put SALT | MOD_KEY | INVITE
+# SALT turns addresses and devices into codes, MOD_KEY makes a moderator, INVITE is the key of the invitation while the chat is not open

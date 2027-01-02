@@ -69,6 +69,16 @@ The relay has two parts, because TTC refuses requests from Cloudflare (since 25 
 
 TTC sends no cross-site headers, so a browser cannot read the feed directly and the relay is required. Checked against the real feed on 25 December 2026 in the morning service (08:02 to 08:08): 157 vehicles on 40 of the 41 routes in the relay's area (all but 518), about 85 of them on the map. Vehicle ids are stable, each vehicle reports every 9 to 27 seconds, and in the app every vehicle sat on its route line, none faced against its reported heading and none moved faster than 60 km/h. A little under half report no heading; nearly all of those were standing still. Between reports a vehicle's place is an estimate: it glides to its last reported point and, if the next report is late, rolls on more and more slowly, never past its next stop. `tests/mock-ttc.mjs` is a stand-in for testing without TTC.
 
+## Chat of the neighbours
+
+`src/talk/` is a live chat in a pane of glass over the map: anonymous ("Neighbour 4821") or with a name. It is fetched when somebody opens it (about 12 kB) and connected only while it is open. The server is `proxy/chat/`: a Cloudflare Worker with one Durable Object that sleeps while nobody writes, which fits the free plan. `room.js` holds the rules and knows nothing of Cloudflare; `tests/talk.test.js` runs it with a database in memory.
+
+- Who sees it: `public/config.json` names the server, `"chat": { "url": "wss://…/live" }`. Without `"open": true` there only those with an invitation (`#chat=<INVITE>`) get the button, and the server itself refuses everyone else until its variable `OPEN` is `"yes"`.
+- Names: with `GOOGLE_ID` set in `wrangler.toml` a name comes from "Sign in with Google" and has a tick; without it a name is typed and marked as unconfirmed.
+- Order: 8 messages a minute for each device, 5,000 a day in all, no links or telephone numbers without a confirmed name, coarse words covered (`words.js`), hidden after reports from three networks. A moderator (`MOD_KEY`, typed in the window under "Rules and settings") deletes, blocks, restores and pauses.
+- Kept for 30 days: text, time, name, and keyed codes of the browser and the network, never the address itself. Everyone can delete their own.
+- To deploy: `npx wrangler deploy` in `proxy/chat`, then the secrets `SALT`, `MOD_KEY`, `INVITE` with `npx wrangler secret put`.
+
 ## How the water is calculated
 
 - **Flow:** 2D local-inertial shallow water equations on a 5 m grid, 0.4 s steps (Bates et al. 2010; de Almeida et al. 2012), on the graphics card. The water balance closes to 0.001 %.
