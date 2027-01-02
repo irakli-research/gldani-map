@@ -1,6 +1,6 @@
 // The chat of the neighbours: the room of proxy/chat against connections and a database of its own, and what the map makes of it
 import test from 'node:test'; import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { readFileSync } from 'node:fs';
-import { Room, KEEP, LONG, REPORTS, MOST_A_DAY, code, google, named, network, tidy } from '../proxy/chat/room.js'; import { cover } from '../proxy/chat/words.js';
+import { Room, KEEP, LONG, REPORTS, MOST_A_DAY, PACE, code, google, named, network, tidy } from '../proxy/chat/room.js'; import { cover } from '../proxy/chat/words.js';
 const DAY = 864e5, me = (c) => c.repeat(44);
 function room(env = {}, certs) {
   const db = new DatabaseSync(':memory:'), all = [], clock = { t: 1.8e12 }, sql = { exec: (q, ...b) => { const L = db.prepare(q).all(...b); return { toArray: () => L }; } }, r = new Room({ sql, env: { SALT: 's', MOD_KEY: 'the-key', GOOGLE_ID: '', ...env }, sockets: () => all.filter((w) => !w.off), now: () => clock.t, certs });
@@ -17,8 +17,8 @@ test('without a name there are no links and no telephone numbers; coarse words a
   await a.say('9ა კორპუსი, 2027 წელი, 14:30. 25.5 ლარი'); assert.equal(a.texts().length, 1); assert.match(cover('შენ ნაბიჭვარო'), /^შენ ნ•+$/); assert.equal(cover('FUUUCK'), 'F•••••'); for (const s of ['ტრაქტორი და ტრაკტორი', 'ხაჩაპური ბოზბაშით', 'Хачатурян', 'Scunthorpe', 'bass class']) assert.equal(cover(s), s);
 });
 test('nobody can flood the room', async () => {
-  const { r, clock, enter } = room(), a = await enter('a', 'n1'), b = await enter('b', 'n2'); await a.say('ერთი'); await a.say('ერთი'); assert.equal(a.last('no').why, 'same'); for (let i = 0; i < 20; i++) await a.say(`მესიჯი ${i}`); assert.equal(a.last('no').why, 'fast'); assert.equal(b.texts().length, 8);
-  clock.t += 7e4; await a.say('ა'.repeat(LONG + 1)); assert.equal(a.last('no').why, 'long'); await a.say('  \u202e\n\n '); assert.equal(b.texts().length, 8, 'nothing to say'); for (let i = 0; i < 40; i++) await r.hear(b, '{"t":"x"}'); assert.equal(b.off, 1008); const c = await enter('c', 'n3'); await r.hear(c, 'x'.repeat(7000)); assert.equal(c.off, 1009); for (const s of ['null', '[', '5', '{"t":"ban","i":1}', '{"t":"constructor"}', '{"t":"say"}']) await r.hear(a, s); assert.equal(a.off, null);
+  const { r, clock, enter } = room(), a = await enter('a', 'n1'), b = await enter('b', 'n2'); await a.say('ერთი'); await a.say('ერთი'); assert.equal(a.last('no').why, 'same'); for (let i = 0; i < 25; i++) await a.say(`მესიჯი ${i}`); assert.equal(a.last('no').why, 'fast'); assert.equal(b.texts().length, PACE.who);
+  clock.t += 7e4; await a.say('ა'.repeat(LONG + 1)); assert.equal(a.last('no').why, 'long'); await a.say('  \u202e\n\n '); assert.equal(b.texts().length, PACE.who, 'nothing to say'); for (let i = 0; i < 40; i++) await r.hear(b, '{"t":"x"}'); assert.equal(b.off, 1008); const c = await enter('c', 'n3'); await r.hear(c, 'x'.repeat(7000)); assert.equal(c.off, 1009); for (const s of ['null', '[', '5', '{"t":"ban","i":1}', '{"t":"constructor"}', '{"t":"say"}']) await r.hear(a, s); assert.equal(a.off, null);
 });
 test('a day has an end, and the next one begins anew', async () => {
   const { r, db, clock, enter } = room(), a = await enter('a', 'n1'); await a.say('პირველი'); db.exec(`UPDATE sqlite_sequence SET seq = ${MOST_A_DAY}`); await a.say('მეტი'); assert.equal(a.last('no').why, 'day'); clock.t += DAY; await a.say('ხვალ'); assert.equal(a.texts().at(-1), 'ხვალ');

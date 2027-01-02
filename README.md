@@ -75,7 +75,7 @@ TTC sends no cross-site headers, so a browser cannot read the feed directly and 
 
 - Who sees it: `public/config.json` names the server, `"chat": { "url": "wss://…/live" }`. Without `"open": true` there only those with an invitation (`#chat=<INVITE>`) get the button, and the server itself refuses everyone else until its variable `OPEN` is `"yes"`.
 - Names: with `GOOGLE_ID` set in `wrangler.toml` a name comes from "Sign in with Google" and has a tick; without it a name is typed and marked as unconfirmed.
-- Order: 8 messages a minute for each device, 5,000 a day in all, no links or telephone numbers without a confirmed name, coarse words covered (`words.js`), hidden after reports from three networks. A moderator (`MOD_KEY`, typed in the window under "Rules and settings") deletes, blocks, restores and pauses.
+- Order: 15 messages a minute for each device, 300 a minute and 20,000 a day in all, no links or telephone numbers without a confirmed name, coarse words covered (`words.js`), hidden after reports from three networks. A moderator (`MOD_KEY`, typed in the window under "Rules and settings") deletes, blocks, restores and pauses.
 - Kept for 30 days: text, time, name, and keyed codes of the browser and the network, never the address itself. Everyone can delete their own.
 - To deploy: `npx wrangler deploy` in `proxy/chat`, then the secrets `SALT`, `MOD_KEY`, `INVITE` with `npx wrangler secret put`.
 

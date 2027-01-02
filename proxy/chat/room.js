@@ -7,11 +7,11 @@ import { cover, coarse } from './words.js';
 
 export const NAME = 'gldani-chat';
 /** Days a message is kept; messages sent at once; longest message; reports that hide a message; messages a day, so that the free plan is never used up */
-export const KEEP = 30, PAGE = 50, LONG = 400, REPORTS = 3, MOST_A_DAY = 5000;
+export const KEEP = 30, PAGE = 50, LONG = 400, REPORTS = 3, MOST_A_DAY = 20000;
 /** Live connections in all and from one network; frames a connection may send in 10 s */
-const CROWD = 1000, HOUSE = 25, FRAMES = 30, DAY = 864e5;
+const CROWD = 1000, HOUSE = 150, FRAMES = 30, DAY = 864e5;
 /** Messages in a minute: of one device, of one network (a whole mobile operator can share one address), of everyone */
-const PACE = { who: 8, net: 40, all: 90 }, GAP = 1200;
+export const PACE = { who: 15, net: 120, all: 300 }; const GAP = 1000;
 
 /** What one may ask for, and what only a moderator may */
 const ALL = { say: 'say', old: 'old', name: 'name', google: 'sign', forget: 'forget', wipe: 'wipe', del: 'del', flag: 'flag', mod: 'mod' }, MODERATOR = { ban: 'ban', back: 'back', pause: 'pause' };

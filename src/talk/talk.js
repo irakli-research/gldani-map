@@ -8,7 +8,7 @@ import { Lens, able } from './lens.js';
 import { WORDS } from './words.js';
 import './talk.css';
 
-const ME = 'gldani-chat-me', OK = 'gldani-chat-ok', AS = 'gldani-chat-as', MOD = 'gldani-chat-mod', ROUND = 28, NEAR = 90, GSI = 'https://accounts.google.com/gsi/client', phone = () => innerWidth <= 900, TB = 'Asia/Tbilisi';
+const ME = 'gldani-chat-me', OK = 'gldani-chat-ok', AS = 'gldani-chat-as', MOD = 'gldani-chat-mod', ROUND = 24, NEAR = 70, /* messages kept in the window */ HELD = 300, GSI = 'https://accounts.google.com/gsi/client', phone = () => innerWidth <= 900, TB = 'Asia/Tbilisi';
 const secret = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(33)))).replace(/\+/g, '-').replace(/\//g, '_');
 const day = (ms) => Math.floor((ms + 144e5) / 864e5), same = (a, b) => a && b && !a.held && !b.held && !!a.mine === !!b.mine && a.name === b.name && a.sure === b.sure && a.no === b.no && b.at - a.at < 3e5 && day(a.at) === day(b.at);
 
@@ -20,7 +20,7 @@ export class Talk {
       state: (s) => { this.state = s; this.sky(); }, n: (m) => { this.n = m.n; this.sky(); },
       hi: (m) => { Object.assign(this, { you: m.you, keep: m.keep, long: m.long, google: m.google, nonce: m.nonce, n: m.n, paused: m.pause, more: m.more, list: m.list }); if (!this.you.name) this.as = 'no'; this.sky(); this.draw(true); this.foot(); },
       you: (m) => { this.you = m.you; if (m.list) { this.list = m.list; this.more = m.more; if (this.trial) store.set(MOD, this.trial); this.trial = null; } if (!this.you.name) this.setAs('no'); else if (this.naming) this.setAs('name'); this.naming = false; this.draw(!!m.list); this.foot(); if (this.sheet) this.about(); },
-      msg: (m) => { const own = m.m.mine, low = this.low(); put(m.m); if (m.id && m.id === this.sent) { this.sent = null; this.field.value = ''; this.grow(); } this.draw(own || low, m.m.i); if (!own && !low) this.down.hidden = false; },
+      msg: (m) => { const own = m.m.mine, low = this.low(); const next = this.list.length > 0 && m.m.i > this.list.at(-1).i; put(m.m); if (m.id && m.id === this.sent) { this.sent = null; this.field.value = ''; this.grow(); } if (low && this.list.length > HELD) { this.list.splice(0, 100); this.more = true; this.draw(true); } else if (next) this.tail(own || low); else this.draw(own || low); if (!own && !low) this.down.hidden = false; },
       old: (m) => { const h = this.box.scrollHeight - this.box.scrollTop; this.list = [...m.list, ...this.list]; this.more = m.more; this.asking = false; this.draw(); this.box.scrollTop = this.box.scrollHeight - h; },
       gone: (m) => { const s = new Set(m.i); this.list = this.list.filter((q) => !s.has(q.i)); this.draw(); }, held: (m) => { put(m.m); this.draw(); }, back: (m) => { if (!this.list.length || m.m.i >= this.list[0].i) put(m.m); this.draw(); }, flag: () => this.say(this.t.flagged), pause: (m) => { this.paused = m.on; this.foot(); if (this.sheet) this.about(); },
       no: (m) => { this.sent = null; if (m.why === 'key') { this.trial = null; store.set(MOD, ''); } this.say(this.t.no[m.why] || this.t.no.off); this.sendB && (this.sendB.disabled = false); },
@@ -36,7 +36,7 @@ export class Talk {
     this.down = btn(t.fresh, () => this.end(true), { icon: 'chevron', text: 1, class: 'talk-down', size: 15 }); this.down.hidden = true; this.word = el('p', { class: 'talk-word', role: 'alert', hidden: true }); this.low_ = el('div', { class: 'talk-foot' });
     this.field = el('textarea', { class: 'talk-in', rows: '1', placeholder: t.ph, 'aria-label': t.ph, maxlength: String(this.long), enterkeyhint: 'send', oninput: () => this.grow(), onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.post(); } } }); this.field.value = draft;
     this.main = el('div', { class: 'talk-main' }, el('div', { class: 'talk-mid' }, this.box, this.down), this.word, this.low_); if (able() && !this.app.light) { this.lens ??= new Lens('talk-lens'); this.el.classList.add('talk-wet'); }
-    this.el.append(el('i', { class: 'talk-rim' }), el('i', { class: 'talk-frost' }), ...(this.lens ? [this.lens.el] : []), el('header', { class: 'talk-head' }, el('div', {}, el('h2', {}, t.title), this.sign), btn(t.about, () => this.about(!this.sheet), { icon: 'info', class: 'sx', size: 19 }), btn(t.close, () => this.close(), { icon: 'close', class: 'sx', size: 18 })), this.main);
+    this.el.append(el('i', { class: 'talk-rim' }), el('i', { class: 'talk-frost' }), ...(this.lens ? [this.lens.el] : []), el('header', { class: 'talk-head' }, el('h2', {}, t.title), this.sign, btn(t.about, () => this.about(!this.sheet), { icon: 'info', class: 'sx', size: 17 }), btn(t.close, () => this.close(), { icon: 'close', class: 'sx', size: 16 })), this.main);
     if (was?.isConnected) was.replaceWith(this.el); this.sky(); this.draw(true); this.foot(); this.eye?.disconnect(); this.eye = new ResizeObserver(() => this.fit()); this.eye.observe(this.el);
   }
   /** The interface has been built anew (another language, a phone turned round) */
@@ -58,25 +58,27 @@ export class Talk {
   end(soft) { this.box.scrollTo({ top: this.box.scrollHeight, behavior: soft ? 'smooth' : 'auto' }); this.down.hidden = true; }
   time(ms) { return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TB }).format(ms); }
   date(ms) { const d = day(Date.now()) - day(ms); return d === 0 ? this.t.today : d === 1 ? this.t.yesterday : this.app.when(ms).date; }
-  draw(down, fresh) {
-    const t = this.t, L = this.list, out = []; let p = null; if (!L.length && this.state === 'on') out.push(el('div', { class: 'talk-none' }, icon('chat', 30), el('p', {}, t.empty), this.paused ? null : el('p', {}, t.empty2)));
-    for (let k = 0; k < L.length; k++) { const m = L[k], joins = same(p, m); if (!p || day(p.at) !== day(m.at)) out.push(el('p', { class: 'talk-day' }, this.date(m.at))); out.push(this.one(m, joins, !same(m, L[k + 1]), m.i === fresh)); p = m; } this.box.replaceChildren(...out); if (down) this.end();
+  draw(down) { const t = this.t, L = this.list, none = !L.length && this.state === 'on'; this.box.replaceChildren(...(none ? [el('div', { class: 'talk-none' }, icon('chat', 28), el('p', {}, t.empty), this.paused ? null : el('p', {}, t.empty2))] : L.flatMap((m, k) => this.one(m, L[k - 1])))); if (down) this.end(); }
+  /** Only the newest message is added, so that a busy hour costs the map nothing; the scrolling waits for the next picture */
+  tail(down) { const L = this.list, [day, row] = [this.one(L.at(-1), L.at(-2))].flatMap((q) => (q.length > 1 ? q : [null, q[0]])); row.classList.add('talk-new'); this.box.append(...(day ? [day, row] : [row])); if (down && !this.soon) this.soon = requestAnimationFrame(() => { this.soon = 0; this.end(); }); }
+  /** One message in one line: who, what, when. The same person again goes on without the name. Returns the line of a new day before it, if there is one */
+  one(m, p) {
+    const t = this.t, joins = same(p, m), by = m.name || t.nb(m.no), hue = [...by].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 7) * 137 % 360, time = this.time(m.at), acts = btn(t.act, () => this.menu(m, row), { icon: 'dots', class: 'talk-dots', size: 15 }); acts.setAttribute('aria-haspopup', 'true');
+    const row = el('article', { class: `talk-msg${m.mine ? ' talk-mine' : ''}${joins ? ' talk-join' : ''}${m.held ? ' talk-held' : ''}`, style: `--talk-hue: ${hue}`, title: time, onclick: (e) => { if (matchMedia('(hover: none)').matches && !e.target.closest('button') && !String(getSelection())) this.menu(m, row); } },
+      el('p', { class: 'talk-text' }, joins ? null : el('b', { class: 'talk-by', title: m.mine ? t.you : null }, by, m.sure ? el('span', { class: 'talk-sure', title: t.sure, role: 'img', 'aria-label': t.sure }, icon('tick', 11)) : m.name ? el('i', { title: t.unsure, 'aria-label': t.unsure }, '?') : null), joins ? null : ' ', el('span', { class: 'talk-what' }, m.text)), joins ? null : el('time', { datetime: new Date(m.at).toISOString() }, time), acts, m.held ? el('small', { class: 'talk-why' }, t.held) : null);
+    return !p || day(p.at) !== day(m.at) ? [el('p', { class: 'talk-day' }, this.date(m.at)), row] : [row];
   }
-  one(m, joins, last, fresh) {
-    const t = this.t, who = m.name ? [el('b', {}, m.name), m.sure ? el('span', { class: 'talk-sure', title: t.sure, role: 'img', 'aria-label': t.sure }, icon('tick', 13)) : el('small', {}, t.unsure)] : [el('span', {}, t.nb(m.no))], acts = btn(t.act, (e) => this.menu(m, e.currentTarget), { icon: 'dots', class: 'talk-dots', size: 16 }); acts.setAttribute('aria-haspopup', 'true');
-    return el('article', { class: `talk-msg${m.mine ? ' talk-mine' : ''}${joins ? ' talk-join' : ''}${m.held ? ' talk-held' : ''}${fresh ? ' talk-new' : ''}` }, joins ? null : el('header', {}, m.mine ? [el('span', {}, t.you), ' · '] : null, who), el('div', { class: 'talk-row' }, el('p', { class: 'talk-text' }, m.text), acts), m.held ? el('small', { class: 'talk-why' }, t.held) : null, last ? el('time', { datetime: new Date(m.at).toISOString() }, this.time(m.at)) : null);
-  }
-  menu(m, at) {
-    const t = this.t, had = this.box.querySelector('.talk-menu'), own = had?.previousElementSibling?.contains(at); had?.remove(); if (own) return; const go = (name, f, cls = '') => btn(name, () => { box.remove(); f(); }, { class: `talk-act${cls}` }), { mod } = this.you;
-    const box = el('div', { class: `talk-menu${m.mine ? ' talk-right' : ''}` }, m.held && mod ? go(t.put, () => this.line.send({ t: 'back', i: m.i })) : null, m.mine || mod ? go(t.del, () => this.line.send({ t: 'del', i: m.i }), ' talk-red') : null, !m.mine && !mod ? go(t.flag, () => this.line.send({ t: 'flag', i: m.i })) : null, mod && !m.mine ? go(t.ban, () => this.app.ui.ask(t.ban, t.banQ, t.ban, t.cancel, () => this.line.send({ t: 'ban', i: m.i, days: 30 })), ' talk-red') : null); at.closest('.talk-row').after(box); box.scrollIntoView({ block: 'nearest' }); box.firstElementChild?.focus({ preventScroll: true });
+  menu(m, row) {
+    const t = this.t, had = this.box.querySelector('.talk-menu'), own = had?.parentNode === row; had?.remove(); if (own) return; const go = (name, f, cls = '') => btn(name, () => { box.remove(); f(); }, { class: `talk-act${cls}` }), { mod } = this.you;
+    const box = el('div', { class: 'talk-menu' }, m.held && mod ? go(t.put, () => this.line.send({ t: 'back', i: m.i })) : null, m.mine || mod ? go(t.del, () => this.line.send({ t: 'del', i: m.i }), ' talk-red') : null, !m.mine && !mod ? go(t.flag, () => this.line.send({ t: 'flag', i: m.i })) : null, mod && !m.mine ? go(t.ban, () => this.app.ui.ask(t.ban, t.banQ, t.ban, t.cancel, () => this.line.send({ t: 'ban', i: m.i, days: 30 })), ' talk-red') : null); row.append(box); box.scrollIntoView({ block: 'nearest' }); box.firstElementChild?.focus({ preventScroll: true });
   }
 
   // ---- writing
   foot() {
     const t = this.t, f = this.low_, had = document.activeElement === this.field; f.className = 'talk-foot'; this.sendB = null; if (!this.okay) { f.classList.add('talk-card'); return f.replaceChildren(el('p', {}, t.hello), el('p', { class: 'talk-dim' }, t.hello2(this.keep)), btn(t.agree, () => { this.okay = true; store.set(ME, this.me); store.set(OK, '1'); this.foot(); this.field.focus(); }, { class: 'btn main talk-ok' })); }
     if (this.paused && !this.you.mod) { f.classList.add('talk-card'); return f.replaceChildren(el('p', {}, t.paused)); } if (this.naming) return this.nameIn(f);
-    const as = (k, label, go) => el('button', { type: 'button', 'aria-pressed': String(this.as === k), onclick: go }, label); this.sendB = btn(t.send, () => this.post(), { icon: 'send', class: 'talk-send', size: 19 }); this.left = el('span', { class: 'talk-left' });
-    f.replaceChildren(el('div', { class: 'talk-as' }, el('div', { class: 'seg', role: 'group', 'aria-label': t.as }, as('no', t.anon, () => this.setAs('no', true)), as('name', this.you.name || t.named, () => { if (this.you.name) return this.setAs('name', true); this.naming = true; this.foot(); })), this.left), el('div', { class: 'talk-write' }, this.field, this.sendB)); this.grow(); if (had) this.field.focus({ preventScroll: true });
+    const named = this.as === 'name', who = btn(named ? this.you.name : t.anon, () => { if (this.you.name) return this.setAs(named ? 'no' : 'name', true); this.naming = true; this.foot(); }, { icon: 'swap', text: 1, class: 'talk-as', size: 14 }); who.title = `${t.as}`; who.setAttribute('aria-pressed', String(named)); this.sendB = btn(t.send, () => this.post(), { icon: 'send', class: 'talk-send', size: 17 }); this.left = el('span', { class: 'talk-left' });
+    f.replaceChildren(el('div', { class: 'talk-write' }, who, this.field, this.left, this.sendB)); this.grow(); if (had) this.field.focus({ preventScroll: true });
   }
   setAs(k, again) { this.as = k; store.set(AS, k); if (again) { this.foot(); if (!phone()) this.field.focus(); } }
   /** A name: from Google where that is set up, otherwise typed and marked as unconfirmed */
@@ -87,7 +89,7 @@ export class Talk {
   async gsi(spot) {
     try { await (Talk.gsi ??= new Promise((ok, no) => { const s = el('script', { src: GSI, async: true, onload: ok, onerror: () => { Talk.gsi = null; no(new Error('gsi')); } }); document.head.append(s); })); const g = globalThis.google.accounts.id; g.initialize({ client_id: this.google, nonce: this.nonce, callback: (r) => { if (!this.line.send({ t: 'google', jwt: r.credential })) this.say(this.t.no.off); } }); g.renderButton(spot, { type: 'standard', shape: 'pill', size: 'large', theme: this.app.dark ? 'filled_black' : 'outline', locale: this.app.s.lang }); } catch (x) { console.warn('chat', x); this.say(this.t.googleF); }
   }
-  grow() { const i = this.field, n = this.long - i.value.length; i.style.height = 'auto'; i.style.height = `${Math.min(i.scrollHeight, 112)}px`; if (this.left) this.left.textContent = n < 80 ? String(n) : ''; if (this.sendB) this.sendB.disabled = !i.value.trim(); }
+  grow() { const i = this.field, n = this.long - i.value.length; i.style.height = 'auto'; i.style.height = `${Math.min(i.scrollHeight, 96)}px`; if (this.left) this.left.textContent = n < 80 ? String(n) : ''; if (this.sendB) this.sendB.disabled = !i.value.trim(); }
   post() { const text = this.field.value.trim(); if (!text || this.sent) return; this.sent = Math.random().toString(36).slice(2, 10); if (!this.line.send({ t: 'say', text, as: this.as, id: this.sent })) { this.sent = null; return this.say(this.t.no.off); } const id = this.sent; setTimeout(() => { if (this.sent === id) this.sent = null; }, 4000); }
 
   // ---- rules, what is stored, the moderator
