@@ -54,7 +54,7 @@ export class Path {
     { const { width: w, height: h } = this.g, x = i ? spread(i, 2) - 0.5 : 0, y = i ? spread(i, 3) - 0.5 : 0; P.copy(this.P); P.elements[8] += (2 * x) / w; P.elements[9] += (2 * y) / h; c.projectionMatrixInverse.copy(P).invert(); U.uVP.value.multiplyMatrices(P, c.matrixWorldInverse); e.sky.du.uInv.value.copy(U.uVP.value).invert(); u.uView.value.copy(U.uVP.value); u.uInv.value.copy(e.sky.du.uInv.value); this.turnSun(i); }
     let done = false; this.sentStrip = this.strip >= 0 && this.strip < this.strips;
     if (this.strip < 0) { // what lies in every pixel
-      e.sh.invalidate(); e.sh.update(r, e.focus, e.fr, false, e.whole); this.pt.uPtMode.value = 0; this.pt.uPtJ.value.set((i * 17) % 251, (i * 31) % 241); const back = this.swap(true); r.setRenderTarget(this.g); r.setClearColor(0, 1); r.clear(); this.clear4(); r.render(e.scene, c); back(); u.uSeen.value = this.s1.texture; u.uPass.value = i; this.strip = 0; this.sentStrip = whole;
+      this.shutter?.at(spread(i, 5)); e.sh.invalidate(); e.sh.update(r, e.focus, e.fr, false, e.whole); this.pt.uPtMode.value = 0; this.pt.uPtJ.value.set((i * 17) % 251, (i * 31) % 241); const back = this.swap(true); r.setRenderTarget(this.g); r.setClearColor(0, 1); r.clear(); this.clear4(); r.render(e.scene, c); back(); u.uSeen.value = this.s1.texture; u.uPass.value = i; this.strip = 0; this.sentStrip = whole;
       if (whole) { pass(r, this.m.trace, this.ray); this.gather(i, r, c); done = true; }
     } else if (this.strip < this.strips) { const h = Math.ceil(this.ray.height / this.strips), S = this.ray; S.scissorTest = true; S.scissor.set(0, this.strip++ * h, S.width, h); pass(r, this.m.trace, S); S.scissorTest = false; }
     else { this.gather(i, r, c); done = true; }

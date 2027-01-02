@@ -32,11 +32,11 @@ export class Glass {
     const { r, post, W, H } = this.e; if (this.W !== W || this.H !== H) { this.W = W; this.H = H; this.t?.forEach((t) => t.dispose()); this.t = [2, 4, 8, 8].map((k) => new THREE.WebGLRenderTarget(Math.max(Math.ceil(W / k), 2), Math.max(Math.ceil(H / k), 2), SOFT)); }
     const [a, b, c, d] = this.t; post.again(a); post.soft(a, b); post.soft(b, c); post.soft(c, d, 1 / c.width, 0); post.soft(d, c, 0, 1 / c.height); this.u.uTex.value = c.texture; this.u.uMid.value = b.texture;
   }
-  /** plates: [x, y, w, h, [radii], solid, bright], from the far ones to the near ones, turn: where the light comes from. Drawn over the picture that is on the screen */
-  draw(plates, night, turn = 0) {
+  /** plates: [x, y, w, h, [radii], solid, bright], from the far ones to the near ones, turn: where the light comes from. Drawn over the picture that is on the screen, or in a target of any size that holds the same picture */
+  draw(plates, night, turn = 0, to = null) {
     if (!plates.length && this.at) return; if (!this.at) this.make(); const { r, W, H } = this.e, n = Math.min(plates.length, MOST), { iBox, iRad, iLook } = this.at, o = plates.length - n; let moved = n !== this.n; this.n = n; const put = (A, j, v) => { const was = A[j]; A[j] = v; if (A[j] !== was) moved = true; };
     // the nearest ones if there are too many. A view at rest hands over the same plates again and again: they are sent to the graphics card only when a number has changed (this.fresh stays until they have been drawn)
     for (let i = 0; i < n; i++) { const p = plates[o + i], q = p[4], j = i * 4; put(iBox, j, p[0]); put(iBox, j + 1, p[1]); put(iBox, j + 2, p[2]); put(iBox, j + 3, p[3]); for (let k = 0; k < q.length; k++) put(iRad, j + k, q[k]); put(iLook, i * 2, p[5]); put(iLook, i * 2 + 1, p[6]); } if (!n) iLook.fill(0);
-    if (moved) this.fresh = true; if (this.fresh) for (const k in this.at) this.geo.attributes[k].needsUpdate = true; this.geo.instanceCount = Math.max(n, 1); this.frost(); const c = r.domElement; this.u.uPix.value.set(1 / c.width, 1 / c.height); this.u.uView.value.set(W, H); this.u.uNight.value = +!!night; this.u.uTurn.value = turn; r.setRenderTarget(null); r.render(this.scene, this.cam); this.fresh = false;
+    if (moved) this.fresh = true; if (this.fresh) for (const k in this.at) this.geo.attributes[k].needsUpdate = true; this.geo.instanceCount = Math.max(n, 1); this.frost(); const c = to || r.domElement; this.u.uPix.value.set(1 / c.width, 1 / c.height); this.u.uView.value.set(W, H); this.u.uNight.value = +!!night; this.u.uTurn.value = turn; r.setRenderTarget(to); r.render(this.scene, this.cam); if (to) r.setRenderTarget(null); this.fresh = false;
   }
 }
