@@ -1,9 +1,10 @@
-// Live buses and minibuses. Reads a small relay (see /proxy) that asks TTC once for all visitors.
+// Live buses and minibuses. Reads a small relay (see /proxy) that asks TTC once for all visitors. The relay tells every open map the
+// positions over one connection; only if that cannot be had does the map ask for them again and again.
 // Only vehicles the feed reports are ever drawn. Without a feed there are none: people here plan their way by this map.
 import { berth, onLot } from '../hall/place.js';
 
 const NEAR = 30; // m; a standing vehicle this close to a stop of its route is at that stop. In the live feed standing ones are 10 m away in the median
-const POLL = 9000, STALE = 60000, TOP = 16.7, ROLL = 12000; // ms between requests; ms after which old positions are taken off the map; m/s, 60 km/h; ms over which a vehicle whose report is late slows down
+const POLL = 9000, STALE = 60000, TOP = 16.7, ROLL = 12000, DEAF = 25000, AGAIN = 6e5; // ms between requests; ms after which old positions are taken off the map; m/s, 60 km/h; ms over which a vehicle whose report is late slows down; ms of silence after which the connection counts as broken; ms until a refused connection is tried again
 
 /** Position along a route line and the way it points there */
 class Path {
@@ -27,14 +28,29 @@ export class Transit {
     this.at = new Map(data.stops.filter((s) => s[0]).map((s) => [s[0], s])); this.routes = new Map(); const last = (r) => data.stops[r.stops.at(-1)]?.[1] || ''; for (const r of data.routes.map((r) => (r.b ? r : { ...r, b: last(r) }))) { const q = this.routes.get(r.ref) || { ref: r.ref, mini: !!r.mini, dirs: [] }; q.dirs.push({ ...r, paths: r.line.map((l) => new Path(l)) }); this.routes.set(r.ref, q); }
   }
   get list() { return [...this.routes.values()].sort((a, b) => a.mini - b.mini || a.ref - b.ref); }
-  start() { if (!this.url) return; const go = async () => { if (!document.hidden) await this.poll(); this.timer = setTimeout(go, POLL); }; go(); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (Date.now() - this.updated > STALE) { this.v.clear(); if (this.state === 'live') this.state = 'connecting'; this.cb(); } this.poll(); }); }
-  async poll() {
-    try {
-      const r = await fetch(`${this.url}/vehicles`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error(r.status); const j = await r.json(), now = performance.now(), seen = new Set();
-      for (const q of j.vehicles || []) { const [x, y] = this.geo.toBoard(q.lon, q.lat), route = this.routes.get(String(q.route)); if (!route) continue; if (!this.data.inside(x, y)) { if (q.id != null) this.beyond(q, x, y, now); continue; } const id = q.id ?? this.match(route.ref, q.dir, x, y, seen, now); seen.add(id); this.fix(id, route, x, y, q, now); }
-      for (const id of this.v.keys()) if (!seen.has(id)) this.v.delete(id); for (const [id, o] of this.away) if (o.poll !== now) this.away.delete(id); this.updated = j.t || Date.now(); this.state = this.v.size ? 'live' : 'quiet';
-    } catch { this.state = this.updated && Date.now() - this.updated < STALE ? 'live' : 'error'; if (this.state === 'error') { this.v.clear(); this.away.clear(); } } this.cb();
+  start() {
+    if (!this.url) return; this.listen(); document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return this.hush(); if (Date.now() - this.updated > STALE) { this.v.clear(); if (this.state === 'live') this.state = 'connecting'; this.cb(); } this.listen();
+    });
   }
+  /** One connection while the map is looked at. It comes back by itself, not all maps at the same moment; where it is refused the map asks by itself for a while */
+  listen(Socket = globalThis.WebSocket) {
+    this.hush(); if (globalThis.document?.hidden) return; if (!Socket || Date.now() < (this.alone || 0)) return this.ask(); let met = false, ws; const over = () => { if (ws !== this.ws) return; this.hush(); if (!met) { this.alone = Date.now() + AGAIN; return this.ask(); } this.fail(); this.timer = setTimeout(() => this.listen(Socket), 1500 + Math.random() * 6000); };
+    const deaf = () => { clearTimeout(this.timer); this.timer = setTimeout(over, DEAF); }; try { ws = this.ws = new Socket(`${this.url.replace(/^http/, 'ws')}/live`); } catch { met = false; this.ws = ws = null; return over(); } deaf();
+    ws.onmessage = (e) => { if (ws !== this.ws) return; met = true; deaf(); let j = null; try { j = JSON.parse(e.data); } catch { /* not for us */ } if (j?.vehicles) this.take(j); else this.fail(); }; ws.onclose = over;
+  }
+  hush() { clearTimeout(this.timer); const ws = this.ws; this.ws = null; ws?.close(); }
+  async ask() { const mine = (this.turn = {}); await this.poll(); if (mine !== this.turn || this.ws || document.hidden) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.listen(), POLL); }
+  async poll() {
+    let j; try { const r = await fetch(`${this.url}/vehicles`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error(r.status); j = await r.json(); this.take(j); } catch { this.fail(); }
+  }
+  take(j) {
+    const now = performance.now(), seen = new Set();
+    for (const q of j.vehicles || []) { const [x, y] = this.geo.toBoard(q.lon, q.lat), route = this.routes.get(String(q.route)); if (!route) continue; if (!this.data.inside(x, y)) { if (q.id != null) this.beyond(q, x, y, now); continue; } const id = q.id ?? this.match(route.ref, q.dir, x, y, seen, now); seen.add(id); this.fix(id, route, x, y, q, now); }
+    for (const id of this.v.keys()) if (!seen.has(id)) this.v.delete(id); for (const [id, o] of this.away) if (o.poll !== now) this.away.delete(id); this.updated = j.t || Date.now(); this.state = this.v.size ? 'live' : 'quiet'; this.cb();
+  }
+  /** No answer: the last positions stand for a minute, then they are taken off */
+  fail() { this.state = this.updated && Date.now() - this.updated < STALE ? 'live' : 'error'; if (this.state === 'error') { this.v.clear(); this.away.clear(); } this.cb(); }
   beyond(q, x, y, now) { const o = this.away.get(q.id), same = o && o.x === x && o.y === y && o.head === (q.heading ?? null); this.away.set(q.id, { x, y, next: q.next, way: q.dir, head: q.heading ?? null, still: q.heading == null, seen: same ? o.seen : now, poll: now }); }
   /** The feed may not name vehicles; then the nearest one last seen on the same route and direction is taken to be the same */
   match(ref, dir, x, y, seen, now) { let best = null, d = 650; for (const v of this.v.values()) { if (v.ref !== ref || v.way !== dir || seen.has(v.id)) continue; const p = v.path ? v.path.at(v.s1) : { x: v.x1, y: v.y1 }, r = Math.hypot(p.x - x, p.y - y); if (r < d) { d = r; best = v.id; } } void now; return best ?? `${ref}#${(this.serial = (this.serial || 0) + 1)}`; }
