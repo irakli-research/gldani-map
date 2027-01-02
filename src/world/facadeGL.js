@@ -74,7 +74,7 @@ ${IRON}${WORN}void main(){
       else if (style == 20) { vec2 g = vec2(u/.9,y/.42); g.x += .5*mod(floor(g.y),2.); vec2 w = fwidth(g); float k = 1.-smoothstep(.25,.7,max(w.x,w.y)), j = max(line(fract(g.x+.5)-.5,0.,.008,w.x*.5+.004),line(fract(g.y+.5)-.5,0.,.016,w.y*.5+.004)); alb = base*mix(.95,.82+.26*hash2(floor(g+.5)),k)*(1.-.12*streak)*(1.-.30*j*k); rough = .72; }
       else if (style == 21) { vec2 g = vec2(u/.26,y/.078); g.x += .5*mod(floor(g.y),2.); vec2 w = fwidth(g); float k = 1.-smoothstep(.25,.8,max(w.x,w.y)); alb = base*mix(.96,(.80+.34*hash2(floor(g)))*(step(.05,fract(g.x))*step(.13,fract(g.y))*.86+.14)+.05*(1.-step(.13,fract(g.y))),k)*(1.-.14*streak); }
       else alb = base*(.94+.10*gr.r)*(1.-.12*streak*smoothstep(top-5.,top,y)); }
-    vec2 nk = vec2(u,L-u); nk = 1.-.62*(1.-nk/sqrt(nk*nk+vEn*vEn+1e-3)); aoK = nk.x*nk.y*(1.-.36*exp(-max(y,0.)*.42)-.26*exp(-max(y,0.)*.085)); // corners between wings and the foot of the wall see less sky
+    vec2 nk = vec2(u,L-u); nk = 1.-.2*(1.-nk/sqrt(nk*nk+vEn*vEn+1e-3)); aoK = nk.x*nk.y*(.81-.08*exp(-max(y,0.)*.35)); // corners between wings see less sky; sills, balconies and recesses take a fifth of it everywhere, the foot loses little more (measured on the render: a wall is lit nearly evenly from bottom to top)
     alb *= 1.-.38*(1.-smoothstep(0.,1.1,y+gr.r*.9-.3))*(kind == 1 ? 1. : .7);
     if (y < pl) alb = mix(alb*.62, vec3(.16,.155,.15), .35);
     else if (y >= top-.001) { // parapet; the head of a round stack keeps the paint of its balconies and has a row of small vents

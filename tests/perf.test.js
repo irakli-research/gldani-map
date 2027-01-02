@@ -78,3 +78,9 @@ test('F4 splits a picture into its parts and names the heaviest kinds of surface
   assert.deepEqual(p.kinds.map((k) => [k.name.split(' #')[0], k.tris, k.calls]), [['b(); }', 30, 1], ['a(); }', 15, 2]]);
   assert.ok([A, B, C].every((o) => o.visible) && !hidden.visible);
 });
+
+test('the stencil of the picture is not copied out after every picture: on Direct3D that copy goes through the processor', async () => {
+  const { readFileSync } = await import('node:fs'), s = readFileSync(new URL('../src/gfx/post.js', import.meta.url), 'utf8');
+  for (const m of s.matchAll(/new THREE\.WebGLRenderTarget\(([^;]*?stencilBuffer: true[^;]*?)\);/g)) assert.match(m[1], /resolveStencilBuffer: false/);
+  assert.ok(/stencilBuffer: true, resolveStencilBuffer: false/.test(s));
+});
