@@ -10,7 +10,7 @@ const DEPTH = `uniform highp sampler2D uDepth; uniform vec4 uP; uniform vec2 uNF
 const SHADE = 'vec3 shade(vec3 a, float k){ float q = clamp(k,0.,1.), far = 1.-smoothstep(1200.,2400.,a.g); return pow(vec3(mix(1., a.r, uAOk*(k < 0. ? (k > -1. ? -k : 0.) : .12+.88*q)*far)), vec3(.94,1.,1.05))*(1.-(1.-q)*(1.-a.b)*uAOk*step(0.,k)); }';
 /** How much a surface stands out against the brightness around it (0: not at all): what is darker than its surroundings is drawn a little darker, what is lighter a little lighter, as a lens and the eye do it.
  *  It is what makes seams, stains and the shade under a balcony read as material. Warmth of the light parts against the cool of the dark ones by day */
-const CLEAR = 0.3, SPLIT = 0.7;
+const CLEAR = 0.16, SPLIT = 0.35;
 /** Where on the ground a pixel lies: uRt, uUp, uFw are the camera's directions */
 const PLACE = 'uniform vec3 uAt, uRt, uUp, uFw; vec2 place(vec2 u){ vec3 p = pos(u); return (uAt+uRt*p.x+uUp*p.y+uFw*p.z).xy; }';
 

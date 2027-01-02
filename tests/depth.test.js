@@ -14,7 +14,7 @@ test('a tree in the shadow of a house has lost the bright half of the sky: its l
   // the shadow outline of the houses is read once for a corner of a tree, never for a pixel
   assert.match(trees, /const LIT = 'uniform sampler2D uGiR;[^']*textureLod\(uGiR,q,0\.\)\.r\); }';/); assert.ok(!/in float vLit;[^`]*texture(Lod)?\(uGiR/.test(trees), 'no read in a fragment shader');
   assert.equal(trees.split('leafLit = vLit;').length, 3, 'full trees and cards both'); assert.ok(trees.includes("${shadow ? '' : LIT}"), 'the shadow maps do not need it');
-  assert.ok(LEAF.includes('dim = mix(1., mix(1.-.42*uGiK, 1., leafLit), 1.-uPast);'), 'fitted on 657 trees of one view: 0.69 of the traced light before, about 1 after; not in a year of the past, when the houses were not there');
+  assert.ok(LEAF.includes('dim = mix(1., mix(1.-.25*uGiK, 1., leafLit), 1.-uPast);'), 'the fit on 657 trees of one view was .42 (0.69 of the traced light before, about 1 after); Irakli chose about half of it; not in a year of the past, when the houses were not there');
   assert.ok(LEAF.includes('(irradiance(normalize(n+vec3(0,0,.25)))*ao+uGroundCol*.3*ao)*dim'));
   // 1 on a clear day, 0 under cloud and at night
   const k = (sun, sky) => Math.min(Math.max((sun / sky - 0.5) / 2, 0), 1); assert.equal(k(4.1, 0.9), 1); assert.equal(k(0.14, 0.56), 0); assert.ok(grid.includes('U.uGiK.value = up ? Math.min(Math.max((lum(U.uSunCol.value) / Math.max(lum(up), 1e-4) - 0.5) / 2, 0), 1) : 0;')); assert.ok(grid.includes('U.uGiR.value = this.reach.texture;'));
@@ -23,7 +23,7 @@ test('a tree in the shadow of a house has lost the bright half of the sky: its l
 });
 
 test('surfaces stand out against the brightness around them, and light is warm against cool shade: one read in the last pass, nothing else', () => {
-  const post = src('gfx/post.js'); assert.match(post, /const CLEAR = 0\.3, SPLIT = 0\.7;/);
+  const post = src('gfx/post.js'); assert.match(post, /const CLEAR = 0\.16, SPLIT = 0\.35;/);
   // the brightness around a pixel rides in the alpha of the small pictures that the glow needs anyway
   assert.ok(post.includes('b = log2(dot(c,vec3(.2126,.7152,.0722))+.02);') && post.includes('o = vec4(c/16.*uK, 0.);'), 'the glow is added to the colours and leaves the alpha alone');
   assert.ok(post.includes('this.f.uWide.value = this.chain[3].texture;')); assert.equal(post.split('texture(uWide,vUv)').length, 2, 'one read');
