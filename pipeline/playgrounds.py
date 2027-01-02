@@ -2,13 +2,15 @@
 
 Run alone it adds them to public/data as it stands; enrich.py calls add() at its end. at: the middle of the coloured ground, the same numbers as in src/rows.
 pos_c: crowns hide the ground on the satellite pictures, so the place is good to some tens of metres only. sat: nobody tells of a playground there, it was recognised by its coloured
-rubber and by what stands on it. The card and the mark say both. Squares for which there is only a plan or a report without a place that could be found (III, blocks 3ა and 3ბ; I, block 19) are left out."""
+rubber and by what stands on it. The card and the mark say both. Squares for which there is only a plan or a report without a place that could be found (III, blocks 3ა and 3ბ) are left out."""
 import json, os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'data')
 SRC = {
     'esri': {'title': 'Satellite pictures (Esri World Imagery and Wayback, 2022 to 2026): colour and form of small roofs, trees in gardens, graveyards, new playgrounds; the pictures are not on the map', 'url': 'https://livingatlas.arcgis.com/wayback/', 'licence': 'vector data may be made from it, facts cited', 'attribution': 'Esri, Maxar, Earthstar Geographics'},
     'primetime_md1': {'title': 'სკვერი I მიკრორაიონში, კორპუსები 17, 18 და 20 (Primetime, 11.06.2024)', 'url': 'https://primetime.ge/news/dedakalaki/gldanis-i-mikroraionis-n17-18-20-korpusebtan-skveri-moetsyo', 'licence': 'facts cited'},
     'news2020_md2': {'title': 'სკვერი II მიკრორაიონში, კორპუსები 36 და 37 (2020news, 02.04.2026)', 'url': 'https://2020news.ge/news/sazogadoeba/tbilisis-meri-gldanis-meore-mikroraionshi-skveris-motsyobis-samushaoebs-gaetsno', 'licence': 'facts cited'},
+    'ipress_md1': {'title': 'სკვერი I მიკრორაიონში, კორპუსები 19 და 19ა (ipress.ge, 13.08.2024)', 'url': 'https://ipress.ge/news/sazogadoeba/gldanis-i-mikroraionis-n19-19-a-korpusebtan-skveris-motsyoba-mimdinareobs', 'licence': 'facts cited'},
+    'imtavroba_md6': {'title': 'სკვერი VI მიკრორაიონში, 22-ე კორპუსთან (imtavroba.ge, 14.05.2026)', 'url': 'https://imtavroba.ge/news/tbilisi/gldanis-me-6-mikroraionshi-avtofarekhebisa-da-ukanono-shemoghobvebis-demontazhis-shemdeg-skveri-moetsyo', 'licence': 'facts cited'},
     'commersant_md3c': {'title': 'სკვერი III მიკრორაიონში, კორპუსები 69 და 70 (Commersant, 27.04.2023)', 'url': 'https://commersant.ge/news/society/gldanis-gamgeobas-skveris-motsyoba-350-000-lari-daujdeba', 'licence': 'facts cited'},
     'gtg_park': {'title': 'გლდანის პარკი, aerial photographs (Georgian Travel Guide), looked at only', 'url': 'https://georgiantravelguide.com/ka/gldanis-parki', 'licence': 'facts cited'}}
 NEW = [
@@ -18,7 +20,9 @@ NEW = [
     dict(id='z:play-1', at=(399.4, -809), src=['primetime_md1', 'esri'], pos_c='crowns'),          # I, blocks 17, 18 and 20
     dict(id='z:play-5', at=(517.1, -67.8), src=['commersant_md5', 'esri'], pos_c='crowns'),        # V, block 10
     dict(id='z:play-7', at=(518.5, 506.3), src=['ipress_md7', 'esri'], pos_c='crowns'),            # VII, block 10
-    dict(id='z:play-2', at=(-167.4, -794.4), src=['news2020_md2', 'commersant_md2', 'esri'], pos_c='crowns'),  # II, blocks 36, 37 and 46
+    dict(id='z:play-2', at=(-156.5, -807), src=['news2020_md2', 'commersant_md2', 'esri']),  # II, blocks 36, 37 and 46
+    dict(id='z:play-1b', at=(430, -722.6), src=['ipress_md1', 'esri'], pos_c='crowns'),             # I, blocks 19 and 19ა
+    dict(id='z:play-6', at=(8.8, 323.6), src=['imtavroba_md6']),                                    # VI, block 22
     dict(id='z:play-3', at=(143.5, -644), src=['commersant_md3c', 'esri']),                        # III, blocks 69 and 70
     dict(id='z:play-3oval', at=(130.2, -410.6), src=['esri'], sat=True),                           # III, by the park with the yellow track
     dict(id='z:play-5long', at=(331, 113), src=['esri'], sat=True),                                # V, the long park, among its coloured grounds

@@ -107,8 +107,8 @@ export const SCRIPT = {
       en: ['Soon the blocks came up. Some are much higher than nine storeys. The sixteen-storey towers are the work of the architect Vakhtang Kvimsadze.'],
     },
     today: {
-      ka: ['დღეს აქ დაახლოებით [5900|ხუთი ათას ცხრაასი] ადამიანი ცხოვრობს, [30|ოცდაათ] კორპუსში.', 'არის საბავშვო ბაღი, სასურსათო მაღაზიები, სტომატოლოგები და სასტუმრო.'],
-      en: ['Today about [5,900|five thousand nine hundred] people live here, in [30|thirty] blocks.', 'There are a kindergarten, groceries, dentists and a hotel.'],
+      ka: ['დღეს აქ დაახლოებით [5900|ხუთი ათას ცხრაასი] ადამიანი ცხოვრობს, [31|ოცდათერთმეტ] კორპუსში.', 'არის საბავშვო ბაღი, სასურსათო მაღაზიები, სტომატოლოგები და სასტუმრო.'],
+      en: ['Today about [5,900|five thousand nine hundred] people live here, in [31|thirty-one] blocks.', 'There are a kindergarten, groceries, dentists and a hotel.'],
     },
     park: {
       ka: ['გვერდით, ორ ქუჩას შორის, ვარდების რევოლუციის პარკია, თავისი ატრაქციონებით.'],

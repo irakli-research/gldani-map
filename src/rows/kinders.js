@@ -17,7 +17,7 @@ export const KINDERS = {
   twinC: { zero: 94, z: [95.6, 95.6], wall: '#c6bcad', roof: ['#77756d', '#7a786f'], pass: [-9.2, 9.6], tin: '#cfcfcb', doors: [[0, -6.57, 2.6], [0, -19.7, 2.6], ...four(1)], strips: [[0, 8.8, 25.8, '#d2d0ca'], [0, -25.8, -13.7, '#d6d4ce'], [0, 1.4, 6.6, '#c9c7c1'], [1, 0.4, 25.8, '#5f4a40'], [1, -25.8, -2.4, '#d2d0ca']], sheds: [[0, OUT, 17, 25.6, 3, '#73433f'], [0, OUT, 6, 11, 2.2, '#794542']] },
   twinD: { zero: 84.5, z: [85.6, 86.1], wall: '#cfc08e', roof: ['#75726b', '#737069'], pass: [-9.6, 9.2], tin: '#8b8a84', doors: [[0, 19.2, 7.2], [0, 2.2, 3.8], [0, -5.6, 3.8], [0, -14.5, 7.2], ...four(1)], round: true },
   twinE: { zero: 58.4, z: [59.4, 61.3], wall: '#c9c0b0', roof: ['#77776f', '#75746c'], pass: [-9.6, 10.4], tin: '#b1858a', doors: four(0), sheds: [[1, OUT, -12, 13, 2.4, '#848a88']] },
-  twinF: { zero: 73.6, z: [75.9, 76.8], c: 12.8, wall: '#d2bfb5', roof: ['#5d5f60', '#5b5e60'], pass: [-10.4, 11], tin: '#77797a', doors: [...four(0), ...four(1)] },
+  twinF: { zero: 73.6, z: [75.9, 76.8], c: 12.8, wall: '#d9c1b6', roof: ['#50585c', '#4e565a'], escape: '#8a4038', pass: [-10.4, 11], tin: '#77797a', doors: [...four(0), ...four(1)] },
   twinG: { zero: 100.6, z: [101.9, 101.9], wall: '#cbc3b7', roof: ['#626b68', '#5f6967'], pass: [-10.2, 10], tin: '#8c918f', doors: [...four(0), ...four(1)] },
   twinH: { zero: 90.1, z: [92.1, 93.1], wall: '#dddcd5', roof: ['#454f50', '#76736a'], pass: [-9.2, 9.1], tin: '#4c5556', doors: [...four(0), ...four(1)], strips: [[1, 3, 25.8, '#3e494b']] },
   twinI: { zero: 45.3, z: [47, 47], wall: '#c7bca9', roof: ['#85796a', '#83807a'], pass: [-10.8, 10.2], tin: '#8b8a84', doors: [...four(0), ...four(1)], strips: [[0, 14, 25.8, '#83705f'], [0, -9, 2, '#836f60']] },
@@ -52,6 +52,12 @@ function long(k, q, a, b, F, foot, keep, doors) {
 }
 /** End wall: one window on the stairs in each storey */
 function end(k, q, a, b, F, foot) { const l = k.wall(a, b), m = l / 2; k.sheet(0, foot, l, F, 0, BASE, S.concrete); k.sheet(0, F, l, F + UP, 0, q.wall, S.plaster); k.box(0, -0.07, F + UP - 0.2, l, 0, F + UP, q.pale, S.concrete, 'l'); for (const n of [0, 1]) { const z = Math.max(F + n * STOREY + 0.85, k.here(m, -0.3) + 0.2); if (F + n * STOREY + 2.65 - z > 0.7) pane(k, m - 0.75, z, m + 0.75, F + n * STOREY + 2.65, 2, PVC); } k.at(); }
+/** Iron stairs on the end wall, from the upper storey to the ground: an aerial photograph of March 2025 shows them on both houses of twinF */
+function escape(k, a, b, F, col) {
+  const l = k.wall(a, b), m = l * 0.36, z = F + STOREY, n = 16, e = k.here(m + 5, -0.7), rise = (z - e) / n, run = 4.3 / n; k.window(m - 0.5, z, m + 0.5, z + 2.1, -0.03, { n: 1, col, glass: col, m: S.metal }); k.box(m - 0.8, -1.3, z - 0.08, m + 0.8, 0, z, col, S.metal);
+  for (let i = 1; i < n; i++) k.box(m + 0.8 + (i - 1) * run, -1.25, z - i * rise - 0.04, m + 0.8 + i * run, -0.35, z - i * rise, col, S.metal); for (const y of [-1.27, -0.33]) { k.beam([m + 0.8, y, z - 0.1], [m + 5.1, y, e], 0.05, 0.18, col, S.metal); k.beam([m + 0.8, y, z + 0.95], [m + 5.1, y, e + 1], 0.04, 0.04, col, S.metal); for (const t of [0, 0.5, 1]) k.beam([m + 0.8 + 4.3 * t, y, z + (e - z) * t], [m + 0.8 + 4.3 * t, y, z + (e - z) * t + 1], 0.04, 0.04, col, S.metal); }
+  for (const x of [m - 0.75, m + 0.75]) k.box(x - 0.04, -1.28, k.here(x, -1.2) - 0.2, x + 0.04, -1.2, z + 1, col, S.metal, 'd'); k.box(m - 0.8, -1.28, z + 0.95, m + 0.8, -1.24, z + 1, col, S.metal); k.at();
+}
 /** Low shed against a long wall: walls, a roof that falls away from the house, a door and windows; y: the wall, s: which way it stands out */
 function shed(k, y, s, [x0, x1, d, col], F) {
   const g = Math.min(...[x0, x1].flatMap((x) => [k.here(x, y), k.here(x, y + s * d)])) - 0.4, hi = F + 3.05, lo = hi - 0.16 * d, e = y + s * d, R = s > 0 ? [[x1, e], [x0, e]] : [[x0, e], [x1, e]], l = k.wall(...R), n = Math.max(1, Math.round(l / 3)), w = l / n; k.sheet(0, g, l, lo - 0.05, 0, '#b3aca0', S.plaster);
@@ -64,6 +70,7 @@ export const kinder = (form) => (ground) => {
   for (const i of [0, 1]) {
     const s = i ? 1 : -1, y0 = s * c - W, y1 = s * c + W, F = q.z[i], T = F + UP, sheds = (q.sheds ?? []).filter((d) => d[0] === i), free = (side) => (x) => !sheds.some((d) => d[1] === side && x > d[2] - 1.3 && x < d[3] + 1.3), court = (x) => free(IN)(x) && !q.pass.some((p) => Math.abs(x - p) < HALF + 1.2), yard = q.doors.filter((d) => d[0] === i && free(OUT)(d[1])).map((d) => [d[1], d[2]]), R = [[-L, y0], [L, y0], [L, y1], [-L, y1]];
     const inner = [(q.pass[0] + q.pass[1]) / 2].filter(court).map((x) => [x, 2.6]); long(k, q, R[0], R[1], F, foot, i ? court : free(OUT), i ? inner : yard); long(k, q, R[2], R[3], F, foot, i ? free(OUT) : court, i ? yard : inner); end(k, q, R[1], R[2], F, foot); end(k, q, R[3], R[0], F, foot);
+    if (q.escape) escape(k, R[3], R[0], F, q.escape);
     for (const d of sheds) { const out = d[1] === OUT ? s : -s; shed(k, s * c + out * W, out, d.slice(2), F); }
     if (q.hip) { const e = 0.45, a = [-L - e, y0 - e, T], b = [L + e, y0 - e, T], u = [L + e, y1 + e, T], v = [-L - e, y1 + e, T], m = [-L + W, s * c, T + HIP], n = [L - W, s * c, T + HIP], w = 2 * L, h = 6.8; k.quad(a, b, n, m, q.hip, S.slat, [[0, 0], [w, 0], [w - h, h], [h, h]]); k.quad(u, v, m, n, q.hip, S.slat, [[0, 0], [w, 0], [w - h, h], [h, h]]); k.quad(b, u, n, n, q.hip, S.slat, [[0, 0], [13, 0], [6.5, h], [6.5, h]]); k.quad(v, a, m, m, q.hip, S.slat, [[0, 0], [13, 0], [6.5, h], [6.5, h]]); k.quad(v, u, b, a, '#8d8a82', S.plaster); continue; }
     deck(k, R, T, q.roof[i]); for (const [j, a, b, col] of q.strips ?? []) if (j === i) k.flat([[a, y0 + 0.45], [b, y0 + 0.7], [b - 0.3, y1 - 0.6], [a + 0.4, y1 - 0.4]], T - 0.29, col, S.roof);

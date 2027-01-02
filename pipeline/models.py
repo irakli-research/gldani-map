@@ -19,13 +19,13 @@ BLOCKS = {292695074: 9, 292695076: 9, 58415566: 9, 63954761: 9, 64948363: 9, 649
           # three storeys by the estimate or one; found when every roof was measured by how far it leans off its footprint, see FLOORS
           293014458: 9, 291892350: 7, 64953025: 7, 79812743: 5, 63951669: 5, 1342982958: 8, 1222949317: 8, 1222949318: 8}
 # Not a housing block, though the map or the estimate said so: a kindergarten of two storeys with its playground, low houses, sheds and shops
-KIND = {1342983167: 6, 1342982955: 0, 1243550631: 8, 1243550632: 8, 1222941793: 8, 1342262669: 8, 1351670782: 8, 190556271: 8, 1346220991: 8, 1222941787: 8, 1222949320: 7, 1243550647: 7, 1290564874: 7, 1290564873: 7, 293014459: 10, 1342982828: 3, 1343570452: 3, 74168653: 0,
+KIND = {1342982957: 1, 1342983167: 6, 1342982955: 0, 1243550631: 8, 1243550632: 8, 1222941793: 8, 1342262669: 8, 1351670782: 8, 190556271: 8, 1346220991: 8, 1222941787: 8, 1222949320: 7, 1243550647: 7, 1290564874: 7, 1290564873: 7, 293014459: 10, 1342982828: 3, 1343570452: 3, 74168653: 0,
         1243555448: 2, 1343525657: 2, 1343481683: 2, 480147873: 2, 1343499052: 2, 1343481615: 2, 1341905078: 2, 1342983005: 2, 1343499085: 2, 1343525663: 2, 1343481670: 2, 1343499159: 2, 1343481721: 7,
         1343513975: 10, 1344880941: 8, 58417456: 8, 58417499: 8, 1344880940: 8, 1213571358: 8, 1213571510: 8, 1343570511: 8, 1343570491: 8, 1342496844: 8, 1341905014: 7, 22435660: 7, 1073350046: 7, 1073350047: 7, 1343862653: 7, 1343862654: 7, 1343862655: 11, 1343862648: 7, 1343862649: 7, 1343862650: 7, 127758199: 4, 1213880789: 0, 1212682382: 5, 1342982884: 5, 3301155: 5, 3887389: 5, 1243550643: 0, 1222941796: 0, 1222941797: 0, 1073373825: 0, 1343585564: 0, 127758124: 0, 1336513869: 0}
 KNOWN = {292695074, 292695076, 64941800}
 # Still in building in December 2026 on the same photographs: storeys that stood and the height of the frame in metres
 SITES = {1342982874: (12, 37.6), 1342982875: (12, 37.6), 64953814: (8, 26.2), 1239960545: (6, 21.0), 1061630106: (7, 23.0), 184922358: (4, 14.8), 1343862662: (7, 24.4), 1343862661: (2, 8.2),
-         1343570510: (10, 30.5), 1334576194: (14, 43.5), 1334576195: (14, 43.5), 1344880873: (3, 9), 1342982957: (4, 14.0)}  # the second line on satellite pictures of October 2025
+         1343570510: (10, 30.5), 1334576194: (14, 43.5), 1334576195: (14, 43.5), 1344880873: (3, 9)}  # the second line on satellite pictures of October 2025
 # Buildings that OpenStreetMap does not have yet, worked out from those photographs: a number of our own, outline (against the clock), kind, storeys, height
 ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307.7), (-935.9, -1317.9)], kind=12, floors=10, h=28.0),
          dict(id=102, ring=[(-858.2, -1262.4), (-831.5, -1262.4), (-831.5, -1238.4), (-858.2, -1238.4)], kind=12, floors=11, h=33.0),
@@ -45,7 +45,8 @@ def missing():
         if l[0] != '#': n, k, m, c, *r = l.split(); c, form, F, h = c.split(':') if ':' in c else (c, None, 1, 3.1 if k == '2' else 3.4); yield dict(id=int(n), ring=[tuple(map(float, p.split(','))) for p in r], kind=int(k), md=int(m), floors=int(F), h=float(h), **({} if c == '-' else dict(roof=c)), **(dict(form=form) if form else {}))
 ADDED += missing()
 # Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
-FLOORS = {1341952890: (11, 36.5), 1341952889: (8, 27),  # on panoramas of August 2023
+FLOORS = {1342982957: (8, 25.5),  # on an aerial news photograph of March 2025
+          1341952890: (11, 36.5), 1341952889: (8, 27),  # on panoramas of August 2023
           1343481803: (2, 6.6), 1342983046: (1, 3.2), 1213880790: (14, 49), 1213880792: (10, 34), 1342982880: (14, 47.5), 1241987474: (12, 42), 1047831034: (16, 53.5), 1047831035: (18, 59.5), 1343856405: (11, 37.5),  # measured on photographs from the roof of a tower, autumn 2025
           1344881034: (2, 6.4), 1343516979: (2, 7.0), 1059584664: (2, 6.6), 587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (10, 37), 188462635: (16, 50), 293014466: (5, 23.7), 1343862647: (1, 3.2), 1343862648: (1, 3.0), 1343862649: (1, 3.1), 1343862650: (1, 3.4), 1343862652: (1, 2.5), 1343862651: (1, 2.2), 1343856423: (1, 3.2), 1213609611: (4, 13.6), 1073350049: (5, 17.2), 1342983202: (17, 54.4), 1073373812: (3, 13.2), 1073373813: (1, 5.7), 1073317720: (2, 9.3), 1342982816: (9, 28.5), 1342982812: (7, 25.2), 1342982814: (9, 28.2), 1342982815: (9, 28.2), 1342982881: (8, 25.6), 1343481659: (11, 40), 127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 190556207: 5, 74168491: (9, 30.0), 1342982831: (11, 36.0), 1343570513: (10, 32.0), 1342262600: (12, 36.5), 1222606914: (16, 50.0), 1073350048: (5, 18.8), 1073350050: (5, 20.0),
           # Jabidze street: nine storeys of 3 m and more, a kiosk that the map takes for a house of five
@@ -57,7 +58,7 @@ FLOORS = {1341952890: (11, 36.5), 1341952889: (8, 27),  # on panoramas of August
           1038902512: 2,  # behind the street along the lake side
           # measured on the satellite picture of June 2022 by the lean of the walls and by the shadow: blocks that were too low, low houses that were too high
           293014458: (9, 30.5), 291892350: (7, 26), 64953025: (7, 25.5), 79812743: (5, 20), 63951669: (5, 19.5), 
-          190556229: (5, 22.5), 1213880789: (5, 16.5), 74165192: (1, 5.4), 1241984437: (1, 4.2), 
+          190556229: (5, 22.5), 1213880789: (5, 16.5), 1241984437: (1, 4.2), 
           1342982958: (8, 28.5), 1222949317: (8, 28), 1222949318: (8, 28), 933972520: (2, 8.0), 1344782700: (2, 8.4), 1343585614: (2, 8.0),
           # microdistrict 5, counted by eye on street and satellite pictures: new blocks and houses that the map gave one or two storeys
           1343585606: (10, 32), 1343585608: (11, 35), 1344782685: (13, 42), 1343585605: (5, 18), 1344782686: (3, 11.4), 18438306: (2, 8.7), 106: (8, 25.5), 184912530: (2, 8.6), 1343585632: (2, 8.2), 1343585594: (3, 12.4), 1343585607: (2, 8), 1343585577: (1, 4), 1343585603: (1, 3.4),
@@ -188,7 +189,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        1056696295: dict(form='happyshop', x=-17, y=-1517, a=0, z=21.2, h=5.5, floors=1, src=7), 190556275: dict(form='northbar', x=-49, y=-1054, a=0, z=36.4, h=11.3, floors=3, src=7), 1290564873: dict(form='bendcorner', x=-981, y=-1634, a=0, z=30.2, h=7.7, floors=2, src=7),
        1222606910: dict(form='roadwedge', x=-930, y=-1590, a=0, z=31.6, h=5.7, floors=1, src=7), 1252007319: dict(form='orangewedge', x=-717, y=-783, a=0, z=65.9, h=8.3, floors=2, src=7), 1062295690: dict(form='skyhouse', x=197, y=-1412, a=0, z=21.5, h=14.5, floors=3, src=7),
        1062295685: dict(form='bendpools', x=206, y=-1360, a=0, z=21.5, h=9.2, floors=2, src=7), 1062295684: dict(form='turfmall', x=196, y=-1376, a=0, z=21.6, h=17.8, floors=4, src=7), 110: dict(form='glasscorner', x=205, y=-1395, a=0, z=21.6, h=12.9, floors=2, src=7),
-       878894509: dict(form='roundcorner', x=30, y=-1425, a=0, z=23.5, h=14.5, floors=3, src=7), 1073373834: dict(form='marychurch', x=-550.8, y=-1478.3, a=0.5819, z=30.3, h=33.2, floors=1, src=7), 1342983167: dict(form='marygate', x=-543.58, y=-1431.42, a=3.1219, z=32.3, h=19.2, floors=1, src=7),
+       878894509: dict(form='roundcorner', x=30, y=-1425, a=0, z=23.5, h=14.5, floors=3, src=7), 1073373834: dict(form='marychurch', x=-550.8, y=-1478.3, a=0.5819, z=30.3, h=33.2, floors=1, src=7), 1342983167: dict(form='marygate', x=-543.58, y=-1431.42, a=3.1219, z=32.3, h=19.2, floors=1, src=7), 74165192: dict(form='long25', x=-385, y=-1118, a=0, z=43.2, h=8.8, floors=2, src=7),
        22435660: dict(form='metrohall', x=0, y=-1340, a=0, z=28, h=6.8, floors=1, src=7), 1343862655: dict(form='sheetway', x=0, y=-1340, a=0, z=28, h=4.9, floors=1, src=7), 22435624: dict(form='greenmall', x=78.2, y=-1354, a=0.7444, z=25.6, h=11.4, floors=3, src=7),
        1073350047: dict(form='longstalls', x=120, y=-1260, a=0, z=30, h=10.2, floors=1, tall=3.4, src=7), 1343862653: dict(form='greenstalls', x=137, y=-1197, a=0, z=33.4, h=6.2, floors=1, tall=3.3, src=7), 1343862654: dict(form='awningrow', x=117, y=-1295, a=0, z=28.4, h=12.2, floors=1, tall=3.5, src=7), 1073350046: dict(form='widehouse', x=141, y=-1280, a=0, z=26.6, h=9.9, floors=3, src=7),
        1342982784: dict(form='washsouth', x=-105.1, y=-463.4, a=0, z=57.6, h=5, floors=1, src=7), 1342982783: dict(form='washnorth', x=-101.9, y=-450.9, a=0, z=58.2, h=5, floors=1, src=7), 1344369891: dict(form='washhut', x=-98.8, y=-476.8, a=0, z=56.6, h=3.7, floors=1, src=7),
@@ -286,7 +287,8 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
-RING = {1073373834: [(-550.4, -1479.4), (-527.1, -1464.0), (-537.0, -1449.0), (-560.3, -1464.3)], 1342983167: [(-543.6, -1431.4), (-554.1, -1431.2), (-554.2, -1436.3), (-543.7, -1436.5)],  # church of St Mary and its gate house
+RING = {74165192: [(-419.4, -1108), (-419.4, -1136.1), (-403.6, -1136), (-403.6, -1122.6), (-358.5, -1122.4), (-358.5, -1102.6), (-411.9, -1102.6), (-411.9, -1108.1)],  # the long house 25B in the second microdistrict
+        1073373834: [(-550.4, -1479.4), (-527.1, -1464.0), (-537.0, -1449.0), (-560.3, -1464.3)], 1342983167: [(-543.6, -1431.4), (-554.1, -1431.2), (-554.2, -1436.3), (-543.7, -1436.5)],  # church of St Mary and its gate house
         1341905038: [(-967.6, 489.9), (-961.9, 491), (-965, 507.1), (-970.6, 506)],  # one café with 1341905039
         1342983019: [(-833.6, -287.5), (-826.9, -285.4), (-828.5, -274.6), (-830.8, -263.7), (-837.5, -265.8), (-835.2, -276.6)],  # one with 1342982992, as their roof
         1343481803: [(-777.8, -419.8), (-764.4, -416.6), (-766.3, -408.2), (-779.4, -411.2)],  # one house with 1343481842
@@ -295,8 +297,8 @@ RING = {1073373834: [(-550.4, -1479.4), (-527.1, -1464.0), (-537.0, -1449.0), (-
         1343499022: [(-688.8, 261), (-670.9, 263.1), (-673.4, 283), (-675.6, 300.9), (-684, 299.8), (-691.4, 298.6)],
         # a new block on Mirakishvili street and the unfinished frame beside it: OpenStreetMap has both six metres too far west (satellite pictures of 2020 to 2025, a drone photograph with a known place)
         1343570509: [(710.3, 640.7), (753.2, 642.0), (752.8, 657.5), (709.8, 656.1)], 1343570510: [(755.0, 642.2), (790.1, 642.9), (790.4, 629.8), (808.2, 630.2), (807.9, 644.8), (805.1, 644.8), (804.8, 659.3), (754.7, 658.3)],
-        # unfinished frame in microdistrict IV: a slab across the lot, not the whole lot (pictures of 2022 and 2024)
-        1342982957: [(-413.8, -380.5), (-420.5, -389), (-413.8, -401), (-407, -413), (-400.5, -403.5)],
+        # the block by 111 in microdistrict IV, which the map calls a building site: finished on an aerial news photograph of March 2025, its foot after satellite pictures of 2022 to 2026 from four sides
+        1342982957: [(-413.8, -380.7), (-422, -386.6), (-421, -397), (-420.5, -406.5), (-402, -406.5)],
         # the covered market by the metro without the passage south of it, the canopy beside it, the long row of stalls with the gap where a tree stands: satellite pictures of 2025
         # works and workshops: outlines after satellite pictures of 2025 (src/rows/workyards.js)
         1243550632: [(-850.1, -1727.1), (-852.1, -1771), (-839.1, -1771.6), (-837.1, -1727.7)], 1351670782: [(823.1, -839), (803.6, -837.3), (801, -866), (820.5, -867.7)],

@@ -15,6 +15,7 @@
 //   fr  window frames, crown  paint of the upper edge (8: with a drawing, 9: pairs of raised diamonds on the panels of an old block), top  'teeth', 'crown' or 'plain', shops  whether the ground floor is made of shops
 //   roof  'gable', 'hip' or 'flat', rise  its height, bay  width of a bay in metres
 //   nb  how many bays a single wall has, by '#0' '#1' ..., where that does not follow from their width
+//   stilts  metres over the ground where the walls begin: what stands below is a piece of its own (src/rows/stilts.js)
 //   the letter e is the low window of a stair
 //   the letter n is an open recess with bars along its edge: the paint is that of its back, its frame has the colour of the wall; open: 1  no loggia is glazed
 
@@ -74,8 +75,8 @@ export const LOOKS = {
   // Blocks above Khizanishvili street, west side
   258887995: { s: 'white', c: '#dddad2', bal: ['#e6e3dc', 0.85] }, // no. 24B
   476042080: { s: 'frame16', c: '#d9cdb9', end: 'x0 s0 x0', '#0': '=P0 P0 x0 w0 s0 l0 w0 x0 P0 P0 x0 w0 s0 l0 w0 P0', nb: { '#0': 16 } }, // no. 35
-  184345341: { s: 'frame16', c: '#dacfbc', end: 'x0 s0 x0', '#1': '=P0 P0 x0 x0 x0', nb: { '#1': 5 } }, // no. 37
-  184345339: { s: 'frame16', c: '#d6cab6' }, // no. 36
+  184345341: { s: 'frame16', c: '#dacfbc', end: 'x0 s0 x0', '#1': '=P0 P0 x0 x0 x0', nb: { '#1': 5 }, rows: [[0, 1, 'x0']], stilts: 6.2 }, // no. 37
+  184345339: { s: 'frame16', c: '#d6cab6', rows: [[0, 1, 'x0']], stilts: 6.2 }, // no. 36
   184345343: { s: 'white', c: '#b3a793', bal: ['#d0cbbf', 0.55], '#1': '=w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 w0 w0 s0 x0 x0 x0 w0', nb: { '#1': 34 } }, // no. 46
   836413557: { s: 'castle', c: '#b5a78f', '#0': '=w0 w0 w0 s0 w0 w0 s0 w0 x0 x0 w0', nb: { '#0': 11 } }, // no. 47a
   293014456: { s: 'castle', c: '#ab9d88', bal: ['#a0968a', 0.6], end: 'x0 s0 s0 x0', top: 'plain' }, // no. 90
@@ -140,7 +141,10 @@ export const LOOKS = {
   836413558: { '#0': '=x0 w0 w0 s0 w0 w0 s0 w0 w0 x0 x0', nb: { '#0': 11 } }, // no. 47, the side of the stairs: no balconies
   293014953: { '#3': '=s0 b0 s0 b0 s0 b0 s0 b0 s0 b0 s0 b0 s0', nb: { '#3': 13 } }, // no. 109ბ, seen from 12 to 31 m, the rest repeats (photographs of 2025)
   293014457: { '#4': '=s0 b0 x0 s0 b0 s0 w0 x0', nb: { '#4': 8 } }, // no. 109ა
-  293014934: { '#0': '=s0 b0 s0 s0', nb: { '#0': 4 } }, // no. 112
+  293014934: { c: '#cdc0a6', r: '#454a50', '#0': '=g0 w0 w0 g0', '#3': '=x0 b0 b0 w0 b0 w0 x0', nb: { '#0': 4, '#3': 7 } }, // no. 112, its south and east after an aerial news photograph of March 2025
+  293014952: { c: '#cfbc9c', '#0': '=g0 g0 x0', '#1': '=x0 w0 w0 t0 w0 x0 b0 w0 t0 w0 b0 w0 w0 b0 w0 t0 w0 b0 x0 w0 t0 w0 w0 x0', nb: { '#0': 3, '#1': 24 } }, // no. 110ა, the south half of its east wall on the same photograph, the north half taken as its mirror
+  1342982957: { s: 'modern', c: '#95877c', a: '#d9d4cb', r: '#4b433c', '#0': '=b1 w1', '#1': '=w1 b1 b1', '#2': '=b1 b1 w0', '#3': '=s1 x1 s1 x1 x1 x1', '#4': '=b1 w0 b1 s0 b1 w1 s0 b1 w1', nb: { '#4': 9 }, bal: ['#55585a', -0.9], fr: 'white', shops: false, top: 'plain' }, // the wedge-shaped block beside 111: its south-east wall on two news photographs of 2025, the south wall from above, the others assumed
+  293014955: { c: '#d2c9b6', r: '#4a4e53', '#0': '=g0 w0 w0 w0', '#3': '=x0 x0 b0 s0 w0 w0 b0 s0 w0 w0 b0 s0 w0 w0 b0 s0 x0 x0', nb: { '#0': 4, '#3': 18 } }, // no. 111, the same photograph
   292573645: { '#3': '=x0 x0 w0 w0 s0', nb: { '#3': 5 } }, // no. 71
   292573637: { s: 'castle', c: '#c9bcad', bay: 2.93, '+y': 's0 W0 W0 s0 e0', end: 'x0 w0 x0', fr: 'white', bal: ['#b7ad9f', 0.6], top: 'plain' }, // no. 85: the yard side has no balconies
   292623967: { s: 'lattice', c: '#bdb2a4', '#0': '=x0 b0 w0 w0', '#2': '=t0 w0 w0 b0 w0 w0 b0 w0 t0', '#5': '=b0 w0 b0', '#14': '=b0 s0 s0 w0 b0 s0 s0 b0', '#6': '=x0 b0 w0 x0 b0 x0 b0 w0 b0 x0', nb: { '#2': 9, '#5': 3, '#6': 10, '#14': 8 }, bal: ['#a8a097', 0.5] }, // no. 79ბ
@@ -178,7 +182,10 @@ export const LOOKS = {
   1062295686: { s: 'modern', c: '#a5a69f', a: '#8d6d58', bay: 2.6, long: 'w0 n0 x0 n0', end: '=x0 w0 x0 w0', bal: ['#55605c', -1], fr: 'dark', shops: false, top: 'plain' },
   836413563: { s: 'plaster', c: '#d9d1c0', long: 'x0 g0 w0 l0 w0 x0', end: 'x0 l0 w0 x0', bal: ['#c5bca9', 0.4], shops: false }, // no. 42ბ
   1073373827: { s: 'modern', c: '#d9c590', a: '#87503f', b: '#e6e2d8', bay: 2.9, long: 'x2 b1 b1 x2 w0', end: 'x0 w0 x0', bal: ['#e1ddd2', 0.7], fr: 'white', shops: false, top: 'plain' },
-  1342982832: { s: 'modern', c: '#dbcba4', a: '#c99a78', bay: 2.9, long: 'b1 w0 b1 x0', end: '=x0 w0 b0', bal: ['#d3a88a', 0.5], fr: 'dark', shops: false, top: 'plain' },
+  // west fronts after two photographs of the square beside them of April and May 2026, looked at only: the house of orange and cream, the brown and yellow one, the long front of block 22; their other sides are as before or assumed
+  1342982832: { s: 'modern', c: '#dbc9a0', a: '#b87c58', b: '#a8a39a', bay: 2.9, '#0': '=x0 w0 w0 x0', '#1': '=b0 W1 w1 x1', '#2': 'x1', '#3': '=w1 w1 W1 b1 b1 W1 w1 w1', '#4': 'x1', '#5': '=w1 b1 w1 w1', '#6': '=x0 w0 w0 x0', '#7': 'b1 w0 b1 x0', rows: [[0, 0, '=w0 w0 w0 w0 w0 w0 w0 w0', '-x'], [-2, -1, '=w0 W0 b0 b0 b0 b0 W0 w0', '#3']], bal: ['#57504b', -0.9], fr: 'white', shops: false, top: 'plain' },
+  1342982833: { s: 'modern', c: '#94705a', a: '#cbb887', b: '#7a5a48', bay: 2.9, '#0': 'b1', '#1': 'x0', '#2': '=x0 x0 x0', '#3': 'x1', '#4': '=T1 b1', '#5': '=T0 T0 b1 v0 v0 v0 b1', '#6': '=x0', '#7': 'x0', '#8': '=x0 x0 x0', '#9': 'x0', '#11': '=b1 v0 v0 v0 b1 T0 T0', rows: [[0, 0, '=w1 w1 w1 w1 w1 w1 w1', '-x']], bal: ['#57504b', -0.9], fr: 'white', shops: false, top: 'plain' },
+  184920674: { '#5': '=b0 s0 s0', '#7': '=t0 s0 b0 b0 s0 b0 x0', nb: { '#5': 3, '#7': 7 } },
   1343856472: { s: 'modern', c: '#e4e3df', a: '#744440', b: '#a5afb5', bay: 2.5, long: 'b2 x0 b1 x0', end: '=x0 b2 x1 b2 x0', bal: ['#74706c', -1], crown: 1, fr: 'dark', shops: false, top: 'plain' },
   1213880793: { s: 'modern', c: '#c9c4b9', a: '#a0907e', long: 'x0 b1 b1 x0', end: 'x0 w0 b1', bal: ['#837b70', 0.5], fr: 'white', shops: false },
   476042085: { s: 'modern', c: '#d9d0c0', a: '#bdb5a7', long: 'x0 w0 g1 w0 x0', end: 'x0 w0 l1 w0 x0', bal: ['#c9c0b1', 0.4], fr: 'white', shops: false },
@@ -359,8 +366,8 @@ export const LOOKS = {
   // long house of brick by the church behind the bridge building, red-brown sheet (photograph from above, 2025)
   1342982799: { s: 'brick', c: '#9a6f5c', r: '#6d4a45', roof: 'gable', rise: 2.4, shops: false }, 1342982800: { s: 'brick', c: '#9a6f5c', r: '#6d4a45', roof: 'gable', rise: 2.4, shops: false },
   64953050: { c: '#dbdad4', r: '#a9b0b1', roof: 'hip', rise: 2.6 }, 1222949314: { c: '#dbdad4', r: '#a7b2b3', roof: 'hip', rise: 2.6 }, 64959615: { r: '#a8b0b0', roof: 'hip', rise: 2.4 }, 292677735: { r: '#7c4640', roof: 'hip', rise: 1.8 }, 1342983059: { r: '#6c4440', roof: 'hip', rise: 2.2 },
-  1343585604: { r: '#8f9a9b' }, 184922356: { r: '#a3a7a2' }, 184920671: { r: '#a6aca8' }, 539351003: { r: '#716b62' }, 1342982890: { r: '#a7aaa7' }, 1342982888: { r: '#a7aaa7' }, 174896712: { r: '#716c63' }, 127758162: { r: '#6f6961' }, 1343570460: { r: '#a5aaa5' }, 174962474: { r: '#8d8b86' }, 1342982923: { r: '#857a6b' },
-  291892367: { r: '#6d6257' }, 291892365: { r: '#85857f' }, 79860328: { r: '#8a998f' }, 74165192: { r: '#5f625f' }, 1342983086: { r: '#857d70' }, 1342983108: { r: '#7d584c' }, 292677730: { r: '#85827a' }, 292677728: { r: '#9ea69e' }, 1343594202: { r: '#6d665c' }, 1241984437: { r: '#634340' }, 377885348: { r: '#4a5157' }, 79864209: { r: '#949b8f' },
+  1343585604: { r: '#8f9a9b' }, 184922356: { r: '#a3a7a2' }, 184920671: { r: '#a6aca8' }, 539351003: { r: '#716b62' }, 1342982890: { r: '#a7aaa7' }, 1342982888: { r: '#a7aaa7' }, 174896712: { r: '#716c63' }, 127758162: { r: '#6f6961' }, 1343570460: { r: '#a5aaa5' }, 174962474: { r: '#8d8b86' }, 1342982923: { r: '#6f7c7c' },
+  291892367: { r: '#6d6257' }, 291892365: { r: '#85857f' }, 79860328: { r: '#8a998f' }, 1342983086: { r: '#857d70' }, 1342983108: { r: '#7d584c' }, 292677730: { r: '#85827a' }, 292677728: { r: '#9ea69e' }, 1343594202: { r: '#6d665c' }, 1241984437: { r: '#634340' }, 377885348: { r: '#4a5157' }, 79864209: { r: '#949b8f' },
   1241987473: { r: '#70483f' }, 880304572: { r: '#7d8a94' }, 1073373844: { r: '#98999a' }, 1222606913: { r: '#b3b3ac' }, 1342262628: { r: '#a19a8d' }, 1241987470: { c: '#dedbd3', r: '#55595c' }, // the last six outside the microdistricts
   // round the works of rows/workyards.js, after satellite pictures of 2025 (looked at only)
   1343570490: { c: '#c9c7be', r: '#ced2cf' }, 1344881031: { r: '#8a453e', roof: 'hip', rise: 1.5 }, 1344881032: { r: '#8a453e', roof: 'hip', rise: 1.5 }, 1344881033: { r: '#8a453e', roof: 'hip', rise: 1.6 }, 1344881034: { c: '#d8d6cd', r: '#c9c8c2', roof: 'flat' }, 1344881036: { c: '#9d9484', r: '#8d887d' },

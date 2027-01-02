@@ -17,7 +17,7 @@ test('blocks elsewhere that the map had as low houses have their storeys, and th
   }
 });
 test('raw frames are building sites and small houses are no housing blocks', () => {
-  for (const way of [1343570510, 1334576194, 1334576195, 1344880873, 1342982957]) assert.equal(by(way).kind, 12, `${way} is a site`);
+  for (const way of [1343570510, 1334576194, 1334576195, 1344880873]) assert.equal(by(way).kind, 12, `${way} is a site`);
   for (const way of [1243550643, 1222941796, 1222941797, 1073373825, 1343585564, 127758124, 1336513869]) { assert.equal(by(way).kind, 0, `${way} is no block`); assert.ok(!json('blocks')[way]?.people, `nobody is counted in ${way}`); }
   assert.equal(by(1212682382).kind, 5, 'the new kindergarten'); assert.equal(by(1343570510).floors, 10);
 });

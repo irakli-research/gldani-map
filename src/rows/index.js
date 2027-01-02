@@ -33,6 +33,7 @@ import { redTerraceTop, redterrace } from './redterrace.js';
 import { SIGNS } from './roadsigns.js';
 import { TOWERS, WINGED, creamtower, creamtowerTop, loggiablock, loggiablockTop, rinkhouse, rinkhouseTop, stripeblock, stripeblockTop, winged, wingedTop } from './estate.js';
 import { lowterrace, portal, portalTop, slabhouse, slabTop, terraceTop, violetband, violetTop } from './planes.js';
+import { stilts36, stilts37 } from './stilts.js';
 import { ANGEL, CAFES, CREST, CROSSING, EAST, FUN, HILLS, JABIDZE, LAKE, MARKET, NORTH, PARK, PLANES, PLAZA, SKY, SOUTH, TEMKA, UPPER, WEST, WHITE } from './sheet.js';
 import { autofront, malledge, southcorner } from './southend.js';
 import { amberhall, bluefuel, cornerFuelTop, cornerfuel, hallTop, marketfronts, numberhall, plankyhall, podium, rosyhall, sixhalls, southsigns } from './southeast.js';
@@ -92,6 +93,7 @@ import { HIPPED, hiphouse, hipTop } from './hiphouses.js';
 import { hexTop, hexgarden } from './hexgarden.js';
 import { KINDERS, kinder, kinderTop } from './kinders.js';
 import { PLACES } from './squares.js';
+import { long25, long25Top } from './microtwo.js';
 import { MARYWALL, marychurch, marychurchTop, marygate, marygateTop, marywall } from './stmary.js';
 import { VPARK, vpark } from './vpark.js';
 import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js';
@@ -100,7 +102,7 @@ import { whiteNorth, whiteNorthTop, whiteSouth, whiteSouthTop } from './white.js
 const of = (page, make, top, open) => ({ make, top, open, FS, VEIL_FS, paint: page.paint });
 export const ROWS = {
   desertedfloor: of(TEMKA, deserted, floorTop), lanewhite: of(TEMKA, whiteroof, whiteTop), ...Object.fromEntries(YARDFORMS.map((f) => [f, of(TEMKA, workyard(f), workyardTop(f))])), ...Object.fromEntries(MIDFORMS.map((f) => [f, of(TEMKA, midhouse(f), midTop(f))])), ...Object.fromEntries(SIDEFORMS.map((f) => [f, of(TEMKA, side(f), sideTop(f))])), ...Object.fromEntries(NORTHFORMS.map((f) => [f, of(TEMKA, north(f), northTop(f))])), ...Object.fromEntries(CORNERFORMS.map((f) => [f, of(TEMKA, cornerhouse(f), cornerhouseTop(f))])),
-  turfmall: of(TEMKA, turfmall, turfmallTop), glasscorner: of(TEMKA, glasscorner, glasscornerTop), roundcorner: of(TEMKA, roundcorner, roundcornerTop), marychurch: of(TEMKA, marychurch, marychurchTop), marygate: of(TEMKA, marygate, marygateTop), sporthall: of(TEMKA, sporthall, sportHallTop), servicehouse: of(TEMKA, twin, twinTop), courthouse: of(TEMKA, courthouse, yardHouseTop), longhall: of(TEMKA, longhall, longHallTop), palehall: of(TEMKA, palehall, paleTop), ...Object.fromEntries(Object.keys(KERCHI).map((f) => [f, of(TEMKA, kerchi(f), kerchiTop(f))])), ...Object.fromEntries([...Object.keys(LARGE).map((f) => [f, of(TEMKA, large(f), largeTop(f))]), ...HANGAR.map((f) => [f, of(TEMKA, hangar(f), hangarTop(f))])]), washsouth: of(TEMKA, washsouth, washSouthTop), washnorth: of(TEMKA, washnorth, washNorthTop), washhut: of(TEMKA, washhut, washHutTop), universam: of(MARKET, universam, universamTop), bluevault: of(MARKET, bluevault, vaultTop),
+  turfmall: of(TEMKA, turfmall, turfmallTop), glasscorner: of(TEMKA, glasscorner, glasscornerTop), roundcorner: of(TEMKA, roundcorner, roundcornerTop), marychurch: of(TEMKA, marychurch, marychurchTop), marygate: of(TEMKA, marygate, marygateTop), long25: of(TEMKA, long25, long25Top), sporthall: of(TEMKA, sporthall, sportHallTop), servicehouse: of(TEMKA, twin, twinTop), courthouse: of(TEMKA, courthouse, yardHouseTop), longhall: of(TEMKA, longhall, longHallTop), palehall: of(TEMKA, palehall, paleTop), ...Object.fromEntries(Object.keys(KERCHI).map((f) => [f, of(TEMKA, kerchi(f), kerchiTop(f))])), ...Object.fromEntries([...Object.keys(LARGE).map((f) => [f, of(TEMKA, large(f), largeTop(f))]), ...HANGAR.map((f) => [f, of(TEMKA, hangar(f), hangarTop(f))])]), washsouth: of(TEMKA, washsouth, washSouthTop), washnorth: of(TEMKA, washnorth, washNorthTop), washhut: of(TEMKA, washhut, washHutTop), universam: of(MARKET, universam, universamTop), bluevault: of(MARKET, bluevault, vaultTop),
   whitesouth: of(WHITE, whiteSouth, whiteSouthTop), whitenorth: of(WHITE, whiteNorth, whiteNorthTop), pawnhouse: of(WEST, pawnhouse, pawnTop), brownhouse: of(WEST, brownhouse, brownTop), longhouse: of(WEST, longhouse, longTop), salons: of(WEST, salons, salonTop), branch: of(WEST, branch, branchTop),
   corner: of(CROSSING, corner, cornerTop), purple: of(CROSSING, purple, purpleTop), orange: of(CROSSING, orange, orangeTop), lowshop: of(CROSSING, lowshop, lowTop), onehall: of(CROSSING, gable, gableTop), oneround: of(CROSSING, round, roundTop), stripes: of(CROSSING, stripes, stripesTop), oldshed: of(CROSSING, shed, shedTop),
   bowcorner: of(EAST, drum, drumTop), dentist: of(EAST, dentist, dentistTop), burnt: of(EAST, burnt, burntTop), blackfront: of(EAST, blackfront, blackTop), bays: of(EAST, bays, baysTop), lowshops: of(EAST, lowshops, lowsTop), tealcorner: of(EAST, tealcorner, tealTop), bentrow: of(EAST, bentrow, bentTop), clinic: of(EAST, clinic, clinicTop), glasspass: of(WHITE, glasspass, passTop), longboard: of(WHITE, longboard, longBoardTop), bluecorner: of(WHITE, bluecorner, blueCornerTop), dormers: of(WHITE, dormers, dormersTop),
@@ -145,7 +147,7 @@ export const HUNG = {
   // Ketskhoveli street
   1343594247: [[239.5, -148.2, 68, 0, of(HILLS, redblue), 40]], 1343585587: [[290, -60, 68, 0, of(HILLS, yardline), 74]],
   // both sides of the footbridge over Khizanishvili street, west pavement
-  184345341: [[-133.3, -910, 44, Math.PI / 2, of(SKY, bridgefoot), 48]],
+  184345341: [[-133.3, -910, 44, Math.PI / 2, of(SKY, bridgefoot), 48], [-167.1, -851.05, 50.5, 0, of(TEMKA, stilts37), 24]], 184345339: [[-190.3, -811.1, 50.42, 0, of(TEMKA, stilts36), 16]],
   // the south end of Khizanishvili street
   1073295581: [[-137, -1424, 25, Math.PI / 2, of(SOUTH, fuelbits), 34]],
   1073317716: [[-138.2, -1681.6, 14, -2.053, of(SOUTH, autofront), 32], [-171.1, -1689.3, 17, 0, of(SOUTH, clinicyard), 70]], 1073373813: [[-125, -1640, 14, 0, of(SOUTH, malledge), 62]], 1073317720: [[-170, -1740, 10, 0, of(SOUTH, southcorner), 34]],
