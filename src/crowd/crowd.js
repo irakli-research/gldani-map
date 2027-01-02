@@ -14,6 +14,7 @@ import { DOORS, ROUTE, STALLS, steps as flights } from '../rows/crestplace.js';
 import { INSIDE } from '../rows/hallplan.js';
 import { SELLERS } from '../rows/openmarketplace.js';
 import { isle } from '../rows/southplace.js';
+import { planted } from '../rows/akhmeteliplace.js';
 import { Town } from './town.js';
 import { Umbrellas } from './umbrella.js';
 import { U, pic as file, tier } from '../gfx/common.js';
@@ -38,7 +39,7 @@ export function steps(w) {
   const S = new Map(), put = (x, y, a, hw, reach, h) => { const o = { x, y, c: Math.cos(a), s: Math.sin(a), hw, reach, h }, m = [x + (o.s * reach) / 2, y - (o.c * reach) / 2]; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = (Math.floor(m[0] / 4) + i) * 8192 + Math.floor(m[1] / 4) + j; S.has(k) || S.set(k, []); S.get(k).push(o); } };
   for (const p of w.model.inst.porch) put(p.x, p.y, p.a, p.half, reachOf(p), (v) => tread(p, v));
   for (const f of w.shops.list || []) if (f.rise > 0.13) { const m = Math.ceil(f.rise / 0.165); put(f.x + Math.cos(f.a) * f.m.dx, f.y + Math.sin(f.a) * f.m.dx, f.a, Math.min(Math.max(f.m.bw / 2 + 0.3, 0.85), f.w / 2), 1.15 + (m - 1) * 0.3, (v) => f.z - (Math.max(0, Math.ceil((v - 1.15) / 0.3)) * f.rise) / m); }
-  return (x, y) => { for (const o of S.get(Math.floor(x / 4) * 8192 + Math.floor(y / 4)) || []) { const dx = x - o.x, dy = y - o.y, u = dx * o.c + dy * o.s, v = dx * o.s - dy * o.c; if (Math.abs(u) < o.hw && v > -0.2 && v < o.reach) return o.h(v); } const h = isle(x, y); return h == null ? flights(x, y) : w.gz(x, y) + h; };
+  return (x, y) => { for (const o of S.get(Math.floor(x / 4) * 8192 + Math.floor(y / 4)) || []) { const dx = x - o.x, dy = y - o.y, u = dx * o.c + dy * o.s, v = dx * o.s - dy * o.c; if (Math.abs(u) < o.hw && v > -0.2 && v < o.reach) return o.h(v); } const h = isle(x, y) ?? planted(x, y); return h == null ? flights(x, y) : w.gz(x, y) + h; };
 }
 /** Is a place clear of the lanes cars drive on? */
 function lanes(net) { const S = new Map(), k = (x, y) => Math.floor(x / 4) * 8192 + Math.floor(y / 4), o = {}; for (const s of net.segs) for (let d = 0; d <= s.len; d += 1.5) { s.at(d, o); const q = k(o.x, o.y); S.has(q) || S.set(q, []); S.get(q).push([o.x, o.y]); } return (x, y, r = 2.3) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const p of S.get(k(x + i * 4, y + j * 4)) || []) if (Math.hypot(p[0] - x, p[1] - y) < r) return false; return true; }; }

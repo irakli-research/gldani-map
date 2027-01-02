@@ -12,6 +12,9 @@ SRC = {
     'ipress_md1': {'title': 'სკვერი I მიკრორაიონში, კორპუსები 19 და 19ა (ipress.ge, 13.08.2024)', 'url': 'https://ipress.ge/news/sazogadoeba/gldanis-i-mikroraionis-n19-19-a-korpusebtan-skveris-motsyoba-mimdinareobs', 'licence': 'facts cited'},
     'imtavroba_md6': {'title': 'სკვერი VI მიკრორაიონში, 22-ე კორპუსთან (imtavroba.ge, 14.05.2026)', 'url': 'https://imtavroba.ge/news/tbilisi/gldanis-me-6-mikroraionshi-avtofarekhebisa-da-ukanono-shemoghobvebis-demontazhis-shemdeg-skveri-moetsyo', 'licence': 'facts cited'},
     'commersant_md3c': {'title': 'სკვერი III მიკრორაიონში, კორპუსები 69 და 70 (Commersant, 27.04.2023)', 'url': 'https://commersant.ge/news/society/gldanis-gamgeobas-skveris-motsyoba-350-000-lari-daujdeba', 'licence': 'facts cited'},
+    'commersant_md3a': {'title': 'სკვერი III მიკრორაიონში, კორპუსები 3ა და 3ბ (Commersant, 05.05.2025)', 'url': 'https://commersant.ge/news/infrastructure/gldanis-mesame-mikroraionshi-1-500-kvadratul-metramde-fartobze-skveris-reabilitatsia-mimdinareobs-tbilisis-meria', 'licence': 'facts cited'},
+    'news2020_md3b': {'title': 'სკვერი III მიკრორაიონში, 3ბ კორპუსთან (2020news, 20.08.2026)', 'url': 'https://2020news.ge/news/sazogadoeba/gldanshi-iii-mikroraionis-n3b-korpusis-mimdebared-skveri-moetsyo', 'licence': 'facts cited'},
+    'metronome_md3b': {'title': 'სკვერი III მიკრორაიონში, 3ბ კორპუსთან (Mix Metronome, 20.08.2026)', 'url': 'https://mix.metronome.ge/news/322572', 'licence': 'facts cited'},
     'gtg_park': {'title': 'გლდანის პარკი, aerial photographs (Georgian Travel Guide), looked at only', 'url': 'https://georgiantravelguide.com/ka/gldanis-parki', 'licence': 'facts cited'}}
 NEW = [
     dict(id='z:play-8east', at=(159.9, 900.6), src=['commersant_md8a', 'esri']),                  # VIII, blocks 28 to 33
@@ -24,6 +27,8 @@ NEW = [
     dict(id='z:play-1b', at=(430, -722.6), src=['ipress_md1', 'esri'], pos_c='crowns'),             # I, blocks 19 and 19ა
     dict(id='z:play-6', at=(8.8, 323.6), src=['imtavroba_md6']),                                    # VI, block 22
     dict(id='z:play-3', at=(143.5, -644), src=['commersant_md3c', 'esri']),                        # III, blocks 69 and 70
+    dict(id='z:play-3a', at=(596.2, -592), src=['commersant_md3a']),                                 # III, between blocks 3ა and 3ბ
+    dict(id='z:play-3b', at=(649.6, -573.6), src=['news2020_md3b', 'metronome_md3b']),              # III, the strip by block 3ბ, placed by the block behind it on a photograph
     dict(id='z:play-3oval', at=(130.2, -410.6), src=['esri'], sat=True),                           # III, by the park with the yellow track
     dict(id='z:play-5long', at=(331, 113), src=['esri'], sat=True),                                # V, the long park, among its coloured grounds
     dict(id='z:play-smalllake', at=(-423, 986.5), src=['ambebi_lake', 'esri']),                    # the park round the small lake, opened in September 2025

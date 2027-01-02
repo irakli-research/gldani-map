@@ -12,6 +12,7 @@ import { longwall, whiteyard } from './whitehouse.js';
 import { KIOSK, WALL, blockwall, blueRoofTop, blueroof, endwall, frameTowerTop, frametower, guitarkiosk } from './bend.js';
 import { archangel, archangelTop, parish, parishTop } from './archangel.js';
 import { SPOT, metroisles } from './metroisles.js';
+import { STRIPS, browncube, browncubeTop, glassfoot, karaoke, karaokeTop, amberFrameTop, limeboard, orangeframes, planted, pubgarden, zoorow, zoorowTop } from './akhmeteli.js';
 import { YARD, police, policeTop, policeyard } from './police.js';
 import { FS, VEIL_FS } from '../solo/look.js';
 import { cafes, cafesTop, cornershop, cornerShopTop, diamondrow, diamondTop, glassrow, glassTop, gymhouse, gymTop, whiterow, whiteRowTop } from './cafes.js';
@@ -122,6 +123,7 @@ export const ROWS = {
   mintbar: of(SOUTH, mintbar, mintTop), partsrow: of(SOUTH, partsrow, partsTop), lionbank: of(SOUTH, lionbank, lionTop), ochreclinic: of(SOUTH, ochreclinic, ochreTop), cornerfuel: of(SOUTH, cornerfuel, cornerFuelTop),
   ...Object.fromEntries(Object.entries({ rosyhall, plankyhall, amberhall, numberhall, sixhalls }).map(([f, make]) => [f, of(SOUTH, make, hallTop)])),
   roundhouse: of(MARKET, roundhouse, houseTop), metrohall: of(MARKET, metrohall, hallTopAt, hallOpen), sheetway: of(MARKET, sheetway, wayTop, wayOpen), greenmall: of(MARKET, greenmall, greenMallTop), longstalls: of(MARKET, longstalls, longStallTop), greenstalls: of(MARKET, greenstalls, greenRowTop), awningrow: of(MARKET, awningrow, leanTop), widehouse: of(MARKET, widehouse, wideTop), foodhouse: of(MARKET, foodhouse, foodTop), drumroof: of(PARK, drumroof, pavilionTop),
+  orangeframes: of(MARKET, orangeframes, amberFrameTop), zoorow: of(MARKET, zoorow, zoorowTop), karaoke: of(MARKET, karaoke, karaokeTop), browncube: of(MARKET, browncube, browncubeTop),
   theatre: of(SOUTH, theatre, theatreTop), roundTower: of(SOUTH, roundTower, roundTowerTop), tiledbow: of(SOUTH, tiledbow, tiledBowTop), solumhouse: of(UPPER, solumhouse, solumTop), solumgarage: of(UPPER, solumgarage, garageRoof),
   archangel: of(ANGEL, archangel, archangelTop), parish: of(ANGEL, parish, parishTop), blueglass: of(ANGEL, blueglass, blueTop),
   castle: of(FUN, castle, castleTop), yellowround: of(FUN, yellowround, roundHouseTop), bumpercars: of(FUN, bumpercars, bumpTop), photorow: of(FUN, photorow, photoTop), redband: of(FUN, redband, hallsTop),
@@ -141,6 +143,8 @@ export const HUNG = {
   1342982880: [[-418.3, 150.7, 95, 1.6627, of(CREST, redportals, redportalsTop), 36]],
   // the street along the lake side
   1344880851: [[340, 1100, 100, 0, of(LAKE, lakewall), 36]], 1344880849: [[250, 1090, 100, 0, of(LAKE, blockfence), 32]],
+  // Akhmeteli street
+  1061630093: [[-315.5, -1380.05, 33, 0, of(MARKET, glassfoot), 30]], 377885357: [[-361.4, -1374.05, 34, 0.0692, of(MARKET, limeboard), 30]], 377885353: [[-396.6, -1379.6, 35, 0, of(MARKET, pubgarden), 18]],
   // Vekua street between the 4th and the 7th microdistrict
   587716967: [[284, 545, 90, 0, of(HILLS, creamfence), 50]], 2529135: [[284, 700, 90, 0, of(HILLS, layerwall), 66]], 1342982779: [[284, 860, 90, 0, of(HILLS, bankboard), 18]], 1343570468: [[306, 722, 90, -Math.PI / 2, of(HILLS, ivywall), 32]],
   184259766: [[310, 570, 90, 0, of(HILLS, playbank), 73]], 1343570410: [[309, 608, 90, 0, of(HILLS, caryard), 20]], 127758204: [[345, 1045, 90, 0, of(HILLS, endgarden), 34]],
@@ -178,4 +182,4 @@ export const HUNG = {
   127758095: [[560, 1050, 100, 0, of(UPPER, screens), 62], [600, 1072.4, 100, 0, of(UPPER, lanesigns), 155]], 1343570518: [[717, 1067.4, 100, 0, of(UPPER, slabhut), 14]],
   1344882998: [[584.15, 1089, 99.62, 0.01, of(UPPER, gateshed)]], 1344883001: [[613, 1088.4, 99.35, 0, of(UPPER, gardenwall)]], 1038881820: [[633.6, 1088.5, 99.3, 0, of(UPPER, creamwall)]], 1038881821: [[650.7, 1087.9, 99.2, 0, of(UPPER, ownbakery)]] };
 /** Pieces that belong to no building, in the order of HUNG: the road signs of the avenues, then the wall and fences on the bend of Khizanishvili street, the lawn and the street before the police building, the play grounds of the long park in the fifth microdistrict, the yards of two kindergartens, the new squares between the blocks */
-export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], [...LORRIES, SOUTH, containers, 48], [...LORRIES, TEMKA, washyard, 64], [-42, -465, TEMKA, hallyard, 34], [170, -1205, MARKET, openmarket, 78], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...[...PLACES, ...LAKEPARK, ...ROOFWORDS].map(([x, y, make, far]) => [x, y, TEMKA, make, far]), ...Object.entries(LOTS).map(([n, { o, far }]) => [...o, TEMKA, lot(n), far]), [KERCHIEND[0], KERCHIEND[1], TEMKA, kerchisouth, KERCHIEND[2]], ...STRETCH.map(([o], i) => [o[0], o[1], TEMKA, northedge(i), o[2]]), [WALLS[0], WALLS[1], TEMKA, kerchiwalls, WALLS[2]], [STALLS[0], STALLS[1], TEMKA, kerchistalls, STALLS[2]], [MARYWALL[0], MARYWALL[1], TEMKA, marywall, MARYWALL[2]], [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);
+export const LOOSE = [...SIGNS, [...WALL, SKY, blockwall, 100], [...KIOSK, SKY, guitarkiosk, 82], [...SPOT, SOUTH, metroisles, 26], ...STRIPS.map(([x, y, far], i) => [x, y, MARKET, planted(i), far]), [...LORRIES, SOUTH, containers, 48], [...LORRIES, TEMKA, washyard, 64], [-42, -465, TEMKA, hallyard, 34], [170, -1205, MARKET, openmarket, 78], [...VPARK, TEMKA, vpark, 96], [...PLAY, TEMKA, yard101, 32], [...SPOT35, TEMKA, yard35, 26], ...[...PLACES, ...LAKEPARK, ...ROOFWORDS].map(([x, y, make, far]) => [x, y, TEMKA, make, far]), ...Object.entries(LOTS).map(([n, { o, far }]) => [...o, TEMKA, lot(n), far]), [KERCHIEND[0], KERCHIEND[1], TEMKA, kerchisouth, KERCHIEND[2]], ...STRETCH.map(([o], i) => [o[0], o[1], TEMKA, northedge(i), o[2]]), [WALLS[0], WALLS[1], TEMKA, kerchiwalls, WALLS[2]], [STALLS[0], STALLS[1], TEMKA, kerchistalls, STALLS[2]], [MARYWALL[0], MARYWALL[1], TEMKA, marywall, MARYWALL[2]], [...YARD, SKY, policeyard, 72]].map(([x, y, page, make, far]) => [x, y, 0, 0, of(page, make), far]);

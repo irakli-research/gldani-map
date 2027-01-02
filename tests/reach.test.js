@@ -60,10 +60,10 @@ test('a line ends where the eye ends, never behind it', () => {
   assert.equal(draw(1), 7); for (const [, x, y] of drawn) assert.ok(Math.abs(x - 600) < 1e-9 && y === 300); assert.ok(draw(0.05) < 7, 'it grows');
 });
 test('the playgrounds: all that the map shows are on the list, once, and say what is not certain about them', () => {
-  const P = json('places').p.filter((p) => p.cat === 'playground'), S = json('sources'), near = (x, y, r) => P.filter((p) => Math.hypot(p.x - x, p.y - y) < r); assert.equal(P.length, 35);
+  const P = json('places').p.filter((p) => p.cat === 'playground'), S = json('sources'), near = (x, y, r) => P.filter((p) => Math.hypot(p.x - x, p.y - y) < r); assert.equal(P.length, 37);
   for (const [n, , , , things] of SQUARES) for (const [piece, x, y] of things) if (piece === 'castle') assert.ok(near(x, y, 26).length, `${n} ${x} ${y}`); // a tower to play on belongs to a playground of the list
   assert.equal(near(...PLAY, 6).length, 1, 'Gldani park, where the photographs show it'); assert.equal(near(-169.9, 110.7, 60).length, 0); for (const [i, p] of P.entries()) for (const q of P.slice(i + 1)) assert.ok(Math.hypot(p.x - q.x, p.y - q.y) > 40, `${p.id} ${q.id}`);
-  const ours = P.filter((p) => p.id.startsWith('z:')); assert.equal(ours.length, 15); for (const p of ours) { assert.ok(p.md || ['z:play-smalllake', 'z:play-theatre'].includes(p.id), p.id); for (const k of p.src) assert.ok(S[k], k); assert.ok(p.src.some((k) => k !== 'esri') || p.sat, `${p.id} rests on satellite pictures alone and says so`); }
+  const ours = P.filter((p) => p.id.startsWith('z:')); assert.equal(ours.length, 17); for (const p of ours) { assert.ok(p.md || ['z:play-smalllake', 'z:play-theatre'].includes(p.id), p.id); for (const k of p.src) assert.ok(S[k], k); assert.ok(p.src.some((k) => k !== 'esri') || p.sat, `${p.id} rests on satellite pictures alone and says so`); }
 });
 test('a distance to a place that is only roughly known says so', () => {
   const { app, R, at } = town(); app.s.paint = 'parkd'; Object.assign(R.pts?.[0] || R.at('parkd').pts[0], { pos_c: 'crowns', sat: true }); at(null); assert.equal(R.metres(LIST[1], T.en), `≈${Math.round(R.at('parkd').d[1])} m`); const rows = R.sum('qd', T.en).map((q) => q.value); assert.match(rows[1], /^≈\d+–\d+ m$/); assert.deepEqual(rows.slice(2), [T.en.p.approx, T.en.p.sat]);

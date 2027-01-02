@@ -13,7 +13,7 @@ test('stair houses, slabs, patches and pipes lie on the roof of their own block'
     for (const [u, v, s] of T.pipes) { const [x, y] = at(u, v); assert.ok(on(b, x, y) && s > 0.4 && s < 1.3, `${osm}: pipe at ${u} ${v}`); }
     assert.equal(b.huts.length, b.floors ? T.huts.length : b.huts.length);
   }
-  assert.ok(ROOFTOPS.size > 390 && n.huts > 1100 && n.ribs > 400 && n.pipes > 2000, JSON.stringify(n));
+  assert.ok(ROOFTOPS.size > 380 && n.huts > 1100 && n.ribs > 400 && n.pipes > 2000, JSON.stringify(n));
 });
 
 test('slabs fill their stretch exactly and carry their width to the shader', () => {

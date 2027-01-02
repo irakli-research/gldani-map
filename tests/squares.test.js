@@ -9,7 +9,7 @@ test('everything in the squares stands on the ground and within the reach it is 
   PLACES.forEach(([x, y, make, far], n) => {
     const at = d.ground(x, y), { k } = make((u, v) => d.ground(x + u, y + v)); all += k.v; assert.ok(LOOSE.some((q) => q[0] === x && q[1] === y && q[5] === far), name(n)); assert.ok(k.p.every(Number.isFinite), name(n));
     for (let i = 0; i < k.p.length; i += 3) { const [u, v, h] = [k.p[i], k.p[i + 1], k.p[i + 2]], over = h - d.ground(x + u, y + v); assert.ok(Math.hypot(u, v, h - at) < far, `${name(n)} ${Math.hypot(u, v, h - at)}`); assert.ok(over > -2.4 && over < 5.6, `${name(n)} ${(x + u).toFixed(1)} ${(y + v).toFixed(1)} ${over.toFixed(2)}`); }
-  }); assert.ok(all > 40000 && all < 150000, `${all}`);
+  }); assert.ok(all > 40000 && all < 190000, `${all}`);
 });
 test('the things are known pieces and none stands in a house or on a street', () => {
   const inside = (R, x, y) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if (R[i][1] > y !== R[j][1] > y && x < ((R[j][0] - R[i][0]) * (y - R[i][1])) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };

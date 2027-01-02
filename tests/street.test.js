@@ -4,7 +4,7 @@ import { board, json } from './node-data.js'; import { buildBuildings } from '..
 const d = await board(), model = buildBuildings(d, json('blocks')), places = json('places').p, F = placeShops(places, model, d.ground), solid = (k, n) => { assert.ok(k.p.every(Number.isFinite) && k.u.every(Number.isFinite) && k.n.every((v) => Math.abs(v) <= 127.5), n); assert.ok(k.i.length && k.i.every((i) => i < k.v), n); };
 
 test('every shop front belongs to a place on the map and stands on a wall near it', () => {
-  const ids = new Set(places.map((p) => p.id)); assert.ok(F.length > 225); /* fewer with every row that gets a model of its own, which brings its own fronts */ assert.equal(new Set(F.map((f) => f.p.id)).size, F.length);
+  const ids = new Set(places.map((p) => p.id)); assert.ok(F.length > 210); /* fewer with every row that gets a model of its own, which brings its own fronts */ assert.equal(new Set(F.map((f) => f.p.id)).size, F.length);
   for (const f of F) { assert.ok(ids.has(f.p.id) && TRADE[f.p.cat]); assert.ok(!f.b.model, 'never on a building with a model of its own'); assert.ok(Math.hypot(f.p.x - f.x, f.p.y - f.y) < 16, f.p.id); const R = f.b.rings[0], a = R[f.i], e = R[(f.i + 1) % R.length], L = Math.hypot(e[0] - a[0], e[1] - a[1]); assert.ok(f.u - f.w / 2 > 0.1 && f.u + f.w / 2 < L - 0.1); assert.ok(f.top - f.z > 2.2 && f.top - f.z < 3.8 && f.rise > 0 && f.rise < 1.5); assert.ok(f.top <= f.b.zt); }
 });
 test('shop fronts leave the stair doors free and do not run into each other', () => {

@@ -5,7 +5,7 @@ import { hash } from '../util.js';
 import { packed } from './garages.js';
 
 /** Rows that the map calls garages but that have shops in them: they keep plain walls, so that no eave or post stands in a shop front */
-export const TRADING = new Set([1241146697, 1342982671, 1342982692, 1342982915, 1342982917, 1343594195, 292623960]);
+export const TRADING = new Set([1342982671, 1342982692, 1342982915, 1342982917, 1343594195, 292623960]);
 /** What a piece is, in ironGL.js too */
 export const PIECE = { waves: 0, flat: 1, bars: 2, cage: 3, mixed: 4, blocks: 5, steel: 6, under: 7, roof: -1 };
 const T = PIECE, total = (L) => L.reduce((s, q) => s + q[1], 0), draw = (L) => { const all = total(L); return (h) => { let t = h * all; for (const [v, n] of L) if ((t -= n) < 0) return v; return L[0][0]; }; };
