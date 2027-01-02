@@ -37,6 +37,7 @@ ADDED = [dict(id=101, ring=[(-910.5, -1285.7), (-922.3, -1275.5), (-947.7, -1307
          dict(id=108, ring=[(365.8, -1194.4), (356.8, -1176.2), (345.5, -1181.8), (354.5, -1200)], kind=8, floors=1, h=6.0),  # workshop behind the lane off Khizanishvili street
          dict(id=109, ring=[(-858.6, 298), (-829.1, 303.5), (-831.8, 318), (-861.3, 312.5)], kind=10, floors=2, h=8.1),  # flat house of the training centre in the west
          dict(id=110, ring=[(183.2, -1387.7), (183.6, -1410.5), (195.3, -1399.1), (210.5, -1414.7), (213.6, -1412.6), (224.5, -1404), (228.3, -1398.4), (216, -1374.7), (206.9, -1379.8), (208.4, -1392.8)], kind=7, floors=2, h=12.8),  # white roof and glazed corner between the malls by the metro
+         dict(id=112, ring=[(-774.2, -451.6), (-760.2, -448.7), (-763.5, -434.3), (-777.1, -437.3)], kind=2, floors=2, h=8.4),  # grey house on Kerchi street, on panoramas of August 2023 and satellite pictures
          dict(id=111, ring=[(711.2, 635.2), (753.4, 636.5), (753.3, 641.9), (711.0, 640.6)], kind=3, floors=1, h=3.5, md=10)]  # garages along the yard side of the block 1343570509, on its developer's photograph
 # small houses and sheds between the others (missing.txt)
 def missing():
@@ -44,7 +45,7 @@ def missing():
         if l[0] != '#': n, k, m, c, *r = l.split(); c, form, F, h = c.split(':') if ':' in c else (c, None, 1, 3.1 if k == '2' else 3.4); yield dict(id=int(n), ring=[tuple(map(float, p.split(','))) for p in r], kind=int(k), md=int(m), floors=int(F), h=float(h), **({} if c == '-' else dict(roof=c)), **(dict(form=form) if form else {}))
 ADDED += missing()
 # Storeys counted on street photographs of June 2024 (KartaView), where the data said otherwise; with a second number: height in metres, worked out from two or more photographs
-FLOORS = {1213880790: (14, 49), 1213880792: (10, 34), 1342982880: (14, 47.5), 1241987474: (12, 42), 1047831034: (16, 53.5), 1047831035: (18, 59.5), 1343856405: (11, 37.5),  # measured on photographs from the roof of a tower, autumn 2025
+FLOORS = {1343481803: (2, 6.6), 1342983046: (1, 3.2), 1213880790: (14, 49), 1213880792: (10, 34), 1342982880: (14, 47.5), 1241987474: (12, 42), 1047831034: (16, 53.5), 1047831035: (18, 59.5), 1343856405: (11, 37.5),  # measured on photographs from the roof of a tower, autumn 2025
           1344881034: (2, 6.4), 1343516979: (2, 7.0), 1059584664: (2, 6.6), 587716965: (1, 4.9), 403834051: (2, 7.6), 188462634: (10, 37), 188462635: (16, 50), 293014466: (5, 23.7), 1343862647: (1, 3.2), 1343862648: (1, 3.0), 1343862649: (1, 3.1), 1343862650: (1, 3.4), 1343862652: (1, 2.5), 1343862651: (1, 2.2), 1343856423: (1, 3.2), 1213609611: (4, 13.6), 1073350049: (5, 17.2), 1342983202: (17, 54.4), 1073373812: (3, 13.2), 1073373813: (1, 5.7), 1073317720: (2, 9.3), 1342982816: (9, 28.5), 1342982812: (7, 25.2), 1342982814: (9, 28.2), 1342982815: (9, 28.2), 1342982881: (8, 25.6), 1343481659: (11, 40), 127758095: (9, 32.2), 64941982: (9, 32.4), 1344882995: (2, 6.8), 1073291700: 11, 190556207: 5, 74168491: (9, 30.0), 1342982831: (11, 36.0), 1343570513: (10, 32.0), 1342262600: (12, 36.5), 1222606914: (16, 50.0), 1073350048: (5, 18.8), 1073350050: (5, 20.0),
           # Jabidze street: nine storeys of 3 m and more, a kiosk that the map takes for a house of five
           179238311: (9, 31.0), 64951035: (9, 30.0), 64951041: (9, 30.0), 64941940: (9, 30.6), 79812498: (9, 30.6), 184342106: (9, 30.4), 208561344: (9, 31.0), 1343570512: (5, 17.2), 933972521: (9, 30.4), 142380848: (1, 3.6),
@@ -148,10 +149,14 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        1342496844: dict(form='autoworks', x=-895, y=-1702, a=0, z=26.3, h=6.6, floors=1, src=7), 1343513975: dict(form='whitehall', x=-808, y=330, a=0, z=92.5, h=7.5, floors=1, src=7), 480147879: dict(form='redhips', x=-894.1, y=364.9, a=0.2098, z=95.4, h=14.1, floors=3, src=7),
        74156621: dict(form='oldlong', x=-863.1, y=271.2, a=1.7365, z=92.2, h=9.8, floors=2, src=7), 109: dict(form='flathouse', x=-858.6, y=298, a=0.1843, z=92.2, h=8.1, floors=2, src=7), 1073373843: dict(form='southhall', x=-618.1, y=-1608.5, a=-0.1021, z=25, h=5.0, floors=1, src=7),
        1344880940: dict(form='solarfive', x=-274.5, y=1469.8, a=0.7104, z=113.6, h=8.3, floors=2, src=7),
+       # both sides of Kerchi street, after panoramas of August 2023 (src/rows/kerchiside.js)
+       1342983037: dict(form='slatshops', x=-751, y=-794, a=0, z=66.9, h=4.2, floors=1, src=7), 1222949297: dict(form='roundend', x=-778, y=-746, a=0, z=68.1, h=25.4, floors=7, src=7), 1342983047: dict(form='timbershop', x=-714, y=-885, a=0, z=61.2, h=4.2, floors=1, src=7),
+       1343481726: dict(form='washhouse', x=-752, y=-563, a=0, z=71.6, h=10.7, floors=3, src=7), 1343481739: dict(form='pilasterhouse', x=-762, y=-517, a=0, z=71, h=7.3, floors=2, src=7), 1343481727: dict(form='greenshop', x=-762, y=-504, a=0, z=71.1, h=3.8, floors=1, src=7),
+       112: dict(form='portalhouse', x=-768, y=-443, a=0, z=71.7, h=8.4, floors=2, src=7), 1343481722: dict(form='slatflats', x=-778, y=-395, a=0, z=71.8, h=10.6, floors=3, src=7), 1343481715: dict(form='whiteshed', x=-779, y=-354, a=0, z=72.6, h=4.4, floors=1, src=7),
        # middle-sized houses, the corners by the metro, the church of St Mary: src/rows/midhouses.js and cornerhouses.js
        1342982807: dict(form='fithall', x=-61, y=-518, a=0, z=54, h=6.7, floors=2, src=7), 1342982808: dict(form='bridgehall', x=-76, y=-560, a=0, z=52.4, h=6.5, floors=2, src=7), 190556271: dict(form='darkworks', x=-82, y=-725, a=0, z=46.7, h=4.3, floors=1, src=7),
        1342982954: dict(form='palecourt', x=-238, y=-469, a=0, z=63.7, h=4.4, floors=1, src=7), 293014459: dict(form='municipal', x=-182, y=-396, a=0, z=64.2, h=6.5, floors=2, src=7), 190556329: dict(form='treeside', x=-86, y=-975, a=0, z=39.9, h=6.4, floors=2, src=7),
-       1066980481: dict(form='hipshop', x=-45, y=-1017, a=0, z=37.8, h=5.2, floors=1, src=7), 1342982801: dict(form='redpub', x=-36, y=-930, a=0, z=42, h=4.8, floors=1, src=7), 1222949320: dict(form='chemistrow', x=-770, y=-683, a=0, z=69.2, h=5.1, floors=1, src=7),
+       1066980481: dict(form='hipshop', x=-45, y=-1017, a=0, z=37.8, h=5.2, floors=1, src=7), 1342982801: dict(form='redpub', x=-36, y=-930, a=0, z=42, h=4.8, floors=1, src=7), 1222949320: dict(form='chemistrow', x=-770, y=-683, a=0, z=69.2, h=7.4, floors=2, src=7),
        1222941787: dict(form='slattedsheds', x=-968, y=-1065, a=0, z=61.8, h=4.7, floors=1, src=7), 1073295582: dict(form='shadeshops', x=-195, y=-1415, a=0, z=30.4, h=4.6, floors=1, src=7), 1344882950: dict(form='whiteschool', x=790, y=1480, a=0, z=106.3, h=11.8, floors=3, src=7),
        1222941779: dict(form='policehouse', x=-767, y=-1012, a=0, z=59.1, h=15.9, floors=4, src=7), 1290564874: dict(form='greywing', x=-954, y=-1636, a=0, z=30.1, h=6.7, floors=2, src=7), 1243550631: dict(form='carhall', x=-830, y=-1714, a=0, z=25, h=6.6, floors=1, src=7),
        1243550632: dict(form='whitelong', x=-845, y=-1749, a=0, z=24.8, h=5.4, floors=1, src=7), 74159530: dict(form='avenuerow', x=-805, y=-1734, a=0, z=24.1, h=3.7, floors=1, src=7), 1243550647: dict(form='duostore', x=-480, y=-1708, a=0, z=19.2, h=6.0, floors=1, src=7),
@@ -165,7 +170,7 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
        1342982769: dict(form='whitecorner', x=-434, y=321, a=0, z=98.7, h=3.3, floors=1, src=7), 1342982891: dict(form='redend', x=-271, y=67, a=0, z=87.1, h=4.0, floors=1, src=7), 1061630091: dict(form='redshops', x=-408, y=-1370, a=0, z=35.8, h=5.6, floors=1, src=7),
        1342983107: dict(form='patchwork', x=-528, y=-1058, a=0, z=49.1, h=4.0, floors=1, src=7), 74168653: dict(form='flatpair', x=-474, y=81, a=0, z=92.9, h=6.5, floors=2, src=7), 1343570468: dict(form='twohuts', x=329, y=714, a=0, z=95.2, h=3.8, floors=1, src=7),
        1243555448: dict(form='redhip', x=-987, y=-1274, a=0, z=44.8, h=9.0, floors=2, src=7), 1343525657: dict(form='orangehip', x=-685, y=1052, a=0, z=102.4, h=8.9, floors=2, src=7), 1343481683: dict(form='threeroofs', x=-528, y=-590, a=0, z=69.4, h=5.2, floors=1, src=7),
-       480147873: dict(form='roadhip', x=-879, y=232, a=0, z=89.9, h=8.4, floors=2, src=7), 1343481721: dict(form='leaderhouse', x=-781, y=-374, a=0, z=72.2, h=11.5, floors=3, src=7), 1343499052: dict(form='ringhouse', x=-590, y=162, a=0, z=93.3, h=8.4, floors=2, src=7),
+       480147873: dict(form='roadhip', x=-879, y=232, a=0, z=89.9, h=8.4, floors=2, src=7), 1343481721: dict(form='leaderhouse', x=-781, y=-374, a=0, z=72.2, h=12.9, floors=2, src=7), 1343499052: dict(form='ringhouse', x=-590, y=162, a=0, z=93.3, h=8.4, floors=2, src=7),
        1343481615: dict(form='twinhips', x=-528, y=-198, a=0, z=78.3, h=8.2, floors=2, src=7), 1341905078: dict(form='longhips', x=-981, y=470, a=0, z=93.6, h=8.0, floors=2, src=7), 1342983005: dict(form='whitecross', x=-971, y=-199, a=0, z=73.3, h=7.7, floors=2, src=7),
        1343499085: dict(form='bluehip', x=-563, y=-30, a=0, z=83.6, h=8.3, floors=2, src=7), 1343525663: dict(form='hedgehip', x=-681, y=1008, a=0, z=101.5, h=8.3, floors=2, src=7), 1343481670: dict(form='splithip', x=-483, y=-471, a=0, z=73.3, h=5.6, floors=1, src=7),
        1343499159: dict(form='halfgable', x=-491, y=24, a=0, z=88.8, h=8.1, floors=2, src=7), 1342262670: dict(form='gardenhouse', x=-986, y=-955, a=0, z=62.3, h=3.6, floors=1, src=7), 190581281: dict(form='newchurch', x=221, y=944, a=0, z=95.6, h=12.4, floors=1, src=7),
@@ -272,7 +277,8 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
-RING = {1342982955: [(-155, -238), (-146.4, -238), (-146.4, -234.5), (-143.6, -234.5), (-143.6, -224), (-148, -224), (-148, -233.6), (-155, -233.6)],  # the roofs over its yard are gone: satellite picture of October 2025
+RING = {1343481803: [(-777.8, -419.8), (-764.4, -416.6), (-766.3, -408.2), (-779.4, -411.2)],  # one house with 1343481842
+        1342982955: [(-155, -238), (-146.4, -238), (-146.4, -234.5), (-143.6, -234.5), (-143.6, -224), (-148, -224), (-148, -233.6), (-155, -233.6)],  # the roofs over its yard are gone: satellite picture of October 2025
         # a house in the west that has grown to twice its length: satellite picture of October 2025
         1343499022: [(-688.8, 261), (-670.9, 263.1), (-673.4, 283), (-675.6, 300.9), (-684, 299.8), (-691.4, 298.6)],
         # a new block on Mirakishvili street and the unfinished frame beside it: OpenStreetMap has both six metres too far west (satellite pictures of 2020 to 2025, a drone photograph with a known place)
@@ -355,7 +361,7 @@ RING = {1342982955: [(-155, -238), (-146.4, -238), (-146.4, -234.5), (-143.6, -2
 # Kindergartens of one design (src/rows/kinders.js): half the way between the middles of the two houses, middles of the two passages. Their outlines, with the court as a hole, follow from the place in OWN
 # Torn down for the square between blocks 28 to 33 of the eighth microdistrict: two rows of garages and a hut that the satellite picture of October 2025 no longer shows.
 # Every building keeps its number in the data, so these stay as specks 20 cm wide, two metres under the ground
-GONE = (1343882036, 1342982672, 1038892996, 74156614,
+GONE = (1343481842, 1343882036, 1342982672, 1038892996, 74156614,
         1342983156, 1342983110, 1038893001,  # a car park, a lawn, and a shop torn down between February and October 2025: satellite pictures
         1342983023,  # a small house by the way into the west, now under the slab of a new building: satellite picture of October 2025
         190556286,  # a house by the grove at the start of Khizanishvili street, now a lot of gravel: satellite picture of October 2025, photograph of that autumn

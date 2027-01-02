@@ -24,6 +24,10 @@ export const HUTS = {
   1213876319: [[270.6, -442], [270.6, -458.8], [275.8, -481.7], [275.8, -504.5], [280.4, -527.6], [280.4, -550.2], [285, -573.3], [285, -589.6]] };
 
 export const LOOKS = {
+  // Kerchi street, after panoramas of August 2023: the block of white, orange and grey by the crossing, the house with the flat brown roof, the long old house on the bank, the nine-storey block with the high ground floor
+  1213804802: { s: 'modern', c: '#dcdbd6', a: '#bf6247', b: '#a3a5a6', d: '#7d7f81', bay: 2.9, '#0': '=x3 w3 x3', '#1': '=x1', '#2': '=x1 b1 b1', '#3': '=x1 b1', '#4': '=w3 x3 b3 b3 W3', '#5': '=W2 x2 b1 b1 b1 x1', '#6': '=b1 b0', '#7': '=b0 b0 W0', '#8': '=W0 b0 b0 x1 b1 b1 x1 w2 W2', bal: ['#d3d2cd', -0.97], fr: 'dark', top: 'plain' },
+  1343481803: { s: 'plaster', c: '#c3ae90', r: '#5f6a63', long: 'w0 x0 w0', end: 'w0', shops: false, roof: 'flat' },
+  18429983: { s: 'plaster', c: '#c9bfa8', r: '#8f8d84', long: 'r0', end: 'w0 x0', shops: false, roof: 'flat' },
   // by the gate of the cemetery in the north-west, and a new hall in the west (pipeline/missing.txt): only their roofs are known, walls and windows are assumed
   1907: { s: 'plaster', c: '#bfbbb0', long: 'w0 x0 w0', end: 'x0 w0', shops: false },
   1901: { s: 'plaster', c: '#c4bdae', long: 'x0 w0 x0', end: 'x0', shops: false }, 1902: { s: 'plaster', c: '#b9b4a6', long: 'x0 w0 x0', end: 'x0', shops: false },
