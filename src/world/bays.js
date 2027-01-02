@@ -14,6 +14,7 @@ export const SPOTS = [
   [230.2, -141.6, '-y', 'rrrrgg', 'bay'], [224.4, -141.6, '-y', 'c', 'road'], [-288.8, -138.1, '-y', 'rdb', 'bay'], [-148.6, -140.3, '-y', 'rrrbbr', 'bay'],
   [711, 1072.7, '-y', 'oo', 'road'], [603, 1072.5, '-y', 'bb', 'road'], [494.5, 1073.3, '-y', 'bb', 'road'],
   [697.3, 47.4, '+y', 'ggo', 'bay'], // this one stands on the map only, its recess is assumed
+  [-832.8, -164.6, '+x', 'bd', 'walk'], [-916.4, 352.2, '+x', 'gg', 'road'], // Kerchi street, panoramas of August 2023
   [-137.1, -1535.7, 0, 'oo', 'here', Math.PI / 2], [-142.2, -1647.1, '-x', 'gg', 'bay'],
 ];
 const DIR = { '-x': [-1, 0], '+x': [1, 0], '-y': [0, -1], '+y': [0, 1] };

@@ -14,26 +14,26 @@ import { yard, yardTop } from './workyards.js';
 const at = (P, o) => ({ at: P, ...o }), DARK = '#2b2d2f', PVC = '#e4e4df', ORANGE = '#b8683f', GREY = '#8f9293', IRON = '#35373a', BLOCK = '#9c9488', SHADE = ['#77828a', '#666f74', '#858f93'];
 const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 /** Walls round an outline (counter-clockwise) up to T; E: what is drawn in a wall, by its number */
-function round(k, R, low, T, col, E = {}, mat = S.plaster) { R.forEach((a, i) => { const L = k.wall(a, R[(i + 1) % R.length]); k.sheet(0, low, L, T, 0, E[i]?.col ?? col, E[i]?.mat ?? mat); E[i]?.draw?.(L); k.at(); }); }
+export function round(k, R, low, T, col, E = {}, mat = S.plaster) { R.forEach((a, i) => { const L = k.wall(a, R[(i + 1) % R.length]); k.sheet(0, low, L, T, 0, E[i]?.col ?? col, E[i]?.mat ?? mat); E[i]?.draw?.(L); k.at(); }); }
 /** A wall along the street from a to b, both on the board: panels about `step` long that step with the ground, pillars between them, a coping. gates: [from, to, kind] in metres from a */
-function screen(k, P, a, b, { h = 2.3, step = 3, col = BLOCK, mat = S.block ?? S.concrete, pillar = 0, pc = col, cap = '#a9a59b', d = 0.11, gates = [], lamps = false } = {}) {
+export function screen(k, P, a, b, { h = 2.3, step = 3, col = BLOCK, mat = S.block ?? S.concrete, pillar = 0, pc = col, cap = '#a9a59b', d = 0.11, gates = [], lamps = false, rim = DARK } = {}) {
   const L = len(a, b), cut = [0, ...gates.flatMap(([u, v]) => [u, v]), L], A = P(...a), B = P(...b), g = (u) => k.ground(...mix(A, B, u / L));
   const post = (u) => { const w = k.wall(A, B), z = g(u); k.box(Math.max(0, u - pillar / 2), -pillar / 2, z - 0.4, Math.min(w, u + pillar / 2), pillar / 2, z + h + 0.14, pc, S.concrete, 'd'); if (lamps) { k.pole(u, 0, z + h + 0.14, z + h + 0.24, 0.05, 0.05, 6, IRON, S.metal); k.pole(u, 0, z + h + 0.24, z + h + 0.5, 0.13, 0.13, 8, '#e6e3da', S.gloss); } k.at(); };
   for (let c = 0; c < cut.length; c += 2) {
     const u0 = cut[c], u1 = cut[c + 1]; if (u1 - u0 < 0.2) continue; const n = Math.max(1, Math.round((u1 - u0) / step)), w = (u1 - u0) / n;
     for (let i = 0; i < n; i++) { const u = u0 + i * w, v = u + w, z = Math.min(g(u), g(v)) - 0.35, t = Math.max(g(u), g(v)) + h; k.wall(A, B); k.box(u, -d, z, v, d, t, col, mat, 'd'); if (cap) k.box(u, -d - 0.05, t, v, d + 0.05, t + 0.07, cap, S.concrete, 'd'); k.at(); if (pillar) post(u); } if (pillar) post(u1);
   }
-  for (const [u, v, kind = IRON, hi = h] of gates) { k.wall(A, B); const z = Math.max(g(u), g(v)) + 0.05; k.box(u + 0.06, -0.04, z, v - 0.06, 0.04, z + hi, kind, S.rib, 'd'); const m = Math.max(1, Math.round((v - u) / 1.1)); for (let i = 0; i <= m; i++) { const x = u + 0.06 + ((v - u - 0.12) * i) / m; k.box(x - 0.03, -0.07, z, x + 0.03, 0.07, z + hi + 0.04, DARK, S.metal, 'd'); } for (const e of [0.1, hi * 0.5, hi - 0.05]) k.box(u + 0.06, -0.065, z + e, v - 0.06, 0.065, z + e + 0.06, DARK, S.metal); k.at(); }
+  for (const [u, v, kind = IRON, hi = h] of gates) { k.wall(A, B); const z = Math.max(g(u), g(v)) + 0.05; k.box(u + 0.06, -0.04, z, v - 0.06, 0.04, z + hi, kind, S.rib, 'd'); const m = Math.max(1, Math.round((v - u) / 1.1)); for (let i = 0; i <= m; i++) { const x = u + 0.06 + ((v - u - 0.12) * i) / m; k.box(x - 0.03, -0.07, z, x + 0.03, 0.07, z + hi + 0.04, rim, S.metal, 'd'); } for (const e of [0.1, hi * 0.5, hi - 0.05]) k.box(u + 0.06, -0.065, z + e, v - 0.06, 0.065, z + e + 0.06, rim, S.metal); k.at(); }
 }
 /** Old post of wood, leaning a little: cross-pieces with insulators, and boxes on it */
-function post(k, P, x, y, h, { lean = [0.3, 0], arms = 1, boxes = 0, col = '#735339' } = {}) {
+export function post(k, P, x, y, h, { lean = [0.3, 0], arms = 1, boxes = 0, col = '#735339' } = {}) {
   const [u, v] = P(x, y), z = k.ground(u, v); k.tube([[u, v, z - 0.5], [u + lean[0], v + lean[1], z + h]], (t) => 0.16 - 0.05 * t, 8, col, S.wood);
   for (let i = 0; i < arms; i++) { const e = h - 0.4 - i * 0.6, a = u + (lean[0] * e) / h, b = v + (lean[1] * e) / h; k.box(a - 0.7, b - 0.05, z + e, a + 0.7, b + 0.05, z + e + 0.09, '#5b4432', S.wood); for (const s of [-0.6, 0, 0.6]) k.pole(a + s, b, z + e + 0.09, z + e + 0.24, 0.035, 0.03, 5, '#d9d9d2', S.gloss); }
   for (let i = 0; i < boxes; i++) { const e = 1 + i * 0.62; k.box(u - 0.4, v - 0.2 + 0.05 * (i % 2), z + e, u - 0.13, v + 0.22, z + e + 0.48, ['#c9c9c2', '#b3b5b0', '#d8d6cc'][i % 3], S.metal); }
 }
-const win = (k, x, z, w, h, n = w > 1.9 ? 3 : 2, col = PVC) => pane(k, x, z, w, h, 0, n, col, SHADE[(k.no = (k.no ?? 0) + 1) % 3]);
+export const win = (k, x, z, w, h, n = w > 1.9 ? 3 : 2, col = PVC) => pane(k, x, z, w, h, 0, n, col, SHADE[(k.no = (k.no ?? 0) + 1) % 3]);
 /** Bars with turned balusters: white posts that swell, a rail on them */
-function balusters(k, a, b, z, y, col = '#e6e6e1') { const n = Math.round((b - a) / 0.24); for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n; k.pole(x, y, z, z + 0.34, 0.05, 0.085, 6, col, S.plaster); k.pole(x, y, z + 0.34, z + 0.78, 0.085, 0.045, 6, col, S.plaster); } k.box(a - 0.1, y - 0.1, z + 0.78, b + 0.1, y + 0.1, z + 0.9, col, S.plaster); }
+export function balusters(k, a, b, z, y, col = '#e6e6e1') { const n = Math.round((b - a) / 0.24); for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n; k.pole(x, y, z, z + 0.34, 0.05, 0.085, 6, col, S.plaster); k.pole(x, y, z + 0.34, z + 0.78, 0.085, 0.045, 6, col, S.plaster); } k.box(a - 0.1, y - 0.1, z + 0.78, b + 0.1, y + 0.1, z + 0.9, col, S.plaster); }
 
 const SHOPS = [[-745.9, -797.8], [-749.5, -794.9], [-747.2, -792.1], [-750.9, -789.1], [-748.8, -786.5], [-751.9, -784], [-756.4, -789.4], [-753.2, -792], [-756.5, -796], [-752.8, -798.9], [-754.7, -801.2], [-751.1, -804.2]];
 const ARC = [[-766, -754.2], [-765.8, -753.1], [-765.8, -751.9], [-765.8, -750.7], [-765.9, -749.6], [-766, -748.4], [-766.3, -747.3], [-766.6, -746.2], [-767, -745.1], [-767.5, -744], [-768.1, -743], [-768.7, -742], [-769.4, -741.1], [-770.1, -740.2], [-770.9, -739.3], [-771.8, -738.6], [-772.7, -737.9], [-773.7, -737.2], [-774.7, -736.6], [-775.8, -736.1], [-776.8, -735.7], [-778, -735.3], [-779.1, -735.1], [-780.2, -734.9], [-781.4, -734.7]];

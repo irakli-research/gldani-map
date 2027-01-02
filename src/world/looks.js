@@ -26,6 +26,9 @@ export const HUTS = {
 export const LOOKS = {
   // Kerchi street, after panoramas of August 2023: the block of white, orange and grey by the crossing, the house with the flat brown roof, the long old house on the bank, the nine-storey block with the high ground floor
   1213804802: { s: 'modern', c: '#dcdbd6', a: '#bf6247', b: '#a3a5a6', d: '#7d7f81', bay: 2.9, '#0': '=x3 w3 x3', '#1': '=x1', '#2': '=x1 b1 b1', '#3': '=x1 b1', '#4': '=w3 x3 b3 b3 W3', '#5': '=W2 x2 b1 b1 b1 x1', '#6': '=b1 b0', '#7': '=b0 b0 W0', '#8': '=W0 b0 b0 x1 b1 b1 x1 w2 W2', bal: ['#d3d2cd', -0.97], fr: 'dark', top: 'plain' },
+  // the white block of eleven storeys on two dark ones farther north and the white wing behind it
+  1341952890: { s: 'modern', c: '#dfdeda', a: '#4b4b4d', bay: 2.85, '#1': '=b0 b0 T0 n0 n0 T0 T0 b0 b0 T0 T0 n0 n0 T0', '#0': '=x0 w0 b0 b0 w0 x0', '#2': '=x0 w0 b0 b0 w0 x0', '#3': '=T0 b0 b0 T0 T0 n0 n0 T0 T0 b0 b0 T0', rows: [[0, 0, '=h1 h1 x1 h1 h1 x1 h1 h1 h1 x1 h1 h1 h1 x1', '#1'], [1, 1, '=W1 x1 T1 W1 x1 T1 T1 W1 x1 T1 T1 W1 x1 T1', '#1'], [0, 1, 'x1 w1', '#0'], [0, 1, 'x1 w1', '#2'], [0, 1, 'w1 x1', '#3']], bal: ['#35373a', -0.97], fr: 'white', shops: false, top: 'plain' },
+  1341952889: { s: 'modern', c: '#dcdbd6', a: '#8c8b88', bay: 3, long: 'w0 b0 b0 w0', end: 'w0 x0 w0', rows: [[0, 0, 1]], bal: ['#35373a', -0.95], fr: 'white', shops: false, top: 'plain' },
   1343481803: { s: 'plaster', c: '#c3ae90', r: '#5f6a63', long: 'w0 x0 w0', end: 'w0', shops: false, roof: 'flat' },
   18429983: { s: 'plaster', c: '#c9bfa8', r: '#8f8d84', long: 'r0', end: 'w0 x0', shops: false, roof: 'flat' },
   // by the gate of the cemetery in the north-west, and a new hall in the west (pipeline/missing.txt): only their roofs are known, walls and windows are assumed
