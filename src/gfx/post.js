@@ -57,12 +57,18 @@ export class Post {
   }
   /** One picture to another: smaller, or, with a direction, blurred along it */
   soft(from, to, x = 0, y = 0) { this.s.uTex.value = from.texture; this.s.uDir.value.set(x, y); pass(this.r, this.mSoft, to); }
+  /** While the day plays each picture passes softly into the next. k: share of the new one; 1: nothing is left of those before (the view has moved); null: no more of it. Returns the texture with the picture to work on */
+  hold(k) {
+    const { r, col } = this; if (!k) { this.past?.dispose(); this.past = null; return col.texture; }
+    this.mHold ??= plain(QUAD, 'precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; void main(){ vec4 c = texture(uTex,vUv); o = vec4(c.r+c.g+c.b < 1e5 ? clamp(c.rgb,0.,6e4) : vec3(0.), clamp(c.a,-2.,1.)); }' /* alpha at -1 and below means no corner shade (see SHADE), and must stay well below while it is blended */, (this.h = { uTex: { value: null } }), { ...N, blending: THREE.CustomBlending, blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor });
+    if (!this.past || this.past.width !== col.width || this.past.height !== col.height) { this.past?.dispose(); this.past = new THREE.WebGLRenderTarget(col.width, col.height, half); k = 1; } this.h.uTex.value = col.texture; this.mHold.blendAlpha = k; pass(r, this.mHold, this.past); return this.past.texture;
+  }
   /** The last finished picture once more, into a target of any size */
   again(target) { pass(this.r, this.last, target); }
-  run(cam, exposure, ao, target = null, zone = null) {
-    const r = this.r; this.u.uP.value.set(1 / cam.projectionMatrix.elements[0], 1 / cam.projectionMatrix.elements[5], -cam.projectionMatrix.elements[8], -cam.projectionMatrix.elements[9]); this.u.uNF.value.set(cam.near, cam.far); this.u.uAOk.value = ao ? 0.92 : 0; { const m = cam.matrixWorld.elements, s = U.uSunDir.value; if (U.uSunCol.value.y < 1e-4) this.u.uSunV.value.set(0, 0, -9); else this.u.uSunV.value.set(s.x * m[0] + s.y * m[1] + s.z * m[2], s.x * m[4] + s.y * m[5] + s.z * m[6], -(s.x * m[8] + s.y * m[9] + s.z * m[10])); } // the sun as the picture sees it: right, up, into the depth
+  run(cam, exposure, ao, target = null, zone = null, hold = 0) {
+    const r = this.r, from = (this.f.uCol.value = hold ? this.hold(hold) : this.col.texture); this.u.uP.value.set(1 / cam.projectionMatrix.elements[0], 1 / cam.projectionMatrix.elements[5], -cam.projectionMatrix.elements[8], -cam.projectionMatrix.elements[9]); this.u.uNF.value.set(cam.near, cam.far); this.u.uAOk.value = ao ? 0.92 : 0; { const m = cam.matrixWorld.elements, s = U.uSunDir.value; if (U.uSunCol.value.y < 1e-4) this.u.uSunV.value.set(0, 0, -9); else this.u.uSunV.value.set(s.x * m[0] + s.y * m[1] + s.z * m[2], s.x * m[4] + s.y * m[5] + s.z * m[6], -(s.x * m[8] + s.y * m[9] + s.z * m[10])); } // the sun as the picture sees it: right, up, into the depth
     if (ao) { pass(r, this.rays?.use(cam) || this.mAO, this.ao); this.b.uTex.value = this.ao.texture; this.b.uDir.value.set(1 / this.ao.width, 0); pass(r, this.mBlur, this.ao2); this.b.uTex.value = this.ao2.texture; this.b.uDir.value.set(0, 1 / this.ao.height); pass(r, this.mBlur, this.ao); }
-    this.d.uTex.value = this.col.texture; this.d.uT.value = 1.15; this.d.uE.value = exposure; for (const t of this.chain) { pass(r, this.mDown, t); this.d.uTex.value = t.texture; this.d.uT.value = 0; this.d.uE.value = 1; } r.autoClear = false; for (let i = this.chain.length - 1; i > 0; i--) { this.up.uTex.value = this.chain[i].texture; pass(r, this.mUp, this.chain[i - 1]); }
+    this.d.uTex.value = from; this.d.uT.value = 1.15; this.d.uE.value = exposure; for (const t of this.chain) { pass(r, this.mDown, t); this.d.uTex.value = t.texture; this.d.uT.value = 0; this.d.uE.value = 1; } r.autoClear = false; for (let i = this.chain.length - 1; i > 0; i--) { this.up.uTex.value = this.chain[i].texture; pass(r, this.mUp, this.chain[i - 1]); }
     this.f.uE.value = exposure; this.f.uT.value = (performance.now() * 0.06) % 64 | 0; if (zone) this.soften(cam, zone); pass(r, (this.last = zone ? this.mFocus : this.mFinal), target);
   }
 }

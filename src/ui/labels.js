@@ -91,7 +91,7 @@ export class Labels {
   }
   /** What a place says about itself: its kind, and whether it is open now */
   facts(p, S) {
-    const t = S.t, min = Math.floor(S.time / 6e4), M = this.said; if (M.t !== t || M.min !== min) { M.clear(); M.t = t; M.min = min; } /* opening hours count in minutes, and reading them is slow: every place is asked once a minute, not at every choice */ let v = M.get(p); if (v) return v;
+    const t = S.t, min = Math.floor(S.time / (S.playing ? 9e5 : 6e4)), M = this.said; if (M.t !== t || M.min !== min) { M.clear(); M.t = t; M.min = min; } /* opening hours count in minutes, and reading them is slow: every place is asked once a minute, not at every choice, and every quarter of an hour while the day plays, when a minute is two pictures */ let v = M.get(p); if (v) return v;
     const o = p.hours && openAt(p.hours, S.time); M.set(p, (v = [{ label: t.cat[p.cat] || '' }, o ? { dot: o.open ? OPEN : SHUT, value: o.always ? t.p.h24 : o.open ? [t.p.open, o.until && t.p.until(o.until)].filter(Boolean).join(' ') : t.p.closed } : null].filter(Boolean))); return v;
   }
   /** The chosen kinds of places from afar, all of them close by */

@@ -44,7 +44,7 @@ export class Inside {
     if (this.shops.some((q) => q.f)) { warm(e, this.mark); warm(e, this.hole); this.ware = { ...this.ru, uSheet: { value: null }, uSheetK: { value: 1 } }; }
     const o = { side: THREE.DoubleSide }; this.mat = material(VS, FS, this.ru, o); if (this.ware) this.goodsMat = material(VS, FS, this.ware, { ...o, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc }); /* a hall is drawn only where its panes left their mark: its ceiling lies as high as some roofs, and higher than others */ this.dep = plain(HEAD + VS, DEPTH, e.depthUniforms(), o); warm(e, this.mat, this.dep); this.crew = new Crew(w, this.ru); this.man = this.shops.some((q) => q.shop.make === 'studio') ? new Musician(w, this.ru, play) : null;
   }
-  setTime(date, wx) { this.hour = (date.getTime() / 36e5 + 4) % 24; const f = wx?.feels ?? wx?.temp ?? 8 + 18 * U.uSummer.value; this.season = f < 13 ? 'cold' : f > 16 ? 'warm' : this.season; }
+  setTime(date, wx) { this.hour = (date.getTime() / 36e5 + 4) % 24; const f = wx?.feels ?? wx?.temp ?? 8 + 18 * U.uSummer.value; if (!this.e?.film || !this.season) this.season = f < 13 ? 'cold' : f > 16 ? 'warm' : this.season; }
   *full(shop) { yield* this.stock(); return yield* build(shop); }
   /** The goods of the supermarkets, painted a row at a time while their first hall is built */
   *stock() {

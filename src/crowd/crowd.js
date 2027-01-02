@@ -63,10 +63,10 @@ export class Crowd {
   /** Clothes that nobody has worn for a while are let go */
   tidy(now) { for (const n in this.sets) { const S = this.sets[n]; if (n === this.shown || !S.cast) S.seen = now; else if (now - (S.seen ??= now) > KEEP) this.drop(n); } }
   /** The hour sets how many there are, the weather what they wear and whether they carry an umbrella */
-  setTime(date, wx) { this.hour = (date.getTime() / 36e5 + 4) % 24; this.feels = wx?.feels ?? wx?.temp ?? 8 + 18 * U.uSummer.value; this.wet = wx?.rain || 0; this.set = season(this.feels, this.set); }
+  setTime(date, wx) { this.hour = (date.getTime() / 36e5 + 4) % 24; this.feels = wx?.feels ?? wx?.temp ?? 8 + 18 * U.uSummer.value; this.wet = wx?.rain || 0; if (!this.e.film || !this.set) this.set = season(this.feels, this.set); /* nobody changes clothes in the middle of a day that plays: a wardrobe is large */ }
   hide() { if (!this.shown) return; this.shown = null; for (const S of Object.values(this.sets)) for (const id in S.bodies) { S.bodies[id].clear(); S.bodies[id].send(); } this.shade?.send(0); this.near = 1e9; this.e.dirty = true; }
   update(w, t) {
-    if (this.line) return this.parade(t); this.tidy(performance.now()); const v = w.view, e = w.eye, h = e[2] - w.gz(e[0], e[1]), dt = clamp((t - (this.t ?? t)) / 1000, 0, 0.25); this.t = t; if (!this.on || this.off || v.dist > FAR || h > FAR * 0.8) return this.hide();
+    if (this.line) return this.parade(t); this.tidy(performance.now()); const v = w.view, e = w.eye, h = e[2] - w.gz(e[0], e[1]), dt = clamp(((t - (this.t ?? t)) / 1000) * (this.e.haste || 1), 0, 0.25); this.t = t; if (!this.on || this.off || v.dist > FAR || h > FAR * 0.8) return this.hide();
     const S = this.sets[this.set]; if (!S?.cast) { if (!S && this.e.quiet && performance.now() > (this.wait || 0)) this.load(this.set).catch(() => 0); if (this.shown && this.shown !== this.set && this.sets[this.shown]?.cast) return this.draw(this.sets[this.shown], w, dt); return; }
     if (this.shown !== this.set) { this.hide(); this.shown = this.set; this.town.cast = S.cast; this.town.fresh = true; } this.draw(S, w, dt);
   }

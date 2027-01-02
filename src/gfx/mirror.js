@@ -27,7 +27,7 @@ export class Mirror {
   lay(p, n) { if (!p) { this.z = null; return; } if (this.z === null) this.n = this.at = 0; this.lean = n; this.z = p[0] * n[0] + p[1] * n[1] + p[2] * n[2]; }
   draw(e, all) {
     if (this.z === null) return; if (this.street) return this.piece(e, all);
-    const still = this.last.equals(e.vp); if (this.n && !e.dirty && this.n++ % (still ? this.rest : e.scale < 0.8 ? 4 : 2)) return; this.last.copy(e.vp); this.n = 1; this.size(e, this.rt); this.place(e); this.paint(e, this.rt, true); this.vp.copy(this.now.vp);
+    const still = this.last.equals(e.vp); if (this.n && (!e.dirty || e.film) && this.n++ % (e.film ? 3 : still ? this.rest : e.scale < 0.8 ? 4 : 2)) return; this.last.copy(e.vp); this.n = 1; this.size(e, this.rt); this.place(e); this.paint(e, this.rt, true); this.vp.copy(this.now.vp);
   }
   size(e, rt) { const w = Math.max(Math.round(e.W * e.dpr * this.share), 2), h = Math.max(Math.round(e.H * e.dpr * this.share), 2); if (rt.width !== w || rt.height !== h) { rt.setSize(w, h); return true; } return false; }
   /** The mirror of a street needs a third of the time of a whole picture. Drawn at once it makes every second or third picture late, and cars and people jerk; so it is drawn in PARTS pieces, one for each picture, into a second buffer, and shown when it is whole. It is drawn a little wider than the view, for what a turn brings into sight meanwhile */

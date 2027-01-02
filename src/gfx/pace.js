@@ -5,11 +5,13 @@ const LAST = 24, TRY = 90;
 /** slow: from how many ms a picture on there are too many pixels, fluid: below how many there may be more, low: the least share of the resolution.
  *  Whoever flies the drone feels every late picture in the hands, and its tape is soft anyway: there all pictures of a 60 Hz screen are wanted, and fewer pixels are given up for it */
 export const MAP = { slow: 30, fluid: 20, low: 0.5 }, FLIGHT = { slow: 18.6, fluid: 17.5, low: 0.7 };
+/** While the day plays: as in flight, but what was given up is not tried again before the end, as a picture that turns sharper and softer in turns is no film */
+export const REEL = { slow: 18.6, fluid: 0, low: 0.6 };
 /** Lowers the resolution when pictures come too slowly and raises it again when they come fast. A screen of 60 pictures a second never shows one in less than 16.7 ms, so room for more can only be found by trying: after each failed try it waits twice as long */
 export class Pace {
   /** most: the longest wait before another try, in pictures */
   constructor(most = 3000) { this.most = most; this.scale = 1; this.wait = TRY; this.limit = 0; this.from = null; this.aim = MAP; this.fresh(); }
-  /** What is wanted from now on, MAP or FLIGHT */
+  /** What is wanted from now on, MAP, FLIGHT or REEL */
   want(aim) { if (aim === this.aim) return; this.aim = aim; this.limit = 0; this.from = null; this.tried = false; this.wait = TRY; this.fresh(); }
   fresh() { this.L = []; this.good = 0; }
   /** Milliseconds a picture takes: the mean of the middle half of the last ones, so that a pause for loading, however long, does not count */

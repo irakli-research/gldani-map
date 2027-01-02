@@ -9,7 +9,7 @@ const v = (x) => ({ value: x }), v2 = () => v(new THREE.Vector2()), v3 = (a = 0,
 
 /** One object, referenced by all materials, so a value is set once per frame */
 export const U = {
-  uVP: m4(), uCam: v3(), uTime: v(0), uPx: v(0.001),
+  uVP: m4(), uCam: v3(), uTime: v(0), uBeat: v(0) /* the clock of the traffic lights: seconds as well, but faster while the day plays */, uPx: v(0.001),
   uSunDir: v3(0, 0, 1), uSunCol: v3(1, 1, 1), uSkyTex: v(null), uSH: v(Array.from({ length: 9 }, () => new THREE.Vector3())), uGroundCol: v3(0.2, 0.2, 0.18), uFog: v4(),
   uNight: v(0), uLit: v(0.4), uSnow: v(0), uWet: v(0), uSummer: v(0), uWind: v2(),
   uSh0: v(null), uSh1: v(null), uSh2: v(null), uShM: v(Float32Array.from({ length: 48 }, (_, i) => +!((i % 16) % 5))), /* three matrices as plain numbers, see FLAT */ uShT: v(new THREE.Vector3(0.1, 0.3, 1)),
@@ -29,7 +29,7 @@ export const material = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMa
 export const plain = (vs, fs, uniforms = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms, ...o });
 
 export const HEAD = /* glsl */ `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
-uniform mat4 uVP; uniform vec3 uCam; uniform float uTime, uPx, uNight, uLit, uSnow, uWet, uSummer; uniform vec2 uWind;
+uniform mat4 uVP; uniform vec3 uCam; uniform float uTime, uBeat, uPx, uNight, uLit, uSnow, uWet, uSummer; uniform vec2 uWind;
 const float PI = 3.14159265;
 float hash1(float n){ return fract(sin(n*12.9898+4.1414)*43758.5453); }
 float hash2(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }

@@ -29,7 +29,7 @@ test('surfaces stand out against the brightness around them, and light is warm a
   assert.ok(post.includes('this.f.uWide.value = this.chain[3].texture;')); assert.equal(post.split('texture(uWide,vUv)').length, 2, 'one read');
   assert.ok(post.includes('c *= g > 0. ? clamp(g,.62,1.5) : 1.;'), 'never more than a stop and a half: no rims of light around roofs; and a pixel without a valid number stays as it is instead of turning a whole tile black (Irakli saw black tiles flicker, 2027-01-02)');
   assert.ok(post.includes('uSplit*uGiK); }') && post.includes('uGiK: U.uGiK,'), 'only where the sun outshines the sky: not under cloud, not at night');
-  assert.equal(post.split('pass(r, ').length, 8, 'no pass was added for it');
+  assert.equal(post.split('pass(r, ').length, 9, 'no pass was added for it; the eighth is hold(), only while the day plays'); assert.ok(post.includes('hold ? this.hold(hold) : this.col.texture'));
   // the last pass is written on one line: a // comment in it would cut off its end, and the picture would stay black
   assert.ok(!post.split('\n').find((l) => l.includes('c = agx(c*1.18)')).includes('//'));
 });
