@@ -23,3 +23,8 @@ test('a single house of nine storeys has balconies or stairs at a quarter and at
   const b = { id: 9, osm: -1, kind: 1, rings: [[[0, 0], [31, 0], [31, 12], [0, 12]]], info: { series: 'P9-slab' } }, wall = (L, i, doors) => planWall(b, STYLE.white, { L, i, n: [0, 1], long: L / 31, deep: 12, doors, street: false }, 9), at = (w, k) => w.cells[(4 * w.nb + k) * 4] & 31;
   const front = wall(31, 2, []), stairs = wall(31, 0, [7.8, 23.2]), end = wall(12, 1, []); assert.equal(front.nb, 10); assert.deepEqual([...new Set(front.balc.map((q) => q[0]))], [2, 7]); for (const k of [2, 7]) assert.equal(at(stairs, k), CELL.stair); assert.equal(end.nb, 4); for (let k = 0; k < 4; k++) assert.ok([CELL.loggia, CELL.glazed, CELL.infill, CELL.patch].includes(at(end, k)), `${at(end, k)}`);
 });
+
+test('a short block with one entrance has its stairs in the middle of the side where the door is, and balconies at its corners', () => {
+  const b = { id: 11, osm: -1, kind: 1, rings: [[[0, 0], [26, 0], [26, 15], [0, 15]]], info: { series: 'P9-point', gates: [[13, -2]] } }, wall = (L, i) => planWall(b, STYLE.white, { L, i, n: [0, 1], long: L / 26, deep: 15, doors: [], street: false }, 9), at = (w, k, f = 4) => w.cells[(f * w.nb + k) * 4] & 31;
+  const stairs = wall(26, 0), back = wall(26, 2), end = wall(15, 1); assert.equal(stairs.nb, 9); assert.equal(at(stairs, 4), CELL.lattice); assert.equal(at(stairs, 4, 0), CELL.blank); assert.notEqual(at(back, 4), CELL.lattice); for (const w of [stairs, back]) assert.deepEqual([...new Set(w.balc.map((q) => q[0]))], [1, 7]); assert.equal(end.nb, 5); assert.deepEqual([...new Set(end.balc.map((q) => q[0]))], [2]);
+});

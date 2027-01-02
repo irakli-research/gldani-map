@@ -18,7 +18,7 @@ OUT = os.path.join(HERE, '..', 'public', 'data')
 CARS = {'service', 'residential', 'living_street', 'tertiary', 'secondary', 'primary', 'unclassified'}
 STAIR, MARGIN = 15.5, 1.8
 SKIP = {1343570518, 1343570473}                  # an unfinished frame; a block whose entrance is part of its own model
-SEEN = {188511475: [(-366.4, 42.7)], 1342982814: [(-412.2, -70.8)], 1342982815: [(-444.6, -70.6)], 1213785769: [(-424.1, 16)], 188511474: [(-446.7, -18.4), (-444.4, -32.5)]}  # doors seen on street photographs (KartaView contributors; Mapillary, mapilarria; CC BY-SA 4.0): the nearest one of the rule stands there
+SEEN = {188511475: [(-366.4, 42.7)], 1342982814: [(-412.2, -70.8)], 1342982815: [(-444.6, -70.6)], 1213785769: [(-424.1, 16)], 188511474: [(-446.7, -18.4), (-444.4, -32.5)], 58414582: [(-36.2, 625.0)], 58414583: [(-20.1, 584.1)], 58414584: [(14.4, 625.6)], 58414585: [(31.4, 586.1)], 64220094: [(706.8, 235.5)], 64220095: [(685.1, 276.2)], 64941941: [(492.8, 615.7)], 64941942: [(473.9, 654.2)], 64941943: [(440.6, 615.4)], 74168473: [(-388.1, 380.7)], 293014943: [(-322.4, -434.9)], 292573646: [(114.2, -436.1)], 292573627: [(180.8, -435.7)], 293014465: [(-172.6, -242.4)], 377885349: [(-270.4, -1271.2)], 836413564: [(-523.5, -662.6)]}  # doors seen on street photographs (KartaView contributors; Mapillary, mapilarria; CC BY-SA 4.0): the nearest one of the rule stands there. The short blocks with four corners have their screen of the stairs on photographs of 2018 and 2025 (58414582, 58414584, 64220094, 292573627, 293014465); at the others the stair house on the roof stands nearer to that side
 WAYS = dict(I=1, II=2, III=3, IV=4, V=5, VI=6, VII=7, VIII=8, IX=9, X=10, XI=11, XII=12)
 
 def corners(R, tol=6):

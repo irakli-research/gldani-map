@@ -11,8 +11,8 @@ test('each school is on the map once, as a school, with the outline of its parts
   for (const b of own) { const q = SCHOOLS[b.model.form], { to } = frame(b), R = b.rings[0].map(to); assert.equal(b.kind, KIND_SCHOOL, b.model.form); assert.equal(b.model.z, q.zero, b.model.form);
     for (const p of q.parts) for (const c of p.ring) assert.ok(inside(R, ...c) || R.some((r, i) => off(r, R[(i + 1) % R.length], c) < 1.2), `${b.model.form} reaches out of its outline at ${c}`); }
 });
-test('the main house has four storeys and stands above the lower house and the passage', () => {
-  for (const [form, q] of Object.entries(SCHOOLS)) { const main = q.parts.filter((p) => p.n === 4), low = q.parts.filter((p) => p.n < 4); assert.ok(main.length, form); for (const p of low) assert.ok(Math.min(...main.map(topOf)) > topOf(p) + 2.4, `${form} ${topOf(p)}`); }
+test('the main house has four storeys, three on the photograph of 2018, and stands above the lower house and the passage', () => {
+  for (const [form, q] of Object.entries(SCHOOLS)) { const most = form === 'school8m' ? 3 : 4, main = q.parts.filter((p) => p.n === most), low = q.parts.filter((p) => p.n < most); assert.ok(main.length, form); for (const p of low) assert.ok(Math.min(...main.map(topOf)) > topOf(p) + 2.4, `${form} ${topOf(p)}`); }
 });
 test('floors lie on the slope: no wall floats, no floor is buried', () => {
   for (const b of own) { const q = SCHOOLS[b.model.form], { there } = frame(b);

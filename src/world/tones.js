@@ -5,7 +5,7 @@
  * the middle of the scale is the middle of the colours that street photographs gave for the same kinds of block. No part of the pictures is used.
  */
 export const TONES = {
-  58414582: '#cebfa7', 58414583: '#c9baa4', 58414584: '#cfc1aa', 58414611: '#d3c3ab', 58415812: '#c4b49c', 58421043: '#c4b59e', 61638334: '#cebfa7', 61638336: '#c3b39b', 63954761: '#ebd9be', 64941798: '#d6c6ad',
+  58414583: '#c9baa4', 58414611: '#d3c3ab', 58415812: '#c4b49c', 58421043: '#c4b59e', 61638334: '#cebfa7', 61638336: '#c3b39b', 63954761: '#ebd9be', 64941798: '#d6c6ad',
   64941799: '#dbc9ae', 64941801: '#d0c2ab', 64941803: '#c8b8a0', 64941804: '#d4c5ae', 64941942: '#c2b7a3', 64941944: '#bbaf9b', 64941945: '#d2c2ab', 64941946: '#cebea6', 64941947: '#d3c4ac', 64941981: '#dac9b1',
   64941983: '#c9b8a0', 64941984: '#cbb99f', 64948363: '#cbbaa1', 64953055: '#b9ab96', 64954293: '#b1a795', 64959540: '#dbcab0', 64961297: '#d9c8ae', 64961305: '#cdc0aa', 64961310: '#d8c8b0', 64962724: '#c6b49c',
   64962728: '#d7c6ad', 64962729: '#d9c7ae', 64962730: '#c5b6a0', 64962731: '#ccbba2', 64962937: '#c5b7a0', 64963302: '#b9aa95', 64963307: '#cfbea6', 74168469: '#cdbfa8', 74168473: '#c2b5a0',
