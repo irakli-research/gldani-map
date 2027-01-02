@@ -7,7 +7,8 @@ import { add, axis, by, turn } from '../people/math.js';
 import { Room, S } from './kit.js';
 import { guitar } from './guitar.js';
 import { DEPTH, FS, MAN_FS, MAN_VS, PART_VS } from './look.js';
-import { Player, ROUND } from './player.js';
+import { PRESS, Player, ROUND, part } from './player.js';
+import { Song, heard } from './song.js';
 import { STUDIO } from './place.js';
 
 export const PARTS = ['guitar', 'chair', 'head', 'pen'], BLACK = '#17181a';
@@ -24,9 +25,12 @@ export function things(room) {
 const rows = (o, i, q, p) => { const x = turn(q, [1, 0, 0]), y = turn(q, [0, 1, 0]), z = turn(q, [0, 0, 1]); for (let r = 0; r < 3; r++) o.set([x[r], y[r], z[r], p[r]], (i * 3 + r) * 4); };
 const LYING = by(axis([0, 0, 1], 0.5), axis([1, 0, 0], 1.5708));
 
+/** Metres from his window: nearer than NEAR he begins anew for someone who was farther than FAR */
+const NEAR = 24, FAR = 40;
+
 export class Musician {
   /** w: the world, u: uniforms of the rooms, play: what the room shows of the song (look.js, uPlay) */
-  constructor(w, u, play) { this.w = w; this.e = w.e; this.u = u; this.play = play; this.B = new Float32Array(N * 12); this.P = new Float32Array(PARTS.length * 12); this.near = 1e9; this.on = false; this.M = new Float32Array(N * 12); }
+  constructor(w, u, play) { this.w = w; this.e = w.e; this.u = u; this.play = play; this.B = new Float32Array(N * 12); this.P = new Float32Array(PARTS.length * 12); this.near = 1e9; this.on = false; this.M = new Float32Array(N * 12); this.song = new Song('./data/song.mp3'); this.clock = PRESS; this.fresh = true; }
   load(q) { return (this.p ??= Promise.all([loadMusician(), this.e.picture(file('musician'), 8)]).then(([m, t]) => { if (this.gone) return t.dispose(); this.make(q, m, t); }).catch((x) => { console.warn('musician', x); this.p = null; this.wait = performance.now() + 2e4; })); }
   make(q, m, pic) {
     const { e } = this, r = q.shop.rooms[0], [a, b, c, d] = q.shop.hole, z = r.z0 - q.shop.zero, V = (...v) => ({ value: new THREE.Vector4(...v) }), [lx, ly, lz] = STUDIO.lamp, [gx, gy, gz] = STUDIO.screen, near = { uHome: V(q.m.x, q.m.y, q.m.z, q.m.a), uSides: V(r.x0, r.y0, r.x1, r.y1), uLevels: (this.levels = V(z, r.z1 - q.shop.zero, -0.001, 0)), uBulb: V(lx, ly, lz + z, STUDIO.bulb), uHole: V(a, b, c, d) }, o = { side: THREE.DoubleSide }, S0 = [q.m.x + 1.6, q.m.y + 1.6, q.m.z + 1, 2.5];
@@ -35,11 +39,17 @@ export class Musician {
     const { k, part } = things(r); this.things = e.add(geometry({ position: [new Float32Array(k.p), 3], aN: [new Int8Array(k.n), 4, true], aCol: [new Uint8Array(k.c), 4], aUv: [new Float32Array(k.u), 2], aPart: [new Uint8Array(part), 1] }, new Uint16Array(k.i), S0), material(PART_VS(PARTS.length), FS, u, o), { ...how, depth: depth(PART_VS(PARTS.length)) }); this.show(false); e.dirty = true;
   }
   show(on) { this.on = on; if (!this.body) return; this.e.show(this.body, on); this.e.show(this.things, on); }
-  hide() { if (this.on) this.show(false); this.near = 1e9; }
-  dispose() { this.gone = true; for (const m of [this.body, this.things]) if (m) { this.e.remove(m); m.geometry.dispose(); } this.body = null; }
+  hide() { if (this.on) this.show(false); this.near = 1e9; this.fresh = true; this.song.quiet(); }
+  dispose() { this.gone = true; this.song.free(); for (const m of [this.body, this.things]) if (m) { this.e.remove(m); m.geometry.dispose(); } this.body = null; }
   /** q: the flat (inside.js), D: how far the eye is, lit: strength of the lamp, t: ms */
   update(q, D, lit, t) {
-    if (!this.body) { if (!this.p && performance.now() > (this.wait || 0)) this.load(q); return; } if (!this.on) this.show(true); this.near = D; this.levels.value.z = -(0.001 + lit); this.pose((t / 1000) % (ROUND * 64)); const s = this.player.s; this.play.set(s.beat % 4096, s.rec, s.loud, s.voice);
+    if (!this.body) { if (!this.p && performance.now() > (this.wait || 0)) this.load(q); return; } if (!this.on) this.show(true); this.near = D; this.levels.value.z = -(0.001 + lit); this.time(q, D, t); this.pose(this.clock); const s = this.player.s; this.play.set(s.beat % 4096, s.rec, s.loud, s.voice);
+  }
+  /** His clock. Whoever comes near from afar finds him starting the recording, so the song is heard from its beginning; while it is heard, he keeps time with it */
+  time(q, D, t) {
+    const dt = Math.min(Math.max((t - (this.t ?? t)) / 1000, 0), 0.25), { song, w } = this; this.t = t; this.clock = (this.clock + dt) % ROUND; if (D > FAR) this.fresh = true; else if (this.fresh && D < NEAR) { this.fresh = false; this.clock = PRESS + 2.4; }
+    const at_ = this.clock < PRESS && part(this.clock)[0] === 'record', [x, y, z] = w.eye, m = w.e.cam.matrixWorld.elements, c = Math.cos(q.m.a), s = Math.sin(q.m.a), [cx, cy] = STUDIO.chair, dx = q.m.x + cx * c - cy * s - x, dy = q.m.y + cx * s + cy * c - y, dz = q.m.z + this.z + 1.1 - z, l = Math.hypot(dx, dy, dz) || 1;
+    this.clock = song.follow(at_, this.clock, heard(D, -(dx * m[8] + dy * m[9] + dz * m[10]) / l, dx * -s + dy * c), D < FAR && w.dogs?.voice.on !== false, t);
   }
   /** Bones and pieces in the axes of the room at s seconds */
   pose(s) {

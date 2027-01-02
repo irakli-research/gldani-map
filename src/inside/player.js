@@ -1,14 +1,13 @@
-// The man with the guitar: what he does from moment to moment, as a pose for his skeleton. He plays, records himself while he sings, writes in his notebook, sings with closed eyes, and begins again.
+// The man with the guitar: what he does from moment to moment, as a pose for his skeleton. He starts a recording, plays and sings his song into the microphone, stops it, writes in his notebook, and begins again. Hands and mouth follow the real recording (tune.js).
 // Everything follows from the time alone. Two frames: his own (right, forward, up, from the floor under the chair) and that of the guitar (guitar.js); hands on the guitar are kept in the latter.
 import { add, sub, mul, dot, cross, unit, mix, axis, by, back, turn, slerp, euler, carry, ONE } from '../people/math.js';
 import { Rig, at, stand } from '../people/rig.js';
 import { hash } from '../util.js';
 import { press, string } from './guitar.js';
 import { STUDIO } from './place.js';
+import { LONG, PULSES, VOICE } from './tune.js';
 
 const { sin, cos, PI, min, max, exp, floor, abs } = Math, clamp = (v, a = 0, b = 1) => min(max(v, a), b), ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, bump = (t) => (t > 0 && t < 1 ? sin(PI * t) ** 2 : 0);
-/** Seconds of a beat; four beats to a chord */
-export const BEAT = 0.72;
 /** Chords: which finger (2 forefinger to 5 little finger) is on which string behind which fret; bass: the string the thumb plucks */
 export const CHORDS = {
   Am: { bass: 5, on: { 2: [2, 1], 3: [4, 2], 4: [3, 2] } }, C: { bass: 5, on: { 2: [2, 1], 3: [4, 2], 4: [5, 3] } }, G: { bass: 6, on: { 2: [5, 2], 3: [6, 3], 4: [2, 3], 5: [1, 3] } }, Em: { bass: 6, on: { 3: [5, 2], 4: [4, 2] } },
@@ -18,15 +17,24 @@ export const SONG = ['Am', 'Em', 'F', 'C', 'Am', 'Em', 'F', 'G', 'C', 'G', 'Am',
 /** Which finger plucks on each half beat: 1 thumb, 2 to 4 the fingers on strings 3, 2, 1 */
 export const PICK = [1, 2, 3, 4, 1, 3, 2, 4];
 
-/** What he does: name, seconds. The chair turns to the desk for `press`, `stop` and `write` */
-export const PLAN = [['play', 66], ['press', 7], ['record', 84], ['stop', 6], ['write', 62], ['sing', 65]], ROUND = PLAN.reduce((s, p) => s + p[1], 0);
+/** What he does: name, seconds. The recording lasts as long as the song. The chair turns to the desk for `stop`, `write` and `press` */
+export const PLAN = [['record', LONG + 0.6], ['stop', 6], ['write', 62], ['press', 6]], ROUND = PLAN.reduce((s, p) => s + p[1], 0), PRESS = ROUND - 6;
 /** The part of the round that a moment lies in: [name, seconds since it began, its length] */
-export function part(t) { t = ((t % ROUND) + ROUND) % ROUND; for (const [n, l] of PLAN) { if (t < l) return [n, t, l]; t -= l; } return ['play', 0, 66]; }
+export function part(t) { t = ((t % ROUND) + ROUND) % ROUND; for (const [n, l] of PLAN) { if (t < l) return [n, t, l]; t -= l; } return [...PLAN[0].slice(0, 1), 0, PLAN[0][1]]; }
+/** Beats at a moment of the round; two strings to a beat, four beats to a chord. Between two songs they run on, so that a round holds whole turns of the chords */
+const LAST = (PULSES.length - 1) * 2, TURN = 128, ALL = Math.ceil((LAST + 100) / TURN) * TURN, END = PULSES.at(-1) / 100, FIRST = PULSES[0] / 100;
+export function beats(t) {
+  t = ((t % ROUND) + ROUND) % ROUND; if (t < FIRST || t >= END) return ((((t - END + ROUND) % ROUND) / (ROUND - END + FIRST)) * (ALL - LAST) + LAST) % ALL; let a = 0, b = PULSES.length - 1; t *= 100; while (b - a > 1) { const m = (a + b) >> 1; if (PULSES[m] <= t) a = m; else b = m; } return (a + (t - PULSES[a]) / (PULSES[b] - PULSES[a])) * 2;
+}
+/** His voice: how open the mouth is (ten times a second), and whether he is in the middle of a line */
+const MOUTH = Float32Array.from(VOICE, (c) => c / 9), LINE = MOUTH.map((_, i) => { let m = 0, n = 0; for (let j = max(i - 8, 0); j <= min(i + 6, MOUTH.length - 1); j++, n++) m += MOUTH[j]; return clamp((m / n) * 4); }), read = (A, t) => { t *= 10; if (t < 0 || t >= A.length - 1) return 0; const i = floor(t), f = t - i; return A[i] * (1 - f) + A[i + 1] * f; };
+/** Where the song is loudest he strums, elsewhere he plucks: from, to */
+export const STRUM = [[64.5, 81.5], [146, 181]];
 /** The song at a moment: beats, does he play, does he sing, is it being recorded, how loud, how open his mouth */
 export function song(t) {
-  const [n, u, l] = part(t), beat = t / BEAT, plays = n === 'play' || n === 'record' || n === 'sing', fade = plays ? ease((u - 0.6) / 0.8) * ease((l - u - 0.5) / 0.7) : 0, rec = (n === 'press' && u > 3.4) || n === 'record' || (n === 'stop' && u < 2.9) ? 1 : 0;
-  const line = (beat / 4) % 4, voice = n === 'record' || n === 'sing' ? fade * ease((u - 6) / 1) * ease((3.35 - line) / 0.25) * ease(line / 0.12) : n === 'write' ? 0.18 * bump(((u % 17) - 9) / 5) : 0, k = floor(beat * 2), f = beat * 2 - k, held = hash(k * 1.3) > 0.72, open = voice * (held ? 0.55 + 0.25 * hash(k) : (0.25 + 0.75 * hash(k * 2.7)) * sin(PI * clamp(f * 1.08)) ** 0.7);
-  const hit = exp(-((beat * 2) % 1) * 1.6); return { n, u, l, beat, fade, rec, voice, open, loud: clamp(fade * (0.32 + 0.34 * hit) + voice * 0.28 * (0.4 + open)), strum: n === 'sing' };
+  const [n, u, l] = part(t), beat = beats(t), fade = n === 'record' ? ease((u + 0.1) / 0.6) * ease((l - u - 1.6) / 1.5) : 0, rec = (n === 'press' && u > 3.1) || n === 'record' || (n === 'stop' && u < 2.9) ? 1 : 0;
+  const voice = n === 'record' ? read(LINE, u) : n === 'write' ? 0.18 * bump(((u % 17) - 9) / 5) : 0, open = n === 'record' ? read(MOUTH, u) * 0.85 : voice * (0.25 + 0.75 * hash(floor(t * 3) * 2.7)) * sin(PI * ((t * 3) % 1));
+  let strum = 0; if (n === 'record') for (const [a, b] of STRUM) strum = max(strum, ease((u - a) / 0.5) * ease((b - u) / 0.5)); const hit = exp(-((beat * 2) % 1) * 1.6); return { n, u, l, beat, fade, rec, voice, open, loud: clamp(fade * (0.32 + 0.34 * hit) + voice * 0.28 * (0.4 + open)), strum };
 }
 
 /** Where the guitar lies in his lap: saddle, turn. The neck points to his left, a little up and forward */
@@ -77,19 +85,19 @@ export class Player {
   /** Hand kept with the guitar, in his own frame */
   onGuitar(h, G, pole) { return { ...h, p: add(G[0], turn(G[1], h.p)), q: by(G[1], h.q), pole }; }
   /** The left hand on the neck: chords, one after the other, with fingers that lift between them */
-  neck(s) { const { beat, fade } = s, k = floor(beat / 4), f = (beat / 4 - k) * 4, L = SONG.length, a = this.left[SONG[((k % L) + L) % L]], b = this.left[SONG[(((k + 1) % L) + L) % L]], go = ease((f - 3.62) / 0.36); let h = blend(a, b, go); const up = bump((f - 3.5) / 0.55) * (a === b ? 0 : 1); if (up) h = { ...h, p: add(h.p, [0, -0.004, 0.006], up), grip: h.grip.map((g, i) => (i ? [g[0] - 0.10 * up, g[1] - 0.18 * up, g[2]] : g)) }; const sh = 0.0011 * sin(beat * BEAT * 33) * ease(f - 1.6) * ease(3.4 - f); /* a note held long trembles a little */ h = { ...h, p: add(h.p, [sh, 0, 0]) }; return blend(this.left.rest, h, fade); }
+  neck(s) { const { beat, fade } = s, k = floor(beat / 4), f = (beat / 4 - k) * 4, L = SONG.length, a = this.left[SONG[((k % L) + L) % L]], b = this.left[SONG[(((k + 1) % L) + L) % L]], go = ease((f - 3.62) / 0.36); let h = blend(a, b, go); const up = bump((f - 3.5) / 0.55) * (a === b ? 0 : 1); if (up) h = { ...h, p: add(h.p, [0, -0.004, 0.006], up), grip: h.grip.map((g, i) => (i ? [g[0] - 0.10 * up, g[1] - 0.18 * up, g[2]] : g)) }; const sh = 0.0011 * sin(beat * 15) * ease(f - 1.6) * ease(3.4 - f); /* a note held long trembles a little */ h = { ...h, p: add(h.p, [sh, 0, 0]) }; return blend(this.left.rest, h, fade); }
   /** The right hand at the strings */
   strings(s) {
     const { beat, fade } = s, k = floor(beat / 4), L = SONG.length, bass = CHORDS[SONG[((k % L) + L) % L]].bass;
-    if (s.strum) { const x = beat % 1, slow = hash(floor(beat) * 3.1) > 0.45, w = cos(beat * 2 * PI), a = w * (x < 0.5 || slow ? 1 : 0.55) * fade, h = this.loose; return blend(this.right[bass], { ...h, p: add(h.p, [0, 0.012 + 0.034 * a, 0.004 + 0.004 * abs(sin(beat * 2 * PI))]), q: by(axis([0, 0, 1], 0.10 + 0.24 * a), h.q) }, ease(fade * 2)); }
     const eighth = beat * 2, n = floor(eighth), b4 = ((n % 8) + 8) % 8, thumb = b4 < 4 ? bass : 4, next = b4 < 4 ? 4 : CHORDS[SONG[(((b4 === 7 ? k + 1 : k) % L) + L) % L]].bass, h0 = blend(this.right[thumb], this.right[next], b4 % 4 === 3 ? ease((eighth - n) * 1.4) : 0), grip = h0.grip.map((g) => [...g]);
     for (let j = 0; j < 2; j++) { const e = n + j, f = PICK[((e % 8) + 8) % 8], u = eighth - e, back_ = bump((u + 0.75) / 0.75), pull = u > -0.12 ? ease((u + 0.12) / 0.14) * (1 - ease((u - 0.10) / 0.75)) : 0, g = grip[f - 1], w = fade * (0.75 + 0.5 * hash(e * 1.9)); if (f === 1) { g[0] += w * (0.14 * pull - 0.10 * back_); g[1] += w * 0.10 * pull; } else { g[0] += w * (0.16 * pull - 0.15 * back_); g[1] += w * (0.32 * pull - 0.10 * back_); g[2] += w * 0.14 * pull; } }
-    return { ...h0, p: add(h0.p, [0.0015 * sin(beat * 1.3), 0.002 * sin(beat * PI / 2) * fade, 0.0015]), grip };
+    const pick = { ...h0, p: add(h0.p, [0.0015 * sin(beat * 1.3), 0.002 * sin(beat * PI / 2) * fade, 0.0015]), grip }; if (!s.strum) return pick;
+    const x = beat % 1, slow = hash(floor(beat) * 3.1) > 0.45, w = cos(beat * 2 * PI), a = w * (x < 0.5 || slow ? 1 : 0.55) * fade, h = this.loose; return blend(pick, { ...h, p: add(h.p, [0, 0.012 + 0.034 * a, 0.004 + 0.004 * abs(sin(beat * 2 * PI))]), q: by(axis([0, 0, 1], 0.10 + 0.24 * a), h.q) }, s.strum);
   }
   /** Pose at t seconds; what he holds goes to `items` */
   pose(t) {
-    const s = song(t), { n, u, l } = s, desk = n === 'press' ? ease((u - 0.9) / 1.5) * (1 - ease((u - 4.4) / 1.6)) : n === 'stop' ? ease((u - 0.7) / 1.4) : n === 'write' ? 1 - ease((u - l + 2.6) / 1.8) : 0, notes = n === 'stop' ? ease((u - 4.0) / 1.4) : n === 'write' ? 1 : 0, home = -0.16, yaw = home + (mix([this.pressed], [this.turned], notes)[0] - home) * desk;
-    const breath = sin(t * 1.55 + 0.4 * sin(t * 0.31)), sway = s.fade * sin((s.beat * PI) / 4), nod = s.fade * cos(s.beat * 2 * PI), lean = desk * (0.55 + 0.45 * notes), P = stand(), r = this.rig, c = cos(yaw), q0 = sin(yaw), own = ([x, y], z) => { const [a, b] = this.where([x, y]); return [a * c - b * q0, a * q0 + b * c, z]; };
+    const s = song(t), { n, u, l } = s, desk = n === 'press' ? ease((u - 0.6) / 1.5) * (1 - ease((u - 4.1) / 1.6)) : n === 'stop' ? ease((u - 0.7) / 1.4) : n === 'write' ? 1 - ease((u - l + 2.6) / 1.8) : 0, notes = n === 'stop' ? ease((u - 4.0) / 1.4) : n === 'write' ? 1 : 0, home = -0.16, yaw = home + (mix([this.pressed], [this.turned], notes)[0] - home) * desk;
+    const breath = sin(t * 1.55 + 0.4 * sin(t * 0.31)), sway = s.fade * sin((s.beat * PI) / 4), nod = s.fade * cos(s.beat * PI), lean = desk * (0.55 + 0.45 * notes), P = stand(), r = this.rig, c = cos(yaw), q0 = sin(yaw), own = ([x, y], z) => { const [a, b] = this.where([x, y]); return [a * c - b * q0, a * q0 + b * c, z]; };
     P.hip = [0, -0.045, STUDIO.seat + 0.095]; P.hq = euler(-0.10 + 0.10 * lean, 0.012 * sway, 0); P.spine = [0.20 + 0.36 * lean + 0.010 * breath + 0.012 * nod, 0.035 * sway + 0.06 * lean, -0.05 - 0.05 * lean]; const G = this.guitar(breath, lean);
     // the feet stay where they are and follow the chair one after the other
     for (const [k, o, d] of [['l', -1, 0.0], ['r', 1, 0.25]]) { const go = clamp(desk * 1.35 - d), a = home + (this.pressed + (this.turned - this.pressed) * notes - home) * 0.8 * ease(go) - yaw, x = o > 0 ? 0.13 : -0.17, y = o > 0 ? 0.33 : 0.42, tap = o > 0 && !desk ? s.fade * max(-nod, 0) ** 2 * 0.10 : 0; P[k] = { p: [x * cos(a) + y * sin(a), y * cos(a) - x * sin(a), r.sole + 0.035 * bump(go) * (desk > 0 && desk < 1 ? 1 : 0) + 0.02 * bump(notes)], yaw: -a - o * 0.22, tilt: tap, pole: [o > 0 ? 0.0 : -0.35, 1, 0.5], toe: -tap }; }
@@ -106,9 +114,9 @@ export class Player {
     P.R = R; this.items.guitar = G; this.items.pen = pen; this.items.yaw = yaw;
     // where he looks: at the strings, out of the window, at the desk, nowhere
     const up = add(P.hip, turn(by(P.hq, euler(P.spine[0] * 0.8, P.spine[1] * 0.8, P.spine[2])), [0, 0.03, r.len.up])), fret_ = add(G[0], turn(G[1], [0.42, 0, 0])), out = [0.35, 3, 1.35], mic = own(STUDIO.mic, STUDIO.mic[2] + 0.02), slow = t * 0.13, far = ease((sin(slow * 2.1) + sin(slow * 3.7 + 1)) * 1.2 - 0.3);
-    let to = mix(fret_, out, n === 'play' ? 0.15 + 0.75 * far : 0.2), shut = 0; if (n === 'record') { to = mix(mix(fret_, mic, 0.55 + 0.45 * s.voice), mic, s.voice); shut = 0.75 * s.voice * ease(sin(t * 0.37) * 2); } if (n === 'sing') { to = mix(out, mic, 0.5); shut = ease((u - 5) / 1.5) * ease((l - 4 - u) / 1.5) * (0.8 + 0.2 * sin(t * 0.7)); } if (desk) { const screen = own(STUDIO.screen, STUDIO.screen[2]), think = n === 'write' ? this.muse(u) : 0, down = mix(own(STUDIO.keys, 0.77), screen, n === 'write' ? 0 : n === 'press' ? bump((u - 1.9) / 1.4) + ease((u - 3.4) / 0.5) : bump((u - 1.4) / 1.4)); to = mix(to, n === 'write' || notes > 0.5 ? mix(nib || down, own([2.0, -2.5], 1.5), think) : down, ease(desk * 1.3)); shut *= 1 - desk; }
-    const d = unit(turn(back(by(P.hq, euler(...P.spine))), sub(to, up))), Y = clamp(Math.atan2(-d[0], d[1]), -1.3, 1.3), X = clamp(-Math.asin(clamp(d[2], -1, 1)), -0.5, 0.95), sing = s.voice * (n === 'write' ? 0 : 1); P.neck = [X * 0.72 + 0.03 * nod - 0.10 * sing * (0.3 + s.open) * (n === 'sing' ? 1.4 : 0.3), -0.05 * sway - 0.10 * sing * sin(t * 0.8), Y * 0.8]; P.eye = [clamp(Y * 0.2, -0.4, 0.4), clamp(X * 0.28, -0.3, 0.35)];
-    const bl = (t * 0.31 + 0.35 * sin(t * 0.7)) % 1; P.lid = max(shut, clamp(X * 0.55, 0, 0.5), bl < 0.05 ? sin((bl / 0.05) * PI) : 0); P.jaw = s.open * 0.95; this.P = P; this.s = s; r.pose(P); return this;
+    let to = mix(fret_, out, n === 'record' ? 0.10 + 0.65 * far : 0.2), shut = 0; if (n === 'record') { to = mix(to, mix(mic, out, 0.4 + 0.25 * s.strum), s.voice); shut = s.voice * ease(sin(t * 0.37) * 2 + s.strum * 2.5) * (0.75 + 0.2 * s.strum); } if (desk) { const screen = own(STUDIO.screen, STUDIO.screen[2]), think = n === 'write' ? this.muse(u) : 0, down = mix(own(STUDIO.keys, 0.77), screen, n === 'write' ? 0 : n === 'press' ? bump((u - 1.9) / 1.4) + ease((u - 3.4) / 0.5) : bump((u - 1.4) / 1.4)); to = mix(to, n === 'write' || notes > 0.5 ? mix(nib || down, own([2.0, -2.5], 1.5), think) : down, ease(desk * 1.3)); shut *= 1 - desk; }
+    const d = unit(turn(back(by(P.hq, euler(...P.spine))), sub(to, up))), Y = clamp(Math.atan2(-d[0], d[1]), -1.3, 1.3), X = clamp(-Math.asin(clamp(d[2], -1, 1)), -0.5, 0.95), sing = s.voice * (n === 'write' ? 0 : 1); P.neck = [X * 0.72 + 0.03 * nod - (n === 'record' ? 0.16 * sing : 0) - 0.10 * sing * (0.3 + s.open) * (0.3 + 1.1 * s.strum), -0.05 * sway - 0.10 * sing * sin(t * 0.8), Y * 0.8]; P.eye = [clamp(Y * 0.2, -0.4, 0.4), clamp(X * 0.28, -0.3, 0.35)];
+    const bl = (t * 0.31 + 0.35 * sin(t * 0.7)) % 1; P.lid = max(shut, clamp(X * 0.55, 0, 0.5), bl < 0.05 ? sin((bl / 0.05) * PI) : 0); P.jaw = s.open * 1.1; this.P = P; this.s = s; r.pose(P); return this;
   }
   /** Is he thinking about the next line (0 to 1), u seconds into the writing */
   muse(u) { const q = u % 17; return ease((q - 10) / 1.2) * (1 - ease((q - 15.4) / 1.2)); }
