@@ -294,7 +294,10 @@ OWN = {1066991207: dict(form='drumroof', x=-133.7, y=110.8, a=0, z=83.4, h=3.7, 
 # Outlines drawn anew, with as many corners as the map has: OpenStreetMap traced this one on its roof, which leans away from the foot in a satellite picture (src/hall/form.js, PLAN)
 # playgrounds of the map data that stood in the wrong place and have a model of their own (src/rows/gparkeast.js)
 PLAY = [(-169.9, 110.7), (3.1, -155.3)]
-RING = {1342982812: [(-468.5, -173), (-451.5, -174), (-436.9, -142.4), (-455.3, -131.4), (-471.5, -166)],  # longer to the south since 2023, on satellite pictures
+FRAMES = [[(-408.3, -1052.8), (-415.6, -1052.8), (-415.6, -1060), (-408.4, -1060)], [(-287.2, 166.5), (-276.5, 166.5), (-276.5, 181), (-287.2, 181)], [(-650.5, -1327.6), (-631.5, -1328.1), (-632, -1337.5), (-651, -1337)],
+          [(-630, -1364.5), (-613.5, -1365.3), (-614, -1374), (-630, -1373)], [(-498.5, -1013.6), (-485, -1013.4), (-485, -1024), (-498.5, -1024)]]  # ground under the home-made rooms at the ends of blocks (src/rows/blockends.js): no tree there
+RING = {836413575: [(-646.3, -1327.6), (-635.3, -1328.1), (-634, -1297.8), (-645, -1297.3)], 836413577: [(-629.2, -1364.5), (-614.5, -1365.3), (-612.7, -1335.2), (-627.5, -1334.4)], 836413569: [(-497.7, -1013.6), (-485.6, -1013.4), (-486.1, -980.3), (-498.2, -980.5)],  # blocks 63, 62 and 29 without the home-made rooms at their south ends (src/rows/blockends.js)
+        1342982812: [(-468.5, -173), (-451.5, -174), (-436.9, -142.4), (-455.3, -131.4), (-471.5, -166)],  # longer to the south since 2023, on satellite pictures
         74165192: [(-419.4, -1108), (-419.4, -1136.1), (-403.6, -1136), (-403.6, -1122.6), (-358.5, -1122.4), (-358.5, -1102.6), (-411.9, -1102.6), (-411.9, -1108.1)],  # the long house 25B in the second microdistrict
         1073373834: [(-550.4, -1479.4), (-527.1, -1464.0), (-537.0, -1449.0), (-560.3, -1464.3)], 1342983167: [(-543.6, -1431.4), (-554.1, -1431.2), (-554.2, -1436.3), (-543.7, -1436.5)],  # church of St Mary and its gate house
         1341905038: [(-967.6, 489.9), (-961.9, 491), (-965, 507.1), (-970.6, 506)],  # one café with 1341905039

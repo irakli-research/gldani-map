@@ -95,6 +95,7 @@ import { HIPPED, hiphouse, hipTop } from './hiphouses.js';
 import { hexTop, hexgarden } from './hexgarden.js';
 import { KINDERS, kinder, kinderTop } from './kinders.js';
 import { PLACES } from './squares.js';
+import { end26, end28, end29, end62, end63 } from './blockends.js';
 import { long25, long25Top } from './microtwo.js';
 import { MARYWALL, marychurch, marychurchTop, marygate, marygateTop, marywall } from './stmary.js';
 import { VPARK, vpark } from './vpark.js';
@@ -140,6 +141,9 @@ export const HUNG = {
   79864178: [[63.6, 680, 95, 0, of(HILLS, redpavilion), 24]],
   // boards of supermarkets over fronts made by rule
   1243550647: [[-481.586, -1721.26, 22.15, -0.4311, of(MARKET, stepboard), 8]], 22435624: [[112.002, -1358.028, 29.32, 0.5646, of(MARKET, libreboard), 8]], 1060260776: [[55.481, -1419.614, 27.12, 2.988, of(MARKET, sparboard), 8]],
+  // home-made rooms in steel frames at the ends of old blocks
+  836413575: [[-646.3, -1327.6, 41.3, -0.0454, of(TEMKA, end63), 30]], 836413577: [[-629.2, -1364.5, 37.6, -0.0544, of(TEMKA, end62), 30]], 836413569: [[-497.7, -1013.6, 49.4, 0.0165, of(TEMKA, end29), 30]],
+  476042084: [[-408.3, -1053, 46.8, -1.5872, of(TEMKA, end26), 26]], 64963307: [[-287.1, 166.9, 92.4, 1.5783, of(TEMKA, end28), 28]],
   // a new house in the third microdistrict
   1342982880: [[-418.3, 150.7, 95, 1.6627, of(CREST, redportals, redportalsTop), 36]],
   // the street along the lake side
@@ -167,7 +171,7 @@ export const HUNG = {
   74156612: [[-925, 440, 96, 0, of(PARK, school6), 40]],
   // the amusement park between the avenues
   1293354822: [[150, 270, 79, 0, of(ANGEL, angelyard), 48]],
-  190556286: [[-35, -145, 66, 0, of(FUN, funwest), 60], [-5, -168, 66, 0, of(FUN, funmid), 44], [26, -135, 66, 0, of(FUN, funeast), 80], [-50, -212, 66, 0, of(FUN, grove), 64], [-3, -69, 66, 0, of(FUN, kartway), 22], [-21.6, -145.9, 66, 0, of(FUN, stalls), 14], [-44, -222, 66, 0, of(FUN, shopback), 34]],
+  190556286: [[-35, -145, 66, 0, of(FUN, funwest), 60], [-5, -168, 66, 0, of(FUN, funmid), 44], [26, -135, 66, 0, of(FUN, funeast), 84], [-50, -212, 66, 0, of(FUN, grove), 64], [-3, -69, 66, 0, of(FUN, kartway), 22], [-21.6, -145.9, 66, 0, of(FUN, stalls), 14], [-44, -222, 66, 0, of(FUN, shopback), 34]],
   // Kurdadze street
   1342982935: [[-240.4, -143.6, 80, Math.PI, of(TEMKA, temkabread), 16]], 1342982933: [[-210.6, -145.2, 80, Math.PI, of(TEMKA, filmfence), 48]], 1342982930: [[-298.6, -143.2, 80, Math.PI, of(TEMKA, playyard), 56]],
   293014948: [[-378.4, -138.9, 80, Math.PI, of(TEMKA, slategarage), 14]], 293014466: [[-134.2, -147.2, 74, Math.PI, of(TEMKA, boardhut), 12], [-115.2, -184.4, 74.7, 1.582, of(SKY, endwall), 28], [-169.1, -185.1, 74.7, 0.013, of(SKY, longwall), 58], [-168.6, -205.2, 73, 0, of(SKY, whiteyard), 32]],
