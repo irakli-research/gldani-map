@@ -1,4 +1,4 @@
-// The box of light over a mark: its place on the screen, the camera that makes room for it, and the price list of the supermarket in it.
+// The box of light over a mark: its place on the screen, the camera that makes room for it, and the sample of products of the supermarket in it.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { stand, fits, lower, tallest, LABEL, GAP } from '../src/holo/aim.js';
 import { item, sorted, sizeText, dayOf } from '../src/holo/prices.js';
@@ -19,17 +19,17 @@ test('the camera moves away until the spot stands low enough', () => {
 test('an offer ends after its last day, in Tbilisi', () => {
   const r = ['ა', 'a', '1 kg', 3, 5, '2027-01-04']; assert.deepEqual([item(r, '2027-01-04').price, item(r, '2027-01-04').off, item(r, '2027-01-05').price, item(r, '2027-01-05').was], [3, 40, 5, 0]); assert.equal(dayOf(Date.parse('2026-12-31T20:30:00Z')), '2027-01-01'); assert.equal(sizeText('750 ml', true), '750 მლ');
 });
-test('the price list is whole', () => {
-  const ids = new Set(); for (const c of data.cats) { assert.ok(c.ka && c.en && !ids.has(c.id)); ids.add(c.id); for (const [ka, en, size, price, was, last, chain] of c.items) { assert.ok(/[ა-ჰ]/.test(ka) && !/[ა-ჰ]/.test(en), ka); assert.match(size, /^[\d.]+ (kg|g|l|ml|pc|cm)$/); assert.ok(price > 0 && (!was || was > price), en); assert.ok(!last || (was && /^\d{4}-\d\d-\d\d$/.test(last)), en); assert.ok(!chain || (data.chains[chain] && !was), en); } }
-  assert.ok(sorted(data, data.day).offers.items.length > 20); assert.equal(sorted(data, '2027-02-01').offers, null); assert.equal(sorted(data, '2027-02-01').cats.length, data.cats.length);
-  const src = readFileSync(new URL('../src/holo/fresco.js', import.meta.url), 'utf8'), signs = Object.fromEntries([.../SIGNS = \{([^}]*)\}/.exec(src)[1].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]])); for (const c of data.cats) assert.ok(G[signs[c.id]], c.id); assert.ok(G.offer);
+test('the sample of products is whole, and claims no price and no offer of the shop', () => {
+  const ids = new Set(); for (const c of data.cats) { assert.ok(c.ka && c.en && !ids.has(c.id)); ids.add(c.id); for (const [ka, en, size, price, was, last, chain] of c.items) { assert.ok(/[ა-ჰ]/.test(ka) && !/[ა-ჰ]/.test(en), ka); assert.match(size, /^[\d.]+ (kg|g|l|ml|pc|cm)$/); assert.ok(!price && !was && !last && !chain, en); } }
+  assert.deepEqual(Object.keys(data), ['cats', 'photos']); assert.equal(sorted(data, '2027-01-02').offers, null); assert.equal(sorted(data, '2027-01-02').cats.length, data.cats.length);
+  const src = readFileSync(new URL('../src/holo/fresco.js', import.meta.url), 'utf8'); assert.match(src, /მაგალითისთვისაა/); const signs = Object.fromEntries([.../SIGNS = \{([^}]*)\}/.exec(src)[1].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]])); for (const c of data.cats) assert.ok(G[signs[c.id]], c.id); assert.ok(G.offer);
 });
 test('every product has a small photo with its author and an open licence', () => {
   const used = new Set(data.cats.flatMap((c) => c.items.map((r) => { assert.ok(data.photos[r[7]], r[1]); return r[7]; }))); assert.deepEqual([...used].sort(), Object.keys(data.photos).sort());
   for (const [id, [title, by, licence, url]] of Object.entries(data.photos)) { const f = readFileSync(new URL(`../public/photos/shop/${id}.webp`, import.meta.url)); assert.equal(f.toString('latin1', 8, 12), 'WEBP'); assert.ok(f.length < 12000, id); assert.ok(title && by, id); assert.match(licence, /^(CC BY(-SA)? \d\.\d( de)?|CC0|Public domain)$/); assert.match(url, /^https:\/\/(commons\.wikimedia|world\.open(food|products)facts)\.org\//); }
 });
 test('the search finds goods in Georgian, English and Latin letters', () => {
-  const all = shelfIndex(sorted(data, data.day).cats), names = (t) => seek(all, t).map((q) => q.en), first = (t) => names(t)[0];
+  const all = shelfIndex(sorted(data, '2027-01-02').cats), names = (t) => seek(all, t).map((q) => q.en), first = (t) => names(t)[0];
   for (const [t, en] of [['ვაშლი', 'apples'], ['ვაშლები', 'apples'], ['qatami', 'chicken'], ['CHICK', 'chicken'], ['ზეთი', 'Sunflower oil'], ['borjomi', 'Borjomi'], ['კოკა კოლა', 'Coca-Cola'], ['lay’s', 'Lay’s'], ['შავი ჩაი', 'Black tea'], ['კონიაკი', 'brandy']]) assert.ok(first(t)?.includes(en), `${t}: ${first(t)}`);
   assert.equal(names('ვისკი').length, 6); assert.equal(names('cheese').length, 4); assert.equal(names('პური').length, 3); assert.equal(names('თევზი').length, 5); for (const t of ['', '  ', '„“', 'xyzzy', 'ჰჰჰ']) assert.equal(names(t).length, 0, t);
   for (const c of data.cats) for (const r of c.items) assert.ok(names(r[0]).includes(r[1]) && names(r[1]).includes(r[1]), r[1]);
