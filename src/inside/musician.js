@@ -49,7 +49,7 @@ export class Musician {
   time(q, D, t) {
     const dt = Math.min(Math.max((t - (this.t ?? t)) / 1000, 0), 0.25), { song, w } = this; this.t = t; this.clock = (this.clock + dt) % ROUND; if (D > FAR) this.fresh = true; else if (this.fresh && D < NEAR) { this.fresh = false; this.clock = PRESS + 2.4; }
     const at_ = this.clock < PRESS && part(this.clock)[0] === 'record', [x, y, z] = w.eye, m = w.e.cam.matrixWorld.elements, c = Math.cos(q.m.a), s = Math.sin(q.m.a), [cx, cy] = STUDIO.chair, dx = q.m.x + cx * c - cy * s - x, dy = q.m.y + cx * s + cy * c - y, dz = q.m.z + this.z + 1.1 - z, l = Math.hypot(dx, dy, dz) || 1;
-    this.clock = song.follow(at_, this.clock, heard(D, -(dx * m[8] + dy * m[9] + dz * m[10]) / l, dx * -s + dy * c), D < FAR && w.dogs?.voice.on !== false, t);
+    this.clock = song.follow(at_, this.clock, heard(D, -(dx * m[8] + dy * m[9] + dz * m[10]) / l, dx * -s + dy * c), D < FAR ? w.dogs?.voice : null, t);
   }
   /** Bones and pieces in the axes of the room at s seconds */
   pose(s) {
