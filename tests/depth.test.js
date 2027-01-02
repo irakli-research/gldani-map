@@ -38,3 +38,12 @@ test('a grey roof is a warm grey with soft dust and no double sheen; a painted o
   const f = src('world/facadeGL.js'); assert.ok(f.includes('if (vU.z < .5) { float hi = max(alb.r,max(alb.g,alb.b)), lo = min(alb.r,min(alb.g,alb.b)); alb = mix(dot(alb,vec3(.33))*vec3(1.06,1.,.9), alb, smoothstep(.12,.3,(hi-lo)/max(hi,1e-3))); }'));
   assert.ok(f.includes('noise(vP.xy*.0047+seed*3.).b'), 'dust in wide soft fields, never in strips: Irakli reads straight patterns on a roof as tiles'); assert.ok(f.includes('alb = max(alb-.016, alb*.55);'));
 });
+
+test('a night in town: no black beside the lit places, fewer and dimmer windows (Irakli, 2027-01-02)', () => {
+  const c = src('gfx/common.js'), f = src('world/facadeGL.js'), x = src('world/context.js'), post = src('gfx/post.js');
+  assert.ok(c.includes('vec3 town(vec3 n){ return CITY*uNight*(1.+1.4*uGrey)*(.7+.3*n.z); }') && c.includes('+town(n); }'), 'the glow of the town in the light of the sky, nothing by day');
+  assert.ok(c.includes('lampCol(L)*L.r*uNight*(.10*dn*exp(-h*.05))'), 'the ground under the lamps throws light up the walls'); assert.ok(c.includes('(uLit*uNight*(1.-open)*ao)'), 'lit windows light what the houses enclose');
+  assert.ok(f.includes('step(1.-uLit*.68,hid.y)*uNight') && f.includes("lit*(shop > .5 ? .24 : .46)")); assert.ok(x.includes('step(1.-uLit*.36, hw)') && x.includes('town(nn)*.93*smoothstep(1400.,4000.'), 'far houses are no specks of gold, far hills stay dark');
+  assert.ok(post.includes('g = pow(l/b,uClar*(1.-.85*uNight));'), 'the contrast step would darken what lies beside a lamp');
+});
+

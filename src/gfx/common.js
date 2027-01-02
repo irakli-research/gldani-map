@@ -57,7 +57,9 @@ vec3 seen(vec3 d, float lod){ return cloudy(skyAt(d,lod), d); }
 vec3 puddle(vec3 d, float lod){ vec3 s = skyAt(d,lod); return wet_ > 0. ? mix(s, cloudy(s,d), wet_) : s; }
 /** Light under which a drawn-on colour (lines, layers, marks) looks equally strong by day and by night */
 float flat_(){ return .66/uExpo; }
-vec3 irradiance(vec3 n){ return max(uSH[0]*.282095+uSH[1]*.488603*n.y+uSH[2]*.488603*n.z+uSH[3]*.488603*n.x+uSH[4]*1.092548*n.x*n.y+uSH[5]*1.092548*n.y*n.z+uSH[6]*.315392*(3.*n.z*n.z-1.)+uSH[7]*1.092548*n.x*n.z+uSH[8]*.546274*(n.x*n.x-n.y*n.y), 0.); }
+/** The sky over a town is never black at night: its own lamps light the air, more so under cloud. So roofs, walls and yards away from the lamps stay dark shapes instead of holes */
+const vec3 CITY = vec3(.0058,.0047,.0037); vec3 town(vec3 n){ return CITY*uNight*(1.+1.4*uGrey)*(.7+.3*n.z); }
+vec3 irradiance(vec3 n){ return max(uSH[0]*.282095+uSH[1]*.488603*n.y+uSH[2]*.488603*n.z+uSH[3]*.488603*n.x+uSH[4]*1.092548*n.x*n.y+uSH[5]*1.092548*n.y*n.z+uSH[6]*.315392*(3.*n.z*n.z-1.)+uSH[7]*1.092548*n.x*n.z+uSH[8]*.546274*(n.x*n.x-n.y*n.y), 0.)+town(n); }
 /** Layer 0 of the grain (gfx/grain.js): tileable noise */
 vec4 noise(vec2 p){ return texture(uGrain, vec3(p,0.)); }
 ${GRAIN_GLSL}/** The sun in window glass. r: the mirrored ray. Seen from the street it stands where a mirror would show it. To an eye above the houses upright glass hardly ever shows it, so there the ray is folded up at the horizon, its height counts less and the light is weaker: panes flash one after the other as the view turns */
@@ -99,13 +101,13 @@ vec3 nearLight(vec3 p, vec3 n){ vec3 c = vec3(0.); for (int i = 0; i < 2; i++) {
 vec3 lampLight(vec3 p, vec3 n){ if (uNight < .02) return vec3(0.); vec2 q = (p.xy-uBoard.xy)/uBoard.zw, e = abs(q-.5); return max(e.x,e.y) > .5 ? vec3(0.) : lampOn(texture(uLampT,q), n, p.z-texture(uAO,q).b)+nearLight(p,n); }
 /** Light from the surroundings on a surface: sky as far as it is seen from this side, sunlit walls, the ground in front. open: share of the sky */
 vec3 around(vec3 p, vec3 n, float ao, out float open){ vec3 sky = irradiance(n); sky = mix(sky, vec3(dot(sky,vec3(.3,.5,.2))), .12); vec2 q = (p.xy+n.xy*uGiS.x*.55-uBoard.xy)/uBoard.zw, e = abs(q-.5); float dn = .5-.5*n.z; open = 1.; if (max(e.x,e.y) > .5) return sky*ao+uGroundCol*dn*(.35+.65*ao);
-  vec4 G = texture(uAO,q); float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,7.,h)); vec3 c = uNight < .02 ? vec3(0.) : lampOn(texture(uLampT,q),n,h)+nearLight(p,n);
+  vec4 G = texture(uAO,q); float h = max(p.z-G.b,0.), up = max(n.z,0.), y = clamp(q.y,.6/uGiS.y,1.-.6/uGiS.y)*.5, high = smoothstep(GI1,48.,h), s = 1., au = mix(G.r,1.,smoothstep(1.,7.,h)); vec3 c = vec3(0.); if (uNight >= .02) { vec4 L = texture(uLampT,q); c = lampOn(L,n,h)+nearLight(p,n)+lampCol(L)*L.r*uNight*(.10*dn*exp(-h*.05)); } // the last part: what the ground under the lamps throws back up the walls
   if (n.z > .93) { if (h < 40.) c += texture(uGiA,vec2(q.x,y)).rgb*(.10+.45*(1.-au))*(1.-high)*(1.-uPast)*ao; s = au; } // level surfaces need neither the sides nor the ground
   else { if (high < 1.) { float t = clamp((h-GI0)/(GI1-GI0),0.,1.); vec4 A = texture(uGiA,vec2(q.x,y+(t > .5 ? .5 : 0.))), B = texture(uGiB,vec2(q.x,y+(t > .5 ? .5 : 0.)));
       if (t > .02 && t < .98) { float o = t > .5 ? 0. : .5, k = t > .5 ? 1.-t : t; A = mix(A,texture(uGiA,vec2(q.x,y+o)),k); B = mix(B,texture(uGiB,vec2(q.x,y+o)),k); }
       s = mix(mix(clamp(A.a*(1.+1.57*dot(B.zw,n.xy)),0.,1.25),1.,high), au, up*up); c += A.rgb*(max(.3183*length(n.xy)+.5*dot(B.xy,n.xy),0.)+up*(.10+.45*(1.-au)))*(1.-high)*(1.-uPast)*ao; }
     c += mix(textureLod(uGiG, q+n.xy*h*.7/uBoard.zw, log2(1.+h*.9/uGiS.x)).rgb,uGroundCol,uPast)*dn*(.35+.65*ao); }
-  s = mix(s, .9, uPast); open = min(s,1.); return c+sky*s*ao; }
+  s = mix(s, .9, uPast); open = min(s,1.); c += vec3(.026,.018,.010)*(uLit*uNight*(1.-open)*ao); /* lit windows: the more of the view the houses around fill, the more of their light arrives */ return c+sky*s*ao; }
 float ggx(float nh, float a){ float a2 = a*a, d = nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
 /** For a mirror at p that looks along r: what the walls around send towards it (rgb) and the sine of the height at which the sky begins above them, both from the grid of light between the buildings. So glass and paint show the real surroundings: sky over an open place, the houses opposite in a narrow yard */
 vec4 skyline(vec3 r, vec3 p){ vec2 d = r.xy/max(length(r.xy),1e-3), q = (p.xy+d*uGiS.x*.55-uBoard.xy)/uBoard.zw, e = abs(q-.5); vec3 far = irradiance(vec3(d,.1))*.13; if (max(e.x,e.y) > .5 || uPast > .5) return vec4(far,.07);
