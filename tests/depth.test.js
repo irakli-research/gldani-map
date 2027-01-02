@@ -23,11 +23,11 @@ test('a tree in the shadow of a house has lost the bright half of the sky: its l
 });
 
 test('surfaces stand out against the brightness around them, and light is warm against cool shade: one read in the last pass, nothing else', () => {
-  const post = src('gfx/post.js'); assert.match(post, /const CLEAR = 0\.16, SPLIT = 0\.35;/);
+  const post = src('gfx/post.js'); assert.match(post, /const CLEAR = 0\.1, SPLIT = 0\.35;/);
   // the brightness around a pixel rides in the alpha of the small pictures that the glow needs anyway
-  assert.ok(post.includes('b = log2(dot(c,vec3(.2126,.7152,.0722))+.02);') && post.includes('o = vec4(c/16.*uK, 0.);'), 'the glow is added to the colours and leaves the alpha alone');
+  assert.ok(post.includes('if (!(y >= 0.)) { c = vec3(0.); y = 0.; }') && post.includes('b = log2(y+.02);') && post.includes('o = vec4(c/16.*uK, 0.);'), 'the glow is added to the colours and leaves the alpha alone');
   assert.ok(post.includes('this.f.uWide.value = this.chain[3].texture;')); assert.equal(post.split('texture(uWide,vUv)').length, 2, 'one read');
-  assert.ok(post.includes('c *= clamp(pow(l/b,uClar),.62,1.5);'), 'never more than a stop and a half: no rims of light around roofs');
+  assert.ok(post.includes('c *= g > 0. ? clamp(g,.62,1.5) : 1.;'), 'never more than a stop and a half: no rims of light around roofs; and a pixel without a valid number stays as it is instead of turning a whole tile black (Irakli saw black tiles flicker, 2027-01-02)');
   assert.ok(post.includes('uSplit*uGiK); }') && post.includes('uGiK: U.uGiK,'), 'only where the sun outshines the sky: not under cloud, not at night');
   assert.equal(post.split('pass(r, ').length, 8, 'no pass was added for it');
   // the last pass is written on one line: a // comment in it would cut off its end, and the picture would stay black
